@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.IO;
+using System.Security.Cryptography;
 using System.Windows.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -74,6 +75,12 @@ public sealed partial class PdfSelectionViewModel(
 
     [ObservableProperty]
     private bool _isChecking;
+
+    /// <summary>
+    /// Kennzeichnet den Inhalt der geprüften Datei. Daran erkennt der Ablauf,
+    /// ob eine andere PDF gewählt wurde oder noch einmal dieselbe.
+    /// </summary>
+    public string ContentId { get; private set; } = string.Empty;
 
     /// <summary>Ist überhaupt eine Datei gewählt?</summary>
     public bool HasFile => !string.IsNullOrWhiteSpace(FilePath);
@@ -164,9 +171,11 @@ public sealed partial class PdfSelectionViewModel(
             // Jede neue Datei stellt die Frage neu. Eine Zustimmung, die von der
             // vorigen Datei stehen bliebe, wäre keine Zustimmung zu dieser.
             RasterFallbackConfirmed = false;
+            ClearDetection();
 
             Report = await _service.AnalyzePdfAsync(path, cancellationToken).ConfigureAwait(true);
             ShowFindings(Report.Findings);
+            ContentId = await ReadContentIdAsync(path, cancellationToken).ConfigureAwait(true);
 
             // Die Vorschau ist eine Annehmlichkeit, keine Bedingung: Schlägt sie
             // fehl, bleibt der Ablauf trotzdem benutzbar.
@@ -236,9 +245,34 @@ public sealed partial class PdfSelectionViewModel(
         Report = null;
         RasterFallbackConfirmed = false;
         PreviewImage = null;
+        ContentId = string.Empty;
+        ClearDetection();
+        ClearFindings();
+    }
+
+    private void ClearDetection()
+    {
         Detection = null;
         DetectionNotes.Clear();
         OnPropertyChanged(nameof(HasDetectionNotes));
-        ClearFindings();
+    }
+
+    /// <summary>
+    /// Prüfsumme des Inhalts. Lässt er sich gerade nicht lesen, gilt die Datei
+    /// als neu: Ein leeres Formular ist besser als eines mit fremden Angaben.
+    /// </summary>
+    private static async Task<string> ReadContentIdAsync(string path, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await using FileStream stream = File.OpenRead(path);
+
+            return Convert.ToHexString(
+                await SHA256.HashDataAsync(stream, cancellationToken).ConfigureAwait(true));
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            return Guid.NewGuid().ToString();
+        }
     }
 }

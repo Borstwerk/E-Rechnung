@@ -104,6 +104,9 @@ aussieht.
 - [ ] In Schritt 2 nach unten rollen, dann „Neue Rechnung“ oder in Schritt 1 eine
   andere PDF wählen: Schritt 2 beginnt oben. Zurück aus Schritt 3 und bei einem
   Befund bleibt die Stelle erhalten.
+- [ ] In Schritt 2 ein Feld von Hand ändern, zurückgehen und eine andere PDF
+  wählen: Alle Felder stammen aus der neuen PDF, die Statuszeile sagt das. Mit
+  derselben PDF bleibt die Eingabe stehen (ER-033-UI-02).
 - [ ] Einstellungen ändern und schließen: neue Vorgaben gelten ohne Neustart für den nächsten Vorgang.
 - [ ] Ein bereits ausgefülltes Formular bleibt durch bloßes Speichern der Einstellungen unberührt.
 - [ ] Ist Schritt 2 bereits offen, erscheint die vorgesehene Rückfrage; „Für diese Rechnung übernehmen“ aktualisiert ausschließlich Verkäufer- und Bankangaben.

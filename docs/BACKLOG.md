@@ -25,10 +25,6 @@ mit Positiv- und ebenso strengen Negativfällen (DEC-009).
 
 ## Bedienung
 
-- **Andere PDF ohne „Neue Rechnung“.** Wer aus Schritt 2 zurückgeht und eine
-  andere PDF wählt, sieht im Formular weiter die Angaben der ersten. Zu
-  entscheiden ist, ob das Formular dann neu gefüllt wird und was mit
-  Handeingaben geschieht (beobachtet am 24.12.2026).
 - **Felder für Bestellnummer und Kundenreferenz.** Der Entwurf kennt beide Werte,
   das Formular zeigt sie nicht. Manche Empfänger verlangen sie.
 - **K (innergemeinschaftliche Lieferung) und O (nicht steuerbar) anbieten.** K

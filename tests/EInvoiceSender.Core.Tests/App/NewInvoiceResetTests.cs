@@ -24,7 +24,8 @@ public sealed class NewInvoiceResetTests
     [Fact]
     public void NeueRechnungSetztJedenSchrittZurück()
     {
-        string body = MethodBody("MainViewModel.cs", "StartOverAsync");
+        string body = MethodBody("MainViewModel.cs", "StartOverAsync")
+                      + MethodBody("MainViewModel.cs", "BeginInvoiceAsync");
 
         string[] vergessen = [.. StepProperties().Where(step => !body.Contains($"{step}.Reset()", StringComparison.Ordinal))];
 
@@ -56,7 +57,10 @@ public sealed class NewInvoiceResetTests
     [Fact]
     public void NeueRechnungLädtDieGespeichertenVorgabenWieder()
     {
-        string body = MethodBody("MainViewModel.cs", "StartOverAsync");
+        Assert.Contains(
+            "BeginInvoiceAsync(", MethodBody("MainViewModel.cs", "StartOverAsync"), StringComparison.Ordinal);
+
+        string body = MethodBody("MainViewModel.cs", "BeginInvoiceAsync");
 
         Assert.Contains("LoadTemplateAsync", body, StringComparison.Ordinal);
 
@@ -135,8 +139,61 @@ public sealed class NewInvoiceResetTests
 
         Assert.Single(Regex.Matches(quelle, @"InvoiceData\.ShowFromTop\(\)"));
         Assert.Matches(
-            @"if \(!ReferenceEquals\(_shownDetection, PdfSelection\.Detection\)\)\s*\{[^}]*InvoiceData\.ShowFromTop\(\)",
+            @"if \(_shownPdf != PdfSelection\.ContentId\)\s*\{[^}]*InvoiceData\.ShowFromTop\(\)",
             ausSchrittEins);
+    }
+
+    /// <summary>
+    /// ER-033-UI-02: Eine andere PDF beginnt eine neue Rechnung, und zwar
+    /// bevor das Formular aus ihr gefüllt wird. Sonst stünden dort weiter die
+    /// Angaben der vorigen.
+    /// </summary>
+    [Fact]
+    public void AnderePdfBeginntVorDemVorbefüllenEinNeuesFormular()
+    {
+        string body = MethodBody("MainViewModel.cs", "GoForwardAsync");
+        Match neu = Regex.Match(
+            body, @"_shownPdf is not null && _shownPdf != PdfSelection\.ContentId.*?BeginInvoiceAsync\(",
+            RegexOptions.Singleline);
+
+        Assert.True(neu.Success);
+        Assert.True(neu.Index + neu.Length < body.IndexOf("PrefillFromDetectionAsync(", StringComparison.Ordinal));
+
+        string beginn = MethodBody("MainViewModel.cs", "BeginInvoiceAsync");
+        Assert.Contains("_hasPrefilled = false", beginn, StringComparison.Ordinal);
+        Assert.Contains("_confirmedInvoice = null", beginn, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Die Prüfung einer Datei verwirft zuerst, was zur vorigen gehört, und
+    /// erkennt dieselbe Datei an ihrem Inhalt.
+    /// </summary>
+    [Fact]
+    public void DiePdfAuswahlVerwirftDasErgebnisDerVorigenDatei()
+    {
+        string body = MethodBody("PdfSelectionViewModel.cs", "InspectAsync");
+        int analyse = body.IndexOf("AnalyzePdfAsync", StringComparison.Ordinal);
+
+        Assert.InRange(body.IndexOf("ClearDetection()", StringComparison.Ordinal), 0, analyse);
+        Assert.Contains("ContentId = ", body, StringComparison.Ordinal);
+        Assert.Contains(
+            "SHA256.HashDataAsync", MethodBody("PdfSelectionViewModel.cs", "ReadContentIdAsync"),
+            StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Der Bericht liegt vor der Erkennung vor. Ginge es dann schon weiter,
+    /// käme die neue PDF ohne ihre Angaben in Schritt 2 an.
+    /// </summary>
+    [Fact]
+    public void WährendDerPrüfungGehtEsNichtWeiter()
+    {
+        Assert.Contains(
+            "SelectPdf when PdfSelection.IsSuitable && !PdfSelection.IsChecking:",
+            MethodBody("MainViewModel.cs", "GoForwardAsync"), StringComparison.Ordinal);
+        Assert.Matches(
+            @"SelectPdf => PdfSelection\.IsSuitable && !PdfSelection\.IsChecking && !IsBusy",
+            Source("MainViewModel.cs"));
     }
 
     /// <summary>Die Ansicht muss die Meldung auch hören und umsetzen.</summary>
@@ -169,11 +226,12 @@ public sealed class NewInvoiceResetTests
     private static string MethodBody(string file, string method)
     {
         string quelle = Source(file);
-        int start = quelle.IndexOf($" {method}(", StringComparison.Ordinal);
+        // Nur die Vereinbarung zählt, nicht eine frühere Aufrufstelle.
+        Match start = Regex.Match(quelle, $@"\b(?:void|Task(?:<\w+>)?) {method}\(");
 
-        Assert.True(start >= 0, $"{method} nicht in {file} gefunden.");
+        Assert.True(start.Success, $"{method} nicht in {file} gefunden.");
 
-        int open = quelle.IndexOf('{', start);
+        int open = quelle.IndexOf('{', start.Index);
 
         Assert.True(open >= 0, $"{method} in {file} hat keinen Rumpf.");
 
