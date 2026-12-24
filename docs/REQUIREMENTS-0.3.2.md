@@ -2,11 +2,13 @@
 
 ## Status
 
+**Veröffentlicht am 24.12.2026**
+
 | Anforderung | Stand |
 |---|---|
-| ER-032-TAX-01 – Rechnungen ohne Umsatzsteuer | freigegeben und umgesetzt, Windows-Abnahme offen |
-| ER-032-DET-01 – Mengeneinheiten richtig und breiter erkennen | freigegeben und umgesetzt, Windows-Abnahme offen |
-| ER-032-REL-01 – Version 0.3.2 festlegen und Veröffentlichung vorbereiten | vorbereitet, Abnahme und Veröffentlichung offen |
+| ER-032-TAX-01 – Rechnungen ohne Umsatzsteuer | umgesetzt und mit 0.3.2 veröffentlicht |
+| ER-032-DET-01 – Mengeneinheiten richtig und breiter erkennen | umgesetzt und mit 0.3.2 veröffentlicht |
+| ER-032-REL-01 – Version 0.3.2 festlegen und Veröffentlichung vorbereiten | umgesetzt und mit 0.3.2 veröffentlicht |
 
 Produktgrenzen und allgemeine Qualitätsanforderungen gelten unverändert aus
 [`REQUIREMENTS-0.3.0.md`](REQUIREMENTS-0.3.0.md).
@@ -321,7 +323,7 @@ Tabellenkopf, Summenprüfung oder Formular.
 
 ## ER-032-REL-01 – Version 0.3.2 festlegen und Veröffentlichung vorbereiten
 
-**Status:** Vorbereitet, Windows-Abnahme und Freigabe zur Veröffentlichung offen
+**Status:** Umgesetzt und mit 0.3.2 veröffentlicht
 
 ### Problem / Grund
 

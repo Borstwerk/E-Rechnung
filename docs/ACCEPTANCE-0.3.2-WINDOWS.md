@@ -1,6 +1,6 @@
 # Windows- und Release-Abnahme 0.3.2
 
-**Status: Vorbereitet – Version 0.3.2 ist nicht veröffentlicht**
+**Status: Abgeschlossen – Version 0.3.2 am 24.12.2026 veröffentlicht**
 
 Bezug: ER-032-REL-01. Dieses Protokoll trennt automatische Prüfungen,
 Beobachtungen an einem Testbau und die Abnahme des endgültigen Pakets. Nur das
@@ -81,12 +81,55 @@ E-Mail-Entwurf, Windows 10 und die sichtbare Installationsoberfläche.
 
 ## Endgültiges Paket
 
-Offen. Das Paket entsteht mit `build/Build-Release.ps1` aus dem sauberen,
-gemergten Stand von `main`. Abgenommen und veröffentlicht wird derselbe
-Dateisatz.
+Das Paket entstand einmal mit `build/Build-Release.ps1` aus dem sauberen,
+gemergten Stand von `main`. Abgenommen und veröffentlicht wurde derselbe
+Dateisatz. Quellen, Tests und Installer sind seit dem Testbau unverändert.
+
+| Angabe | Wert |
+|---|---|
+| Commit auf `main` | `91be43f5b46094ba6d8b3fcffcade42948cac50b` |
+| Tag `v0.3.2` | zeigt auf diesen Commit |
+| Main-CI | [Run 51659903163](https://github.com/Borstwerk/E-Rechnung/actions/runs/51659903163), Linux und Windows einschließlich Paketbau erfolgreich |
+| CodeQL | [Run 51659902299](https://github.com/Borstwerk/E-Rechnung/actions/runs/51659902299), erfolgreich |
+| Bauort | lokal unter Windows 11 Pro (10.0.26300), sauberer Klon vor und nach dem Bau |
+| InformationalVersion | `0.3.2+91be43f5b46094ba6d8b3fcffcade42948cac50b` |
+| PackageCode | `{7A755C26-24D8-4104-8BC9-6F3FC3C4E05B}` |
+| MSI Größe / SHA-256 | 88.201.572 Bytes / `024b6ce9504394bda08fffc1bca9f64fa0180df562aff6a26ce4e5b580bb207c` |
+| ZIP Größe / SHA-256 | 107.611.394 Bytes / `4662c9ffbfb8b350237b6b2ca7d9ee3513f6e4ca50cfaeb7c18380c4fd5784d1` |
+| `SHA256SUMS.txt` gegen MSI und ZIP geprüft | stimmt überein |
+| Veröffentlichung | [BorstWerk E-Rechnung 0.3.2](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.3.2), 24.12.2026, 20:30:09 UTC |
+| Öffentliche Downloads | alle drei Dateien heruntergeladen, bytegleich mit dem geprüften Satz |
+| Windows-Version, Datum, Tester | Windows 11 Pro (10.0.26300), 24.12.2026, KI-Agent im Auftrag des Auftraggebers |
+
+## Windows-Abnahme des endgültigen Pakets
+
+Der Testbau hat denselben ProductCode und wurde vorher deinstalliert. Alle
+Installerfälle liefen als stiller Aufruf im Benutzerkontext.
+
+| Fall | Ergebnis |
+|---|---|
+| Deinstallation des Testbaus | bestanden; Programmeintrag, Verknüpfungen und Programm entfernt, Benutzerdateien bytegleich |
+| Installation ohne Vorversion | bestanden; ein Programmeintrag, zwei Verknüpfungen |
+| Upgrade 0.3.0 → 0.3.2 | bestanden, ausgehend vom veröffentlichten 0.3.0-MSI; ein Programmeintrag, Benutzerdateien bytegleich |
+| Downgrade auf 0.3.0 | verhindert, 0.3.2 bleibt |
+| Reparatur | bestanden; keine doppelten Einträge oder Verknüpfungen, Benutzerdateien bytegleich |
+| Portable ZIP | alle 319 Dateien bytegleich mit der Installation; selbst nicht gestartet |
+| Word-Rechnung mit `m²`, `m³`, `km` und `psch.` | bestanden; vier Positionen mit richtiger Einheit, Summen wie in der PDF |
+| E-Rechnung daraus erzeugen | bestanden; Mustang 2.24.0 meldet PDF und XML gültig, Original bytegleich; USt-IdNr. des Verkäufers von Hand ergänzt |
+
+Beim Käuferland „DE“ steht „aus gespeicherter Vorlage“, auch wenn es aus der PDF
+stammt, sobald der Verkäufer dasselbe Land hat. Der Wert ist richtig. Das war in
+0.3.1 genauso.
+
+Nur am quellgleichen Testbau geprüft: Upgrade von 0.3.1, Rechnungen ohne
+Umsatzsteuer, „Über“ und der Start der portablen Fassung.
+
+Nicht geprüft: Ausfuhrlieferung (G) und die übrigen neuen Einheiten in der
+installierten Anwendung, E-Mail-Entwurf, „E-Rechnung prüfen …“, Windows 10,
+Installation für alle Benutzer und die sichtbaren Installerdialoge.
 
 ## Freigaben
 
-- Integration in `main`: offen
-- Windows-Abnahme des endgültigen Pakets: offen
-- Veröffentlichung mit Tag und GitHub Release: offen
+- Integration in `main`: PR 28 und 29 am 24.12.2026 vom Auftraggeber freigegeben, vom KI-Agenten gemergt
+- Windows-Abnahme des endgültigen Pakets: technische Prüfungen oben, ausgeführt vom KI-Agenten
+- Veröffentlichung mit Tag und GitHub Release: vom Auftraggeber am 24.12.2026 für den Fall bestandener Prüfungen freigegeben, vom KI-Agenten ausgeführt
