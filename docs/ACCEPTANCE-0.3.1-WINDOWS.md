@@ -1,6 +1,6 @@
 # Windows- und Release-Abnahme 0.3.1
 
-**Status: Vorbereitet – endgültiges Paket, Windows-Abnahme und Veröffentlichungsfreigabe offen**
+**Status: Abgeschlossen – Version 0.3.1 am 24.12.2026 veröffentlicht**
 
 Bezug: ER-031-REL-01. Dieses Protokoll trennt drei Dinge: automatische
 Prüfungen, Beobachtungen an Testbauten und die Abnahme des endgültigen Pakets.
@@ -76,13 +76,19 @@ Dateisatz; nach einer Änderung beginnt die Abnahme neu.
 
 | Angabe | Wert |
 |---|---|
-| Commit auf `main` / Tag `v0.3.1` | offen |
-| Main-CI und CodeQL | offen |
-| Bauort (lokal oder CI-Lauf) | offen |
-| MSI Größe / SHA-256 | offen |
-| ZIP Größe / SHA-256 | offen |
-| `SHA256SUMS.txt` gegen MSI und ZIP geprüft | offen |
-| Windows-Version, Datum, Tester | offen |
+| Commit auf `main` | `a37cc65b10c1478afcc925a7bcb48a3ce46f95d2` |
+| Tag `v0.3.1` | zeigt auf diesen Commit |
+| Main-CI | [Run 51583499363](https://github.com/Borstwerk/E-Rechnung/actions/runs/51583499363), Linux und Windows einschließlich Paketbau erfolgreich |
+| CodeQL | [Run 51583499311](https://github.com/Borstwerk/E-Rechnung/actions/runs/51583499311), erfolgreich |
+| Bauort | lokal unter Windows 11 Pro (10.0.26300), sauberer Arbeitsstand vor und nach dem Bau |
+| InformationalVersion | `0.3.1+a37cc65b10c1478afcc925a7bcb48a3ce46f95d2` |
+| PackageCode | `{484BF8D1-BECE-4735-9E4C-F3ADDEB26DBE}` |
+| MSI Größe / SHA-256 | 88.197.476 Bytes / `916a9e76a70de65e44b8074eb55dcf356e1e6dab9318215e809e1e08268e8746` |
+| ZIP Größe / SHA-256 | 107.605.733 Bytes / `ba86c1dbc74882d8a85db6c65628699b00a6e15354369ebbb073ca0609d16caa` |
+| `SHA256SUMS.txt` gegen MSI und ZIP geprüft | stimmt überein |
+| Veröffentlichung | [BorstWerk E-Rechnung 0.3.1](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.3.1), 24.12.2026, 12:27:49 UTC |
+| Öffentliche Downloads | alle drei Dateien heruntergeladen, SHA-256 stimmen mit dem geprüften Satz überein |
+| Windows-Version, Datum, Tester | Windows 11 Pro (10.0.26300), 24.12.2026, KI-Agent im Auftrag des Auftraggebers |
 
 ## Windows-Abnahme des endgültigen Pakets
 
@@ -92,27 +98,29 @@ danach zuerst 0.3.0 installieren und die Benutzerdaten sichern.
 
 | Fall | Sollresultat | Ergebnis |
 |---|---|---|
-| Upgrade 0.3.0 → 0.3.1 im Benutzerkontext | ein Programmeintrag, keine doppelten Verknüpfungen, Firmendaten und Einstellungen erhalten | offen |
-| Start und „Über“ | Version 0.3.1 | offen |
-| Portable ZIP | startet ohne Installation, „Über“ zeigt 0.3.1 | offen |
-| Testdatei aus Issue 21 | Rechnungsnummer 4007, Datum 26.11.2026, Käufer mit Anschrift, zwei Positionen, Brutto 624,75 | offen |
-| E-Rechnung daraus erzeugen | Mustang meldet PDF und XML gültig; Original unverändert | offen |
-| Eigene, früher gut erkannte Rechnung | Ergebnis wie gewohnt | offen |
-| „E-Rechnung prüfen …“ | Kerndaten und Befunde erscheinen, Zahlen deutsch, Datei unverändert | offen |
-| E-Mail-Entwurf | öffnet sich mit Anhang und richtigem Betreff; nichts wird verschickt | offen |
-| Anzeige bei kleinster Fenstergröße | Hinweise brechen um, nichts abgeschnitten | offen |
-| Einstellungen | Firmendaten wie vor dem Upgrade | offen |
+| Upgrade 0.3.0 → 0.3.1 im Benutzerkontext | ein Programmeintrag, keine doppelten Verknüpfungen, Firmendaten und Einstellungen erhalten | bestanden, ausgehend vom veröffentlichten 0.3.0-MSI; ein Eintrag, je eine Verknüpfung, alle 28 Benutzerdateien bytegleich |
+| Start und „Über“ | Version 0.3.1 | bestanden |
+| Downgrade auf 0.3.0 | wird verhindert, 0.3.1 bleibt | bestanden, mit verständlicher Meldung im Protokoll; stiller Aufruf |
+| Reparatur | keine doppelten Einträge oder Verknüpfungen, Daten erhalten | bestanden; stiller Aufruf |
+| Portable ZIP | startet ohne Installation, Version 0.3.1 | bestanden; alle 319 Dateien bytegleich mit der Installation, Start auf demselben Rechner |
+| Testdatei aus Issue 21 | Rechnungsnummer 4007, Datum 26.11.2026, Käufer mit Anschrift, zwei Positionen, Brutto 624,75 | bestanden |
+| E-Rechnung daraus erzeugen | Mustang meldet PDF und XML gültig; Original unverändert | bestanden; Käuferland, Lieferantennummer und eine Beispieladresse von Hand ergänzt; Mustang 2.24.0 meldet PDF und XML gültig |
+| Eigene, früher gut erkannte Rechnung | Ergebnis wie gewohnt | kein Einzelbefund gemeldet |
+| „E-Rechnung prüfen …“ | Kerndaten und Befunde erscheinen, Zahlen deutsch, Datei unverändert | bestanden für die Dateiangaben im oberen Bereich |
+| E-Mail-Entwurf | öffnet sich mit Anhang und richtigem Betreff; nichts wird verschickt | kein Einzelbefund gemeldet |
+| Anzeige bei kleinster Fenstergröße | Hinweise brechen um, nichts abgeschnitten | kein Einzelbefund gemeldet; vor dem Paketbau an gerenderten Fenstern geprüft |
+| Einstellungen | Firmendaten wie vor dem Upgrade | kein Einzelbefund gemeldet; Benutzerdateien nach dem Upgrade bytegleich |
 
-Installerregeln, Reparatur, Downgrade und Installation für alle Benutzer sind
-gegenüber 0.3.0 unverändert. Ob sie erneut praktisch geprüft werden, entscheidet
-der Auftraggeber; ohne Prüfung bleibt das hier als nicht geprüft vermerkt. Die
+Für vier Fälle hat der Auftraggeber die Veröffentlichung freigegeben, ohne
+einzelne Ergebnisse zu nennen. Sie gelten hier nicht als technisch bestanden.
+
+Nicht geprüft: Installation für alle Benutzer, sauberer Rechner ohne
+Vorversion, abgewählte Desktopverknüpfung und die Installerdialoge selbst. Die
+Installerregeln sind gegenüber 0.3.0 unverändert. Die
 [Release-Checkliste](RELEASE-CHECKLIST.md) gilt weiter.
 
 ## Freigaben
 
-- Diff-Review und Integration in `main`: offen
-- Windows-Abnahme des endgültigen Pakets: offen
-- Veröffentlichung mit Tag und GitHub Release: offen
-
-Nach der Veröffentlichung: README, `PROJECT.md` und `DECISIONS.md` auf 0.3.1
-stellen, dieses Protokoll abschließen und in Issue 21 Bescheid geben.
+- Diff-Review und Integration in `main`: PR 22 bis 26 am 24.12.2026 vom Auftraggeber gemergt
+- Windows-Abnahme des endgültigen Pakets: technische Prüfungen oben; Gesamtfreigabe durch den Auftraggeber am 24.12.2026
+- Veröffentlichung mit Tag und GitHub Release: vom Auftraggeber am 24.12.2026 freigegeben, vom KI-Agenten ausgeführt

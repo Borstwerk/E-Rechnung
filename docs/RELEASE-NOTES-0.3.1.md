@@ -1,8 +1,5 @@
 # BorstWerk E-Rechnung 0.3.1 – Release Notes
 
-**Entwurf – nicht veröffentlicht.** Endgültiger Paketbau, Windows-Abnahme und
-Veröffentlichungsfreigabe stehen noch aus.
-
 Version 0.3.1 erkennt Rechnungen aus älteren Lexware-Vorlagen besser, behebt
 einen Fehler in erzeugten PDF/A-Dateien und bringt ein Sicherheitsupdate mit.
 Neue Funktionen kommen nicht hinzu.

@@ -10,9 +10,9 @@ Die [README](README.md) führt durch Nutzung und Entwicklung; das [Backlog](docs
 
 ## Was gilt aktuell?
 
-Version 0.3.0 ist veröffentlicht. Die [README](README.md) beschreibt ihren Umfang und ihre Grenzen; die [Release-Abnahme](docs/ACCEPTANCE-0.3.0-WINDOWS.md) dokumentiert die Freigabe und ihre Nachweisgrenzen. Die [veröffentlichten Release Notes](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.3.0) beschreiben die Änderungen gegenüber 0.2.0.
+Version 0.3.1 ist veröffentlicht. Die [README](README.md) beschreibt ihren Umfang und ihre Grenzen; die [Release-Abnahme](docs/ACCEPTANCE-0.3.1-WINDOWS.md) dokumentiert die Freigabe und ihre Nachweisgrenzen. Die [veröffentlichten Release Notes](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.3.1) beschreiben die Änderungen gegenüber 0.3.0.
 
-Die [Anforderungen für 0.3.0](docs/REQUIREMENTS-0.3.0.md) und die [Release-Notes-Datei](docs/RELEASE-NOTES-0.3.0.md) bezeichnen die Version noch als unveröffentlicht beziehungsweise Entwurf. Diese Angaben stehen im Widerspruch zur dokumentierten Veröffentlichung und sind vor weiterer Verwendung einzuordnen.
+Die [Anforderungen für 0.3.0](docs/REQUIREMENTS-0.3.0.md) und die [Release-Notes-Datei](docs/RELEASE-NOTES-0.3.0.md) bezeichnen Version 0.3.0 noch als unveröffentlicht beziehungsweise Entwurf. Diese Angaben stehen im Widerspruch zur dokumentierten Veröffentlichung und sind vor weiterer Verwendung einzuordnen.
 
 ## Was kommt als Nächstes?
 

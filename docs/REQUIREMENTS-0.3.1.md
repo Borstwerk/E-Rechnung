@@ -2,17 +2,17 @@
 
 ## Status
 
-**In Entwicklung – nicht veröffentlicht**
+**Veröffentlicht am 24.12.2026**
 
-Diese Datei sammelt die Anforderungen für die nächste Fassung nach 0.3.0. Die
-Versionsnummer steht mit ER-031-REL-01 fest; Windows-Abnahme und
-Veröffentlichung sind eigene Schritte mit eigener Freigabe. Produktgrenzen und
+Diese Datei enthält die Anforderungen der Fassung 0.3.1. Windows-Abnahme und
+Veröffentlichung stehen in
+[`ACCEPTANCE-0.3.1-WINDOWS.md`](ACCEPTANCE-0.3.1-WINDOWS.md). Produktgrenzen und
 allgemeine Qualitätsanforderungen gelten unverändert aus
 [`REQUIREMENTS-0.3.0.md`](REQUIREMENTS-0.3.0.md).
 
 ## ER-031-DET-01 – Rechnungen im Aufbau älterer Lexware-Vorlagen erkennen
 
-**Status:** Umgesetzt, Review und Windows-Abnahme offen
+**Status:** Umgesetzt und mit 0.3.1 veröffentlicht
 
 ### Problem / Grund
 
@@ -73,7 +73,7 @@ bleiben unverändert.
 
 ## ER-031-PDF-01 – Fehlerhafte Zeichenlisten von Schriften nicht übernehmen
 
-**Status:** Umgesetzt, Review und Windows-Abnahme offen
+**Status:** Umgesetzt und mit 0.3.1 veröffentlicht
 
 ### Problem / Grund
 
@@ -117,7 +117,7 @@ Angabe ist in PDF/A-3 freiwillig.
 
 ## ER-031-UI-01 – Texte und Zahlen vollständig und deutsch anzeigen
 
-**Status:** Umgesetzt, Review und Windows-Abnahme offen
+**Status:** Umgesetzt und mit 0.3.1 veröffentlicht
 
 ### Problem / Grund
 
@@ -148,7 +148,7 @@ Beim Windows-Test von 0.3.1 fielen drei Anzeigefehler auf:
 
 ## ER-031-REL-01 – Version 0.3.1 festlegen und Veröffentlichung vorbereiten
 
-**Status:** Vorbereitet, Review, Windows-Abnahme und Freigabe offen
+**Status:** Umgesetzt und mit 0.3.1 veröffentlicht
 
 ### Problem / Grund
 
@@ -175,6 +175,5 @@ ProductCode, damit das Upgrade von 0.3.0 funktioniert.
 
 - `VersioningTests` und `InstallerScopeTests`, Brechproben gegen
   Versionsrückfall und wiederverwendeten ProductCode.
-- [`ACCEPTANCE-0.3.1-WINDOWS.md`](ACCEPTANCE-0.3.1-WINDOWS.md) mit Vorprüfungen
-  und offener Windows-Abnahme, [`RELEASE-NOTES-0.3.1.md`](RELEASE-NOTES-0.3.1.md)
-  als Entwurf.
+- [`ACCEPTANCE-0.3.1-WINDOWS.md`](ACCEPTANCE-0.3.1-WINDOWS.md) mit Prüfungen und
+  Windows-Abnahme, [`RELEASE-NOTES-0.3.1.md`](RELEASE-NOTES-0.3.1.md).

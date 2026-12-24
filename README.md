@@ -22,30 +22,29 @@ Gedacht ist sie für den Fall, dass die Rechnung schon fertig ist – geschriebe
 LibreOffice, einer Branchenlösung oder sonst einem Programm – und daraus jetzt eine E-Rechnung
 werden soll.
 
-> **Status:** Version 0.3.0 ist veröffentlicht.
+> **Status:** Version 0.3.1 ist veröffentlicht.
 
 ## Download
 
-**Aktuelle Version: 0.3.0**
+**Aktuelle Version: 0.3.1**
 
 Für Windows 10 und Windows 11 (64 Bit):
 
-- **[MSI-Installer herunterladen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.3.0/BorstWerk-E-Rechnung-Setup.msi)** – empfohlen für die normale Installation und Updates
-- **[Portable ZIP herunterladen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.3.0/BorstWerk-E-Rechnung-portable-win-x64.zip)** – ohne Installation verwendbar
-- **[SHA-256-Prüfsummen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.3.0/SHA256SUMS.txt)**
+- **[MSI-Installer herunterladen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.3.1/BorstWerk-E-Rechnung-Setup.msi)** – empfohlen für die normale Installation und Updates
+- **[Portable ZIP herunterladen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.3.1/BorstWerk-E-Rechnung-portable-win-x64.zip)** – ohne Installation verwendbar
+- **[SHA-256-Prüfsummen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.3.1/SHA256SUMS.txt)**
 
-[**Release Notes zu Version 0.3.0**](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.3.0)
+[**Release Notes zu Version 0.3.1**](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.3.1)
 
-## Neu in 0.3.0
+## Neu in 0.3.1
 
-- vorhandene ZUGFeRD-/Factur-X-Rechnungen in einem getrennten read-only Prüfmodus technisch untersuchen
-- verständliche Befunde mit nachrangigen technischen Kennungen sowie deutschem Datums- und Betragsformat
-- steuerliche Angaben und Verkäuferidentifikation im Formular sichtbar trennen
-- Positionen auch aus mehrseitigen PDFs übernehmen, wenn die vollständige Tabelle einschließlich Summengrenze auf einer Seite steht
-- Installerbau gegen die Verwendung alter Programmdateien absichern
-- dokumentierter Standardstand ZUGFeRD 2.5.2 / Factur-X 1.09.2 mit CII D22B und aktualisierte Währungscode-Prüfung
+- Rechnungen im Aufbau älterer Lexware-Vorlagen erkennen: Positionen, Käufer und Rechnungsdatum
+- gültiges PDF/A-3 auch dann, wenn die Ausgangsdatei fehlerhafte Zeichenlisten zu Schriften enthält
+- Zahlen durchgehend in deutscher Schreibweise, lange Hinweise brechen im Fenster um
+- Sicherheitsupdate der mitgelieferten .NET-Laufzeit auf 10.0.16
 
-Alle Einzelheiten stehen in den [Release Notes zu Version 0.3.0](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.3.0).
+Alle Einzelheiten stehen in den [Release Notes zu Version 0.3.1](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.3.1).
+Der Prüfmodus für vorhandene E-Rechnungen kam mit [Version 0.3.0](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.3.0) hinzu.
 
 ## Vorhandene E-Rechnung technisch prüfen
 

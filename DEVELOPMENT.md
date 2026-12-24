@@ -9,7 +9,7 @@ Dieses Projekt folgt dem zentralen [BorstWerk-Entwicklungsprozess](https://githu
 
 Vor größeren Änderungen sind zuerst die für die Arbeit relevanten Unterlagen zu lesen:
 
-- die Anforderungen der Zielversion, aktuell [`docs/REQUIREMENTS-0.3.1.md`](docs/REQUIREMENTS-0.3.1.md),
+- die Anforderungen der Zielversion, zuletzt [`docs/REQUIREMENTS-0.3.1.md`](docs/REQUIREMENTS-0.3.1.md),
 - [`docs/DECISIONS.md`](docs/DECISIONS.md),
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md),
 - [`docs/TESTING.md`](docs/TESTING.md).
@@ -229,7 +229,7 @@ zusätzlich gegen die Golden Master und die externen Referenzvalidatoren zu prü
 
 | Datei | Inhalt |
 |---|---|
-| [`docs/REQUIREMENTS-0.3.1.md`](docs/REQUIREMENTS-0.3.1.md) | Anforderungen für die nächste Fassung nach 0.3.0 |
+| [`docs/REQUIREMENTS-0.3.1.md`](docs/REQUIREMENTS-0.3.1.md) | Veröffentlichte Anforderungen für Version 0.3.1 |
 | [`docs/REQUIREMENTS-0.3.0.md`](docs/REQUIREMENTS-0.3.0.md) | Verbindliche Anforderungen und Planungsstand für Version 0.3.0 |
 | [`docs/REQUIREMENTS-0.2.0.md`](docs/REQUIREMENTS-0.2.0.md) | Veröffentlichte Anforderungen für Version 0.2.0 |
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | Neue wichtige Architektur- und Produktentscheidungen samt Begründung |
@@ -238,8 +238,8 @@ zusätzlich gegen die Golden Master und die externen Referenzvalidatoren zu prü
 | [`docs/E-INVOICE-STANDARD.md`](docs/E-INVOICE-STANDARD.md) | Norm, Profil und verwendete Fassungen |
 | [`docs/TESTING.md`](docs/TESTING.md) | Testebenen und Referenzvalidatoren |
 | [`docs/RELEASE-CHECKLIST.md`](docs/RELEASE-CHECKLIST.md) | Wiederkehrende manuelle Windows- und Release-Abnahme |
-| [`docs/ACCEPTANCE-0.3.1-WINDOWS.md`](docs/ACCEPTANCE-0.3.1-WINDOWS.md) | Vorprüfungen und offene Windows- und Release-Abnahme für Version 0.3.1 |
-| [`docs/RELEASE-NOTES-0.3.1.md`](docs/RELEASE-NOTES-0.3.1.md) | Entwurf der Release Notes für Version 0.3.1 |
+| [`docs/ACCEPTANCE-0.3.1-WINDOWS.md`](docs/ACCEPTANCE-0.3.1-WINDOWS.md) | Protokoll der Windows- und Release-Abnahme für Version 0.3.1 |
+| [`docs/RELEASE-NOTES-0.3.1.md`](docs/RELEASE-NOTES-0.3.1.md) | Release Notes für Version 0.3.1 |
 | [`docs/ACCEPTANCE-0.2.0-WINDOWS.md`](docs/ACCEPTANCE-0.2.0-WINDOWS.md) | Protokoll der manuellen Windows- und Release-Abnahme für Version 0.2.0 |
 | [`docs/KNOWN-LIMITATIONS.md`](docs/KNOWN-LIMITATIONS.md) | Bekannte Grenzen |
 | [`docs/BACKLOG.md`](docs/BACKLOG.md) | Echte noch offene Arbeit außerhalb verbindlicher Versionsanforderungen |
