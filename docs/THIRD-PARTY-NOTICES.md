@@ -84,8 +84,8 @@ damit an einer kleinen, austauschbaren Stelle gekapselt.
 <!-- runtime-packs:start -->
 | Runtimepack-ID | Fassung | im Publish | Primärtexte |
 |---|---:|---|---|
-| `runtimepack.Microsoft.NETCore.App.Runtime.win-x64` | 10.0.11 | ja | Paket-LICENSE und THIRD-PARTY-NOTICES |
-| `runtimepack.Microsoft.WindowsDesktop.App.Runtime.win-x64` | 10.0.11 | ja | Paket-LICENSE |
+| `runtimepack.Microsoft.NETCore.App.Runtime.win-x64` | 10.0.16 | ja | Paket-LICENSE und THIRD-PARTY-NOTICES |
+| `runtimepack.Microsoft.WindowsDesktop.App.Runtime.win-x64` | 10.0.16 | ja | Paket-LICENSE |
 <!-- runtime-packs:end -->
 
 Der aktuelle Windows-Publish ist self-contained und enthält beide Runtimepacks.
@@ -99,8 +99,10 @@ auch die .NET Library License mit ausgeliefert.
 Die gleichen .NET-Lizenz- und Notice-Texte decken die ausgelieferten
 `Microsoft.Extensions.*`-Pakete und
 `System.Security.Cryptography.ProtectedData` ab. Die NuGet-Pakete deklarieren
-MIT; ihre paketbeiliegende `THIRD-PARTY-NOTICES.TXT` ist bytegleich mit der
-beigelegten Runtime-Notice.
+MIT; die beigelegte Runtime-Notice 10.0.16 enthält alle Abschnitte ihrer
+paketbeiliegenden `THIRD-PARTY-NOTICES.TXT`. Sie führt zusätzlich die
+ausführlichen ICU-Hinweise auf und nennt bei AMD die Jahre 2008-2022 statt
+2008-2020.
 
 ## Geprüfte Lizenz- und Notice-Primärquellen
 
@@ -108,8 +110,8 @@ beigelegten Runtime-Notice.
 |---|---|---|
 | CommunityToolkit.Mvvm 8.4.2 | `License.md` und `ThirdPartyNotices.txt` aus dem NuGet-Paket | `CommunityToolkit.Mvvm-8.4.2-*` |
 | Microsoft.Extensions.* 10.0.10 | NuGet-Lizenzmetadaten und paketbeiliegende `THIRD-PARTY-NOTICES.TXT` | .NET-Runtime-Lizenz/Notice |
-| .NETCore Runtime win-x64 10.0.11 | `LICENSE.TXT` und `THIRD-PARTY-NOTICES.TXT` aus dem Runtimepack 10.0.11 (Repository-Commit `e2f47b0110ed922f21a1522da67279133ce28f32`) | `Microsoft.NETCore.App.Runtime.win-x64-10.0.11-*` |
-| WindowsDesktop Runtime win-x64 10.0.11 | `LICENSE` aus dem Runtimepack 10.0.11 (Repository-Commit `e2f47b0110ed922f21a1522da67279133ce28f32`) | `Microsoft.WindowsDesktop.App.Runtime.win-x64-10.0.11-LICENSE.txt` |
+| .NETCore Runtime win-x64 10.0.16 | `LICENSE.TXT` und `THIRD-PARTY-NOTICES.TXT` aus dem Runtimepack 10.0.16 (Repository-Commit `70751fcf866e05a69b085a8d9e233b5da81aef80`) | `Microsoft.NETCore.App.Runtime.win-x64-10.0.16-*` |
+| WindowsDesktop Runtime win-x64 10.0.16 | `LICENSE` aus dem Runtimepack 10.0.16 (Repository-Commit `70751fcf866e05a69b085a8d9e233b5da81aef80`) | `Microsoft.WindowsDesktop.App.Runtime.win-x64-10.0.16-LICENSE.txt` |
 | Windows-.NET-Distribution | Microsoft .NET Library License aus der installierten .NET-Distribution und der offiziellen Lizenzseite | `Microsoft-.NET-Library-License.txt` |
 | BouncyCastle.Cryptography 2.6.2 | `LICENSE.md` aus dem NuGet-Paket | `BouncyCastle.Cryptography-2.6.2-LICENSE.md` |
 | MimeKit 4.17.0 | `LICENSE` am Tag `4.17.0` | `MimeKit-4.17.0-LICENSE.txt` |
