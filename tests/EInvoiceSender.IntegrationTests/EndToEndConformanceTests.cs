@@ -3,6 +3,7 @@ using System.Text;
 using EInvoiceSender.Core.Calculation;
 using EInvoiceSender.Core.Models;
 using EInvoiceSender.Core.Pdf;
+using EInvoiceSender.Core.Pdf.Detection;
 using EInvoiceSender.Core.Services;
 using EInvoiceSender.Core.Tests.Support;
 using EInvoiceSender.Core.Validation;
@@ -345,6 +346,35 @@ public sealed class EndToEndConformanceTests : IDisposable
         data.Add(VatCategory.ReverseCharge, true);
 
         return data;
+    }
+
+    /// <summary>
+    /// Alle Einheiten, die ER-032-DET-01 neu erkennt, aus einer PDF gelesen und
+    /// bis zur fertigen Datei geführt. Das Schematron prüft den Code jeder
+    /// einzelnen Position, deshalb genügt eine Rechnung für alle.
+    /// </summary>
+    [Fact]
+    public async Task ErkannteMengeneinheitenErgebenEineGültigeDatei()
+    {
+        (string Unit, string Code)[] units =
+        [
+            ("Tage", "DAY"), ("Woche", "WEE"), ("Monat", "MON"), ("Min.", "MIN"), ("km", "KMT"),
+            ("m²", "MTK"), ("m³", "MTQ"), ("l", "LTR"), ("t", "TNE"), ("psch.", "LS"),
+        ];
+        string path = Temp(PositionTablePdf.Create(
+            net: "1.000,00", tax: "190,00", gross: "1.190,00",
+            rows: [.. units.Select(u => new PositionTableRow("Leistung", "1", u.Unit, "100,00", "100,00", "19 %"))]));
+        var detector = new InvoiceDataDetector(
+            new PdfTextExtractor(NullLogger<PdfTextExtractor>.Instance),
+            NullLogger<InvoiceDataDetector>.Instance);
+
+        InvoiceDraft draft = SelectableCategoryDrafts.For(VatCategory.StandardRate);
+        draft.Lines.Clear();
+        DraftPrefiller.Apply(
+            draft, await detector.DetectAsync(path, null, TestContext.Current.CancellationToken));
+
+        Assert.Equal(units.Select(u => u.Code), draft.Lines.Select(l => l.Unit));
+        await AssertDraftIsConformant(draft);
     }
 
     private async Task AssertDraftIsConformant(InvoiceDraft draft)

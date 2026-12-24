@@ -158,7 +158,8 @@ aus und wäre falsch. Haben Sie bereits selbst Positionen eingetragen, bleiben d
 Bei der **Mengeneinheit** kommt es darauf an, was in der Rechnung steht:
 
 - Steht dort eine unterstützte Einheit – Stück, Stunde, Kilogramm oder Meter, in einer eigenen
-  Spalte oder direkt hinter der Menge –, wird sie übernommen.
+  Spalte oder direkt hinter der Menge –, wird sie übernommen. Ab Version 0.3.2 kommen Minute, Tag,
+  Woche, Monat, Kilometer, Quadrat- und Kubikmeter, Liter, Tonne und Pauschale dazu.
 - Nennt die Rechnung **gar keine** Einheit, werden die Positionen trotzdem übernommen und das
   Feld bleibt leer. Beide Schritte sagen Ihnen, bei wie vielen Positionen das so ist. Bitte
   ergänzen Sie die Einheit; ohne sie entsteht keine Rechnung. Ein stillschweigend eingesetztes

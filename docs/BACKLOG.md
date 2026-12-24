@@ -11,8 +11,7 @@ Wiederkehrende manuelle Release- und Windows-Prüfungen stehen getrennt in
 ## Datenerkennung
 
 Reihenfolge nach erwartetem Nutzen. Jeder Punkt braucht eine eigene Anforderung
-mit Positiv- und ebenso strengen Negativfällen (DEC-009). Die Mengeneinheiten
-stehen bereits als ER-032-DET-01 in den Requirements.
+mit Positiv- und ebenso strengen Negativfällen (DEC-009).
 
 1. **Rechnungen ohne Umsatzsteuer erkennen.** Positionen werden heute nur mit 7 %
    oder 19 % übernommen. Kleinunternehmer erfassen deshalb jede Position von

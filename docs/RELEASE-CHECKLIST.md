@@ -185,6 +185,11 @@ genügen hier nicht: Zu prüfen ist, was der Anwender im Fenster sieht.
   „Stück“.
 - [ ] „Weiter“ ist mit leerer Einheit nicht möglich; nach dem Ergänzen einer
   gültigen Einheit läuft der Ablauf normal weiter.
+- [ ] Eine Rechnung mit „m²“ in einer eigenen Einheitenspalte zeigt in Schritt 2
+  „Quadratmeter“, nicht „Meter“ – auch, wenn die „2“ in Word hochgestellt wurde
+  (dann sind auch null Positionen zulässig).
+- [ ] „Tag“, „km“ und „psch.“ werden erkannt und in Schritt 2 mit Namen
+  angezeigt.
 - [ ] Eine Rechnung mit einer nicht unterstützten Einheit (etwa „Fass“) ergibt
   null Positionen – keine Teilmenge.
 - [ ] Eine Rechnung **ohne eigene Steuerspalte** wird nur dann erkannt, wenn

@@ -5,7 +5,7 @@
 | Anforderung | Stand |
 |---|---|
 | ER-032-TAX-01 – Rechnungen ohne Umsatzsteuer | freigegeben und umgesetzt, Windows-Abnahme offen |
-| ER-032-DET-01 – Mengeneinheiten richtig und breiter erkennen | Entwurf, wartet auf Freigabe |
+| ER-032-DET-01 – Mengeneinheiten richtig und breiter erkennen | freigegeben und umgesetzt, Windows-Abnahme offen |
 
 Produktgrenzen und allgemeine Qualitätsanforderungen gelten unverändert aus
 [`REQUIREMENTS-0.3.0.md`](REQUIREMENTS-0.3.0.md).
@@ -201,9 +201,12 @@ keine Änderung an der Datenerkennung.
 
 ## ER-032-DET-01 – Mengeneinheiten richtig und breiter erkennen
 
-**Status:** Entwurf, nicht freigegeben
+**Status:** Anforderung und Plan am 24.12.2026 freigegeben, umgesetzt.
+Windows-Abnahme und Veröffentlichung stehen aus.
 
 ### Problem / Grund
+
+Dieser Abschnitt beschreibt den Stand vor der Änderung.
 
 1. **„m²“ und „m³“ werden als Meter übernommen.** `NormalizeUnit` entfernt
    alles, was kein Buchstabe und keine Ziffer ist. Die Hochzahl gilt dabei nicht
@@ -255,8 +258,31 @@ Eine Einheit wird nur übernommen, wenn ihre Schreibweise eindeutig ist. Die
 
 ### Nachweis
 
-Vor der Umsetzung offen. Vorab geprüft: Eine Rechnung mit allen zehn Codes
-besteht das CEN-Schematron.
+Stand 24.12.2026, lokal unter Windows mit Mustang 2.24.0:
+
+- Alle Tests grün: 1357 im Kern (vorher 1278), 111 Integrationstests (vorher
+  110), keiner übersprungen. Die Golden Master sind unverändert.
+- Jede Schreibweise der Tabelle wird in beiden Aufbauten erkannt.
+- Eine PDF mit allen zehn neuen Einheiten läuft über Erkennung und Formular bis
+  zur fertigen Datei und besteht Schematron und veraPDF.
+- Eine angehobene „2“ als eigenes Zeichen ergab in vier Höhen nie Meter.
+- Drei Brechproben machen Tests rot: Hochzahl entfernen, unbekannte Einheit
+  durchlassen, „Kilometer“ aus der Auswahl nehmen.
+
+Offen ist die manuelle Prüfung nach
+[`RELEASE-CHECKLIST.md`](RELEASE-CHECKLIST.md).
+
+Abweichungen vom Plan:
+
+- `UnitCodeList.CommonUnits` enthält zusätzlich Minute und Kilometer. Beide
+  fehlten in der Auswahl von Schritt 2, eine erkannte Einheit wäre dort als
+  leeres Feld erschienen.
+- Statt einer Rechnung je Code prüft eine Rechnung alle zehn Codes. Das
+  Schematron bewertet jede Position einzeln.
+
+Dabei bestätigt: Ragt eine lange Einheit wie „Pauschale“ über eine schmale
+Spalte hinaus, wird die Tabelle verworfen. Diese Grenze galt schon vorher und
+steht in `KNOWN-LIMITATIONS.md`.
 
 ## Gate-2-Plan zu ER-032-DET-01
 
@@ -284,7 +310,7 @@ Einheit durchlassen.
 `KNOWN-LIMITATIONS.md`, `TESTING.md`, `RELEASE-CHECKLIST.md`. Keine Änderung an
 Tabellenkopf, Summenprüfung oder Formular.
 
-**Mit der Freigabe zu entscheiden:**
+**Mit der Freigabe am 24.12.2026 entschieden:**
 
 1. Die Liste der Schreibweisen gilt wie in der Tabelle.
 2. Lieber eine Tabelle verwerfen als eine Einheit mit unbekanntem Sonderzeichen

@@ -5,9 +5,9 @@ ohne Windows – der Kern ist bewusst plattformneutral.
 
 | Projekt | Tests | Schwerpunkt |
 |---|---|---|
-| `tests/EInvoiceSender.Core.Tests` | 1278 | Werttypen, Berechnung, Regelwerk, Codelisten, CII-Writer und -Reader, Golden Master, E-Mail-Entwurf, Dateinamen, Eingabeformular, Quelltextregeln der Oberfläche |
-| `tests/EInvoiceSender.IntegrationTests` | 110 | Gesamtablauf, PDF/A-3, Einbettung und Rückextraktion, externe Gegenprüfung, sichere XML-Verarbeitung, Prozess-Zeitlimit, atomare Speicherung |
-| **Summe** | **1388** | |
+| `tests/EInvoiceSender.Core.Tests` | 1357 | Werttypen, Berechnung, Regelwerk, Codelisten, CII-Writer und -Reader, Golden Master, E-Mail-Entwurf, Dateinamen, Eingabeformular, Quelltextregeln der Oberfläche |
+| `tests/EInvoiceSender.IntegrationTests` | 111 | Gesamtablauf, PDF/A-3, Einbettung und Rückextraktion, externe Gegenprüfung, sichere XML-Verarbeitung, Prozess-Zeitlimit, atomare Speicherung |
+| **Summe** | **1468** | |
 
 ## Ebenen
 
@@ -128,6 +128,10 @@ Phase C erweitert das um reale Tabellenaufbauten:
   erkannt; die Einheit bleibt leer, und das Summen-Gate gilt unverändert.
 - `PositionCombinedUnitTests` – `4,00 HUR`, `2,5 Stunden`, `10 m` werden
   verstanden; `4,00 FASS` verwirft die ganze Tabelle.
+- `PositionUnitSpellingTests` – jede unterstützte Schreibweise in eigener Spalte
+  und hinter der Menge. „m²“ darf nie zu Meter werden, ein unverstandenes
+  Zeichen verwirft die Tabelle, und jede erkannte Einheit steht im Formular zur
+  Auswahl.
 - `PositionMissingUnitPrefillTests` – ohne erkannte Einheit steht im Entwurf
   ausdrücklich `""` und niemals der Programmstandard `C62`. Danach blockiert
   die bestehende Entwurfsprüfung, bis der Anwender ergänzt.
