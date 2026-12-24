@@ -141,6 +141,36 @@ public sealed class PdfAPipelineTests : IDisposable
         Assert.Equal(1190.00m, echo.GrandTotal);
     }
 
+    /// <summary>
+    /// Die Zeichenliste einer eingebetteten Schrift wird nicht übernommen.
+    ///
+    /// Geprüft wird hier nur, dass sie verschwindet und die Schrift bleibt. Ob
+    /// das Ergebnis der Norm genügt, entscheidet veraPDF in
+    /// <see cref="EndToEndConformanceTests"/>.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ZeichenlisteDerSchriftWirdEntferntDieSchriftBleibt(bool inlineDescriptor)
+    {
+        byte[] source = EmbeddedFontPdf.CreateWithIncompleteCidSet(inlineDescriptor);
+        string path = Temp(source);
+        Assert.Contains("/CIDSet", Encoding.Latin1.GetString(source), StringComparison.Ordinal);
+
+        CompositionResult result = await _composer.ComposeAsync(BuildRequest(path));
+
+        Assert.True(result.Succeeded, Describe(result.Report));
+
+        string output = Encoding.Latin1.GetString(result.PdfBytes!);
+        Assert.DoesNotContain("/CIDSet", output, StringComparison.Ordinal);
+        Assert.Contains("/FontFile2", output, StringComparison.Ordinal);
+        Assert.Contains("/CIDToGIDMap", output, StringComparison.Ordinal);
+        Assert.Empty((await _analyzer.AnalyzeAsync(Temp(result.PdfBytes!))).UpgradeBlockers);
+
+        // Das Original bleibt byteweise unberührt.
+        Assert.Equal(source, await File.ReadAllBytesAsync(path));
+    }
+
     [Fact]
     public async Task BereitsHybridePdfWirdErkanntUndGemeldet()
     {

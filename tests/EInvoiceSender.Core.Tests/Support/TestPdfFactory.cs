@@ -503,7 +503,7 @@ public static class TestPdfFactory
     /// Schreibt nummerierte Objekte samt Querverweistabelle und Trailer in eine
     /// gültige PDF-Datei. Objekt 1 ist der Katalog.
     /// </summary>
-    private static byte[] Assemble(List<byte[]> objects)
+    internal static byte[] Assemble(List<byte[]> objects)
     {
         var file = new MemoryStream();
         var offsets = new List<int>(objects.Count);
@@ -534,7 +534,7 @@ public static class TestPdfFactory
     }
 
     /// <summary>Ein Datenstromobjekt mit passender Längenangabe.</summary>
-    private static byte[] Stream(string dictionary, byte[] content)
+    internal static byte[] Stream(string dictionary, byte[] content)
         =>
         [
             .. Ascii($"<< {dictionary} /Length {content.Length} >>\nstream\n"),
@@ -542,7 +542,7 @@ public static class TestPdfFactory
             .. Ascii("\nendstream"),
         ];
 
-    private static byte[] Ascii(string text) => System.Text.Encoding.ASCII.GetBytes(text);
+    internal static byte[] Ascii(string text) => System.Text.Encoding.ASCII.GetBytes(text);
 
     /// <summary>
     /// Liefert Bytes, die zwar wie ein PDF beginnen, aber keine gültige

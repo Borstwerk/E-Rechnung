@@ -134,6 +134,10 @@ public sealed partial class PdfAInvoiceComposer : IPdfAInvoiceComposer
             request.SourcePdfPath, FileMode.Open, FileAccess.Read, FileShare.Read);
         using PdfDocument document = PdfReader.Open(source, PdfDocumentOpenMode.Modify);
 
+        // Eine fehlerhafte Zeichenliste aus dem Original machte das Ergebnis
+        // ungültig, obwohl an der Schrift selbst nichts fehlt.
+        CidSetRemover.RemoveFrom(document);
+
         return PdfAInvoiceParts.Finish(document, request);
     }
 
