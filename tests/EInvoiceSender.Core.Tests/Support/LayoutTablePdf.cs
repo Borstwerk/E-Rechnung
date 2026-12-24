@@ -44,9 +44,10 @@ public sealed record TableColumn(
 /// </summary>
 public static class LayoutTablePdf
 {
-    private const double HeaderTop = 100;
-    private const double FirstRowTop = 126;
+    private const double IntroTop = 32;
     private const double RowStep = 18;
+    private const double GapBeforeTable = 14;
+    private const double GapAfterHeader = 26;
 
     /// <summary>
     /// Setzt Kopfzeilen, Tabellenkopf, Positionszeilen und Summenblock
@@ -61,21 +62,50 @@ public static class LayoutTablePdf
         string tax,
         string gross,
         string taxLabel = "Umsatzsteuer 19 %")
+        => CreateInvoice(
+            [
+                "Muster IT GmbH · Musterstraße 10 · 18055 Rostock",
+                "Rechnungsnummer: RE-2026-0815 · Rechnungsdatum: 09.08.2026",
+                "Leistungsübersicht der digital erstellten Rechnung",
+            ],
+            columns,
+            rows,
+            [("Gesamt Netto", net), (taxLabel, tax), ("Gesamtbetrag", gross)],
+            []);
+
+    /// <summary>
+    /// Wie <see cref="Create"/>, aber mit frei wählbaren Kopfzeilen,
+    /// Summenzeilen und Hinweisen unter den Summen. Damit lassen sich die
+    /// Beschriftungen verschiedener Rechnungsprogramme nachbilden.
+    /// </summary>
+    public static byte[] CreateInvoice(
+        IReadOnlyList<string> intro,
+        IReadOnlyList<TableColumn> columns,
+        IReadOnlyList<IReadOnlyList<string>> rows,
+        IReadOnlyList<(string Label, string Amount)> totals,
+        IReadOnlyList<string> notes)
     {
+        ArgumentNullException.ThrowIfNull(intro);
         ArgumentNullException.ThrowIfNull(columns);
         ArgumentNullException.ThrowIfNull(rows);
+        ArgumentNullException.ThrowIfNull(totals);
+        ArgumentNullException.ThrowIfNull(notes);
 
-        var fragments = new List<PositionedPdfText>
+        var fragments = new List<PositionedPdfText>();
+        double top = IntroTop;
+
+        foreach (string line in intro)
         {
-            new("Muster IT GmbH · Musterstraße 10 · 18055 Rostock", 56, 32),
-            new("Rechnungsnummer: RE-2026-0815 · Rechnungsdatum: 09.08.2026", 56, 50),
-            new("Leistungsübersicht der digital erstellten Rechnung", 56, 68),
-        };
+            fragments.Add(new PositionedPdfText(line, 56, top));
+            top += RowStep;
+        }
+
+        top += GapBeforeTable;
 
         fragments.AddRange(columns.Select(
-            column => new PositionedPdfText(column.Header, column.HeaderLeft, HeaderTop)));
+            column => new PositionedPdfText(column.Header, column.HeaderLeft, top)));
 
-        double top = FirstRowTop;
+        top += GapAfterHeader;
 
         foreach (IReadOnlyList<string> row in rows)
         {
@@ -100,16 +130,20 @@ public static class LayoutTablePdf
         double labelLeft = columns[0].HeaderLeft;
         double amountRight = columns[^1].RightAligned ? columns[^1].CellAnchor : 520;
 
-        fragments.Add(new PositionedPdfText("Gesamt Netto", labelLeft, top));
-        fragments.Add(Right(net, amountRight, top));
+        foreach ((string label, string amount) in totals)
+        {
+            fragments.Add(new PositionedPdfText(label, labelLeft, top));
+            fragments.Add(Right(amount, amountRight, top));
+            top += RowStep;
+        }
+
         top += RowStep;
 
-        fragments.Add(new PositionedPdfText(taxLabel, labelLeft, top));
-        fragments.Add(Right(tax, amountRight, top));
-        top += RowStep;
-
-        fragments.Add(new PositionedPdfText("Gesamtbetrag", labelLeft, top));
-        fragments.Add(Right(gross, amountRight, top));
+        foreach (string note in notes)
+        {
+            fragments.Add(new PositionedPdfText(note, 56, top));
+            top += RowStep;
+        }
 
         return TextPdfBuilder.CreatePositioned(fragments);
     }

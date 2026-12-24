@@ -58,6 +58,15 @@ internal static partial class PositionDetector
     private const double MaximumDescriptionContinuationDistanceInPoints = 24d;
     private const double MaximumCurrencyRowDistanceInPoints = 24d;
 
+    /// <summary>
+    /// Größter Abstand zwischen zwei Wörtern derselben Beschriftung. Was
+    /// weiter auseinandersteht, gehört zu verschiedenen Spalten.
+    /// </summary>
+    private const double MaximumLabelGapInPoints = 6d;
+
+    private const string HourColumnLabel = "stunden";
+    private const string HourUnitCode = "HUR";
+
     private static readonly FrozenDictionary<string, string> UnitMappings =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
@@ -102,12 +111,14 @@ internal static partial class PositionDetector
             ["pauschale"] = "LS",
         }.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
 
-    private static readonly HeaderAlias[] HeaderAliases =
+    private static readonly HeaderAlias[] BaseHeaderAliases =
     [
         Alias(ColumnRole.Position, "pos"),
         Alias(ColumnRole.Position, "position"),
+        Alias(ColumnRole.Position, "nr"),
         Alias(ColumnRole.ArticleNumber, "artnr"),
         Alias(ColumnRole.ArticleNumber, "artikelnummer"),
+        Alias(ColumnRole.ArticleNumber, "artikelnr"),
         Alias(ColumnRole.ArticleNumber, "artikel", "nr"),
         Alias(ColumnRole.Description, "beschreibung"),
         Alias(ColumnRole.Description, "bezeichnung"),
@@ -115,10 +126,17 @@ internal static partial class PositionDetector
         Alias(ColumnRole.Description, "artikelbeschreibung"),
         Alias(ColumnRole.Description, "namebeschreibung"),
         Alias(ColumnRole.Description, "text"),
+        Alias(ColumnRole.Description, "artikel"),
+        Alias(ColumnRole.Description, "artikelbezeichnung"),
+        Alias(ColumnRole.Description, "leistungsbeschreibung"),
+        Alias(ColumnRole.Description, "beschreibungleistung"),
+        CloseAlias(ColumnRole.Description, "beschreibung", "/", "leistung"),
         Alias(ColumnRole.Quantity, "menge"),
         Alias(ColumnRole.Quantity, "anzahl"),
+        Alias(ColumnRole.Quantity, HourColumnLabel),
         Alias(ColumnRole.Unit, "einheit"),
         Alias(ColumnRole.Unit, "einh"),
+        Alias(ColumnRole.Unit, "me"),
 
         // Lieferscheinnahe Rechnungen führen ein Lieferdatum je Position. Die
         // Spalte erzeugt kein Rechnungsfeld – sie muss nur benannt sein, damit
@@ -134,11 +152,17 @@ internal static partial class PositionDetector
         Alias(ColumnRole.UnitPrice, "netto", "einzelpreis"),
         Alias(ColumnRole.UnitPrice, "preis"),
         Alias(ColumnRole.UnitPrice, "preis", "in", "€"),
+        Alias(ColumnRole.UnitPrice, "stundensatz"),
+        CloseAlias(ColumnRole.UnitPrice, "einzelpreis", "netto"),
         Alias(ColumnRole.LineTotal, "gesamt"),
         Alias(ColumnRole.LineTotal, "gesamtpreis"),
         Alias(ColumnRole.LineTotal, "gesamt", "preis"),
         Alias(ColumnRole.LineTotal, "betrag"),
         Alias(ColumnRole.LineTotal, "netto"),
+        Alias(ColumnRole.LineTotal, "summe"),
+        Alias(ColumnRole.LineTotal, "gpreis"),
+        CloseAlias(ColumnRole.LineTotal, "gesamt", "netto"),
+        CloseAlias(ColumnRole.LineTotal, "gesamtpreis", "netto"),
         Alias(ColumnRole.Vat, "mwst"),
         Alias(ColumnRole.Vat, "mwst", "%"),
         Alias(ColumnRole.Vat, "ust"),
@@ -154,6 +178,33 @@ internal static partial class PositionDetector
         Alias(ColumnRole.LineVatAmount, "ust", "in", "€"),
         Alias(ColumnRole.LineVatAmount, "mwst", "in", "€"),
         Alias(ColumnRole.LineGrossTotal, "brutto"),
+    ];
+
+    /// <summary>
+    /// Der Euro als Zusatz einer Betragsspalte, etwa „Einzelpreis (EUR)“.
+    /// Eine andere Währung steht hier absichtlich nicht: Sie bleibt ein
+    /// unbekanntes Wort und verwirft die Tabelle.
+    /// </summary>
+    private static readonly string[][] CurrencySuffixes =
+    [
+        ["€"],
+        ["eur"],
+        ["in", "€"],
+        ["in", "eur"],
+        ["/", "€"],
+        ["/", "eur"],
+    ];
+
+    private static readonly HeaderAlias[] HeaderAliases =
+    [
+        .. BaseHeaderAliases,
+        .. BaseHeaderAliases
+            .Where(alias => alias.Role is ColumnRole.UnitPrice or ColumnRole.LineTotal)
+            .SelectMany(alias => CurrencySuffixes.Select(suffix => alias with
+            {
+                Tokens = [.. alias.Tokens, .. suffix],
+                CloseFrom = Math.Min(alias.CloseFrom, alias.Tokens.Length),
+            })),
     ];
 
     private static readonly string[][] UnsupportedHeaderAliases =
@@ -179,6 +230,8 @@ internal static partial class PositionDetector
         "gesamtsumme",
         "zahlbetrag",
         "zu zahlen",
+        "bruttobetrag",
+        "endsumme",
     ];
 
     private static readonly string[] DescriptionExclusions =
@@ -436,6 +489,16 @@ internal static partial class PositionDetector
             return null;
         }
 
+        bool countsHours = ordered.Any(span => span.Role == ColumnRole.Quantity
+                                               && span.NormalizedText == HourColumnLabel);
+
+        // „Stunden“ nennt die Einheit bereits. Eine zweite Angabe daneben
+        // wäre ein Widerspruch, den hier niemand auflösen kann.
+        if (countsHours && ordered.Any(span => span.Role == ColumnRole.Unit))
+        {
+            return null;
+        }
+
         HeaderSpan unitPrice = ordered.Single(span => span.Role == ColumnRole.UnitPrice);
 
         if (unitPrice.NormalizedText == "preis"
@@ -458,7 +521,7 @@ internal static partial class PositionDetector
             columns.Add(new HeaderColumn(ordered[index].Role, minimum, maximum));
         }
 
-        return new HeaderLayout(line, columns);
+        return new HeaderLayout(line, columns, countsHours ? HourUnitCode : null);
     }
 
     /// <summary>
@@ -499,9 +562,16 @@ internal static partial class PositionDetector
                 }
 
                 int end = start + alias.Tokens.Length - 1;
+
+                if (Enumerable.Range(start + 1, end - start)
+                    .Any(index => index - start >= alias.CloseFrom
+                                  && tokens[index].Left - tokens[index - 1].Right > MaximumLabelGapInPoints))
+                {
+                    continue;
+                }
+
                 matches.Add(new HeaderSpan(
-                    role, start, end, tokens[start].Left, tokens[end].Right,
-                    string.Join("", alias.Tokens)));
+                    role, start, end, tokens[start].Left, tokens[end].Right, alias.Label));
             }
         }
 
@@ -553,10 +623,23 @@ internal static partial class PositionDetector
             }
         }
 
-        if (columns.Any(column => (column.Role is ColumnRole.Position or ColumnRole.ArticleNumber)
-                                  && IndexOf(columns, column.Role) > Math.Min(description, quantity)))
+        if (columns.Any(column => column.Role == ColumnRole.Position)
+            && IndexOf(columns, ColumnRole.Position) > Math.Min(description, quantity))
         {
             return false;
+        }
+
+        if (columns.Any(column => column.Role == ColumnRole.ArticleNumber))
+        {
+            int article = IndexOf(columns, ColumnRole.ArticleNumber);
+
+            // Vor allem anderen – oder unmittelbar vor der Bezeichnung, wenn
+            // Menge und Einheit bereits davor stehen.
+            if (article > Math.Min(description, quantity)
+                && !(quantityFirst && article == description - 1))
+            {
+                return false;
+            }
         }
 
         // Alle Ergebnisspalten stehen rechts vom Einzelpreis. Eine Summe
@@ -761,7 +844,10 @@ internal static partial class PositionDetector
 
         if (TryParseQuantity(quantityText, out quantity))
         {
-            // Nur eine Zahl: Die Rechnung nennt keine Mengeneinheit.
+            // Nur eine Zahl: Die Rechnung nennt keine Mengeneinheit – es sei
+            // denn, die Spalte selbst heißt schon „Stunden“.
+            unitCode = header.QuantityUnitCode;
+
             return quantity > 0m;
         }
 
@@ -777,6 +863,11 @@ internal static partial class PositionDetector
         // Hier steht eine Einheit. Verstehen wir sie nicht, ist das kein
         // Grund, sie für nicht vorhanden zu erklären – die Tabelle fällt.
         if (!TryMapUnit(combined.Groups["einheit"].Value, out string suffix))
+        {
+            return false;
+        }
+
+        if (header.QuantityUnitCode is { } expected && expected != suffix)
         {
             return false;
         }
@@ -1024,7 +1115,9 @@ internal static partial class PositionDetector
     private static bool IsEndBoundary(string text)
     {
         string lower = text.ToLowerInvariant();
-        return EndMarkers.Any(marker => lower.Contains(marker, StringComparison.Ordinal));
+
+        return EndMarkers.Any(marker => lower.Contains(marker, StringComparison.Ordinal))
+               || TotalsDetector.IsPlainSumLine(text);
     }
 
     private static string Cell(IReadOnlyDictionary<ColumnRole, string> cells, ColumnRole role)
@@ -1039,17 +1132,29 @@ internal static partial class PositionDetector
     /// Ein weggeworfenes Zeichen macht einen unbekannten Kopf unauffällig, und
     /// unauffällige unbekannte Köpfe sind genau das, was diese Erkennung
     /// verhindern soll.
+    ///
+    /// Aus demselben Grund bleibt das Zeichen einer fremden Währung stehen:
+    /// „Einzelpreis/$“ ist keine Eurospalte.
     /// </summary>
     private static string NormalizeHeaderToken(string text)
     {
         string trimmed = text.Trim().ToLowerInvariant();
 
-        if (trimmed is "%" or "€")
+        if (trimmed is "%" or "€" or "/")
         {
             return trimmed;
         }
 
-        return string.Concat(trimmed.Where(char.IsLetterOrDigit));
+        if (trimmed is "(€)" or "[€]")
+        {
+            return "€";
+        }
+
+        return string.Concat(trimmed.Where(character
+            => char.IsLetterOrDigit(character)
+               || (char.IsSymbol(character)
+                   && character != '€'
+                   && char.GetUnicodeCategory(character) == UnicodeCategory.CurrencySymbol)));
     }
 
     /// <summary>
@@ -1089,7 +1194,15 @@ internal static partial class PositionDetector
 
     private static double Midpoint(double left, double right) => left + ((right - left) / 2d);
 
-    private static HeaderAlias Alias(ColumnRole role, params string[] tokens) => new(role, tokens);
+    private static HeaderAlias Alias(ColumnRole role, params string[] tokens)
+        => new(role, tokens, tokens.Length, string.Join("", tokens));
+
+    /// <summary>
+    /// Eine Beschriftung, deren Wörter dicht beieinanderstehen müssen, weil
+    /// sie sonst zwei Spalten benennen könnten.
+    /// </summary>
+    private static HeaderAlias CloseAlias(ColumnRole role, params string[] tokens)
+        => new(role, tokens, 1, string.Join("", tokens));
 
     private enum ColumnRole
     {
@@ -1129,7 +1242,11 @@ internal static partial class PositionDetector
         LineGrossTotal,
     }
 
-    private sealed record HeaderAlias(ColumnRole Role, string[] Tokens);
+    /// <param name="CloseFrom">
+    /// Ab diesem Wort gilt <see cref="MaximumLabelGapInPoints"/>.
+    /// </param>
+    /// <param name="Label">Die Beschriftung ohne Währungszusatz.</param>
+    private sealed record HeaderAlias(ColumnRole Role, string[] Tokens, int CloseFrom, string Label);
 
     private sealed record HeaderSpan(
         ColumnRole Role,
@@ -1141,7 +1258,11 @@ internal static partial class PositionDetector
 
     private sealed record HeaderColumn(ColumnRole Role, double Minimum, double Maximum);
 
-    private sealed record HeaderLayout(PdfTextLine Line, IReadOnlyList<HeaderColumn> Columns)
+    /// <param name="QuantityUnitCode">
+    /// Die Einheit, die bereits in der Mengenbeschriftung steht („Stunden“).
+    /// </param>
+    private sealed record HeaderLayout(
+        PdfTextLine Line, IReadOnlyList<HeaderColumn> Columns, string? QuantityUnitCode)
     {
         public bool Has(ColumnRole role) => Columns.Any(column => column.Role == role);
     }
