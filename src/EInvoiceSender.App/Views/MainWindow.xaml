@@ -7,6 +7,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
+        Language="de-DE"
         Title="BorstWerk E-Rechnung"
         Icon="/Assets/BorstWerkEInvoice.ico"
         Background="{StaticResource BorstWerk.Brush.Background}"
@@ -92,7 +93,7 @@
     <!-- Globale Störungsanzeige -->
     <Border Grid.Row="2" Style="{StaticResource BorstWerk.Status.Error}" Margin="0,0,0,12"
             Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}">
-      <StackPanel Orientation="Horizontal">
+      <DockPanel>
         <!--
           Zeichen und Wort zusätzlich zur Farbe: Eine rot umrandete Fläche
           allein sagt farbfehlsichtigen Anwendern nicht, dass hier ein
@@ -106,7 +107,7 @@
                    Foreground="{StaticResource BorstWerk.Brush.Status.Error}" />
         <TextBlock Text="{Binding ErrorMessage}" TextWrapping="Wrap"
                    AutomationProperties.LiveSetting="Assertive" />
-      </StackPanel>
+      </DockPanel>
     </Border>
 
     <!-- Der aktuelle Schritt -->

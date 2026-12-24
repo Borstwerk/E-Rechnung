@@ -1,6 +1,7 @@
 <Window x:Class="EInvoiceSender.App.Views.Dialogs.AboutWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Language="de-DE"
         Title="Über BorstWerk E-Rechnung"
         Icon="/Assets/BorstWerkEInvoice.ico"
         Background="{StaticResource BorstWerk.Brush.Background}"

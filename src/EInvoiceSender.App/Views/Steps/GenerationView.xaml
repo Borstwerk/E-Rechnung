@@ -28,10 +28,10 @@
                   AutomationProperties.LiveSetting="Polite">
       <ItemsControl.ItemTemplate>
         <DataTemplate>
-          <StackPanel Orientation="Horizontal" Margin="0,3">
+          <DockPanel Margin="0,3">
             <TextBlock Text="{Binding StateLabel}" Width="180" FontWeight="SemiBold" />
             <TextBlock Text="{Binding Description}" TextWrapping="Wrap" />
-          </StackPanel>
+          </DockPanel>
         </DataTemplate>
       </ItemsControl.ItemTemplate>
     </ItemsControl>
