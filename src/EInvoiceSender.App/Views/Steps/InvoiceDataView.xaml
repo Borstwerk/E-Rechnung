@@ -655,6 +655,30 @@
         </Grid>
       </Grid>
 
+      <!--
+        Begründung der Steuerbefreiung (BT-120), je verwendeter Kategorie ein
+        Feld. Ohne steuerfreie Position ist der Bereich nicht da.
+      -->
+      <StackPanel Visibility="{Binding HasExemptionReasons, Converter={StaticResource BoolToVisibility}}">
+        <TextBlock Style="{StaticResource Abschnitt}" Text="Begründung der Steuerbefreiung" />
+        <TextBlock Style="{StaticResource BorstWerk.Text.Hint}" Margin="0,0,0,4" TextWrapping="Wrap"
+                   Text="Eine Rechnung ohne Umsatzsteuer muss den Grund nennen. Der Text geht in die E-Rechnung; bitte prüfen Sie, ob er zu Ihrer Rechnung passt." />
+        <ItemsControl ItemsSource="{Binding Draft.ExemptionReasons}" IsTabStop="False">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <StackPanel Margin="0,4,0,4">
+                <TextBlock Style="{StaticResource Feldbeschriftung}" Text="{Binding Label}" />
+                <ComboBox Style="{StaticResource Auswahl}" TabIndex="54"
+                          IsEditable="True" IsTextSearchEnabled="False"
+                          ItemsSource="{Binding Suggestions}"
+                          Text="{Binding Reason, UpdateSourceTrigger=PropertyChanged}"
+                          AutomationProperties.Name="{Binding Label}" />
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+
       <!-- Befunde -->
       <TextBlock Style="{StaticResource Abschnitt}" Text="Prüfergebnis"
                  Visibility="{Binding HasFindings, Converter={StaticResource BoolToVisibility}}" />

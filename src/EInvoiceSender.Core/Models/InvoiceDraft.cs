@@ -326,6 +326,33 @@ public sealed partial class InvoiceDraft : ObservableObject
     }
 
     /// <summary>
+    /// Gleicht die Begründungen mit den Steuerkategorien der Positionen ab: je
+    /// Kategorie mit Begründungspflicht genau ein Eintrag, sonst keiner.
+    ///
+    /// Vorhandener Text bleibt stehen, solange die Kategorie vorkommt.
+    /// </summary>
+    public void UpdateExemptionReasons()
+    {
+        VatCategory[] required =
+        [
+            .. Lines.Select(l => l.VatCategory).Where(c => c.RequiresExemptionReason()).Distinct(),
+        ];
+
+        foreach (ExemptionReasonDraft entry in ExemptionReasons.ToArray())
+        {
+            if (!required.Contains(entry.Category))
+            {
+                ExemptionReasons.Remove(entry);
+            }
+        }
+
+        foreach (VatCategory category in required.Except(ExemptionReasons.Select(r => r.Category)).ToArray())
+        {
+            ExemptionReasons.Add(ExemptionReasonDraft.For(category));
+        }
+    }
+
+    /// <summary>
     /// Setzt das Formular auf den Anfangszustand zurück – wie ein frisch
     /// erzeugter Entwurf.
     ///
@@ -823,13 +850,60 @@ public sealed partial class InvoiceLineDraft : ObservableObject
 
     [ObservableProperty]
     private string _vatRate = string.Empty;
+
+    /// <summary>
+    /// Ohne Umsatzsteuer ist nur der Satz null zulässig. Ein leeres Feld wird
+    /// deshalb ausgefüllt; ein eingetragener Satz bleibt stehen und wird von
+    /// der Regelprüfung beanstandet.
+    /// </summary>
+    partial void OnVatCategoryChanged(VatCategory value)
+    {
+        if (value.RequiresExemptionReason() && string.IsNullOrWhiteSpace(VatRate))
+        {
+            VatRate = "0";
+        }
+    }
 }
 
 /// <summary>Eine bearbeitbare Begründung der Steuerbefreiung.</summary>
 public sealed partial class ExemptionReasonDraft : ObservableObject
 {
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Label))]
+    [NotifyPropertyChangedFor(nameof(Suggestions))]
     private VatCategory _category = VatCategory.Exempt;
+
+    /// <summary>Beschriftung des Feldes; die Regelprüfung nennt denselben Namen.</summary>
+    public string Label => $"Begründung für {Category.ToDisplayText()}";
+
+    /// <summary>
+    /// Vorschläge für den Text. Der Wortlaut bei Reverse Charge steht so in
+    /// § 14a Abs. 5 UStG; der Hinweis für Kleinunternehmer folgt § 34a UStDV.
+    /// </summary>
+    public IReadOnlyList<string> Suggestions => Category switch
+    {
+        VatCategory.Exempt => ["Steuerbefreiung für Kleinunternehmer (§ 19 UStG)"],
+        VatCategory.ReverseCharge => ["Steuerschuldnerschaft des Leistungsempfängers"],
+        VatCategory.ExportOutsideEu => ["Steuerfreie Ausfuhrlieferung"],
+        _ => [],
+    };
+
+    /// <summary>
+    /// Neuer Eintrag für eine Kategorie. Vorbelegt wird nur, wo die Kategorie
+    /// den Grund schon festlegt. 'E' bleibt leer: Dort gibt es viele Gründe,
+    /// und ein falscher Vorschlag fiele leicht nicht auf.
+    /// </summary>
+    internal static ExemptionReasonDraft For(VatCategory category)
+    {
+        var entry = new ExemptionReasonDraft { Category = category };
+
+        if (category != VatCategory.Exempt && entry.Suggestions.Count > 0)
+        {
+            entry.Reason = entry.Suggestions[0];
+        }
+
+        return entry;
+    }
 
     [ObservableProperty]
     private string _reason = string.Empty;

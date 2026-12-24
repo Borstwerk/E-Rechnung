@@ -70,12 +70,14 @@ public static class PositionTablePdf
     /// passt zu einer Seite mit einem einzigen Steuersatz; bei gemischten
     /// Sätzen gehört dort keine Prozentzahl hin, sonst behauptete die
     /// Testseite etwas, das ihre eigenen Zeilen widerlegen.
+    /// <paramref name="additional"/> setzt weitere Textstücke auf die Seite.
     /// </summary>
     public static byte[] Create(
         string net,
         string tax,
         string gross,
         string taxLabel = "Umsatzsteuer 19 %",
+        IReadOnlyList<PositionedPdfText>? additional = null,
         params PositionTableRow[] rows)
     {
         ArgumentNullException.ThrowIfNull(rows);
@@ -128,6 +130,8 @@ public static class PositionTablePdf
 
         fragments.Add(new PositionedPdfText("Gesamtbetrag", DescriptionLeft, top));
         fragments.Add(Right(gross, LineTotalRight, top));
+
+        fragments.AddRange(additional ?? []);
 
         return TextPdfBuilder.CreatePositioned(fragments);
     }

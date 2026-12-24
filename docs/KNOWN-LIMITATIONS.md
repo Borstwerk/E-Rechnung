@@ -158,11 +158,14 @@ Quelle der Wahrheit.
   übernommene Tabelle gibt es nicht: Sie sähe vollständig aus und würde den
   Rechnungsbetrag verändern.
 - **Eine genannte Mengeneinheit muss unterstützt sein.** Unterstützt sind
-  Stück, Stunde, Kilogramm und Meter – in einer eigenen Spalte oder direkt
-  hinter der Menge (`4,00 Std.`). Nennt die Rechnung eine andere Einheit, etwa
-  `Fass`, wird die **gesamte** Tabelle verworfen. Eine im Dokument stehende
+  Stück, Stunde, Kilogramm und Meter, ab Version 0.3.2 auch Minute, Tag, Woche,
+  Monat, Kilometer, Quadrat- und Kubikmeter, Liter, Tonne und Pauschale – in
+  einer eigenen Spalte oder direkt hinter der Menge (`4,00 Std.`). Nennt die
+  Rechnung eine andere Einheit, etwa `Fass`, wird die **gesamte** Tabelle verworfen. Eine im Dokument stehende
   Angabe stillschweigend zu übergehen wäre schlimmer, als gar nichts zu
   erkennen.
+- **Bis Version 0.3.1 wurden „m²“ und „m³“ in einer eigenen Einheitenspalte als
+  Meter gelesen.** Wer diese Fassung nutzt, stellt die Einheit in Schritt 2 um.
 - **Nennt die Rechnung gar keine Mengeneinheit, bleibt das Feld leer.** Die
   Positionen werden dann trotzdem übernommen; im Formular fehlt nur die
   Einheit. Schritt 1 und Schritt 2 sagen ausdrücklich, bei wie vielen
@@ -174,9 +177,9 @@ Quelle der Wahrheit.
   Lieferdatumsspalte; sie wird erkannt, damit die Spaltengrenzen stimmen, und
   erzeugt kein Rechnungsfeld. Spalten für Rabatt, Nachlass, Zuschlag oder
   Preisbasismenge werden nicht unterstützt und verwerfen die Tabelle.
-- **Eine lange Beschreibungszeile kann die ganze Tabelle verwerfen.** Reicht
-  ein Text über die aus dem Tabellenkopf abgeleitete Spaltenbreite hinaus, ist
-  die Zeile nicht mehr eindeutig einer Spalte zuzuordnen. Die Erkennung lehnt
+- **Eine lange Beschreibungszeile oder Einheit kann die ganze Tabelle
+  verwerfen.** Reicht ein Text über die aus dem Tabellenkopf abgeleitete
+  Spaltenbreite hinaus, ist die Zeile nicht mehr eindeutig einer Spalte zuzuordnen. Die Erkennung lehnt
   dann die gesamte Tabelle ab, statt zu raten.
 - **Bereits erfasste Positionen werden nie überschrieben.** Steht schon eine
   Zeile im Formular, bleibt die erkannte Tabelle draußen – vollständig. Die
@@ -240,6 +243,20 @@ wechselnden Stellen, oft ohne Beschriftung, und sind von Kunden-, Auftrags-
 oder Bestellnummern nicht sicher zu unterscheiden. Eine geratene Kennung wäre
 schlimmer als keine: Sie ginge unbemerkt in eine Rechnung, die formal gültig
 aussieht und den falschen Absender ausweist.
+
+## Rechnungen ohne Umsatzsteuer
+
+Ab Version 0.3.2 fragt Schritt 2 die Begründung der Steuerbefreiung ab.
+
+- **Auswählbar sind S, Z, E, AE und G.** Innergemeinschaftliche Lieferungen (K)
+  und nicht steuerbare Umsätze (O) lassen sich nicht erzeugen. Bei K fehlt ein
+  Feld für das Lieferland, bei O müssten Steuersatz und USt-IdNr. aus der XML
+  entfallen. Bis 0.3.1 standen beide zur Auswahl, führten aber nie zu einer
+  Rechnung.
+- **Je Kategorie gibt es eine Begründung.** Zwei verschiedene Befreiungsgründe
+  für steuerbefreite Positionen (E) gehören zusammen in ein Feld.
+- **Der Befreiungsgrund wird nicht aus der PDF gelesen.** Auch Positionen ohne
+  7 % oder 19 % sind von Hand zu erfassen.
 
 ## Keine Steuerberatung
 

@@ -129,8 +129,23 @@ aussieht.
 - [ ] Schritt 3 zeigt Buyerland, Buyer-USt-IdNr. und Buyer-E-Mail vollständig.
 - [ ] Gültige Buyer-E-Mail erzeugt einen `.eml`-Entwurf mit dieser Adresse als
   Empfänger; ungültige E-Mail stoppt vorher mit einem Validierungsbefund.
-- [ ] Reverse-Charge- und innergemeinschaftliche Rechnung ohne Buyer-USt-ID
-  werden verständlich blockiert; mit gültiger ID bestehen sie die Prüfung.
+- [ ] Eine Reverse-Charge-Rechnung ohne Buyer-USt-ID wird verständlich
+  blockiert; mit gültiger ID besteht sie die Prüfung.
+
+## Rechnungen ohne Umsatzsteuer – ER-032-TAX-01
+
+- [ ] Kleinunternehmer-Rechnung ohne USt-IdNr., aber mit Lieferantennummer
+  erzeugen: Kategorie E wählen, Vorschlag nach § 19 UStG übernehmen.
+- [ ] Rechnung mit einer Position AE und einer mit 19 % erzeugen. Der Text
+  „Steuerschuldnerschaft des Leistungsempfängers“ steht schon im Feld.
+- [ ] Mit leerer Begründung geht es nicht weiter; der Befund nennt das Feld.
+- [ ] Eigener Text bleibt beim Tippen unverändert und erscheint in Schritt 3.
+- [ ] Kategorie wechseln, während die Zelle noch bearbeitet wird: Das Feld
+  erscheint und verschwindet passend.
+- [ ] K und O stehen nicht zur Auswahl.
+- [ ] Die Felder sind per Tastatur erreichbar und bei kleinster Fenstergröße
+  vollständig lesbar.
+- [ ] „Neue Rechnung“ entfernt die Begründungen.
 
 ## Typische Kleinunternehmer-Rechnung
 
@@ -170,6 +185,11 @@ genügen hier nicht: Zu prüfen ist, was der Anwender im Fenster sieht.
   „Stück“.
 - [ ] „Weiter“ ist mit leerer Einheit nicht möglich; nach dem Ergänzen einer
   gültigen Einheit läuft der Ablauf normal weiter.
+- [ ] Eine Rechnung mit „m²“ in einer eigenen Einheitenspalte zeigt in Schritt 2
+  „Quadratmeter“, nicht „Meter“ – auch, wenn die „2“ in Word hochgestellt wurde
+  (dann sind auch null Positionen zulässig).
+- [ ] „Tag“, „km“ und „psch.“ werden erkannt und in Schritt 2 mit Namen
+  angezeigt.
 - [ ] Eine Rechnung mit einer nicht unterstützten Einheit (etwa „Fass“) ergibt
   null Positionen – keine Teilmenge.
 - [ ] Eine Rechnung **ohne eigene Steuerspalte** wird nur dann erkannt, wenn

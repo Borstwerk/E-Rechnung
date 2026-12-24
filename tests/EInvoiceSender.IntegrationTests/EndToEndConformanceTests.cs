@@ -3,6 +3,7 @@ using System.Text;
 using EInvoiceSender.Core.Calculation;
 using EInvoiceSender.Core.Models;
 using EInvoiceSender.Core.Pdf;
+using EInvoiceSender.Core.Pdf.Detection;
 using EInvoiceSender.Core.Services;
 using EInvoiceSender.Core.Tests.Support;
 using EInvoiceSender.Core.Validation;
@@ -298,6 +299,113 @@ public sealed class EndToEndConformanceTests : IDisposable
             Temp(composition.PdfBytes!), TestContext.Current.CancellationToken);
 
         AssertPassed(report, "veraPDF und Schematron auf der Datei mit eingebetteter Schrift");
+    }
+
+    /// <summary>
+    /// Jede Steuerkategorie, die das Formular anbietet, muss **vom Formular
+    /// aus** eine gültige E-Rechnung ergeben (ER-032-TAX-01).
+    ///
+    /// Die Golden Master belegen das nicht: Sie beginnen bei der fertigen
+    /// <see cref="Invoice"/>. Deshalb blieb unbemerkt, dass dem Formular das Feld
+    /// für die Begründung fehlte. Die fertige PDF enthält die XML, deshalb
+    /// genügt hier ein Validatorlauf je Fall für Schematron und veraPDF.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(SelectableCategoryCases))]
+    public async Task JedeAuswählbareKategorieErgibtVomFormularAusEineGültigeDatei(
+        VatCategory category, bool withStandardRateLine)
+    {
+        InvoiceDraft draft = SelectableCategoryDrafts.For(
+            category, withStandardRateLine: withStandardRateLine);
+
+        await AssertDraftIsConformant(draft);
+    }
+
+    /// <summary>Der typische Kleinunternehmer: keine USt-IdNr., nur Steuer- und Lieferantennummer.</summary>
+    [Fact]
+    public async Task KleinunternehmerOhneUstIdNrErhältEineGültigeDatei()
+    {
+        InvoiceDraft draft = SelectableCategoryDrafts.For(VatCategory.Exempt);
+        draft.SellerVatId = string.Empty;
+        draft.SellerTaxNumber = "11/222/33333";
+        draft.SellerIdentifier = "LIEF-4711";
+
+        await AssertDraftIsConformant(draft);
+    }
+
+    public static TheoryData<VatCategory, bool> SelectableCategoryCases()
+    {
+        var data = new TheoryData<VatCategory, bool>();
+
+        foreach (VatCategory category in CodeValues.SelectableVatCategories)
+        {
+            data.Add(category, false);
+        }
+
+        data.Add(VatCategory.Exempt, true);
+        data.Add(VatCategory.ReverseCharge, true);
+
+        return data;
+    }
+
+    /// <summary>
+    /// Alle Einheiten, die ER-032-DET-01 neu erkennt, aus einer PDF gelesen und
+    /// bis zur fertigen Datei geführt. Das Schematron prüft den Code jeder
+    /// einzelnen Position, deshalb genügt eine Rechnung für alle.
+    /// </summary>
+    [Fact]
+    public async Task ErkannteMengeneinheitenErgebenEineGültigeDatei()
+    {
+        (string Unit, string Code)[] units =
+        [
+            ("Tage", "DAY"), ("Woche", "WEE"), ("Monat", "MON"), ("Min.", "MIN"), ("km", "KMT"),
+            ("m²", "MTK"), ("m³", "MTQ"), ("l", "LTR"), ("t", "TNE"), ("psch.", "LS"),
+        ];
+        string path = Temp(PositionTablePdf.Create(
+            net: "1.000,00", tax: "190,00", gross: "1.190,00",
+            rows: [.. units.Select(u => new PositionTableRow("Leistung", "1", u.Unit, "100,00", "100,00", "19 %"))]));
+        var detector = new InvoiceDataDetector(
+            new PdfTextExtractor(NullLogger<PdfTextExtractor>.Instance),
+            NullLogger<InvoiceDataDetector>.Instance);
+
+        InvoiceDraft draft = SelectableCategoryDrafts.For(VatCategory.StandardRate);
+        draft.Lines.Clear();
+        DraftPrefiller.Apply(
+            draft, await detector.DetectAsync(path, null, TestContext.Current.CancellationToken));
+
+        Assert.Equal(units.Select(u => u.Code), draft.Lines.Select(l => l.Unit));
+        await AssertDraftIsConformant(draft);
+    }
+
+    private async Task AssertDraftIsConformant(InvoiceDraft draft)
+    {
+        IExternalDocumentValidator validator = _fixture.RequireValidator();
+
+        ValidationReport build = draft.TryBuildInvoice(out Invoice? invoice);
+        Assert.False(build.HasErrors, Describe(build));
+        Assert.NotNull(invoice);
+
+        InvoiceTotals totals = InvoiceCalculator.Calculate(invoice);
+        ValidationReport rules = new En16931RuleValidator().Validate(invoice, totals);
+        Assert.False(rules.HasErrors, Describe(rules));
+
+        CompositionResult composition = await _composer.ComposeAsync(
+            new PdfACompositionRequest(
+                SourcePdfPath: Temp(TestPdfFactory.CreateSimplePdf()),
+                InvoiceXml: _writer.Write(invoice, totals),
+                Title: "Rechnung",
+                Author: invoice.Seller.Name,
+                Subject: "Rechnung",
+                CreationDate: new DateTimeOffset(2026, 3, 15, 12, 0, 0, TimeSpan.FromHours(1)),
+                Attachment: _writer.Attachment),
+            TestContext.Current.CancellationToken);
+        Assert.True(composition.Succeeded, Describe(composition.Report));
+        Assert.NotNull(composition.PdfBytes);
+
+        AssertPassed(
+            await validator.ValidateAsync(
+                Temp(composition.PdfBytes), TestContext.Current.CancellationToken),
+            "Schematron und veraPDF auf der fertigen PDF");
     }
 
     /// <summary>

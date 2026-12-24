@@ -70,6 +70,7 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
             line.PropertyChanged += OnLineChanged;
         }
 
+        UpdateExemptionReasons();
         RecalculateTotals();
     }
 
@@ -84,8 +85,22 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
             return;
         }
 
+        UpdateExemptionReasons();
         RecalculateTotals();
     }
+
+    /// <summary>
+    /// Hält die Begründungsfelder passend zu den Steuerkategorien der
+    /// Positionen.
+    /// </summary>
+    private void UpdateExemptionReasons()
+    {
+        Draft.UpdateExemptionReasons();
+        OnPropertyChanged(nameof(HasExemptionReasons));
+    }
+
+    /// <summary>Braucht mindestens eine Position eine Begründung der Steuerbefreiung?</summary>
+    public bool HasExemptionReasons => Draft.ExemptionReasons.Count > 0;
 
     private void OnDraftPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
@@ -188,17 +203,11 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
     public static IReadOnlyList<CodeChoice> Units { get; } =
         [.. UnitCodeList.CommonUnits.Select(e => new CodeChoice(e.Code, e.Name))];
 
-    /// <summary>Auswahlliste der Steuerkategorien.</summary>
+    /// <summary>
+    /// Auswahlliste der Steuerkategorien. Welche es gibt, legt der Kern fest.
+    /// </summary>
     public static IReadOnlyList<VatCategoryChoice> VatCategories { get; } =
-    [
-        new(VatCategory.StandardRate, "S – Regelbesteuerung"),
-        new(VatCategory.ZeroRated, "Z – Nullsatz"),
-        new(VatCategory.Exempt, "E – steuerbefreit"),
-        new(VatCategory.ReverseCharge, "AE – Reverse Charge"),
-        new(VatCategory.IntraCommunitySupply, "K – innergemeinschaftliche Lieferung"),
-        new(VatCategory.ExportOutsideEu, "G – Ausfuhrlieferung"),
-        new(VatCategory.OutsideScope, "O – nicht steuerbar"),
-    ];
+        [.. CodeValues.SelectableVatCategories.Select(c => new VatCategoryChoice(c, c.ToDisplayText()))];
 
     /// <summary>Fügt eine Position hinzu.</summary>
     [RelayCommand]

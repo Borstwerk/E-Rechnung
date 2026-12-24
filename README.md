@@ -158,13 +158,23 @@ aus und wäre falsch. Haben Sie bereits selbst Positionen eingetragen, bleiben d
 Bei der **Mengeneinheit** kommt es darauf an, was in der Rechnung steht:
 
 - Steht dort eine unterstützte Einheit – Stück, Stunde, Kilogramm oder Meter, in einer eigenen
-  Spalte oder direkt hinter der Menge –, wird sie übernommen.
+  Spalte oder direkt hinter der Menge –, wird sie übernommen. Ab Version 0.3.2 kommen Minute, Tag,
+  Woche, Monat, Kilometer, Quadrat- und Kubikmeter, Liter, Tonne und Pauschale dazu.
 - Nennt die Rechnung **gar keine** Einheit, werden die Positionen trotzdem übernommen und das
   Feld bleibt leer. Beide Schritte sagen Ihnen, bei wie vielen Positionen das so ist. Bitte
   ergänzen Sie die Einheit; ohne sie entsteht keine Rechnung. Ein stillschweigend eingesetztes
   „Stück“ wäre bei einer Stundenrechnung nicht aufgefallen.
 - Steht dort eine Einheit, die diese Anwendung nicht kennt, wird die ganze Tabelle nicht
   übernommen.
+
+## Rechnungen ohne Umsatzsteuer (ab Version 0.3.2)
+
+Für Kleinunternehmer, steuerbefreite Leistungen, Reverse Charge und Ausfuhren wählen Sie in
+Schritt 2 je Position die Steuerkategorie. Darunter erscheint ein Feld für die Begründung, die in
+die E-Rechnung geht. Bei Reverse Charge und Ausfuhr ist ein Text vorbelegt, für Kleinunternehmer
+steht ein Vorschlag nach § 19 UStG zur Auswahl. Alle Texte lassen sich ändern. Ob die Befreiung
+zutrifft, prüft die Anwendung nicht. Innergemeinschaftliche Lieferungen und nicht steuerbare
+Umsätze werden nicht unterstützt.
 
 ## Welche PDFs sich verwenden lassen
 

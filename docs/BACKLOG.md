@@ -4,25 +4,34 @@ Nur echte, noch nicht erledigte Aufgaben. Abgeschlossenes gehört nicht
 hierher, sondern in die Commit-Historie.
 
 Verbindliche Arbeit für eine konkrete Version steht in der jeweiligen
-Requirements-Datei, aktuell in [`REQUIREMENTS-0.3.1.md`](REQUIREMENTS-0.3.1.md).
+Requirements-Datei, aktuell in [`REQUIREMENTS-0.3.2.md`](REQUIREMENTS-0.3.2.md).
 Wiederkehrende manuelle Release- und Windows-Prüfungen stehen getrennt in
 [`RELEASE-CHECKLIST.md`](RELEASE-CHECKLIST.md).
 
+## Datenerkennung
+
+Reihenfolge nach erwartetem Nutzen. Jeder Punkt braucht eine eigene Anforderung
+mit Positiv- und ebenso strengen Negativfällen (DEC-009).
+
+1. **Rechnungen ohne Umsatzsteuer erkennen.** Positionen werden heute nur mit 7 %
+   oder 19 % übernommen. Kleinunternehmer erfassen deshalb jede Position von
+   Hand, obwohl ihre Rechnung seit ER-032-TAX-01 erzeugt werden kann. Nötig wäre
+   ein ausdrücklicher Hinweis auf § 19 UStG im Dokument; ein bloß fehlender
+   Steuersatz darf nie als Befreiung gelten.
+2. **Rabattspalten.** Eine Spalte für Rabatt oder Nachlass verwirft die Tabelle.
+   Offen ist, ob der Rabatt als eigene Angabe oder im Einzelpreis landet.
+3. **Tabellen über mehrere Seiten.** Heute muss die Tabelle auf einer Seite
+   stehen. Übertrag und wiederholter Kopf müssten sicher erkannt werden.
+4. **Kurzformen von Zahlungsbedingungen** wie „14Tg/3%/30“. Skonto und Zahlungsziel
+   dürfen dabei nicht verwechselt werden.
+
 ## Bedienung
 
-- **Steuernummer und EN-16931-Verkäuferkennung im Rechnungsformular deutlicher
-  voneinander abgrenzen.** Bei der Windows-Abnahme am 24.08.2026 fiel auf, dass
-  beide Angaben im Verkäuferblock nebeneinanderstehen und fachlich leicht zu
-  verwechseln sind: Die Steuernummer sieht aus wie eine Kennung, ist aber keine
-  im Sinne von BR-CO-26. Denkbar wäre eine sichtbare Trennung, etwa
-  „Steuerliche Angaben“ gegenüber „Verkäuferidentifikation für die
-  E-Rechnung“.
-
-  Das ist ausdrücklich **keine** fachliche Änderung: BT-29, BT-30 und BT-31
-  bleiben die drei Wege, BR-CO-26 zu erfüllen, BT-32 bleibt eine separate
-  steuerliche Angabe, und die Prüfung bleibt unverändert. Es geht allein
-  darum, dem Anwender die Unterscheidung vor dem Befund sichtbar zu machen
-  statt erst durch ihn.
+- **Felder für Bestellnummer und Kundenreferenz.** Der Entwurf kennt beide Werte,
+  das Formular zeigt sie nicht. Manche Empfänger verlangen sie.
+- **K (innergemeinschaftliche Lieferung) und O (nicht steuerbar) anbieten.** K
+  braucht ein Feld für das Lieferland, O eine XML ohne Steuersatz und
+  USt-IdNr. des Verkäufers. Beide sind seit ER-032-TAX-01 nicht mehr wählbar.
 
 ## Code
 

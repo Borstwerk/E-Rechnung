@@ -120,6 +120,14 @@ public sealed partial class ReviewViewModel : StepViewModel
     /// <summary>Zahlbetrag.</summary>
     public string PayableText => Money(Totals?.DuePayableAmount);
 
+    /// <summary>Begründungen der Steuerbefreiung, je Kategorie eine Zeile.</summary>
+    public string ExemptionReasonText => string.Join(
+        Environment.NewLine,
+        (Invoice?.ExemptionReasons ?? []).Select(r => $"{r.Category.ToDisplayText()}: {r.Reason}"));
+
+    /// <summary>Enthält die Rechnung eine Begründung der Steuerbefreiung?</summary>
+    public bool HasExemptionReason => ExemptionReasonText.Length > 0;
+
     /// <summary>Übernimmt den Stand aus den vorigen Schritten.</summary>
     public void Show(Invoice invoice, InvoiceTotals totals, ImageSource? preview, bool alreadyHybrid)
     {
@@ -140,6 +148,8 @@ public sealed partial class ReviewViewModel : StepViewModel
         OnPropertyChanged(nameof(TaxText));
         OnPropertyChanged(nameof(GrossText));
         OnPropertyChanged(nameof(PayableText));
+        OnPropertyChanged(nameof(ExemptionReasonText));
+        OnPropertyChanged(nameof(HasExemptionReason));
     }
 
     /// <summary>Das Ergebnis des Abgleichs mit dem PDF-Betrag.</summary>

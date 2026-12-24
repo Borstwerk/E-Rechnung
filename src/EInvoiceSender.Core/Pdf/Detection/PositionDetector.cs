@@ -76,6 +76,30 @@ internal static partial class PositionDetector
             ["mtr"] = "MTR",
             ["m"] = "MTR",
             ["meter"] = "MTR",
+            ["min"] = "MIN",
+            ["minute"] = "MIN",
+            ["minuten"] = "MIN",
+            ["tag"] = "DAY",
+            ["tage"] = "DAY",
+            ["woche"] = "WEE",
+            ["wochen"] = "WEE",
+            ["monat"] = "MON",
+            ["monate"] = "MON",
+            ["km"] = "KMT",
+            ["kilometer"] = "KMT",
+            ["m2"] = "MTK",
+            ["qm"] = "MTK",
+            ["m3"] = "MTQ",
+            ["cbm"] = "MTQ",
+            ["l"] = "LTR",
+            ["liter"] = "LTR",
+            ["t"] = "TNE",
+            ["tonne"] = "TNE",
+            ["tonnen"] = "TNE",
+            ["psch"] = "LS",
+            ["pausch"] = "LS",
+            ["pauschal"] = "LS",
+            ["pauschale"] = "LS",
         }.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
 
     private static readonly HeaderAlias[] HeaderAliases =
@@ -1028,8 +1052,24 @@ internal static partial class PositionDetector
         return string.Concat(trimmed.Where(char.IsLetterOrDigit));
     }
 
+    /// <summary>
+    /// Bringt eine Einheit auf die Schreibweise von <see cref="UnitMappings"/>.
+    ///
+    /// Entfernt wird nur ein Punkt am Ende. Jedes andere Zeichen bleibt stehen
+    /// und führt damit zur Ablehnung: Weggelassen machte es aus „m²“ einmal
+    /// „m“, also aus Quadratmetern Meter.
+    /// </summary>
     private static string NormalizeUnit(string text)
-        => string.Concat(text.Trim().ToLowerInvariant().Where(char.IsLetterOrDigit));
+    {
+        string unit = text.Trim().ToLowerInvariant();
+
+        if (unit.EndsWith('.'))
+        {
+            unit = unit[..^1];
+        }
+
+        return unit.Replace('²', '2').Replace('³', '3');
+    }
 
     private static bool ContainsSequence(string[] values, string[] expected)
     {
@@ -1131,7 +1171,7 @@ internal static partial class PositionDetector
     /// durchlässiger, die fachliche Prüfung nicht.
     /// </summary>
     [GeneratedRegex(
-        @"^(?<menge>[+]?(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d{1,4})?)\s+(?<einheit>[\p{L}\d]{1,12}\.?)$",
+        @"^(?<menge>[+]?(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d{1,4})?)\s+(?<einheit>[\p{L}\d²³]{1,12}\.?)$",
         RegexOptions.CultureInvariant)]
     private static partial Regex QuantityWithUnit();
 
