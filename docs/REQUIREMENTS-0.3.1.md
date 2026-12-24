@@ -70,3 +70,47 @@ bleiben unverändert.
   Mal wurde mindestens ein Test rot.
 - Die eingereichte Datei wurde örtlich gegengeprüft und liegt nicht im
   Repository.
+
+## ER-031-PDF-01 – Fehlerhafte Zeichenlisten von Schriften nicht übernehmen
+
+**Status:** Umgesetzt, Review und Windows-Abnahme offen
+
+### Problem / Grund
+
+Beim Windows-Test von 0.3.1 bestand eine erzeugte E-Rechnung die Prüfung mit
+veraPDF nicht (ISO 19005-3, Abschnitt 6.2.11.4.2). Die Ausgangsdatei stammt aus
+Ghostscript und enthält zu zwei Schriften eine unvollständige Zeichenliste
+`/CIDSet`. Die Anwendung übernahm sie, meldete „Fertig“ und kennzeichnete die
+Datei als PDF/A-3b. Die Rechnungsdaten waren gültig. Der betroffene Code ist
+seit 0.3.0 unverändert.
+
+Die automatischen Prüfungen fanden das nicht, weil keine Testdatei eine
+eingebettete Schrift enthielt.
+
+### Anforderung
+
+Auf dem direkten Weg entfällt `/CIDSet` aus allen Schriftbeschreibungen. Die
+Angabe ist in PDF/A-3 freiwillig.
+
+### Akzeptanzkriterien
+
+- Eine Ausgangsdatei mit unvollständiger Zeichenliste ergibt eine Datei, die
+  veraPDF und das CEN-Schematron bestehen.
+- Das gilt auch, wenn die Schriftbeschreibung kein eigenes Objekt ist.
+- Schriftprogramm, Text und Darstellung bleiben erhalten.
+- Die Ausgangsdatei bleibt byteweise unverändert.
+
+### Nicht Bestandteil
+
+- Eine vollständige PDF/A-Prüfung in der Anwendung. Andere Normverstöße einer
+  Ausgangsdatei bleiben möglich, siehe
+  [`KNOWN-LIMITATIONS.md`](KNOWN-LIMITATIONS.md).
+
+### Nachweis
+
+- `PdfAPipelineTests` und `EndToEndConformanceTests` mit der synthetischen
+  Schrift aus `EmbeddedFontPdf`. Vor der Änderung waren die neuen Tests rot.
+- Brechprobe: Ohne die Suche in verschachtelten Objekten wird der Test mit
+  eingebetteter Schriftbeschreibung rot.
+- Die auslösende Datei wurde örtlich gegengeprüft: Ergebnis gültig, bei 200 dpi
+  pixelgleich mit dem Original.

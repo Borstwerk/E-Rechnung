@@ -266,6 +266,41 @@ public sealed class EndToEndConformanceTests : IDisposable
     }
 
     /// <summary>
+    /// Eine Rechnung mit eingebetteter Schrift und fehlerhafter Zeichenliste
+    /// ergibt trotzdem eine gültige Datei.
+    ///
+    /// Alle übrigen Ausgangsdateien dieser Klasse kommen ohne eingebettete
+    /// Schrift aus. Deshalb blieb unbemerkt, dass eine falsche Angabe aus dem
+    /// Original bis ins Ergebnis durchgereicht wurde.
+    /// </summary>
+    [Fact]
+    public async Task EineFehlerhafteZeichenlisteDerSchriftGelangtNichtInsErgebnis()
+    {
+        IExternalDocumentValidator validator = _fixture.RequireValidator();
+
+        InvoiceScenario scenario = InvoiceScenarios.ByKey("01-dienstleistung-19");
+        InvoiceTotals totals = InvoiceCalculator.Calculate(scenario.Invoice);
+
+        CompositionResult composition = await _composer.ComposeAsync(
+            new PdfACompositionRequest(
+                SourcePdfPath: Temp(EmbeddedFontPdf.CreateWithIncompleteCidSet()),
+                InvoiceXml: _writer.Write(scenario.Invoice, totals),
+                Title: $"Rechnung {scenario.Invoice.InvoiceNumber}",
+                Author: scenario.Invoice.Seller.Name,
+                Subject: $"Rechnung {scenario.Invoice.InvoiceNumber}",
+                CreationDate: new DateTimeOffset(2026, 3, 15, 12, 0, 0, TimeSpan.FromHours(1)),
+                Attachment: _writer.Attachment),
+            TestContext.Current.CancellationToken);
+
+        Assert.True(composition.Succeeded, Describe(composition.Report));
+
+        ValidationReport report = await validator.ValidateAsync(
+            Temp(composition.PdfBytes!), TestContext.Current.CancellationToken);
+
+        AssertPassed(report, "veraPDF und Schematron auf der Datei mit eingebetteter Schrift");
+    }
+
+    /// <summary>
     /// Ein Bericht, der keine einzige Aussage enthält, darf nicht als bestanden
     /// gelten. Dieser Test sichert genau diese Eigenschaft des Adapters ab.
     /// </summary>

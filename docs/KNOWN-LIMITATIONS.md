@@ -7,7 +7,8 @@ Diese Punkte sind bewusst so und nicht etwa übersehen.
 Es gibt **keine frei verwendbare .NET-Bibliothek**, die ein beliebiges PDF
 nach PDF/A-3 wandelt. Die Anwendung wertet deshalb geeignete Dateien auf und
 lehnt ungeeignete ab – mit einer Begründung und einem Hinweis, was zu tun
-ist. Sie erzeugt nie eine Datei, die nur *vermutlich* normgerecht ist.
+ist. Was sie prüft und was nicht, steht unter
+„Die eigene Regelprüfung ist kein Konformitätsnachweis“.
 
 Es gibt genau zwei Wege, und der direkte hat immer Vorrang.
 
@@ -15,6 +16,11 @@ Es gibt genau zwei Wege, und der direkte hat immer Vorrang.
 
 Die Seiten des Originals werden unverändert übernommen und um die fehlenden
 PDF/A-3-Bestandteile ergänzt. Der Text der Rechnung bleibt dabei Text.
+
+Eine Angabe wird dabei entfernt: die freiwillige Zeichenliste `/CIDSet` in den
+Schriftbeschreibungen. Manche PDF-Drucker schreiben sie unvollständig, und damit
+wäre das Ergebnis keine gültige PDF/A-Datei. Schrift, Text und Darstellung
+ändern sich dadurch nicht.
 
 ### Die sichtbare Kopie
 
@@ -103,7 +109,9 @@ Rechner.** Sie brauchen eine Java-Laufzeit, und die soll niemand
 nachinstallieren müssen, um eine Rechnung zu schreiben. Geprüft wird damit die
 Anwendung – nicht jede einzelne Rechnung, die Sie damit erzeugen.
 
-Die installierte Anwendung prüft PDF/A deshalb nur strukturell. Der Bericht zu
+Die installierte Anwendung prüft PDF/A deshalb nur strukturell. Bringt eine
+Ausgangsdatei andere Normverstöße mit, etwa in Schriften oder Bildern, kann die
+Anwendung sie übersehen und ins Ergebnis übernehmen. Der Bericht zu
 jeder erzeugten Datei sagt das: Er nennt die ausgeführten Prüfungen und
 schreibt, wenn kein Referenzvalidator eingerichtet war. Eine nicht
 stattgefundene Prüfung wird nie als bestandene dargestellt.
