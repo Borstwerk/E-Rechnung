@@ -476,7 +476,7 @@ einzigen unklaren Zusatzwert einen vollständig leeren Empfänger zu machen.
 
 **Status:** gültig
 
-**Bezug:** ER-020-DET-02
+**Bezug:** ER-020-DET-02, ER-031-DET-01
 
 ### Kontext
 
@@ -519,7 +519,9 @@ Straße sowie PLZ und Ort eindeutig validiert werden.
 
 Ein ausdrücklich beschriftetes Rechnungsdatum bleibt hoch sicher. Das
 Fallbackmuster `Ort, dd.MM.yyyy` bleibt mittlere Sicherheit und wird nur bei
-genau einer nicht fachfremd beschrifteten Fundstelle übernommen. Ein
+genau einer nicht fachfremd beschrifteten Fundstelle übernommen. Seit
+ER-031-DET-01 gilt dasselbe für ein alleinstehendes `Datum:`; widersprechen
+sich beide Wege, bleibt das Feld leer. Ein
 ausdrücklich benannter Leistungszeitraum wird in die bereits vorhandenen
 Felder `BillingPeriodStart` und `BillingPeriodEnd` geführt. Eine Kurzform darf
 das am Ende angegebene Jahr nur innerhalb desselben gültigen, nicht

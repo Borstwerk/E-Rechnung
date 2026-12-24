@@ -306,6 +306,12 @@ stimmt, ohne je ein Rechnungsfeld zu erzeugen. Beschriftungen werden exakt
 verglichen; es gibt kein unscharfes Vergleichen, keine Levenshtein-Distanz und
 kein „klingt ähnlich“.
 
+**Zwei Reihenfolgen, eine Währungszeile.** Beschreibung und Menge stehen links
+vom Einzelpreis, in dieser oder in umgekehrter Reihenfolge (`Pos | Menge |
+Text`). Direkt unter dem Kopf darf einmal eine Zeile folgen, die unter den
+Betragsspalten nur `EUR` oder `€` nennt. Sie gehört zur Beschriftung. Jeder
+andere Inhalt an dieser Stelle verwirft die Tabelle.
+
 **Ausgeschriebene Kontrollbeträge je Position** (`Netto`, `USt in €`, `Brutto`)
 werden geprüft und danach verworfen. Sie werden nie zu einem zweiten
 Rechnungsfeld: Gerechnet wird weiterhin ausschließlich aus Menge, Einzelpreis
