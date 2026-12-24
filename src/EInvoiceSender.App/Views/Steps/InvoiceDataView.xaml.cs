@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using EInvoiceSender.App.ViewModels;
 
 namespace EInvoiceSender.App.Views.Steps;
 
@@ -9,7 +10,26 @@ namespace EInvoiceSender.App.Views.Steps;
 /// </summary>
 public partial class InvoiceDataView : UserControl
 {
-    public InvoiceDataView() => InitializeComponent();
+    public InvoiceDataView()
+    {
+        InitializeComponent();
+        DataContextChanged += OnDataContextChanged;
+    }
+
+    private void OnDataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if (e.OldValue is InvoiceDataViewModel previous)
+        {
+            previous.ShowFromTopRequested -= OnShowFromTopRequested;
+        }
+
+        if (e.NewValue is InvoiceDataViewModel current)
+        {
+            current.ShowFromTopRequested += OnShowFromTopRequested;
+        }
+    }
+
+    private void OnShowFromTopRequested() => Seite.ScrollToTop();
 
     /// <summary>
     /// Schließt eine offene Zellenbearbeitung ab, bevor eine Schaltfläche der

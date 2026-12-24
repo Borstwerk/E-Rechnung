@@ -119,6 +119,42 @@ public sealed class NewInvoiceResetTests
     }
 
     /// <summary>
+    /// ER-033-UI-01: Mit einer neu eingelesenen PDF beginnt Schritt 2 oben,
+    /// sonst läge der Hinweis zur Vorbefüllung außerhalb des Sichtbaren.
+    /// Zurück aus Schritt 3 oder bei einem Befund bleibt die Stelle erhalten;
+    /// deshalb darf es genau einen Auslöser geben, und zwar nur beim Weg aus
+    /// Schritt 1 mit einer anderen PDF.
+    /// </summary>
+    [Fact]
+    public void SchrittZweiBeginntNurMitEinerNeuenPdfOben()
+    {
+        string quelle = Source("MainViewModel.cs");
+        string body = MethodBody("MainViewModel.cs", "GoForwardAsync");
+        string ausSchrittEins = body[
+            body.IndexOf("case WizardStep.SelectPdf", StringComparison.Ordinal)
+            ..body.IndexOf("case WizardStep.EnterData", StringComparison.Ordinal)];
+
+        Assert.Single(Regex.Matches(quelle, @"InvoiceData\.ShowFromTop\(\)"));
+        Assert.Matches(
+            @"if \(!ReferenceEquals\(_shownDetection, PdfSelection\.Detection\)\)\s*\{[^}]*InvoiceData\.ShowFromTop\(\)",
+            ausSchrittEins);
+    }
+
+    /// <summary>Die Ansicht muss die Meldung auch hören und umsetzen.</summary>
+    [Fact]
+    public void DieAnsichtRolltAufDieMeldungHinNachOben()
+    {
+        string ansicht = Source("InvoiceDataView.xaml.cs");
+
+        Assert.Contains("ShowFromTopRequested +=", ansicht, StringComparison.Ordinal);
+        Assert.Contains("ShowFromTopRequested -=", ansicht, StringComparison.Ordinal);
+        Assert.Single(Regex.Matches(ansicht, @"ScrollToTop\(\)"));
+        Assert.Contains(
+            "ShowFromTopRequested?.Invoke",
+            MethodBody("InvoiceDataViewModel.cs", "ShowFromTop"), StringComparison.Ordinal);
+    }
+
+    /// <summary>
     /// Die Schritte des Assistenten, aus dem ViewModel gelesen: jede
     /// öffentliche Eigenschaft, deren Typ auf <c>ViewModel</c> endet.
     /// </summary>

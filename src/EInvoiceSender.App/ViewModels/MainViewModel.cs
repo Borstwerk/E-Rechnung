@@ -26,6 +26,12 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private bool _hasPrefilled;
 
     /// <summary>
+    /// Das Erkennungsergebnis, mit dem Schritt 2 zuletzt geöffnet wurde. Jede
+    /// eingelesene PDF liefert ein eigenes; daran ist eine neue zu erkennen.
+    /// </summary>
+    private InvoiceDetectionResult? _shownDetection;
+
+    /// <summary>
     /// Hat der Anwender das Eingabeformular schon gesehen?
     ///
     /// Entscheidet, ob eine geänderte Firmenvorlage sofort greifen darf. Ab
@@ -280,6 +286,13 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                 await PrefillFromDetectionAsync(cancellationToken).ConfigureAwait(true);
                 CurrentStep = WizardStep.EnterData;
                 _formWasOpened = true;
+
+                if (!ReferenceEquals(_shownDetection, PdfSelection.Detection))
+                {
+                    _shownDetection = PdfSelection.Detection;
+                    InvoiceData.ShowFromTop();
+                }
+
                 break;
 
             case WizardStep.EnterData:
