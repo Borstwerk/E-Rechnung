@@ -240,6 +240,8 @@ zusätzlich gegen die Golden Master und die externen Referenzvalidatoren zu prü
 | [`docs/E-INVOICE-STANDARD.md`](docs/E-INVOICE-STANDARD.md) | Norm, Profil und verwendete Fassungen |
 | [`docs/TESTING.md`](docs/TESTING.md) | Testebenen und Referenzvalidatoren |
 | [`docs/RELEASE-CHECKLIST.md`](docs/RELEASE-CHECKLIST.md) | Wiederkehrende manuelle Windows- und Release-Abnahme |
+| [`docs/ACCEPTANCE-0.3.3-WINDOWS.md`](docs/ACCEPTANCE-0.3.3-WINDOWS.md) | Vorprüfungen und offene Windows- und Release-Abnahme für Version 0.3.3 |
+| [`docs/RELEASE-NOTES-0.3.3.md`](docs/RELEASE-NOTES-0.3.3.md) | Entwurf der Release Notes für Version 0.3.3 |
 | [`docs/ACCEPTANCE-0.3.2-WINDOWS.md`](docs/ACCEPTANCE-0.3.2-WINDOWS.md) | Protokoll der Windows- und Release-Abnahme für Version 0.3.2 |
 | [`docs/RELEASE-NOTES-0.3.2.md`](docs/RELEASE-NOTES-0.3.2.md) | Release Notes für Version 0.3.2 |
 | [`docs/ACCEPTANCE-0.3.1-WINDOWS.md`](docs/ACCEPTANCE-0.3.1-WINDOWS.md) | Protokoll der Windows- und Release-Abnahme für Version 0.3.1 |

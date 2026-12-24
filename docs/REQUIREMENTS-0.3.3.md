@@ -8,6 +8,8 @@
 | ER-033-DET-02 – Tabellen und Summen anderer Programme erkennen | umgesetzt am 24.12.2026, noch nicht veröffentlicht |
 | ER-033-DET-03 – Weitere Angaben im Rechnungskopf erkennen | umgesetzt am 24.12.2026, noch nicht veröffentlicht |
 | ER-033-UI-01 – Schritt 2 oben öffnen | umgesetzt am 24.12.2026, noch nicht veröffentlicht |
+| ER-033-UI-02 – Andere PDF beginnt ein neues Formular | umgesetzt am 24.12.2026, noch nicht veröffentlicht |
+| ER-033-REL-01 – Version 0.3.3 veröffentlichen | freigegeben am 24.12.2026, Abnahme offen |
 
 Produktgrenzen und allgemeine Qualitätsanforderungen gelten unverändert aus
 [`REQUIREMENTS-0.3.0.md`](REQUIREMENTS-0.3.0.md).
@@ -278,6 +280,52 @@ der laufenden Anwendung.
 Das Zurücksetzen allein deckt den Wechsel der PDF ohne „Neue Rechnung“ nicht ab.
 Auslöser ist deshalb der Übergang aus Schritt 1 mit einer neu eingelesenen PDF.
 Dafür wurde auch `MainViewModel` geändert.
+
+## ER-033-UI-02 – Andere PDF beginnt ein neues Formular
+
+**Status:** Korrektur am 24.12.2026 vom Auftraggeber beauftragt.
+
+### Problem / Grund
+
+Wer aus Schritt 2 zurückgeht und eine andere PDF wählt, sieht im Formular weiter
+die Angaben der ersten. Nachgestellt am 24.12.2026: Die Rechnungsnummer der
+ersten PDF blieb stehen. So kann eine PDF mit den Daten einer anderen Rechnung
+verbunden werden.
+
+### Akzeptanzkriterien
+
+1. Mit einer anderen PDF wird das Formular geleert und aus dieser PDF und der
+   Firmenvorlage neu gefüllt, wie nach „Neue Rechnung“. Auch die Bestätigung aus
+   Schritt 3 gilt nicht mehr.
+2. Die Statuszeile sagt, dass das Formular neu ausgefüllt wurde.
+3. „Weiter“ ist erst möglich, wenn die gewählte PDF vollständig ausgewertet ist.
+4. Wird dieselbe Datei noch einmal gewählt, bleiben alle Eingaben stehen. Maßgeblich
+   ist der Inhalt, nicht der Dateiname.
+5. Für eine PDF gelten nie die Erkennungsergebnisse einer früheren.
+
+### Entscheidung
+
+Handeingaben zur vorigen PDF werden verworfen und nicht übernommen. Sie gehören
+zu einer anderen Rechnung; eine falsche E-Rechnung wiegt schwerer als erneutes
+Eintippen.
+
+**Nachweis:** Tests für die Verdrahtung, Prüfung in der laufenden Anwendung.
+**Diff-Grenze:** `MainViewModel`, `PdfSelectionViewModel`, Tests und Dokumente.
+
+## ER-033-REL-01 – Version 0.3.3 veröffentlichen
+
+**Status:** Veröffentlichung am 24.12.2026 vom Auftraggeber beauftragt.
+
+- `VersionPrefix` ist `0.3.3` und bleibt die einzige Versionsquelle.
+- 0.3.3 hat genau einen festen, neuen ProductCode. Die Codes von 0.1.0 bis 0.3.2
+  und der UpgradeCode bleiben unverändert.
+- Das Paket entsteht aus dem gemergten, sauberen Stand von `main`. Abgenommen und
+  veröffentlicht wird derselbe Dateisatz.
+- Installerregeln, Buildskripte und CI bleiben unverändert.
+
+**Nachweis:** `VersioningTests`, `InstallerScopeTests`,
+[`ACCEPTANCE-0.3.3-WINDOWS.md`](ACCEPTANCE-0.3.3-WINDOWS.md) und
+[`RELEASE-NOTES-0.3.3.md`](RELEASE-NOTES-0.3.3.md).
 
 ## Entscheidungen
 
