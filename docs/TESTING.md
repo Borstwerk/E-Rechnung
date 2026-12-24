@@ -446,10 +446,16 @@ Build aus einem uncommitteten Stand ist keine Veröffentlichungsfreigabe.
 
 ### Versions- und Releasevorbereitung 0.3.1
 
-ER-031-REL-01 verwendet dieselben Prüfungen. Der Versionstest heißt jetzt
-`DieFreigegebeneProduktversionIst031`; der ProductCode-Test schützt alle vier
+ER-031-REL-01 verwendet dieselben Prüfungen. Der Versionstest hieß dort
+`DieFreigegebeneProduktversionIst031`; der ProductCode-Test schützte alle vier
 festen Zuordnungen. Ergebnisse, Brechproben und die Windows-Abnahme
 stehen in [`ACCEPTANCE-0.3.1-WINDOWS.md`](ACCEPTANCE-0.3.1-WINDOWS.md).
+
+### Versions- und Releasevorbereitung 0.3.2
+
+ER-032-REL-01 verwendet dieselben Prüfungen mit
+`DieFreigegebeneProduktversionIst032` und fünf festen Zuordnungen. Ergebnisse
+stehen in [`ACCEPTANCE-0.3.2-WINDOWS.md`](ACCEPTANCE-0.3.2-WINDOWS.md).
 
 ## Drittanbieterhinweise
 

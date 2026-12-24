@@ -67,14 +67,15 @@
       bewusst nicht. Genau so konnte 0.1.0 mehrfach installiert werden.
 
       Die zentrale Version wählt genau einen festen Code aus. Die veröffentlichten
-      Codes von 0.1.0 bis 0.3.0 bleiben als historische Zuordnungen bestehen;
-      0.3.1 erhält einen neuen Code. Eine unbekannte Version wird vor dem WiX-Bau
+      Codes von 0.1.0 bis 0.3.1 bleiben als historische Zuordnungen bestehen;
+      0.3.2 erhält einen neuen Code. Eine unbekannte Version wird vor dem WiX-Bau
       abgelehnt. Der UpgradeCode in Package.wxs bleibt dagegen über alle Fassungen stabil.
     -->
     <ProductCode Condition="'$(VersionPrefix)' == '0.1.0'">723d8a8e-cb3d-4ec0-81d2-3821a56be91d</ProductCode>
     <ProductCode Condition="'$(VersionPrefix)' == '0.2.0'">f69b7118-58e7-4bb9-b4ff-411056aa3776</ProductCode>
     <ProductCode Condition="'$(VersionPrefix)' == '0.3.0'">62db778c-7e3a-4241-aff3-6db002bd29f4</ProductCode>
     <ProductCode Condition="'$(VersionPrefix)' == '0.3.1'">f838e5e4-4298-4d17-8f0d-e6692ae4c7ed</ProductCode>
+    <ProductCode Condition="'$(VersionPrefix)' == '0.3.2'">fb65586a-44be-4b91-bccd-5e96ac9aeedb</ProductCode>
     <!--
       Die Fassungsnummer steht in Directory.Build.props als VersionPrefix und
       wird ohne eigene ProductVersion-Eigenschaft an WiX weitergegeben. Diese

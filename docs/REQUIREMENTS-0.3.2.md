@@ -6,6 +6,7 @@
 |---|---|
 | ER-032-TAX-01 – Rechnungen ohne Umsatzsteuer | freigegeben und umgesetzt, Windows-Abnahme offen |
 | ER-032-DET-01 – Mengeneinheiten richtig und breiter erkennen | freigegeben und umgesetzt, Windows-Abnahme offen |
+| ER-032-REL-01 – Version 0.3.2 festlegen und Veröffentlichung vorbereiten | vorbereitet, Abnahme und Veröffentlichung offen |
 
 Produktgrenzen und allgemeine Qualitätsanforderungen gelten unverändert aus
 [`REQUIREMENTS-0.3.0.md`](REQUIREMENTS-0.3.0.md).
@@ -17,10 +18,11 @@ Windows-Abnahme und Veröffentlichung stehen aus.
 
 ### Problem / Grund
 
-Dieser Abschnitt beschreibt den Stand vor der Änderung. Schritt 2 bietet je Position sieben Steuerkategorien an. Für fünf davon
-verlangt EN 16931 eine Begründung (BT-120), und die Regelprüfung hält die
-Rechnung ohne sie mit `APP-VAT-012` an. Im Formular gibt es dafür kein Feld.
-Damit lässt sich keine Rechnung mit einer dieser fünf Kategorien erzeugen.
+Dieser Abschnitt beschreibt den Stand vor der Änderung. Schritt 2 bietet je
+Position sieben Steuerkategorien an. Für fünf davon verlangt EN 16931 eine
+Begründung (BT-120), und die Regelprüfung hält die Rechnung ohne sie mit
+`APP-VAT-012` an. Im Formular gibt es dafür kein Feld. Damit lässt sich keine
+Rechnung mit einer dieser fünf Kategorien erzeugen.
 
 Betroffen sind zum Beispiel Kleinunternehmer (§ 19 UStG), steuerfreie
 Leistungen (§ 4 UStG) und Bauleistungen mit Steuerschuldnerschaft des
@@ -316,3 +318,33 @@ Tabellenkopf, Summenprüfung oder Formular.
 2. Lieber eine Tabelle verwerfen als eine Einheit mit unbekanntem Sonderzeichen
    zu deuten.
 3. Die Arbeit läuft mit in 0.3.2.
+
+## ER-032-REL-01 – Version 0.3.2 festlegen und Veröffentlichung vorbereiten
+
+**Status:** Vorbereitet, Windows-Abnahme und Freigabe zur Veröffentlichung offen
+
+### Problem / Grund
+
+Die Änderungen erreichen Anwender nur mit einer neuen Fassung. Sie braucht eine
+eigene Versionsnummer und einen eigenen festen ProductCode, damit das Upgrade von
+0.3.1 funktioniert.
+
+### Akzeptanzkriterien
+
+- `VersionPrefix` ist `0.3.2` und bleibt die einzige Versionsquelle.
+- 0.3.2 hat genau einen festen, neuen ProductCode. Die Codes von 0.1.0 bis 0.3.1
+  und der UpgradeCode bleiben unverändert.
+- Das veröffentlichte Paket entsteht aus dem gemergten, sauberen Stand von
+  `main`. Abgenommen und veröffentlicht wird derselbe Dateisatz.
+- Tag, GitHub Release und die Umstellung der README auf 0.3.2 brauchen eine
+  eigene Freigabe. Vorher zeigen die Downloadlinks weiter auf 0.3.1.
+
+### Nicht Bestandteil
+
+- Änderungen an Installerregeln, Buildskripten oder CI sowie Code Signing.
+
+### Nachweis
+
+- `VersioningTests` und `InstallerScopeTests`.
+- [`ACCEPTANCE-0.3.2-WINDOWS.md`](ACCEPTANCE-0.3.2-WINDOWS.md) und
+  [`RELEASE-NOTES-0.3.2.md`](RELEASE-NOTES-0.3.2.md).
