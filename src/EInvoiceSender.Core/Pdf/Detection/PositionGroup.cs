@@ -14,6 +14,7 @@ internal sealed partial class PositionGroup
 {
     private string? _heading;
     private decimal _sum;
+    private decimal _total;
 
     /// <summary>Wurde seit der letzten Zwischensumme eine Position gelesen?</summary>
     public bool HasPositions { get; private set; }
@@ -24,6 +25,7 @@ internal sealed partial class PositionGroup
     public void Add(decimal lineNet)
     {
         _sum += lineNet;
+        _total += lineNet;
         HasPositions = true;
     }
 
@@ -50,17 +52,10 @@ internal sealed partial class PositionGroup
     /// </summary>
     public bool TryClose(string text)
     {
-        Match match = Subtotal().Match(text.Trim());
-
-        if (!HasPositions
-            || !match.Success
-            || !DetectionParsers.TryParseGermanDecimal(match.Groups["betrag"].Value, out decimal amount)
-            || amount != _sum)
+        if (!HasPositions || !TryReadSum(text, out string label, out decimal amount) || amount != _sum)
         {
             return false;
         }
-
-        string label = Normalize(match.Groups["text"].Value);
 
         if (!SumWord().IsMatch(label)
             && (_heading is null || !label.Contains(_heading, StringComparison.Ordinal)))
@@ -75,6 +70,25 @@ internal sealed partial class PositionGroup
         return true;
     }
 
+    /// <summary>Steht in der Zeile ein Übertrag auf die nächste Seite oder von der vorigen?</summary>
+    public static bool IsCarry(string text) => Carry().IsMatch(text.Trim());
+
+    /// <summary>Nennt die Zeile genau die Summe aller bisher gelesenen Positionen?</summary>
+    public bool IsRunningTotal(string text)
+        => TryReadSum(text, out string label, out decimal amount)
+           && amount == _total
+           && (IsCarry(text) || SumWord().IsMatch(label));
+
+    private static bool TryReadSum(string text, out string label, out decimal amount)
+    {
+        Match match = Subtotal().Match(text.Trim());
+        label = Normalize(match.Groups["text"].Value);
+        amount = 0m;
+
+        return match.Success
+               && DetectionParsers.TryParseGermanDecimal(match.Groups["betrag"].Value, out amount);
+    }
+
     private static string Normalize(string text) => text.Trim().TrimEnd(':').TrimEnd().ToLowerInvariant();
 
     [GeneratedRegex(@"\d,\d{2}(?!\d)", RegexOptions.CultureInvariant)]
@@ -85,6 +99,9 @@ internal sealed partial class PositionGroup
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Subtotal();
 
-    [GeneratedRegex(@"^(?:zwischen|gruppen|teil)?summe\b", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"^(?:zwischen|gruppen|teil|seiten)?summe\b", RegexOptions.CultureInvariant)]
     private static partial Regex SumWord();
+
+    [GeneratedRegex(@"^(?:ü|ue)bertrag\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex Carry();
 }

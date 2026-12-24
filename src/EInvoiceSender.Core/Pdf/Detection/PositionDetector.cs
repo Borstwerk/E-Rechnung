@@ -52,9 +52,10 @@ internal sealed record PositionDetectionResult
 }
 
 /// <summary>
-/// Erkennt ausschließlich eine eng begrenzte Positionstabelle, die
-/// vollständig auf einer PDF-Seite liegt. Weitere Dokumentseiten dürfen
-/// Begleittext, aber keinen zweiten oder fortgesetzten Tabellenkörper tragen.
+/// Erkennt ausschließlich eine eng begrenzte Positionstabelle. Sie darf sich
+/// über mehrere Seiten ziehen, wenn jede ihren Kopf wiederholt
+/// (<see cref="PositionTablePages"/>). Weitere Dokumentseiten dürfen
+/// Begleittext, aber keinen zweiten Tabellenkörper tragen.
 /// </summary>
 internal static partial class PositionDetector
 {
@@ -296,13 +297,14 @@ internal static partial class PositionDetector
                 .Cast<HeaderLayout>(),
         ];
 
-        if (headers.Length != 1)
+        PdfTextLine[] headerLines = [.. headers.Select(candidate => candidate.Line)];
+
+        if (!PositionTablePages.FormOneTable(headerLines))
         {
             return PositionDetectionResult.Empty;
         }
 
         HeaderLayout header = headers[0];
-        int tablePage = header.Line.PageNumber;
         decimal? documentVatRate = smallBusiness ? 0m : ResolveDocumentVatRate(header, totals);
 
         if (!header.Has(ColumnRole.Vat) && documentVatRate is null)
@@ -310,26 +312,38 @@ internal static partial class PositionDetector
             return PositionDetectionResult.Empty;
         }
 
-        PdfTextLine[] following =
-        [
-            .. lines.Where(line => line.PageNumber == tablePage
-                                   && line.Top > header.Line.Top)
-                .OrderBy(line => line.Top),
-        ];
-
+        PdfTextLine[] following = PositionTablePages.Body(lines, headerLines);
         var detected = new List<DetectedInvoiceLine>();
         var numbers = new HashSet<int>();
         var group = new PositionGroup();
         int boundaryIndex = -1;
         double lastConsumedTop = header.Line.Top;
+        PdfTextLine currentHeader = header.Line;
+        bool startsPage = false;
 
         for (int index = 0; index < following.Length; index++)
         {
             PdfTextLine line = following[index];
 
+            if (headerLines.Contains(line))
+            {
+                // Ein Übertrag kann auch über dem wiederholten Kopf stehen.
+                if (LinesAbove(line).Any(above => PositionGroup.IsCarry(above.Text)
+                                                  && !group.IsRunningTotal(above.Text)))
+                {
+                    return PositionDetectionResult.Empty;
+                }
+
+                currentHeader = line;
+                lastConsumedTop = line.Top;
+                startsPage = true;
+                continue;
+            }
+
             // Nur unmittelbar unter dem Kopf und nur einmal: Die Währungszeile
             // gehört zur Beschriftung, nicht zum Tabellenkörper.
-            if (index == 0 && IsCurrencyRow(line, header))
+            if ((index == 0 || following[index - 1] == currentHeader)
+                && IsCurrencyRow(line, header, currentHeader.Top))
             {
                 continue;
             }
@@ -337,9 +351,10 @@ internal static partial class PositionDetector
             bool isBoundary = IsEndBoundary(line.Text);
 
             // „Zwischensumme“ beendet eine Gruppe oder die ganze Tabelle. Den
-            // Unterschied machen die Positionen, die danach noch kommen.
-            if (group.TryClose(line.Text)
-                && (!isBoundary || HasPrimaryLine(following.Skip(index + 1))))
+            // Unterschied macht, ob die Tabelle danach noch weitergeht.
+            if ((group.TryClose(line.Text) || group.IsRunningTotal(line.Text))
+                && (!isBoundary || TableContinuesAfter(index))
+                && !PositionGroup.IsCarry(line.Text))
             {
                 continue;
             }
@@ -354,15 +369,38 @@ internal static partial class PositionDetector
                     line, header, documentVatRate, detected.Count + 1,
                     out DetectedInvoiceLine item))
             {
-                if (!numbers.Add(item.Number))
+                // Auf der neuen Seite muss die Zählung weitergehen. Eine Lücke
+                // hieße, dass am Seitenende eine Position fehlt.
+                if (!numbers.Add(item.Number)
+                    || (startsPage && detected.Count > 0 && item.Number != NextNumber(detected)))
                 {
                     return PositionDetectionResult.Empty;
                 }
+
+                startsPage = false;
 
                 detected.Add(item);
                 group.Add(NetAmount(item));
                 lastConsumedTop = line.Top;
                 continue;
+            }
+
+            if (PositionGroup.IsCarry(line.Text))
+            {
+                if (!group.IsRunningTotal(line.Text))
+                {
+                    return PositionDetectionResult.Empty;
+                }
+
+                if (TableContinuesAfter(index))
+                {
+                    continue;
+                }
+
+                // Alle Positionen sind gelesen, nur die Summen stehen auf der
+                // nächsten Seite.
+                boundaryIndex = index;
+                break;
             }
 
             if (HasPrimaryLine(following.Skip(index + 1).Take(1)) && group.TryOpen(line.Text))
@@ -389,6 +427,18 @@ internal static partial class PositionDetector
                 continue;
             }
 
+            // Unter dem Tabellenteil einer Seite dürfen Hinweise stehen, wenn
+            // die Tabelle weitergeht und keine der Zeilen einen Betrag nennt.
+            int nextHeader = Array.FindIndex(following, index, headerLines.Contains);
+
+            if (detected.Count > 0
+                && nextHeader >= 0
+                && !following[index..nextHeader].Any(PositionTablePages.HasAmount))
+            {
+                index = nextHeader - 1;
+                continue;
+            }
+
             // Zwischen Kopf und Summengrenze wird keine inhaltliche Zeile
             // übersprungen. Was weder Position noch Fortsetzung ist, macht
             // die scheinbar vollständige Tabelle unzuverlässig.
@@ -401,8 +451,8 @@ internal static partial class PositionDetector
         }
 
         // Eine Zwischensumme darf keine späteren Positionen verstecken. Auch
-        // ein zweiter Tabellenkörper ohne eigenen Kopf wird so verworfen.
-        if (HasPrimaryLine(following.Skip(boundaryIndex + 1)))
+        // ein zweiter Tabellenkörper wird so verworfen, mit und ohne Kopf.
+        if (TableContinuesAfter(boundaryIndex))
         {
             return PositionDetectionResult.Empty;
         }
@@ -411,7 +461,8 @@ internal static partial class PositionDetector
         // Tabellenkörper ohne eigenen Kopf. Geprüft wird ausschließlich mit
         // derselben Spaltengeometrie und derselben vollständigen Zeilenlogik;
         // ein beliebiger Text in der Beschreibungsspalte ist kein Verdacht.
-        if (HasPrimaryLine(lines.Where(line => line.PageNumber != tablePage)))
+        if (HasPrimaryLine(lines.Where(line => headerLines.All(h => h.PageNumber != line.PageNumber)))
+            || headerLines.Skip(1).Any(repeated => HasPrimaryLine(LinesAbove(repeated))))
         {
             return PositionDetectionResult.Empty;
         }
@@ -424,14 +475,25 @@ internal static partial class PositionDetector
         return new PositionDetectionResult
         {
             Lines = detected,
-            PageNumber = tablePage,
+            PageNumber = header.Line.PageNumber,
             HeaderText = header.Line.Text,
         };
 
         bool HasPrimaryLine(IEnumerable<PdfTextLine> candidates)
             => candidates.Any(line => TryReadPrimaryLine(
                 line, header, documentVatRate, detected.Count + 1, out _));
+
+        bool TableContinuesAfter(int index)
+            => following.Skip(index + 1).Any(headerLines.Contains)
+               || HasPrimaryLine(following.Skip(index + 1));
+
+        IEnumerable<PdfTextLine> LinesAbove(PdfTextLine repeated)
+            => lines.Where(line => line.PageNumber == repeated.PageNumber && line.Top < repeated.Top);
     }
+
+    /// <summary>Die nächste Nummer in derselben Schrittweite, etwa 3 nach 1, 2 oder 30 nach 10, 20.</summary>
+    private static int NextNumber(List<DetectedInvoiceLine> detected)
+        => (2 * detected[^1].Number) - (detected.Count > 1 ? detected[^2].Number : 0);
 
     private static decimal NetAmount(DetectedInvoiceLine line)
         => Amounts.Round((line.Quantity * line.NetUnitPrice) - line.AllowanceAmount);
@@ -718,8 +780,8 @@ internal static partial class PositionDetector
     /// Tabelle, die hier niemand auswertet. Die Zeile gilt dann als nicht
     /// verstanden, und die Tabelle fällt.
     /// </summary>
-    private static bool IsCurrencyRow(PdfTextLine line, HeaderLayout header)
-        => line.Top - header.Line.Top <= MaximumCurrencyRowDistanceInPoints
+    private static bool IsCurrencyRow(PdfTextLine line, HeaderLayout header, double headerTop)
+        => line.Top - headerTop <= MaximumCurrencyRowDistanceInPoints
            && TryAssignCells(line, header, out IReadOnlyDictionary<ColumnRole, string> cells)
            && cells.Any(cell => cell.Value.Length > 0)
            && cells.Where(cell => cell.Value.Length > 0)
