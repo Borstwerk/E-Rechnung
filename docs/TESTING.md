@@ -427,6 +427,13 @@ Paketprüfungen, Negativproben und offene Freigaben stehen in
 [`ACCEPTANCE-0.3.0-WINDOWS.md`](ACCEPTANCE-0.3.0-WINDOWS.md). Ein lokaler grüner
 Build aus einem uncommitteten Stand ist keine Veröffentlichungsfreigabe.
 
+### Versions- und Releasevorbereitung 0.3.1
+
+ER-031-REL-01 verwendet dieselben Prüfungen. Der Versionstest heißt jetzt
+`DieFreigegebeneProduktversionIst031`; der ProductCode-Test schützt alle vier
+festen Zuordnungen. Ergebnisse, Brechproben und die offene Windows-Abnahme
+stehen in [`ACCEPTANCE-0.3.1-WINDOWS.md`](ACCEPTANCE-0.3.1-WINDOWS.md).
+
 ## Drittanbieterhinweise
 
 `ThirdPartyNoticeTests` sichert die dokumentarische Seite auch auf Linux ab:
