@@ -59,10 +59,10 @@ internal static partial class PositionDetector
     private const double MaximumCurrencyRowDistanceInPoints = 24d;
 
     /// <summary>
-    /// Größter Abstand zwischen zwei Wörtern derselben Beschriftung. Was
+    /// Größter Abstand zwischen zwei Wörtern desselben Textes. Was
     /// weiter auseinandersteht, gehört zu verschiedenen Spalten.
     /// </summary>
-    private const double MaximumLabelGapInPoints = 6d;
+    private const double MaximumWordGapInPoints = 6d;
 
     private const string HourColumnLabel = "stunden";
     private const string HourUnitCode = "HUR";
@@ -527,7 +527,11 @@ internal static partial class PositionDetector
                 ? double.PositiveInfinity
                 : Midpoint(ordered[index].Right, ordered[index + 1].Left);
 
-            columns.Add(new HeaderColumn(ordered[index].Role, minimum, maximum));
+            double textLimit = index == ordered.Length - 1
+                ? double.PositiveInfinity
+                : ordered[index + 1].Left;
+
+            columns.Add(new HeaderColumn(ordered[index].Role, minimum, maximum, textLimit));
         }
 
         return new HeaderLayout(line, columns, countsHours ? HourUnitCode : null);
@@ -574,7 +578,7 @@ internal static partial class PositionDetector
 
                 if (Enumerable.Range(start + 1, end - start)
                     .Any(index => index - start >= alias.CloseFrom
-                                  && tokens[index].Left - tokens[index - 1].Right > MaximumLabelGapInPoints))
+                                  && tokens[index].Left - tokens[index - 1].Right > MaximumWordGapInPoints))
                 {
                     continue;
                 }
@@ -940,8 +944,21 @@ internal static partial class PositionDetector
     {
         var assigned = header.Columns.ToDictionary(column => column.Role, _ => new List<PdfTextToken>());
 
+        HeaderColumn description = header.Columns.Single(column => column.Role == ColumnRole.Description);
+
         foreach (PdfTextToken token in line.Tokens.OrderBy(token => token.Left))
         {
+            // Ein langer Text endet nicht an der Mitte zur nächsten Spalte.
+            // Schließt ein Wort lückenlos an die Bezeichnung an und bleibt vor
+            // der nächsten Beschriftung, gehört es noch dazu.
+            if (assigned[ColumnRole.Description] is [.., PdfTextToken previous]
+                && token.Left - previous.Right <= MaximumWordGapInPoints
+                && token.Right < description.TextLimit)
+            {
+                assigned[ColumnRole.Description].Add(token);
+                continue;
+            }
+
             HeaderColumn[] matching =
             [
                 .. header.Columns.Where(column => token.Left >= column.Minimum
@@ -1272,7 +1289,7 @@ internal static partial class PositionDetector
     }
 
     /// <param name="CloseFrom">
-    /// Ab diesem Wort gilt <see cref="MaximumLabelGapInPoints"/>.
+    /// Ab diesem Wort gilt <see cref="MaximumWordGapInPoints"/>.
     /// </param>
     /// <param name="Label">Die Beschriftung ohne Währungszusatz.</param>
     private sealed record HeaderAlias(ColumnRole Role, string[] Tokens, int CloseFrom, string Label);
@@ -1285,7 +1302,12 @@ internal static partial class PositionDetector
         double Right,
         string NormalizedText);
 
-    private sealed record HeaderColumn(ColumnRole Role, double Minimum, double Maximum);
+    /// <param name="TextLimit">
+    /// Bis hierhin darf ein fortlaufender Bezeichnungstext reichen: bis zur
+    /// Beschriftung der nächsten Spalte.
+    /// </param>
+    private sealed record HeaderColumn(
+        ColumnRole Role, double Minimum, double Maximum, double TextLimit);
 
     /// <param name="QuantityUnitCode">
     /// Die Einheit, die bereits in der Mengenbeschriftung steht („Stunden“).

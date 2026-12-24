@@ -149,6 +149,39 @@ public sealed class SmallBusinessPositionTests : IDisposable
         Assert.All(result.Lines, line => Assert.Null(line.Description));
     }
 
+    // ----------------------------------------------- Älterer IHK-Aufbau
+
+    /// <summary>
+    /// Die Spalten der älteren Musterrechnung einer IHK. Der Positionstext
+    /// reicht dort über die Mitte zur Mengenspalte hinaus.
+    /// </summary>
+    [Fact]
+    public async Task LangerTextVorDerMengenspalteBleibtBezeichnung()
+    {
+        InvoiceDetectionResult result = await DetectPage(
+            IhkColumns(),
+            [
+                ["1", "Hecke geschnitten und Laub entsorgt", "4,5 Std.", "20,00", "90,00"],
+                ["2", "Weiterberechnung Gartenabfallsäcke", "1", "17,00", "17,00"],
+            ],
+            [("Rechnungsbetrag", "107,00")],
+            [Note]);
+
+        Assert.Equal(
+            ["Hecke geschnitten und Laub entsorgt", "Weiterberechnung Gartenabfallsäcke"],
+            result.Lines.Select(line => line.Name));
+        Assert.Equal([4.5m, 1m], result.Lines.Select(line => line.Quantity));
+    }
+
+    /// <summary>Ragt der Text bis unter die Mengenbeschriftung, ist die Grenze unklar.</summary>
+    [Fact]
+    public async Task TextBisInDieMengenspalteVerwirftDieTabelle()
+        => Assert.Empty((await DetectPage(
+            IhkColumns(),
+            [["1", "Hecke geschnitten und Laub entsorgt samt Anfahrt", "", "90,00", "90,00"]],
+            [("Rechnungsbetrag", "90,00")],
+            [Note])).Lines);
+
     // --------------------------------------------------- Entwurf und XML
 
     [Fact]
@@ -224,6 +257,13 @@ public sealed class SmallBusinessPositionTests : IDisposable
         TableColumn.Text("Pos.", 30), TableColumn.Text("Bezeichnung", 80),
         TableColumn.Text("Menge", 250), TableColumn.Money("Einzelpreis/€", 330, 390),
         TableColumn.Money("Gesamt/€", 455, 500),
+    ];
+
+    private static TableColumn[] IhkColumns() =>
+    [
+        TableColumn.Text("Pos.", 71), TableColumn.Text("Bezeichnung", 114),
+        TableColumn.Text("Menge", 319), TableColumn.Money("Einzelpreis/€", 379, 432),
+        TableColumn.Money("Gesamt/€", 483, 525),
     ];
 
     private Task<InvoiceDetectionResult> Detect(
