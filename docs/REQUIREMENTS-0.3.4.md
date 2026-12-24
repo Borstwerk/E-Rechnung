@@ -13,6 +13,7 @@ gilt: lieber eine Tabelle verwerfen als raten (DEC-009).
 | ER-034-DET-02 – Gruppen und Zwischensummen | mittel | mittel |
 | ER-034-DET-03 – Tabellen über mehrere Seiten | hoch | groß |
 | ER-034-UI-01 – Bestellnummer und Kundenreferenz | mittel | klein |
+| ER-034-REL-01 – Version 0.3.4 veröffentlichen | Abschluss | klein |
 
 ## ER-034-DET-01 – Textzeilen zuverlässig zusammensetzen
 
@@ -63,6 +64,20 @@ kennen (BT-136).
 2. Die Bestellnummer wird aus eindeutigen Beschriftungen wie „Ihre
    Bestellnummer“ gelesen, sonst bleibt das Feld leer.
 
+## ER-034-REL-01 – Version 0.3.4 veröffentlichen
+
+Veröffentlichung am 24.12.2026 vom Auftraggeber beauftragt.
+
+- `VersionPrefix` ist `0.3.4` und bleibt die einzige Versionsquelle.
+- 0.3.4 hat genau einen festen, neuen ProductCode. Alle früheren Codes und der
+  UpgradeCode bleiben unverändert.
+- Das Paket entsteht aus dem gemergten, sauberen Stand von `main`. Abgenommen und
+  veröffentlicht wird derselbe Dateisatz.
+
+**Nachweis:** `VersioningTests`, `InstallerScopeTests`,
+[`ACCEPTANCE-0.3.4-WINDOWS.md`](ACCEPTANCE-0.3.4-WINDOWS.md) und
+[`RELEASE-NOTES-0.3.4.md`](RELEASE-NOTES-0.3.4.md).
+
 ## Plan (Gate 2)
 
 Reihenfolge wie in der Tabelle, jeder Punkt als eigener Commit mit roten Tests
@@ -103,5 +118,4 @@ sich eine Rechnung, wird die Regel enger gefasst oder zurückgenommen.
   Rabatt, Gruppen, zwei Seiten und Bestellnummer. Die erzeugte Datei ist laut
   Mustang gültig, das Original unverändert.
 - **Nicht geprüft:** Rechnungen aus echten Programmen mit Rabatt oder mehreren
-  Seiten; solche Dateien liegen nicht vor. Lage und Inhalt der neuen Felder sind
-  ausgelesen, ein Blick auf das Fenster folgt bei der Windows-Abnahme.
+  Seiten; solche Dateien liegen nicht vor.
