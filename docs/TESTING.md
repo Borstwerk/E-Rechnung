@@ -145,6 +145,9 @@ Phase C erweitert das um reale Tabellenaufbauten:
 - `PositionLayoutFamilyTests` – vier reale Tabellenfamilien über den
   produktiven Weg, plus die Musterstruktur ohne Tabellenkopf als
   Gegenreferenz.
+- `OfficeInvoiceDetectionTests` – der Aufbau älterer Lexware-Vorlagen mit
+  vorangestellter Menge, Währungszeile, Anrede und bloßem „Datum:“, jeweils
+  mit Gegenprobe (Testseite: `OfficeInvoicePdf`).
 - `PositionUnitEndToEndTests` – der ganze Weg für beide Phase-C-Fälle,
   einschließlich: fehlende Einheit hält auf, Ergänzung durch den Anwender
   macht den Weg frei.

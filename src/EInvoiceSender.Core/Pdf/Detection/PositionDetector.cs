@@ -56,6 +56,7 @@ internal static partial class PositionDetector
 {
     private const decimal DocumentTotalTolerance = 0.02m;
     private const double MaximumDescriptionContinuationDistanceInPoints = 24d;
+    private const double MaximumCurrencyRowDistanceInPoints = 24d;
 
     private static readonly FrozenDictionary<string, string> UnitMappings =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -89,6 +90,7 @@ internal static partial class PositionDetector
         Alias(ColumnRole.Description, "leistung"),
         Alias(ColumnRole.Description, "artikelbeschreibung"),
         Alias(ColumnRole.Description, "namebeschreibung"),
+        Alias(ColumnRole.Description, "text"),
         Alias(ColumnRole.Quantity, "menge"),
         Alias(ColumnRole.Quantity, "anzahl"),
         Alias(ColumnRole.Unit, "einheit"),
@@ -227,6 +229,13 @@ internal static partial class PositionDetector
         for (int index = 0; index < following.Length; index++)
         {
             PdfTextLine line = following[index];
+
+            // Nur unmittelbar unter dem Kopf und nur einmal: Die Währungszeile
+            // gehört zur Beschriftung, nicht zum Tabellenkörper.
+            if (index == 0 && IsCurrencyRow(line, header))
+            {
+                continue;
+            }
 
             if (IsEndBoundary(line.Text))
             {
@@ -498,25 +507,30 @@ internal static partial class PositionDetector
         int quantity = IndexOf(columns, ColumnRole.Quantity);
         int price = IndexOf(columns, ColumnRole.UnitPrice);
 
-        if (!(description < quantity && quantity < price))
+        // Beschreibung und Menge stehen links vom Preis – in dieser oder, wie
+        // bei „Pos | Menge | Text“, in umgekehrter Reihenfolge.
+        if (description > price || quantity > price)
         {
             return false;
         }
 
-        // Wenn es eine Einheitsspalte gibt, steht sie zwischen Menge und
-        // Preis. Fehlt sie, entfällt die Bedingung – nicht die Prüfung.
+        bool quantityFirst = quantity < description;
+
+        // Wenn es eine Einheitsspalte gibt, folgt sie auf die Menge und steht
+        // noch vor der nächsten Pflichtspalte. Fehlt sie, entfällt die
+        // Bedingung – nicht die Prüfung.
         if (columns.Any(column => column.Role == ColumnRole.Unit))
         {
             int unit = IndexOf(columns, ColumnRole.Unit);
 
-            if (!(quantity < unit && unit < price))
+            if (!(quantity < unit && unit < (quantityFirst ? description : price)))
             {
                 return false;
             }
         }
 
         if (columns.Any(column => (column.Role is ColumnRole.Position or ColumnRole.ArticleNumber)
-                                  && IndexOf(columns, column.Role) > description))
+                                  && IndexOf(columns, column.Role) > Math.Min(description, quantity)))
         {
             return false;
         }
@@ -528,6 +542,25 @@ internal static partial class PositionDetector
                              or ColumnRole.LineVatAmount or ColumnRole.LineGrossTotal)
             .All(column => IndexOf(columns, column.Role) > price);
     }
+
+    /// <summary>
+    /// Erkennt die zweite Kopfzeile, die unter den Betragsspalten nur noch
+    /// einmal die Währung nennt.
+    ///
+    /// Zugelassen ist ausschließlich der Euro, und zwar allein in
+    /// Betragsspalten. Jeder andere Inhalt – eine fremde Währung, ein Zusatz
+    /// wie „brutto“, ein Wort unter der Menge – wäre eine Aussage über die
+    /// Tabelle, die hier niemand auswertet. Die Zeile gilt dann als nicht
+    /// verstanden, und die Tabelle fällt.
+    /// </summary>
+    private static bool IsCurrencyRow(PdfTextLine line, HeaderLayout header)
+        => line.Top - header.Line.Top <= MaximumCurrencyRowDistanceInPoints
+           && TryAssignCells(line, header, out IReadOnlyDictionary<ColumnRole, string> cells)
+           && cells.Any(cell => cell.Value.Length > 0)
+           && cells.Where(cell => cell.Value.Length > 0)
+               .All(cell => cell.Value is "EUR" or "€"
+                            && cell.Key is ColumnRole.UnitPrice or ColumnRole.LineTotal
+                                or ColumnRole.LineVatAmount or ColumnRole.LineGrossTotal);
 
     private static bool TryReadPrimaryLine(
         PdfTextLine line,

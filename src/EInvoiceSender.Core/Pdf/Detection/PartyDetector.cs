@@ -56,6 +56,12 @@ internal static class PartyDetector
         "lieferant", "leistungserbringer", "seller", "invoice from",
     ];
 
+    /// <summary>
+    /// Anreden, die im Anschriftfeld eine eigene Zeile füllen. Sie leiten den
+    /// Namen ein und sind selbst keiner.
+    /// </summary>
+    private static readonly string[] SalutationLines = ["firma", "fa.", "frau", "herr", "herrn"];
+
     /// <summary>Waagerechte Toleranz für dieselbe Spalte.</summary>
     private const double SameColumnToleranceInPoints = 40;
 
@@ -1016,7 +1022,7 @@ internal static class PartyDetector
             [
                 .. possibleNames.Where(entry => !IsAddressQualifier(entry.Text)),
             ];
-            SegmentEntry? name = identityNames.Length == 1 ? identityNames[0] : null;
+            SegmentEntry? name = ResolveAnchorlessName(identityNames);
 
             if (name is null)
             {
@@ -1063,6 +1069,36 @@ internal static class PartyDetector
                 "unbeschrifteter Empfängerblock vor der Rechnungsüberschrift",
                 IsAnchorless: true);
         }
+    }
+
+    /// <summary>
+    /// Bestimmt den einen Namen eines unbeschrifteten Anschriftfelds.
+    ///
+    /// Nach der Firma darf eine Ansprechperson stehen: „Muster GmbH“, darunter
+    /// „Frau Beispiel“. Das gilt nur in dieser Reihenfolge. Steht die Person
+    /// zuerst, ist sie selbst die Empfängerin, und eine weitere Zeile wie
+    /// „Hinterhaus“ darf nicht zur Firma werden – dann bleibt das Feld leer.
+    /// </summary>
+    private static SegmentEntry? ResolveAnchorlessName(IReadOnlyList<SegmentEntry> names)
+    {
+        if (names.Count == 0)
+        {
+            return null;
+        }
+
+        bool onlyContactsFollow = !IsPersonLine(names[0].Text)
+                                  && names.Skip(1).All(entry => IsPersonLine(entry.Text));
+
+        return names.Count == 1 || onlyContactsFollow ? names[0] : null;
+    }
+
+    private static bool IsPersonLine(string text)
+    {
+        string value = text.Trim();
+
+        return value.StartsWith("Frau ", StringComparison.OrdinalIgnoreCase)
+               || value.StartsWith("Herr ", StringComparison.OrdinalIgnoreCase)
+               || value.StartsWith("Herrn ", StringComparison.OrdinalIgnoreCase);
     }
 
     private static bool IsInvoiceHeading(SegmentEntry entry)
@@ -1200,6 +1236,7 @@ internal static class PartyDetector
 
         return value.Length is >= 3 and <= 100
                && !char.IsDigit(value[0])
+               && !SalutationLines.Contains(value, StringComparer.OrdinalIgnoreCase)
                && !IsMetadata(value)
                && !ContainsKeyword(value, BuyerKeywords)
                && !ContainsKeyword(value, DeliveryKeywords)

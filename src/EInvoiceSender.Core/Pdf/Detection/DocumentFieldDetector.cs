@@ -62,11 +62,21 @@ internal static partial class DocumentFieldDetector
         "vertrag", "bestellung", "auftrag", "beleg", "gültig",
     ];
 
+    /// <summary>
+    /// Fremde Belege. Steht ein nacktes „Datum“ direkt darunter, gehört es
+    /// eher zu ihnen als zur Rechnung.
+    /// </summary>
+    private static readonly string[] ForeignDocumentTerms =
+        ["bestell", "auftrag", "lieferschein", "vertrag", "angebot"];
+
+    /// <summary>Beschriftungen desselben Blocks beginnen an derselben Kante.</summary>
+    private const double SameLabelColumnToleranceInPoints = 5;
+
     public static DetectedDocument Detect(IReadOnlyList<PdfTextLine> lines)
     {
         DetectedValue<string>? invoiceNumber = DetectInvoiceNumber(lines);
         DetectedValue<DateOnly>? issueDate = DetectDate(lines, IssueDateKeywords)
-            ?? DetectLocationDate(lines, invoiceNumber is not null);
+            ?? DetectUnlabelledIssueDate(lines, invoiceNumber is not null);
         (DetectedValue<DateOnly>? periodStart, DetectedValue<DateOnly>? periodEnd) =
             DetectBillingPeriod(lines);
 
@@ -232,7 +242,13 @@ internal static partial class DocumentFieldDetector
         return null;
     }
 
-    private static DetectedValue<DateOnly>? DetectLocationDate(
+    /// <summary>
+    /// Das Rechnungsdatum ohne eigene Beschriftung: als alleinstehendes
+    /// „Datum: …“ oder als Orts- und Datumszeile. Beide Wege sind schwächer als
+    /// ein ausdrückliches Rechnungsdatum und setzen eine erkannte
+    /// Rechnungsnummer voraus. Widersprechen sie sich, bleibt das Feld leer.
+    /// </summary>
+    private static DetectedValue<DateOnly>? DetectUnlabelledIssueDate(
         IReadOnlyList<PdfTextLine> lines, bool hasInvoiceAnchor)
     {
         if (!hasInvoiceAnchor)
@@ -240,6 +256,83 @@ internal static partial class DocumentFieldDetector
             return null;
         }
 
+        List<(DateOnly Date, string Source)> plain = PlainDateCandidates(lines);
+        List<(DateOnly Date, string Source)> located = LocationDateCandidates(lines);
+
+        if (plain.Count == 0)
+        {
+            return located.Count == 1
+                ? new DetectedValue<DateOnly>(
+                    located[0].Date, DetectionConfidence.Medium, located[0].Source,
+                    "Einzige plausible Orts- und Datumszeile im Rechnungsdokument.")
+                : null;
+        }
+
+        // Kopfdaten wiederholen sich auf Folgeseiten. Dasselbe Datum mehrfach
+        // ist deshalb kein Widerspruch, zwei verschiedene sind einer.
+        return plain.Concat(located).Select(candidate => candidate.Date).Distinct().Count() == 1
+            ? new DetectedValue<DateOnly>(
+                plain[0].Date, DetectionConfidence.Medium, plain[0].Source,
+                "Einziges alleinstehendes \"Datum\" im Rechnungsdokument.")
+            : null;
+    }
+
+    /// <summary>
+    /// Sammelt „Datum: 12.08.2026“. Beschriftung und Wert stehen entweder in
+    /// einem Abschnitt oder, bei weit gesetzten Werten, in zwei benachbarten.
+    /// </summary>
+    private static List<(DateOnly Date, string Source)> PlainDateCandidates(
+        IReadOnlyList<PdfTextLine> lines)
+    {
+        var candidates = new List<(DateOnly Date, string Source)>();
+
+        for (int index = 0; index < lines.Count; index++)
+        {
+            IReadOnlyList<PdfTextSegment> segments = lines[index].Segments;
+
+            for (int position = 0; position < segments.Count; position++)
+            {
+                string text = segments[position].Text.Trim();
+
+                if (position + 1 < segments.Count
+                    && text.TrimEnd(':').Equals("Datum", StringComparison.OrdinalIgnoreCase))
+                {
+                    text += " " + segments[position + 1].Text.Trim();
+                }
+
+                Match match = PlainDateLine().Match(text);
+
+                if (match.Success
+                    && DetectionParsers.TryParseFirstDate(match.Groups["date"].Value, out DateOnly date)
+                    && !FollowsForeignDocument(lines, index, segments[position].Left))
+                {
+                    candidates.Add((date, text));
+                }
+            }
+        }
+
+        return candidates;
+    }
+
+    private static bool FollowsForeignDocument(
+        IReadOnlyList<PdfTextLine> lines, int index, double left)
+    {
+        PdfTextSegment? above = lines
+            .Take(index)
+            .Reverse()
+            .TakeWhile(line => line.PageNumber == lines[index].PageNumber)
+            .SelectMany(line => line.Segments)
+            .FirstOrDefault(segment =>
+                Math.Abs(segment.Left - left) <= SameLabelColumnToleranceInPoints);
+
+        return above is not null
+               && ForeignDocumentTerms.Any(term =>
+                   above.Text.Contains(term, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private static List<(DateOnly Date, string Source)> LocationDateCandidates(
+        IReadOnlyList<PdfTextLine> lines)
+    {
         var candidates = new List<(DateOnly Date, string Source)>();
 
         foreach (PdfTextSegment segment in lines.SelectMany(line => line.Segments))
@@ -261,11 +354,7 @@ internal static partial class DocumentFieldDetector
             }
         }
 
-        return candidates.Count == 1
-            ? new DetectedValue<DateOnly>(
-                candidates[0].Date, DetectionConfidence.Medium, candidates[0].Source,
-                "Einzige plausible Orts- und Datumszeile im Rechnungsdokument.")
-            : null;
+        return candidates;
     }
 
     private static (DetectedValue<DateOnly>? Start, DetectedValue<DateOnly>? End)
@@ -330,4 +419,9 @@ internal static partial class DocumentFieldDetector
         @"^(?<place>[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß.'\-\s]{1,60}),\s*(?<date>\d{1,2}\.\d{1,2}\.\d{4})$",
         RegexOptions.CultureInvariant)]
     private static partial Regex LocationDateLine();
+
+    [GeneratedRegex(
+        @"^datum\s*:?\s*(?<date>\d{1,2}\.\d{1,2}\.(?:\d{4}|\d{2})|\d{4}-\d{2}-\d{2})$",
+        RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    private static partial Regex PlainDateLine();
 }

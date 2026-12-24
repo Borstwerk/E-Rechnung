@@ -178,6 +178,15 @@ Quelle der Wahrheit.
   Signal gibt: die gespeicherte eigene Firmenvorlage oder ein Schlüsselwort
   wie "Rechnung an". Ohne beides bleiben die Felder leer. Vertauschte Parteien
   wären schlimmer als leere Felder.
+- **Im Anschriftfeld ohne Beschriftung zählt genau ein Name.** Eine Anrede wie
+  „Firma“ und eine Ansprechperson **nach** dem Firmennamen stören nicht. Zwei
+  Firmenzeilen oder eine Person vor einer weiteren Zeile bleiben mehrdeutig;
+  dann ist der Käufer von Hand einzutragen.
+- **Ein bloßes „Datum:“ ist ein schwacher Hinweis.** Es füllt das
+  Rechnungsdatum nur, wenn kein ausdrückliches Rechnungsdatum dasteht und alle
+  solchen Angaben übereinstimmen. Bitte prüfen Sie den Wert.
+- **Kurzformen von Zahlungsbedingungen werden nicht gedeutet.** Aus
+  „14Tg/3%/30“ entsteht kein Fälligkeitsdatum.
 - **Das Land des Käufers wird nur aus einem eindeutigen Käuferkontext
   gelesen.** Steht es im Adressblock des Rechnungsempfängers, wird es
   vorgeschlagen; lässt es sich nicht belastbar zuordnen, bleibt das Feld leer,
