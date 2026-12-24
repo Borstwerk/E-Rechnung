@@ -2,6 +2,7 @@ using System.Globalization;
 using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using EInvoiceSender.App.Presentation;
 using EInvoiceSender.App.Services;
 using EInvoiceSender.Core.Models;
 using EInvoiceSender.Core.Services;
@@ -72,16 +73,9 @@ public sealed partial class ResultViewModel(
     /// <summary>Die verwendete Profilkennung.</summary>
     public string ProfileText => Result?.ProfileId ?? string.Empty;
 
-    /// <summary>
-    /// Die eingesetzten Prüfwerkzeuge, jeweils mit dem Hinweis, ob sie
-    /// tatsächlich gelaufen sind. Ein nicht ausgeführter Referenzvalidator
-    /// darf nie wie ein bestandener aussehen.
-    /// </summary>
-    public IReadOnlyList<string> ValidatorLines => Result is null
-        ? []
-        : [.. Result.Validators.Select(v => v.WasExecuted
-            ? $"{v.Name} {v.Version}: ausgeführt"
-            : $"{v.Name}: NICHT AUSGEFÜHRT{(v.Note is null ? string.Empty : $" – {v.Note}")}")];
+    /// <summary>Die eingesetzten Prüfwerkzeuge.</summary>
+    public IReadOnlyList<string> ValidatorLines =>
+        Result is null ? [] : ValidatorDisplayFormatter.Describe(Result.Validators);
 
     /// <summary>Übernimmt das Ergebnis und schlägt die E-Mail-Felder vor.</summary>
     public void Show(CreateEInvoiceResult result, Invoice invoice)

@@ -80,7 +80,7 @@
                 AutomationProperties.Name="Die sichtbare Kopie wird verwendet."
                 AutomationProperties.LiveSetting="Polite"
                 Visibility="{Binding RasterFallbackAccepted, Converter={StaticResource BoolToVisibility}}">
-          <StackPanel Orientation="Horizontal">
+          <DockPanel>
             <TextBlock Text="✓" FontWeight="Bold" MinWidth="16" TextAlignment="Center"
                        VerticalAlignment="Top" Margin="0,0,8,0"
                        Foreground="{StaticResource BorstWerk.Brush.Status.Info}" />
@@ -88,7 +88,7 @@
                        VerticalAlignment="Top" Margin="0,0,8,0" />
             <TextBlock TextWrapping="Wrap" VerticalAlignment="Top"
                        Text="Die Rechnungsdaten werden weiterhin aus dem Original gelesen." />
-          </StackPanel>
+          </DockPanel>
         </Border>
 
         <TextBlock Style="{StaticResource Abschnitt}" Text="Ergebnis der Prüfung"
@@ -107,7 +107,7 @@
                       AutomationProperties.Name="Ergebnis der Datenerkennung">
           <ItemsControl.ItemTemplate>
             <DataTemplate>
-              <StackPanel Orientation="Horizontal" Margin="0,2">
+              <DockPanel Margin="0,2">
                 <!--
                   Für die Sprachausgabe steht die Art als Wort davor. Ein
                   vorgelesenes „Fragezeichen“ sagt niemandem etwas.
@@ -121,7 +121,7 @@
                 <TextBlock Text="{Binding Glyph}" FontWeight="Bold" MinWidth="16"
                            TextAlignment="Center" Margin="0,0,6,0" VerticalAlignment="Top" />
                 <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
-              </StackPanel>
+              </DockPanel>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>

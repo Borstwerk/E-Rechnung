@@ -6,6 +6,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=vm:SettingsViewModel}"
+        Language="de-DE"
         Title="Einstellungen und Firmenvorlage"
         Icon="/Assets/BorstWerkEInvoice.ico"
         Background="{StaticResource BorstWerk.Brush.Background}"

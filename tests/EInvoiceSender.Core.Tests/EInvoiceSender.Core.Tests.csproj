@@ -19,13 +19,15 @@
   </ItemGroup>
 
   <!--
-    Diese reine Präsentationshilfe hat keine WPF-Abhängigkeit. Sie wird hier
-    als dieselbe Quelldatei mitübersetzt, damit deutsche Datums-/Geldformate
-    auch im plattformneutralen Linux-Testlauf wirklich ausgeführt werden.
+    Diese reinen Präsentationshilfen haben keine WPF-Abhängigkeit. Sie werden
+    hier als dieselben Quelldateien mitübersetzt, damit ihre Ausgaben auch im
+    plattformneutralen Linux-Testlauf wirklich geprüft werden.
   -->
   <ItemGroup>
     <Compile Include="..\..\src\EInvoiceSender.App\Presentation\EInvoiceCheckDisplayFormatter.cs"
              Link="App\EInvoiceCheckDisplayFormatter.cs" />
+    <Compile Include="..\..\src\EInvoiceSender.App\Presentation\ValidatorDisplayFormatter.cs"
+             Link="App\ValidatorDisplayFormatter.cs" />
   </ItemGroup>
 
   <ItemGroup>

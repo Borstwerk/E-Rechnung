@@ -114,3 +114,34 @@ Angabe ist in PDF/A-3 freiwillig.
   eingebetteter Schriftbeschreibung rot.
 - Die auslösende Datei wurde örtlich gegengeprüft: Ergebnis gültig, bei 200 dpi
   pixelgleich mit dem Original.
+
+## ER-031-UI-01 – Texte und Zahlen vollständig und deutsch anzeigen
+
+**Status:** Umgesetzt, Review und Windows-Abnahme offen
+
+### Problem / Grund
+
+Beim Windows-Test von 0.3.1 fielen drei Anzeigefehler auf:
+
+- Summen in Schritt 2 und Dateigrößen im Prüffenster standen in englischer
+  Schreibweise da („525.00“, „60,697 Bytes“). Bindungen mit Zahlenformat
+  richten sich nach der Sprache des Fensters, und die war nicht gesetzt.
+- Lange Hinweise liefen rechts aus dem Fenster. Sie standen in waagerechten
+  Anordnungen, in denen Text nie umbricht. Das betraf acht Stellen, darunter
+  die Fehlermeldung des Hauptfensters.
+- „Verwendete Prüfwerkzeuge“ in Schritt 5 stand ohne Inhalt da.
+
+### Akzeptanzkriterien
+
+- Jedes Fenster zeigt Zahlen in deutscher Schreibweise.
+- Hinweise, Meldungen und Befunde brechen am Fensterrand um, auch bei der
+  kleinsten Fensterbreite.
+- Ist kein Prüfwerkzeug eingerichtet, steht das in Schritt 5 ausdrücklich da,
+  mit demselben Wortlaut wie im Prüfbericht.
+
+### Nachweis
+
+- `DisplayTextTests` prüfen Sprache und Umbruch in allen XAML-Dateien.
+- `ValidatorDisplayFormatterTests` prüfen die Angaben zu den Prüfwerkzeugen.
+- Die Fenster wurden mit einer Rechnung gerendert und angesehen, auch bei
+  kleinster Breite.

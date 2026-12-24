@@ -67,12 +67,12 @@
         -->
         <Border Margin="0,16,0,0" Style="{StaticResource BorstWerk.Status.Base}"
                 Visibility="{Binding HasTotalsComparison, Converter={StaticResource BoolToVisibility}}">
-          <StackPanel Orientation="Horizontal">
+          <DockPanel>
             <TextBlock Text="{Binding TotalsComparisonGlyph}" FontWeight="Bold" MinWidth="16"
                        TextAlignment="Center" Margin="0,0,8,0" VerticalAlignment="Top" />
             <TextBlock Text="{Binding TotalsComparison.Message}" TextWrapping="Wrap"
                        AutomationProperties.LiveSetting="Polite" />
-          </StackPanel>
+          </DockPanel>
         </Border>
 
         <TextBlock Style="{StaticResource Abschnitt}" Text="Speicherort" />
