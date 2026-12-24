@@ -584,14 +584,6 @@ public sealed class PositionDetectorTests : IDisposable
     }
 
     [Fact]
-    public async Task RabattspalteBleibtAußerhalbDesPhaseAScopes()
-    {
-        var fixture = TableFixture.WithDiscountColumn();
-
-        await AssertEmpty(fixture, Totals(90m, 17.10m, 107.10m));
-    }
-
-    [Fact]
     public async Task RechnungOhneTabelleErzeugtKeinePositionen()
     {
         var fixture = TableFixture.WithoutTable(
@@ -838,25 +830,6 @@ public sealed class PositionDetectorTests : IDisposable
                 Right("100,00", LineTotalRight, 126),
                 P("19 %", VatWithTotalLeft, 126),
                 P("Gesamt Netto 100,00 EUR", 100, 160),
-            };
-
-            return new TableFixture(fragments);
-        }
-
-        public static TableFixture WithDiscountColumn()
-        {
-            var fragments = new List<PositionedPdfText>(Intro())
-            {
-                P("Pos.", 25, 100),
-                P("Beschreibung", 80, 100),
-                P("Menge", 270, 100),
-                P("Einheit", 315, 100),
-                P("Einzelpreis", 365, 100),
-                P("Rabatt", 445, 100),
-                P("Gesamtpreis", 490, 100),
-                P("MwSt", 560, 100),
-                P("1 Beratung 1 Std 100,00 10,00 90,00 19 %", 25, 126),
-                P("Gesamt Netto 90,00 EUR", 80, 160),
             };
 
             return new TableFixture(fragments);

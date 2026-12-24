@@ -132,19 +132,6 @@ public sealed class ProgramLayoutTests : IDisposable
             FiveColumns("Leistung", "Stunden", "Stundensatz", "Betrag"),
             [["1", "Beratung", "2 Stk", "100,00", "200,00"], ["2", "Unterlagen", "3", "20,00", "60,00"]])).Lines);
 
-    [Fact]
-    public async Task RabattspalteWirdWeiterhinVerworfen()
-        => Assert.Empty((await DetectTable(
-            [
-                TableColumn.Text("Pos.", 30), TableColumn.Text("Bezeichnung", 75),
-                TableColumn.Text("Menge", 270), TableColumn.Money("Einzelpreis", 330, 380),
-                TableColumn.Text("Rabatt", 420), TableColumn.Money("Gesamtpreis", 480, 535),
-            ],
-            [
-                ["1", "Beratung", "2", "125,00", "20 %", "200,00"],
-                ["2", "Unterlagen", "3", "20,00", "0 %", "60,00"],
-            ])).Lines);
-
     /// <summary>
     /// „Netto“ mit deutlichem Abstand ist eine eigene Spalte und kein Zusatz
     /// zum Einzelpreis.

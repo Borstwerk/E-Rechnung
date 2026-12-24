@@ -196,6 +196,12 @@ public static class DraftPrefiller
             VatRate = Number(line.VatRate, RateFormat),
         };
 
+        if (line.AllowanceAmount > 0m)
+        {
+            draft.AllowanceAmount = Number(line.AllowanceAmount, AmountFormat);
+            draft.AllowanceReason = InvoiceLineDraft.DefaultAllowanceReason;
+        }
+
         return true;
     }
 

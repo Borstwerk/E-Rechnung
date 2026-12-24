@@ -664,7 +664,9 @@ public sealed partial class InvoiceDraft : ObservableObject
                 Description: Blank(draft.Description),
                 PriceBaseQuantity: baseQuantity == 0m ? 1m : baseQuantity,
                 AllowanceAmount: allowance,
-                AllowanceReason: Blank(draft.AllowanceReason)));
+                AllowanceReason: allowance == 0m
+                    ? null
+                    : Blank(draft.AllowanceReason) ?? InvoiceLineDraft.DefaultAllowanceReason));
         }
 
         return lines;
@@ -799,6 +801,12 @@ public sealed partial class InvoiceDraft : ObservableObject
 /// <summary>Eine bearbeitbare Rechnungsposition.</summary>
 public sealed partial class InvoiceLineDraft : ObservableObject
 {
+    /// <summary>
+    /// Der Grund eines Rabatts. BR-42 verlangt einen; das Formular fragt nur
+    /// den Betrag ab.
+    /// </summary>
+    internal const string DefaultAllowanceReason = "Rabatt";
+
     [ObservableProperty]
     private int _number = 1;
 

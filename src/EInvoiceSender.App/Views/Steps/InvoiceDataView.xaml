@@ -584,6 +584,7 @@
                                   DisplayMemberPath="Display" SelectedValuePath="Code"
                                   ItemsSource="{x:Static vm:InvoiceDataViewModel.Units}" />
           <DataGridTextColumn Header="Einzelpreis" Binding="{Binding NetUnitPrice}" Width="110" />
+          <DataGridTextColumn Header="Rabatt €" Binding="{Binding AllowanceAmount}" Width="85" />
           <DataGridTextColumn Header="Steuersatz %" Binding="{Binding VatRate}" Width="100" />
           <DataGridComboBoxColumn Header="Steuerkategorie" Width="200"
                                   SelectedValueBinding="{Binding VatCategory}"

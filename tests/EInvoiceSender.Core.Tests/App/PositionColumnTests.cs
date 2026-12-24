@@ -45,8 +45,8 @@ public sealed class PositionColumnTests
             Column("Beschreibung").Attribute("IsReadOnly")?.Value ?? "False");
 
     /// <summary>
-    /// Die übrigen Spalten bleiben, wie sie sind. Diese Änderung ergänzt eine
-    /// Spalte; sie baut die Tabelle nicht um.
+    /// Die Spalten und ihre Reihenfolge stehen fest. Der Rabatt folgt auf den
+    /// Einzelpreis, wie in den meisten Rechnungen (ER-034-LIN-01).
     /// </summary>
     [Fact]
     public void DieBestehendenSpaltenBleibenUnberührt()
@@ -62,7 +62,7 @@ public sealed class PositionColumnTests
         Assert.Equal(
             [
                 "Nr.", "Bezeichnung", "Beschreibung", "Menge", "Einheit",
-                "Einzelpreis", "Steuersatz %", "Steuerkategorie",
+                "Einzelpreis", "Rabatt €", "Steuersatz %", "Steuerkategorie",
             ],
             überschriften);
     }

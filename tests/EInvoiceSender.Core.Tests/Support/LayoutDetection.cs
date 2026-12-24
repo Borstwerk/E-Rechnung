@@ -1,0 +1,57 @@
+using EInvoiceSender.Core.Models;
+using EInvoiceSender.Core.Pdf;
+using EInvoiceSender.Core.Pdf.Detection;
+using Microsoft.Extensions.Logging.Abstractions;
+using Xunit;
+
+namespace EInvoiceSender.Core.Tests.Support;
+
+/// <summary>
+/// Grundlage für Tests, die eine synthetische Seite erzeugen und sie durch
+/// Textextraktion und Erkennung schicken.
+/// </summary>
+public abstract class LayoutDetection : IDisposable
+{
+    private static readonly string[] Intro =
+        ["Rechnungsnummer: RE-2026-0301", "Rechnungsdatum: 15.12.2026", "Leistungsdatum: 14.12.2026"];
+
+    private readonly List<string> _temporaryFiles = [];
+    private readonly InvoiceDataDetector _detector = new(
+        new PdfTextExtractor(NullLogger<PdfTextExtractor>.Instance),
+        NullLogger<InvoiceDataDetector>.Instance);
+
+    /// <summary>Liest eine Tabelle mit den üblichen drei Summenzeilen.</summary>
+    protected Task<InvoiceDetectionResult> DetectTable(
+        IReadOnlyList<TableColumn> columns,
+        IReadOnlyList<IReadOnlyList<string>> rows,
+        string net, string tax, string gross)
+        => Detect(LayoutTablePdf.CreateInvoice(
+            Intro, columns, rows,
+            [("Gesamt Netto", net), ("Umsatzsteuer 19 %", tax), ("Gesamtbetrag", gross)], []));
+
+    protected async Task<InvoiceDetectionResult> Detect(byte[] pdf)
+    {
+        string path = TestPdfFactory.WriteToTempFile(pdf);
+        _temporaryFiles.Add(path);
+
+        return await _detector.DetectAsync(path, null, TestContext.Current.CancellationToken);
+    }
+
+    protected static InvoiceDraft Prefilled(InvoiceDetectionResult result)
+    {
+        var draft = new InvoiceDraft();
+        DraftPrefiller.Apply(draft, result);
+
+        return draft;
+    }
+
+    public void Dispose()
+    {
+        foreach (string path in _temporaryFiles.Where(File.Exists))
+        {
+            File.Delete(path);
+        }
+
+        GC.SuppressFinalize(this);
+    }
+}

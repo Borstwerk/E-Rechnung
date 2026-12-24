@@ -432,6 +432,29 @@ public sealed class EndToEndConformanceTests : IDisposable
         await AssertDraftIsConformant(draft);
     }
 
+    /// <summary>ER-034-LIN-01: Ein Rabatt in Prozent, gelesen und bis zur Datei geführt.</summary>
+    [Fact]
+    public async Task ErkannteRechnungMitRabattErgibtEineGültigeDatei()
+    {
+        InvoiceDraft draft = await DetectIntoDraft(LayoutTablePdf.CreateInvoice(
+            ["Rechnungsnummer: RE-2026-0302", "Rechnungsdatum: 15.12.2026", "Leistungsdatum: 14.12.2026"],
+            [
+                TableColumn.Text("Pos.", 30), TableColumn.Text("Bezeichnung", 65),
+                TableColumn.Text("Menge", 200), TableColumn.Text("Einheit", 245),
+                TableColumn.Money("Einzelpreis", 310, 360), TableColumn.Text("Rabatt", 400),
+                TableColumn.Money("Gesamtpreis", 470, 525),
+            ],
+            [
+                ["1", "Beratung", "3", "Std.", "99,99", "15 %", "254,97"],
+                ["2", "Unterlagen", "1", "Stk.", "5,03", "", "5,03"],
+            ],
+            [("Gesamt Netto", "260,00 EUR"), ("Umsatzsteuer 19 %", "49,40 EUR"), ("Gesamtbetrag", "309,40 EUR")],
+            []));
+
+        Assert.Equal(["45,00", ""], draft.Lines.Select(line => line.AllowanceAmount));
+        await AssertDraftIsConformant(draft);
+    }
+
     private async Task<InvoiceDraft> DetectIntoDraft(byte[] pdf)
     {
         var detector = new InvoiceDataDetector(

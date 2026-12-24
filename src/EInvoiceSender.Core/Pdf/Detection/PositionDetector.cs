@@ -23,6 +23,9 @@ namespace EInvoiceSender.Core.Pdf.Detection;
 /// den zweiten und den dritten Fall verwechseln – und zwar in der Richtung,
 /// die eine falsche Rechnung erzeugt.
 /// </param>
+/// <param name="AllowanceAmount">
+/// Der Rabatt der Position in Euro, auch wenn die PDF ihn in Prozent nennt.
+/// </param>
 internal sealed record DetectedInvoiceLine(
     int Number,
     string Name,
@@ -33,7 +36,8 @@ internal sealed record DetectedInvoiceLine(
     decimal? ExplicitLineTotal,
     VatCategory VatCategory,
     decimal VatRate,
-    IReadOnlyList<string> Evidence);
+    IReadOnlyList<string> Evidence,
+    decimal AllowanceAmount = 0m);
 
 /// <summary>Das isolierte Phase-A-Ergebnis einer vollständigen Tabelle.</summary>
 internal sealed record PositionDetectionResult
@@ -154,6 +158,14 @@ internal static partial class PositionDetector
         Alias(ColumnRole.UnitPrice, "preis", "in", "€"),
         Alias(ColumnRole.UnitPrice, "stundensatz"),
         CloseAlias(ColumnRole.UnitPrice, "einzelpreis", "netto"),
+        Alias(ColumnRole.Allowance, "rabatt"),
+        CloseAlias(ColumnRole.Allowance, "rabatt", "%"),
+        CloseAlias(ColumnRole.Allowance, "rabatt", "in", "%"),
+        Alias(ColumnRole.Allowance, "rab"),
+        CloseAlias(ColumnRole.Allowance, "rab", "%"),
+        Alias(ColumnRole.Allowance, "nachlass"),
+        CloseAlias(ColumnRole.Allowance, "nachlass", "%"),
+        CloseAlias(ColumnRole.Allowance, "nachlass", "in", "%"),
         Alias(ColumnRole.LineTotal, "gesamt"),
         Alias(ColumnRole.LineTotal, "gesamtpreis"),
         Alias(ColumnRole.LineTotal, "gesamt", "preis"),
@@ -199,7 +211,8 @@ internal static partial class PositionDetector
     [
         .. BaseHeaderAliases,
         .. BaseHeaderAliases
-            .Where(alias => alias.Role is ColumnRole.UnitPrice or ColumnRole.LineTotal)
+            .Where(alias => alias.Role is ColumnRole.UnitPrice or ColumnRole.LineTotal
+                            || (alias.Role == ColumnRole.Allowance && !alias.Tokens.Contains("%")))
             .SelectMany(alias => CurrencySuffixes.Select(suffix => alias with
             {
                 Tokens = [.. alias.Tokens, .. suffix],
@@ -209,8 +222,6 @@ internal static partial class PositionDetector
 
     private static readonly string[][] UnsupportedHeaderAliases =
     [
-        ["rabatt"],
-        ["nachlass"],
         ["zuschlag"],
         ["preisbasismenge"],
     ];
@@ -534,7 +545,16 @@ internal static partial class PositionDetector
             columns.Add(new HeaderColumn(ordered[index].Role, minimum, maximum, textLimit));
         }
 
-        return new HeaderLayout(line, columns, countsHours ? HourUnitCode : null);
+        string allowance = ordered.Where(span => span.Role == ColumnRole.Allowance)
+            .Select(span => string.Concat(normalized[span.StartIndex..(span.EndIndex + 1)]))
+            .FirstOrDefault(string.Empty);
+
+        return new HeaderLayout(line, columns, countsHours ? HourUnitCode : null)
+        {
+            AllowanceSign = allowance.EndsWith('%') ? "%"
+                : allowance.EndsWith('€') || allowance.EndsWith("eur", StringComparison.Ordinal) ? "€"
+                : string.Empty,
+        };
     }
 
     /// <summary>
@@ -655,6 +675,16 @@ internal static partial class PositionDetector
             }
         }
 
+        // Der Rabatt steht zwischen Einzelpreis und Gesamtpreis. Dahinter wäre
+        // offen, ob er schon abgezogen ist.
+        if (columns.Any(column => column.Role == ColumnRole.Allowance)
+            && (IndexOf(columns, ColumnRole.Allowance) < price
+                || (columns.Any(column => column.Role == ColumnRole.LineTotal)
+                    && IndexOf(columns, ColumnRole.Allowance) > IndexOf(columns, ColumnRole.LineTotal))))
+        {
+            return false;
+        }
+
         // Alle Ergebnisspalten stehen rechts vom Einzelpreis. Eine Summe
         // links davon wäre kein bekannter Rechnungsaufbau.
         return columns
@@ -752,12 +782,12 @@ internal static partial class PositionDetector
             return false;
         }
 
+        decimal gross = quantity * unitPrice;
         decimal? explicitTotal = null;
 
         if (header.Has(ColumnRole.LineTotal))
         {
-            if (!TryParseMoneyCell(Cell(cells, ColumnRole.LineTotal), out decimal parsedTotal)
-                || parsedTotal != Amounts.Round(quantity * unitPrice))
+            if (!TryParseMoneyCell(Cell(cells, ColumnRole.LineTotal), out decimal parsedTotal))
             {
                 return false;
             }
@@ -765,7 +795,21 @@ internal static partial class PositionDetector
             explicitTotal = parsedTotal;
         }
 
-        if (!PassesLineEvidence(cells, header, quantity, unitPrice, vatRate))
+        if (!TryReadAllowance(
+                Cell(cells, ColumnRole.Allowance), header.AllowanceSign, gross, explicitTotal,
+                out decimal allowance))
+        {
+            return false;
+        }
+
+        decimal lineNet = Amounts.Round(gross - allowance);
+
+        if (explicitTotal is { } total && total != lineNet)
+        {
+            return false;
+        }
+
+        if (!PassesLineEvidence(cells, header, lineNet, vatRate))
         {
             return false;
         }
@@ -780,9 +824,79 @@ internal static partial class PositionDetector
             explicitTotal,
             documentVatRate == 0m ? VatCategory.Exempt : VatCategory.StandardRate,
             vatRate,
-            [header.Line.Text, line.Text]);
+            [header.Line.Text, line.Text],
+            allowance);
 
         return true;
+    }
+
+    /// <summary>
+    /// Rechnet den Rabatt einer Position in einen Betrag um.
+    ///
+    /// Ob Prozent oder Euro gemeint sind, sagt das Zeichen in der Zelle oder
+    /// im Kopf. Fehlt es, entscheidet der gedruckte Zeilenbetrag. Ohne ihn
+    /// bliebe nur Raten, und die Tabelle fällt.
+    /// </summary>
+    private static bool TryReadAllowance(
+        string text, string headerSign, decimal gross, decimal? total, out decimal allowance)
+    {
+        allowance = 0m;
+        Match match = AllowanceCell().Match(text.Trim());
+
+        if (!match.Success)
+        {
+            return false;
+        }
+
+        if (!match.Groups["wert"].Success)
+        {
+            return true;
+        }
+
+        string cellSign = match.Groups["zeichen"].Value switch
+        {
+            "" => string.Empty,
+            "%" => "%",
+            _ => "€",
+        };
+
+        if (!DetectionParsers.TryParseGermanDecimal(match.Groups["wert"].Value, out decimal value)
+            || (cellSign.Length > 0 && headerSign.Length > 0 && cellSign != headerSign))
+        {
+            return false;
+        }
+
+        string sign = cellSign.Length > 0 ? cellSign : headerSign;
+
+        if (value == 0m)
+        {
+            return true;
+        }
+
+        if (sign.Length == 0 && total is null)
+        {
+            return false;
+        }
+
+        var candidates = new List<decimal>();
+
+        if (sign != "%")
+        {
+            candidates.Add(Amounts.Round(value));
+        }
+
+        // Manche Programme runden den Rabatt, andere den Zeilenbetrag.
+        if (sign != "€")
+        {
+            candidates.Add(Amounts.Round(gross * value / 100m));
+            candidates.Add(Amounts.Round(gross) - Amounts.Round(gross * (100m - value) / 100m));
+        }
+
+        allowance = candidates.FirstOrDefault(candidate
+            => candidate >= 0m && candidate <= gross
+               && (total is null || Amounts.Round(gross - candidate) == total), -1m);
+
+        return allowance >= 0m;
     }
 
     /// <summary>
@@ -805,11 +919,9 @@ internal static partial class PositionDetector
     private static bool PassesLineEvidence(
         IReadOnlyDictionary<ColumnRole, string> cells,
         HeaderLayout header,
-        decimal quantity,
-        decimal unitPrice,
+        decimal lineNet,
         decimal vatRate)
     {
-        decimal lineNet = Amounts.Round(quantity * unitPrice);
         decimal lineVat = Amounts.Round(lineNet * vatRate / 100m);
 
         if (header.Has(ColumnRole.LineVatAmount)
@@ -1081,7 +1193,8 @@ internal static partial class PositionDetector
 
             lines.Add(new InvoiceLine(
                 item.Number, item.Name, item.Quantity, unit, item.NetUnitPrice,
-                item.VatCategory, item.VatRate, item.Description));
+                item.VatCategory, item.VatRate, item.Description,
+                AllowanceAmount: item.AllowanceAmount));
         }
 
         InvoiceTotals calculated = InvoiceCalculator.Calculate(lines, [], 0m, 0m);
@@ -1196,6 +1309,11 @@ internal static partial class PositionDetector
             return "€";
         }
 
+        if (trimmed is "(%)" or "[%]")
+        {
+            return "%";
+        }
+
         return string.Concat(trimmed.Where(character
             => char.IsLetterOrDigit(character)
                || (character != '€'
@@ -1266,9 +1384,12 @@ internal static partial class PositionDetector
 
         UnitPrice,
 
+        /// <summary>Der Rabatt der Position, in Prozent oder Euro.</summary>
+        Allowance,
+
         /// <summary>
         /// Der Nettogesamtpreis der Position. Er wird gegen Menge mal
-        /// Einzelpreis geprüft und nicht als eigener Wert weitergetragen.
+        /// Einzelpreis abzüglich Rabatt geprüft und nicht als eigener Wert weitergetragen.
         /// </summary>
         LineTotal,
 
@@ -1314,6 +1435,9 @@ internal static partial class PositionDetector
     private sealed record HeaderLayout(
         PdfTextLine Line, IReadOnlyList<HeaderColumn> Columns, string? QuantityUnitCode)
     {
+        /// <summary>„%“ oder „€“ aus der Beschriftung der Rabattspalte, sonst leer.</summary>
+        public string AllowanceSign { get; init; } = string.Empty;
+
         public bool Has(ColumnRole role) => Columns.Any(column => column.Role == role);
     }
 
@@ -1350,6 +1474,12 @@ internal static partial class PositionDetector
         @"^(?<betrag>(?:\d{1,3}(?:\.\d{3})+|\d+),\d{2})(?:\s*(?:€|EUR))?$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex MoneyCell();
+
+    /// <summary>Ein Rabatt mit oder ohne Zeichen; leer oder ein Strich heißt keiner.</summary>
+    [GeneratedRegex(
+        @"^(?:[-–]|[-–]?\s*(?<wert>(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d{1,4})?)\s*(?<zeichen>%|€|EUR)?)?$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex AllowanceCell();
 
     [GeneratedRegex(
         @"^(?<satz>7|19)(?:,0+)?\s*%?$",
