@@ -258,9 +258,17 @@ internal static partial class PositionDetector
         "vielen dank",
     ];
 
+    /// <param name="lines">Alle Textzeilen des Dokuments.</param>
+    /// <param name="totals">Die unabhängig erkannten Dokumentsummen.</param>
+    /// <param name="smallBusiness">
+    /// Beruft sich das Dokument auf § 19 UStG
+    /// (<see cref="SmallBusinessNoteDetector"/>)? Dann sind alle Positionen
+    /// steuerbefreit und tragen den Satz null.
+    /// </param>
     public static PositionDetectionResult Detect(
         IReadOnlyList<PdfTextLine> lines,
-        DetectedTotals totals)
+        DetectedTotals totals,
+        bool smallBusiness = false)
     {
         ArgumentNullException.ThrowIfNull(lines);
         ArgumentNullException.ThrowIfNull(totals);
@@ -284,7 +292,7 @@ internal static partial class PositionDetector
 
         HeaderLayout header = headers[0];
         int tablePage = header.Line.PageNumber;
-        decimal? documentVatRate = ResolveDocumentVatRate(header, totals);
+        decimal? documentVatRate = smallBusiness ? 0m : ResolveDocumentVatRate(header, totals);
 
         if (!header.Has(ColumnRole.Vat) && documentVatRate is null)
         {
@@ -335,6 +343,7 @@ internal static partial class PositionDetector
             }
 
             if (detected.Count > 0
+                && !(smallBusiness && SmallBusinessNoteDetector.IsNote(line.Text))
                 && TryReadDescriptionContinuation(
                     line, header, lastConsumedTop, out string continuation))
             {
@@ -388,7 +397,7 @@ internal static partial class PositionDetector
             }
         }
 
-        if (!PassesDocumentTotalsGate(detected, totals))
+        if (!PassesDocumentTotalsGate(detected, totals, smallBusiness))
         {
             return PositionDetectionResult.Empty;
         }
@@ -712,7 +721,18 @@ internal static partial class PositionDetector
 
         decimal vatRate;
 
-        if (header.Has(ColumnRole.Vat))
+        if (documentVatRate == 0m)
+        {
+            // Nur bei § 19 UStG: Eine Steuerspalte darf leer sein oder null
+            // nennen. Alles andere widerspricht dem Hinweis.
+            if (!EmptyOrZeroRate().IsMatch(Cell(cells, ColumnRole.Vat)))
+            {
+                return false;
+            }
+
+            vatRate = 0m;
+        }
+        else if (header.Has(ColumnRole.Vat))
         {
             if (!TryParseVatRate(Cell(cells, ColumnRole.Vat), out vatRate))
             {
@@ -754,7 +774,7 @@ internal static partial class PositionDetector
             unitCode,
             unitPrice,
             explicitTotal,
-            VatCategory.StandardRate,
+            documentVatRate == 0m ? VatCategory.Exempt : VatCategory.StandardRate,
             vatRate,
             [header.Line.Text, line.Text]);
 
@@ -1014,9 +1034,16 @@ internal static partial class PositionDetector
                && Math.Abs(gross - (net + tax)) <= DocumentTotalTolerance;
     }
 
+    /// <summary>
+    /// Misst die Positionen an den sicher erkannten Dokumentsummen.
+    ///
+    /// Ohne Umsatzsteuer sind Netto, Brutto und Zahlbetrag gleich. Nur dann
+    /// genügt einer davon als Maßstab; passen müssen immer alle erkannten.
+    /// </summary>
     private static bool PassesDocumentTotalsGate(
         List<DetectedInvoiceLine> detected,
-        DetectedTotals document)
+        DetectedTotals document,
+        bool smallBusiness)
     {
         var lines = new List<InvoiceLine>(detected.Count);
 
@@ -1044,7 +1071,9 @@ internal static partial class PositionDetector
         bool hasHighNet = IsHigh(document.Net);
         bool hasHighTaxAndGross = IsHigh(document.Tax) && IsHigh(document.Gross);
 
-        if (!hasHighNet && !hasHighTaxAndGross)
+        bool hasAnyHighTotal = hasHighNet || IsHigh(document.Gross) || IsHigh(document.Payable);
+
+        if (!hasHighNet && !hasHighTaxAndGross && !(smallBusiness && hasAnyHighTotal))
         {
             return false;
         }
@@ -1305,4 +1334,7 @@ internal static partial class PositionDetector
         @"^(?<satz>7|19)(?:,0+)?\s*%?$",
         RegexOptions.CultureInvariant)]
     private static partial Regex VatCell();
+
+    [GeneratedRegex(@"^(?:0(?:,0+)?\s*%?)?$", RegexOptions.CultureInvariant)]
+    private static partial Regex EmptyOrZeroRate();
 }

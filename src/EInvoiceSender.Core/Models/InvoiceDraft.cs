@@ -868,6 +868,9 @@ public sealed partial class InvoiceLineDraft : ObservableObject
 /// <summary>Eine bearbeitbare Begründung der Steuerbefreiung.</summary>
 public sealed partial class ExemptionReasonDraft : ObservableObject
 {
+    /// <summary>Der Hinweis nach § 34a UStDV für Rechnungen von Kleinunternehmern.</summary>
+    internal const string SmallBusinessReason = "Steuerbefreiung für Kleinunternehmer (§ 19 UStG)";
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Label))]
     [NotifyPropertyChangedFor(nameof(Suggestions))]
@@ -882,7 +885,7 @@ public sealed partial class ExemptionReasonDraft : ObservableObject
     /// </summary>
     public IReadOnlyList<string> Suggestions => Category switch
     {
-        VatCategory.Exempt => ["Steuerbefreiung für Kleinunternehmer (§ 19 UStG)"],
+        VatCategory.Exempt => [SmallBusinessReason],
         VatCategory.ReverseCharge => ["Steuerschuldnerschaft des Leistungsempfängers"],
         VatCategory.ExportOutsideEu => ["Steuerfreie Ausfuhrlieferung"],
         _ => [],
