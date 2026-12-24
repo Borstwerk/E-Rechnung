@@ -5,7 +5,7 @@
 **In Entwicklung – nicht veröffentlicht**
 
 Diese Datei sammelt die Anforderungen für die nächste Fassung nach 0.3.0. Die
-Versionsnummer ist vorläufig; Versionswechsel, Windows-Abnahme und
+Versionsnummer steht mit ER-031-REL-01 fest; Windows-Abnahme und
 Veröffentlichung sind eigene Schritte mit eigener Freigabe. Produktgrenzen und
 allgemeine Qualitätsanforderungen gelten unverändert aus
 [`REQUIREMENTS-0.3.0.md`](REQUIREMENTS-0.3.0.md).
@@ -145,3 +145,36 @@ Beim Windows-Test von 0.3.1 fielen drei Anzeigefehler auf:
 - `ValidatorDisplayFormatterTests` prüfen die Angaben zu den Prüfwerkzeugen.
 - Die Fenster wurden mit einer Rechnung gerendert und angesehen, auch bei
   kleinster Breite.
+
+## ER-031-REL-01 – Version 0.3.1 festlegen und Veröffentlichung vorbereiten
+
+**Status:** Vorbereitet, Review, Windows-Abnahme und Freigabe offen
+
+### Problem / Grund
+
+Die Korrekturen und das Sicherheitsupdate erreichen Anwender nur mit einer neuen
+Fassung. Sie braucht eine eigene Versionsnummer und einen eigenen festen
+ProductCode, damit das Upgrade von 0.3.0 funktioniert.
+
+### Akzeptanzkriterien
+
+- `VersionPrefix` ist `0.3.1` und bleibt die einzige Versionsquelle.
+- 0.3.1 hat genau einen festen, neuen ProductCode. Die Codes von 0.1.0 bis 0.3.0
+  und der UpgradeCode bleiben unverändert.
+- Eine Version ohne ProductCode bricht den Installerbau ab.
+- Das veröffentlichte Paket entsteht aus dem gemergten, sauberen Stand von
+  `main`. Abgenommen und veröffentlicht wird derselbe Dateisatz.
+- Tag, GitHub Release und die Umstellung der README auf 0.3.1 brauchen eine
+  eigene Freigabe. Vorher zeigen die Downloadlinks weiter auf 0.3.0.
+
+### Nicht Bestandteil
+
+- Änderungen an Installerregeln, Buildskripten oder CI sowie Code Signing.
+
+### Nachweis
+
+- `VersioningTests` und `InstallerScopeTests`, Brechproben gegen
+  Versionsrückfall und wiederverwendeten ProductCode.
+- [`ACCEPTANCE-0.3.1-WINDOWS.md`](ACCEPTANCE-0.3.1-WINDOWS.md) mit Vorprüfungen
+  und offener Windows-Abnahme, [`RELEASE-NOTES-0.3.1.md`](RELEASE-NOTES-0.3.1.md)
+  als Entwurf.
