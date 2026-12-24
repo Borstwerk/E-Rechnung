@@ -94,6 +94,7 @@
           <RowDefinition Height="Auto" />
           <RowDefinition Height="Auto" />
           <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0" Grid.Column="0" Style="{StaticResource Rasterzelle}">
@@ -172,6 +173,24 @@
           <TextBlock Style="{StaticResource Herkunftshinweis}"
                      Text="{Binding Draft.Origins, Converter={StaticResource FieldOrigin}, ConverterParameter=BillingPeriodEnd}"
                      Visibility="{Binding Draft.Origins, Converter={StaticResource FieldOriginVisible}, ConverterParameter=BillingPeriodEnd}" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="3" Grid.Column="0" Style="{StaticResource Rasterzelle}">
+          <TextBlock Style="{StaticResource Feldbeschriftung}" Text="Bestellnummer (freiwillig)" />
+          <TextBox Style="{StaticResource Feld}" TabIndex="18"
+                   Text="{Binding Draft.OrderReference, UpdateSourceTrigger=PropertyChanged}"
+                   AutomationProperties.Name="Bestellnummer des Kunden" />
+          <TextBlock Style="{StaticResource Herkunftshinweis}"
+                     Text="{Binding Draft.Origins, Converter={StaticResource FieldOrigin}, ConverterParameter=OrderReference}"
+                     Visibility="{Binding Draft.Origins, Converter={StaticResource FieldOriginVisible}, ConverterParameter=OrderReference}" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="3" Grid.Column="1" Style="{StaticResource Rasterzelle}">
+          <TextBlock Style="{StaticResource Feldbeschriftung}" Text="Kundenreferenz (freiwillig)" />
+          <TextBox Style="{StaticResource Feld}" TabIndex="19"
+                   Text="{Binding Draft.BuyerReference, UpdateSourceTrigger=PropertyChanged}"
+                   ToolTip="Ein Kennzeichen, das Ihr Kunde in der Rechnung sehen möchte, zum Beispiel eine Kostenstelle."
+                   AutomationProperties.Name="Kundenreferenz" />
         </StackPanel>
       </Grid>
 

@@ -67,6 +67,24 @@ public sealed class PositionColumnTests
             überschriften);
     }
 
+    /// <summary>
+    /// ER-034-UI-01: Beide Angaben gehen in die E-Rechnung und müssen im
+    /// Formular zu sehen und zu ändern sein.
+    /// </summary>
+    [Theory]
+    [InlineData("Bestellnummer", "OrderReference")]
+    [InlineData("Kundenreferenz", "BuyerReference")]
+    public void BestellnummerUndKundenreferenzStehenImFormular(string name, string property)
+    {
+        XElement field = Assert.Single(
+            View().Descendants(Presentation + "TextBox"),
+            e => e.Attribute("AutomationProperties.Name")?.Value.StartsWith(name, StringComparison.Ordinal) == true);
+
+        Assert.Equal(
+            $"{{Binding Draft.{property}, UpdateSourceTrigger=PropertyChanged}}",
+            field.Attribute("Text")?.Value);
+    }
+
     private static XElement Column(string header)
         => Assert.Single(
             Grid().Descendants(),

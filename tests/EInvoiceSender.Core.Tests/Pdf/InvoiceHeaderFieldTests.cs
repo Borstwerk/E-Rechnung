@@ -1,3 +1,4 @@
+using EInvoiceSender.Core.Models;
 using EInvoiceSender.Core.Pdf;
 using EInvoiceSender.Core.Pdf.Detection;
 using EInvoiceSender.Core.Tests.Support;
@@ -43,6 +44,49 @@ public sealed class InvoiceHeaderFieldTests : IDisposable
     [InlineData("Beleg-Nr.: 15.12.2026")]
     public async Task AndereBelegangabenZählenNicht(string line)
         => Assert.Null((await Detect(line)).InvoiceNumber);
+
+    // --------------------------------------------------------- Bestellnummer
+
+    /// <summary>ER-034-UI-01: Die Bestellnummer des Kunden aus eindeutigen Beschriftungen.</summary>
+    [Theory]
+    [InlineData("Ihre Bestellnummer: PO-4711", "PO-4711")]
+    [InlineData("Bestellnummer: 4500012345", "4500012345")]
+    [InlineData("Bestell-Nr.: 2026/118", "2026/118")]
+    [InlineData("Bestellnr. 2026-118", "2026-118")]
+    [InlineData("Ihre Bestellung Nr. B-77 vom 01.12.2026", "B-77")]
+    [InlineData("Ihre Bestellung: B-77", "B-77")]
+    [InlineData("Kundenbestellnummer: B-77", "B-77")]
+    public async Task BestellnummerWirdÜbernommen(string line, string expected)
+    {
+        InvoiceDetectionResult result = await Detect("Rechnungsnummer: RE-2026-0301", line);
+        var draft = new InvoiceDraft();
+        DraftPrefiller.Apply(draft, result);
+
+        Assert.Equal(expected, draft.OrderReference);
+        Assert.Equal("RE-2026-0301", draft.InvoiceNumber);
+        Assert.Contains(DetectionOverview.Describe(result), entry => entry.Text.Contains(expected, StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("Unsere Bestellnummer: 4711")]
+    [InlineData("Ihre Bestellung vom 01.12.2026")]
+    [InlineData("Ihre Bestellung: 01.12.2026")]
+    [InlineData("Bestellnummer: siehe Anlage")]
+    [InlineData("Bestellnummer: 4711, Kundennummer: 0815")]
+    [InlineData("Bitte geben Sie bei Bestellung 4711 an.")]
+    public async Task UnklareBestellangabeBleibtLeer(string line)
+        => Assert.Null((await Detect(line)).OrderReference);
+
+    [Fact]
+    public async Task ZweiBestellnummernBleibenLeer()
+        => Assert.Null((await Detect("Bestellnummer: 4711", "Ihre Bestellnummer: 4712")).OrderReference);
+
+    /// <summary>Die Angabe ist freiwillig. Ihr Fehlen ist kein Befund.</summary>
+    [Fact]
+    public async Task FehlendeBestellnummerWirdNichtGemeldet()
+        => Assert.DoesNotContain(
+            DetectionOverview.Describe(await Detect("Rechnungsnummer: RE-2026-0301")),
+            entry => entry.Text.Contains("Bestell", StringComparison.Ordinal));
 
     // -------------------------------------------------------- Leistungsdatum
 

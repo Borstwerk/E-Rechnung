@@ -7,6 +7,7 @@ namespace EInvoiceSender.Core.Pdf.Detection;
 public sealed record DetectedDocument
 {
     public DetectedValue<string>? InvoiceNumber { get; init; }
+    public DetectedValue<string>? OrderReference { get; init; }
     public DetectedValue<DateOnly>? IssueDate { get; init; }
     public DetectedValue<DateOnly>? DeliveryDate { get; init; }
     public DetectedValue<DateOnly>? BillingPeriodStart { get; init; }
@@ -104,6 +105,7 @@ internal static partial class DocumentFieldDetector
         return new DetectedDocument
         {
             InvoiceNumber = invoiceNumber,
+            OrderReference = DetectOrderReference(lines),
             IssueDate = issueDate,
             DeliveryDate = deliveryDate,
             BillingPeriodStart = periodStart,
@@ -226,6 +228,28 @@ internal static partial class DocumentFieldDetector
                 }
             }
         }
+    }
+
+    /// <summary>
+    /// Die Bestellnummer des Kunden. Sie muss hinter ihrer Beschriftung stehen
+    /// und eine Ziffer enthalten; zwei verschiedene heben sich auf.
+    /// </summary>
+    private static DetectedValue<string>? DetectOrderReference(IReadOnlyList<PdfTextLine> lines)
+    {
+        DetectedValue<string>[] distinct =
+        [
+            .. lines.SelectMany(LabelledTexts)
+                .Select(text => OrderNumber().Match(text))
+                .Where(match => match.Success
+                                && match.Groups["nr"].Value.Any(char.IsDigit)
+                                && !DetectionParsers.LooksLikeDate(match.Groups["nr"].Value))
+                .Select(match => new DetectedValue<string>(
+                    match.Groups["nr"].Value, DetectionConfidence.High, match.Value,
+                    "Stand unmittelbar hinter der Beschriftung der Bestellung."))
+                .DistinctBy(value => value.Value),
+        ];
+
+        return distinct.Length == 1 ? distinct[0] : null;
     }
 
     /// <summary>
@@ -579,6 +603,11 @@ internal static partial class DocumentFieldDetector
         @"^beleg\s*-?\s*nr\b[.:\s]*(?<nr>[A-Za-z0-9][A-Za-z0-9\-/_.]{2,29})$",
         RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex DocumentNumber();
+
+    [GeneratedRegex(
+        @"^(?:ihre\s+)?(?:kunden-?)?bestell(?:ung|nummer|\s*-?\s*nr\b\.?)(?:\s*-?\s*(?:nr\b\.?|nummer))?[:\s]*(?<nr>[A-Za-z0-9][A-Za-z0-9\-/_.]{0,29})(?:\s+vom\s+\S+)?$",
+        RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    private static partial Regex OrderNumber();
 
     [GeneratedRegex(
         @"^leistungsmonat\s*:?\s*(?:(?<name>januar|februar|märz|april|mai|juni|juli|august|september|oktober|november|dezember)\s+|(?<m>0?[1-9]|1[0-2])\s*/\s*)(?<y>20\d{2})$",
