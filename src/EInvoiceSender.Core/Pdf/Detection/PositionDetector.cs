@@ -1198,8 +1198,7 @@ internal static partial class PositionDetector
 
         return string.Concat(trimmed.Where(character
             => char.IsLetterOrDigit(character)
-               || (char.IsSymbol(character)
-                   && character != '€'
+               || (character != '€'
                    && char.GetUnicodeCategory(character) == UnicodeCategory.CurrencySymbol)));
     }
 

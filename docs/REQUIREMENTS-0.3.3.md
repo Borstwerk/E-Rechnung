@@ -4,10 +4,10 @@
 
 | Anforderung | Stand |
 |---|---|
-| ER-033-DET-01 – Positionen von Kleinunternehmern erkennen | freigegeben am 24.12.2026, in Umsetzung |
-| ER-033-DET-02 – Tabellen und Summen anderer Programme erkennen | freigegeben am 24.12.2026, in Umsetzung |
-| ER-033-DET-03 – Weitere Angaben im Rechnungskopf erkennen | freigegeben am 24.12.2026, in Umsetzung |
-| ER-033-UI-01 – Schritt 2 oben öffnen | freigegeben am 24.12.2026, in Umsetzung |
+| ER-033-DET-01 – Positionen von Kleinunternehmern erkennen | umgesetzt am 24.12.2026, noch nicht veröffentlicht |
+| ER-033-DET-02 – Tabellen und Summen anderer Programme erkennen | umgesetzt am 24.12.2026, noch nicht veröffentlicht |
+| ER-033-DET-03 – Weitere Angaben im Rechnungskopf erkennen | umgesetzt am 24.12.2026, noch nicht veröffentlicht |
+| ER-033-UI-01 – Schritt 2 oben öffnen | umgesetzt am 24.12.2026, noch nicht veröffentlicht |
 
 Produktgrenzen und allgemeine Qualitätsanforderungen gelten unverändert aus
 [`REQUIREMENTS-0.3.0.md`](REQUIREMENTS-0.3.0.md).
@@ -100,6 +100,14 @@ entfernen; Summenprobe entfernen. Jede muss Tests rot machen.
 der Vorschlagstext in `InvoiceDraft`, Tests sowie `README.md`,
 `KNOWN-LIMITATIONS.md`, `TESTING.md`, `RELEASE-CHECKLIST.md` und `BACKLOG.md`.
 Keine Änderung an Regelprüfung, XML oder Formularaufbau.
+
+### Ergänzung bei der Umsetzung
+
+- Im Original der IHK reicht die Bezeichnung über die Mitte zur Mengenspalte
+  hinaus. Sie darf deshalb jetzt bis zur Beschriftung der nächsten Spalte gehen.
+  Das gilt für alle Tabellen.
+- Der Ausschluss von § 19 UStG wird auch in den Nachbarzeilen gesucht, weil der
+  Satz umbrochen sein kann.
 
 ## ER-033-DET-02 – Tabellen und Summen anderer Programme erkennen
 
@@ -195,6 +203,16 @@ zulassen; Rechenprobe für „Summe“ entfernen.
 **Diff-Grenze:** `PositionDetector`, `TotalsDetector`, zugehörige Tests und die
 bei ER-033-DET-01 genannten Dokumente. Keine Änderung an Formular oder XML.
 
+### Ergänzung bei der Umsetzung
+
+- „USt“ zählt wie „Summe“ nur, wenn Netto, Steuer und Gesamtbetrag aufgehen. Sonst
+  würde eine Leistung wie „Voranmeldung USt“ zum Steuerbetrag.
+- Die neuen Summenbegriffe gelten nur, wenn die Rechnung die Summe nicht schon
+  mit einem bisher bekannten Begriff nennt.
+- „Einzelpreis/$“ galt bisher als Eurospalte. Fremde Währungszeichen verwerfen den
+  Tabellenkopf jetzt auch in dieser Form.
+- Zusätzlich verstanden wird „Gesamtpreis netto“.
+
 ## ER-033-DET-03 – Weitere Angaben im Rechnungskopf erkennen
 
 **Status:** Anforderung und Plan am 24.12.2026 freigegeben.
@@ -254,6 +272,12 @@ der laufenden Anwendung.
 
 **Diff-Grenze:** `InvoiceDataView`, `InvoiceDataViewModel`, zugehörige Tests und
 `RELEASE-CHECKLIST.md`.
+
+### Abweichung bei der Umsetzung
+
+Das Zurücksetzen allein deckt den Wechsel der PDF ohne „Neue Rechnung“ nicht ab.
+Auslöser ist deshalb der Übergang aus Schritt 1 mit einer neu eingelesenen PDF.
+Dafür wurde auch `MainViewModel` geändert.
 
 ## Entscheidungen
 

@@ -131,8 +131,7 @@ public sealed class NewInvoiceResetTests
         string quelle = Source("MainViewModel.cs");
         string body = MethodBody("MainViewModel.cs", "GoForwardAsync");
         string ausSchrittEins = body[
-            body.IndexOf("case WizardStep.SelectPdf", StringComparison.Ordinal)
-            ..body.IndexOf("case WizardStep.EnterData", StringComparison.Ordinal)];
+            body.IndexOf("case WizardStep.SelectPdf", StringComparison.Ordinal)..body.IndexOf("case WizardStep.EnterData", StringComparison.Ordinal)];
 
         Assert.Single(Regex.Matches(quelle, @"InvoiceData\.ShowFromTop\(\)"));
         Assert.Matches(

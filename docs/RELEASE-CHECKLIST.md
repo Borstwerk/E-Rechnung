@@ -101,6 +101,9 @@ aussieht.
 ## Neue Rechnung und Einstellungen
 
 - [ ] Nach einem vollständigen Durchlauf „Neue Rechnung“ starten: Formular ist leer, eigene Firma steht wieder da.
+- [ ] In Schritt 2 nach unten rollen, dann „Neue Rechnung“ oder in Schritt 1 eine
+  andere PDF wählen: Schritt 2 beginnt oben. Zurück aus Schritt 3 und bei einem
+  Befund bleibt die Stelle erhalten.
 - [ ] Einstellungen ändern und schließen: neue Vorgaben gelten ohne Neustart für den nächsten Vorgang.
 - [ ] Ein bereits ausgefülltes Formular bleibt durch bloßes Speichern der Einstellungen unberührt.
 - [ ] Ist Schritt 2 bereits offen, erscheint die vorgesehene Rückfrage; „Für diese Rechnung übernehmen“ aktualisiert ausschließlich Verkäufer- und Bankangaben.
@@ -146,6 +149,10 @@ aussieht.
 - [ ] Die Felder sind per Tastatur erreichbar und bei kleinster Fenstergröße
   vollständig lesbar.
 - [ ] „Neue Rechnung“ entfernt die Begründungen.
+
+- [ ] In Word erstellte Rechnung mit Hinweis auf § 19 UStG einlesen: Positionen
+  stehen mit E und 0 % da, die Begründung ist vorbelegt, und der Hinweis in
+  Schritt 2 bittet um Prüfung (ER-033-DET-01).
 
 ## Typische Kleinunternehmer-Rechnung
 

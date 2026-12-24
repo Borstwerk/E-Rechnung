@@ -23,13 +23,23 @@ internal static partial class SmallBusinessNoteDetector
         ArgumentNullException.ThrowIfNull(lines);
         ArgumentNullException.ThrowIfNull(totals);
 
-        PdfTextLine[] notes = [.. lines.Where(line => IsNote(line.Text))];
+        int[] notes = [.. Enumerable.Range(0, lines.Count).Where(index => IsNote(lines[index].Text))];
 
         return notes.Length > 0
-               && !notes.Any(line => Exclusion().IsMatch(line.Text))
+               && !notes.Any(index => Exclusion().IsMatch(WithNeighbours(lines, index)))
                && totals.Tax is not { Value: > 0m }
                && totals.VatRates.All(rate => rate.Value == 0m);
     }
+
+    /// <summary>
+    /// Die Zeile mit ihren Nachbarn: Ein umbrochener Satz schließt die
+    /// Regelung oft erst in der nächsten Zeile aus.
+    /// </summary>
+    private static string WithNeighbours(IReadOnlyList<PdfTextLine> lines, int index)
+        => string.Join(" ", lines
+            .Skip(Math.Max(0, index - 1))
+            .Take(index == 0 ? 2 : 3)
+            .Select(line => line.Text));
 
     /// <summary>Nennt die Zeile § 19 UStG?</summary>
     public static bool IsNote(string text) => Paragraph19().IsMatch(text);

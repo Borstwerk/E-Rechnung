@@ -80,6 +80,14 @@ public sealed class SmallBusinessPositionTests : IDisposable
     public async Task AusgeschlosseneVorschriftGiltNichtAlsBefreiung(string note)
         => Assert.Empty((await Detect(OnlyGross, note)).Lines);
 
+    /// <summary>Der Ausschluss kann umbrochen in der Nachbarzeile stehen.</summary>
+    [Theory]
+    [InlineData("Die Regelung nach § 19 UStG findet", "keine Anwendung.")]
+    [InlineData("Wir sind kein Kleinunternehmer", "im Sinne von § 19 UStG.")]
+    [InlineData("Die Regelung nach § 19 UStG wird nicht", "angewendet.")]
+    public async Task UmbrochenerAusschlussGiltEbenfalls(params string[] note)
+        => Assert.Empty((await Detect(OnlyGross, note)).Lines);
+
     // --------------------------------------------------------- Widersprüche
 
     [Fact]
@@ -173,14 +181,25 @@ public sealed class SmallBusinessPositionTests : IDisposable
         Assert.Equal([4.5m, 1m], result.Lines.Select(line => line.Quantity));
     }
 
-    /// <summary>Ragt der Text bis unter die Mengenbeschriftung, ist die Grenze unklar.</summary>
+    /// <summary>
+    /// Ab der nächsten Beschriftung gehört nichts mehr zur Bezeichnung, auch
+    /// wenn der Text bis dicht an die nächste Zelle reicht.
+    /// </summary>
     [Fact]
-    public async Task TextBisInDieMengenspalteVerwirftDieTabelle()
-        => Assert.Empty((await DetectPage(
-            IhkColumns(),
-            [["1", "Hecke geschnitten und Laub entsorgt samt Anfahrt", "", "90,00", "90,00"]],
+    public async Task DichtFolgendesLieferdatumWirdNichtTeilDerBezeichnung()
+    {
+        InvoiceDetectionResult result = await DetectPage(
+            [
+                TableColumn.Text("Pos.", 71), TableColumn.Text("Bezeichnung", 114),
+                TableColumn.Text("Lieferdatum", 283), TableColumn.Text("Menge", 365),
+                TableColumn.Money("Einzelpreis/€", 420, 472), TableColumn.Money("Gesamt/€", 500, 545),
+            ],
+            [["1", "Hecke geschnitten und Laub entsorgt", "14.12.2026", "4,5 Std.", "20,00", "90,00"]],
             [("Rechnungsbetrag", "90,00")],
-            [Note])).Lines);
+            [Note]);
+
+        Assert.Equal("Hecke geschnitten und Laub entsorgt", Assert.Single(result.Lines).Name);
+    }
 
     // --------------------------------------------------- Entwurf und XML
 
