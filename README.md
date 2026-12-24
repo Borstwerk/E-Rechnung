@@ -166,6 +166,15 @@ Bei der **Mengeneinheit** kommt es darauf an, was in der Rechnung steht:
 - Steht dort eine Einheit, die diese Anwendung nicht kennt, wird die ganze Tabelle nicht
   übernommen.
 
+## Rechnungen ohne Umsatzsteuer (ab Version 0.3.2)
+
+Für Kleinunternehmer, steuerbefreite Leistungen, Reverse Charge und Ausfuhren wählen Sie in
+Schritt 2 je Position die Steuerkategorie. Darunter erscheint ein Feld für die Begründung, die in
+die E-Rechnung geht. Bei Reverse Charge und Ausfuhr ist ein Text vorbelegt, für Kleinunternehmer
+steht ein Vorschlag nach § 19 UStG zur Auswahl. Alle Texte lassen sich ändern. Ob die Befreiung
+zutrifft, prüft die Anwendung nicht. Innergemeinschaftliche Lieferungen und nicht steuerbare
+Umsätze werden nicht unterstützt.
+
 ## Welche PDFs sich verwenden lassen
 
 **Der direkte Weg.** Geeignete PDFs werden unverändert übernommen und um die fehlenden

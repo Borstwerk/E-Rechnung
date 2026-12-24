@@ -117,6 +117,37 @@ public enum FindingSeverity
 /// </summary>
 public static class CodeValues
 {
+    /// <summary>
+    /// Die Steuerkategorien, die das Formular anbietet.
+    ///
+    /// Hier steht nur, woraus nachweislich eine gültige E-Rechnung entsteht;
+    /// <c>EndToEndConformanceTests</c> führt jede davon vom Formular bis zur fertigen
+    /// PDF durch die Referenzprüfung. 'K' fehlt, weil es kein Feld für das
+    /// Lieferland (BT-80) gibt. 'O' fehlt, weil dafür Steuersatz und USt-IdNr.
+    /// aus der XML wegfallen müssten.
+    /// </summary>
+    public static IReadOnlyList<VatCategory> SelectableVatCategories { get; } =
+    [
+        VatCategory.StandardRate,
+        VatCategory.ZeroRated,
+        VatCategory.Exempt,
+        VatCategory.ReverseCharge,
+        VatCategory.ExportOutsideEu,
+    ];
+
+    /// <summary>Anzeigetext einer Steuerkategorie: Code und Klartext.</summary>
+    public static string ToDisplayText(this VatCategory category) => category switch
+    {
+        VatCategory.StandardRate => "S – Regelbesteuerung",
+        VatCategory.ZeroRated => "Z – Nullsatz",
+        VatCategory.Exempt => "E – steuerbefreit",
+        VatCategory.ReverseCharge => "AE – Reverse Charge",
+        VatCategory.IntraCommunitySupply => "K – innergemeinschaftliche Lieferung",
+        VatCategory.ExportOutsideEu => "G – Ausfuhrlieferung",
+        VatCategory.OutsideScope => "O – nicht steuerbar",
+        _ => throw new ArgumentOutOfRangeException(nameof(category), category, null),
+    };
+
     /// <summary>Liefert den UNTDID-5305-Code einer Steuerkategorie.</summary>
     public static string ToCode(this VatCategory category) => category switch
     {

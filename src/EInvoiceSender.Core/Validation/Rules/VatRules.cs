@@ -41,6 +41,15 @@ internal static class VatRules
                 "Buyer.VatId", normRule: "BR-IC-02");
         }
 
+        if (totals.VatBreakdown.Any(entry => entry.Category == VatCategory.ExportOutsideEu)
+            && string.IsNullOrWhiteSpace(invoice.Seller.VatId))
+        {
+            report.Error(
+                "APP-VAT-016",
+                "Bei einer Ausfuhrlieferung ist die USt-IdNr. des Rechnungsstellers erforderlich.",
+                "Seller.VatId", normRule: "BR-G-02");
+        }
+
         foreach (VatBreakdownEntry entry in totals.VatBreakdown)
         {
             string label = $"Steuersatz {SharedRules.Format(entry.Rate)} Prozent, Kategorie {entry.Category.ToCode()}";
@@ -70,9 +79,8 @@ internal static class VatRules
             {
                 report.Error(
                     "APP-VAT-012",
-                    $"Für die Steuerkategorie '{entry.Category.ToCode()}' fehlt die "
-                    + "Begründung der Steuerbefreiung. Ohne sie ist die Rechnung "
-                    + "nicht normgerecht.",
+                    $"Das Feld „Begründung für {entry.Category.ToDisplayText()}“ ist leer. "
+                    + "Ohne Begründung der Steuerbefreiung ist die Rechnung nicht normgerecht.",
                     "ExemptionReasons",
                     $"Betroffen: {label}", "BR-E-10");
             }

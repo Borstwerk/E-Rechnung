@@ -129,8 +129,23 @@ aussieht.
 - [ ] Schritt 3 zeigt Buyerland, Buyer-USt-IdNr. und Buyer-E-Mail vollständig.
 - [ ] Gültige Buyer-E-Mail erzeugt einen `.eml`-Entwurf mit dieser Adresse als
   Empfänger; ungültige E-Mail stoppt vorher mit einem Validierungsbefund.
-- [ ] Reverse-Charge- und innergemeinschaftliche Rechnung ohne Buyer-USt-ID
-  werden verständlich blockiert; mit gültiger ID bestehen sie die Prüfung.
+- [ ] Eine Reverse-Charge-Rechnung ohne Buyer-USt-ID wird verständlich
+  blockiert; mit gültiger ID besteht sie die Prüfung.
+
+## Rechnungen ohne Umsatzsteuer – ER-032-TAX-01
+
+- [ ] Kleinunternehmer-Rechnung ohne USt-IdNr., aber mit Lieferantennummer
+  erzeugen: Kategorie E wählen, Vorschlag nach § 19 UStG übernehmen.
+- [ ] Rechnung mit einer Position AE und einer mit 19 % erzeugen. Der Text
+  „Steuerschuldnerschaft des Leistungsempfängers“ steht schon im Feld.
+- [ ] Mit leerer Begründung geht es nicht weiter; der Befund nennt das Feld.
+- [ ] Eigener Text bleibt beim Tippen unverändert und erscheint in Schritt 3.
+- [ ] Kategorie wechseln, während die Zelle noch bearbeitet wird: Das Feld
+  erscheint und verschwindet passend.
+- [ ] K und O stehen nicht zur Auswahl.
+- [ ] Die Felder sind per Tastatur erreichbar und bei kleinster Fenstergröße
+  vollständig lesbar.
+- [ ] „Neue Rechnung“ entfernt die Begründungen.
 
 ## Typische Kleinunternehmer-Rechnung
 

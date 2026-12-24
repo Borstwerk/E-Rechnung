@@ -61,6 +61,16 @@
         </UniformGrid>
 
         <!--
+          Nicht im Raster oben: Dort sind alle Zeilen gleich hoch, und ein
+          langer Text würde jede von ihnen strecken.
+        -->
+        <StackPanel Margin="0,8,0,0"
+                    Visibility="{Binding HasExemptionReason, Converter={StaticResource BoolToVisibility}}">
+          <TextBlock Text="Steuerbefreiung" />
+          <TextBlock Text="{Binding ExemptionReasonText}" TextWrapping="Wrap" FontWeight="SemiBold" />
+        </StackPanel>
+
+        <!--
           Abgleich mit dem aus der PDF gelesenen Betrag. Das ist ein zweites,
           unabhängiges Signal - keine rechtliche Wahrheit. Eine Abweichung
           blockiert deshalb nichts, sie weist nur hin.

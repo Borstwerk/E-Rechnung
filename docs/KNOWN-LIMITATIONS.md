@@ -163,6 +163,9 @@ Quelle der Wahrheit.
   `Fass`, wird die **gesamte** Tabelle verworfen. Eine im Dokument stehende
   Angabe stillschweigend zu übergehen wäre schlimmer, als gar nichts zu
   erkennen.
+- **„m²“ und „m³“ werden in einer eigenen Einheitenspalte als Meter gelesen.**
+  Das ist ein bekannter Fehler (ER-032-DET-01). Bitte stellen Sie die Einheit in
+  Schritt 2 um.
 - **Nennt die Rechnung gar keine Mengeneinheit, bleibt das Feld leer.** Die
   Positionen werden dann trotzdem übernommen; im Formular fehlt nur die
   Einheit. Schritt 1 und Schritt 2 sagen ausdrücklich, bei wie vielen
@@ -240,6 +243,20 @@ wechselnden Stellen, oft ohne Beschriftung, und sind von Kunden-, Auftrags-
 oder Bestellnummern nicht sicher zu unterscheiden. Eine geratene Kennung wäre
 schlimmer als keine: Sie ginge unbemerkt in eine Rechnung, die formal gültig
 aussieht und den falschen Absender ausweist.
+
+## Rechnungen ohne Umsatzsteuer
+
+Ab Version 0.3.2 fragt Schritt 2 die Begründung der Steuerbefreiung ab.
+
+- **Auswählbar sind S, Z, E, AE und G.** Innergemeinschaftliche Lieferungen (K)
+  und nicht steuerbare Umsätze (O) lassen sich nicht erzeugen. Bei K fehlt ein
+  Feld für das Lieferland, bei O müssten Steuersatz und USt-IdNr. aus der XML
+  entfallen. Bis 0.3.1 standen beide zur Auswahl, führten aber nie zu einer
+  Rechnung.
+- **Je Kategorie gibt es eine Begründung.** Zwei verschiedene Befreiungsgründe
+  für steuerbefreite Positionen (E) gehören zusammen in ein Feld.
+- **Der Befreiungsgrund wird nicht aus der PDF gelesen.** Auch Positionen ohne
+  7 % oder 19 % sind von Hand zu erfassen.
 
 ## Keine Steuerberatung
 

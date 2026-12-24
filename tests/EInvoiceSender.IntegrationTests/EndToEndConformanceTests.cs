@@ -301,6 +301,84 @@ public sealed class EndToEndConformanceTests : IDisposable
     }
 
     /// <summary>
+    /// Jede Steuerkategorie, die das Formular anbietet, muss **vom Formular
+    /// aus** eine gültige E-Rechnung ergeben (ER-032-TAX-01).
+    ///
+    /// Die Golden Master belegen das nicht: Sie beginnen bei der fertigen
+    /// <see cref="Invoice"/>. Deshalb blieb unbemerkt, dass dem Formular das Feld
+    /// für die Begründung fehlte. Die fertige PDF enthält die XML, deshalb
+    /// genügt hier ein Validatorlauf je Fall für Schematron und veraPDF.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(SelectableCategoryCases))]
+    public async Task JedeAuswählbareKategorieErgibtVomFormularAusEineGültigeDatei(
+        VatCategory category, bool withStandardRateLine)
+    {
+        InvoiceDraft draft = SelectableCategoryDrafts.For(
+            category, withStandardRateLine: withStandardRateLine);
+
+        await AssertDraftIsConformant(draft);
+    }
+
+    /// <summary>Der typische Kleinunternehmer: keine USt-IdNr., nur Steuer- und Lieferantennummer.</summary>
+    [Fact]
+    public async Task KleinunternehmerOhneUstIdNrErhältEineGültigeDatei()
+    {
+        InvoiceDraft draft = SelectableCategoryDrafts.For(VatCategory.Exempt);
+        draft.SellerVatId = string.Empty;
+        draft.SellerTaxNumber = "11/222/33333";
+        draft.SellerIdentifier = "LIEF-4711";
+
+        await AssertDraftIsConformant(draft);
+    }
+
+    public static TheoryData<VatCategory, bool> SelectableCategoryCases()
+    {
+        var data = new TheoryData<VatCategory, bool>();
+
+        foreach (VatCategory category in CodeValues.SelectableVatCategories)
+        {
+            data.Add(category, false);
+        }
+
+        data.Add(VatCategory.Exempt, true);
+        data.Add(VatCategory.ReverseCharge, true);
+
+        return data;
+    }
+
+    private async Task AssertDraftIsConformant(InvoiceDraft draft)
+    {
+        IExternalDocumentValidator validator = _fixture.RequireValidator();
+
+        ValidationReport build = draft.TryBuildInvoice(out Invoice? invoice);
+        Assert.False(build.HasErrors, Describe(build));
+        Assert.NotNull(invoice);
+
+        InvoiceTotals totals = InvoiceCalculator.Calculate(invoice);
+        ValidationReport rules = new En16931RuleValidator().Validate(invoice, totals);
+        Assert.False(rules.HasErrors, Describe(rules));
+
+        CompositionResult composition = await _composer.ComposeAsync(
+            new PdfACompositionRequest(
+                SourcePdfPath: Temp(TestPdfFactory.CreateSimplePdf()),
+                InvoiceXml: _writer.Write(invoice, totals),
+                Title: "Rechnung",
+                Author: invoice.Seller.Name,
+                Subject: "Rechnung",
+                CreationDate: new DateTimeOffset(2026, 3, 15, 12, 0, 0, TimeSpan.FromHours(1)),
+                Attachment: _writer.Attachment),
+            TestContext.Current.CancellationToken);
+        Assert.True(composition.Succeeded, Describe(composition.Report));
+        Assert.NotNull(composition.PdfBytes);
+
+        AssertPassed(
+            await validator.ValidateAsync(
+                Temp(composition.PdfBytes), TestContext.Current.CancellationToken),
+            "Schematron und veraPDF auf der fertigen PDF");
+    }
+
+    /// <summary>
     /// Ein Bericht, der keine einzige Aussage enthält, darf nicht als bestanden
     /// gelten. Dieser Test sichert genau diese Eigenschaft des Adapters ab.
     /// </summary>

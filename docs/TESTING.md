@@ -5,9 +5,9 @@ ohne Windows – der Kern ist bewusst plattformneutral.
 
 | Projekt | Tests | Schwerpunkt |
 |---|---|---|
-| `tests/EInvoiceSender.Core.Tests` | 1214 | Werttypen, Berechnung, Regelwerk, Codelisten, CII-Writer und -Reader, Golden Master, E-Mail-Entwurf, Dateinamen, Eingabeformular, Quelltextregeln der Oberfläche |
-| `tests/EInvoiceSender.IntegrationTests` | 99 | Gesamtablauf, PDF/A-3, Einbettung und Rückextraktion, externe Gegenprüfung, sichere XML-Verarbeitung, Prozess-Zeitlimit, atomare Speicherung |
-| **Summe** | **1313** | |
+| `tests/EInvoiceSender.Core.Tests` | 1278 | Werttypen, Berechnung, Regelwerk, Codelisten, CII-Writer und -Reader, Golden Master, E-Mail-Entwurf, Dateinamen, Eingabeformular, Quelltextregeln der Oberfläche |
+| `tests/EInvoiceSender.IntegrationTests` | 110 | Gesamtablauf, PDF/A-3, Einbettung und Rückextraktion, externe Gegenprüfung, sichere XML-Verarbeitung, Prozess-Zeitlimit, atomare Speicherung |
+| **Summe** | **1388** | |
 
 ## Ebenen
 
@@ -198,6 +198,19 @@ USt-IdNr. und E-Mail gelten dabei ausdrücklich nicht als rollenentscheidend.
 Der begrenzte ankerlose Buyerbereich kann diese Zusatzfelder bis zur
 Rechnungsüberschrift übernehmen, schließt aber Liefer- und
 Leistungsortbereiche weiterhin aus.
+
+### Rechnungen ohne Umsatzsteuer
+
+`JedeAuswählbareKategorieErgibtVomFormularAusEineGültigeDatei` führt jede
+Steuerkategorie, die das Formular anbietet, vom `InvoiceDraft` bis zur fertigen
+PDF durch Schematron und veraPDF. Die Liste kommt aus
+`CodeValues.SelectableVatCategories`: Eine neu angebotene Kategorie wird
+dadurch von selbst geprüft. Die Golden Master leisten das nicht, sie beginnen
+erst bei der fertigen `Invoice`.
+
+`ExemptionReasonDraftTests` prüft Entstehen, Verschwinden und Erhalt der
+Begründungen sowie die Regeln dazu, `ExemptionReasonFieldTests` die Anbindung in
+Schritt 2 und 3.
 
 ## Externe Validatoren sind das Freigabegate
 
