@@ -2,14 +2,16 @@
 
 ## Status
 
+**Veröffentlicht am 24.12.2026**
+
 | Anforderung | Stand |
 |---|---|
-| ER-033-DET-01 – Positionen von Kleinunternehmern erkennen | umgesetzt am 24.12.2026, noch nicht veröffentlicht |
-| ER-033-DET-02 – Tabellen und Summen anderer Programme erkennen | umgesetzt am 24.12.2026, noch nicht veröffentlicht |
-| ER-033-DET-03 – Weitere Angaben im Rechnungskopf erkennen | umgesetzt am 24.12.2026, noch nicht veröffentlicht |
-| ER-033-UI-01 – Schritt 2 oben öffnen | umgesetzt am 24.12.2026, noch nicht veröffentlicht |
-| ER-033-UI-02 – Andere PDF beginnt ein neues Formular | umgesetzt am 24.12.2026, noch nicht veröffentlicht |
-| ER-033-REL-01 – Version 0.3.3 veröffentlichen | freigegeben am 24.12.2026, Abnahme offen |
+| ER-033-DET-01 – Positionen von Kleinunternehmern erkennen | umgesetzt und mit 0.3.3 veröffentlicht |
+| ER-033-DET-02 – Tabellen und Summen anderer Programme erkennen | umgesetzt und mit 0.3.3 veröffentlicht |
+| ER-033-DET-03 – Weitere Angaben im Rechnungskopf erkennen | umgesetzt und mit 0.3.3 veröffentlicht |
+| ER-033-UI-01 – Schritt 2 oben öffnen | umgesetzt und mit 0.3.3 veröffentlicht |
+| ER-033-UI-02 – Andere PDF beginnt ein neues Formular | umgesetzt und mit 0.3.3 veröffentlicht |
+| ER-033-REL-01 – Version 0.3.3 veröffentlichen | umgesetzt und mit 0.3.3 veröffentlicht |
 
 Produktgrenzen und allgemeine Qualitätsanforderungen gelten unverändert aus
 [`REQUIREMENTS-0.3.0.md`](REQUIREMENTS-0.3.0.md).
