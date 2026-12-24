@@ -89,6 +89,25 @@ public sealed class InvoiceLineDraftTests
             f => f.RuleId is "APP-EDT-021" or "APP-EDT-022" or "APP-EDT-024");
     }
 
+    /// <summary>
+    /// ER-034-LIN-01: BR-42 verlangt zu jedem Rabatt einen Grund. Das Formular
+    /// fragt nur den Betrag ab, deshalb steht der Grund fest.
+    /// </summary>
+    [Theory]
+    [InlineData("", "Rabatt")]
+    [InlineData("Treuerabatt", "Treuerabatt")]
+    public void EinRabattOhneGrundHeißtRabatt(string reason, string expected)
+    {
+        InvoiceDraft draft = InvoiceDraftTests.FilledDraft();
+        draft.Lines[0].AllowanceAmount = "5,00";
+        draft.Lines[0].AllowanceReason = reason;
+
+        draft.TryBuildInvoice(out Invoice? invoice);
+
+        Assert.Equal(expected, invoice!.Lines[0].AllowanceReason);
+        Assert.Equal(5.00m, invoice.Lines[0].AllowanceAmount);
+    }
+
     /// <summary>Ein fehlender Rabatt ist kein Fehler, sondern kein Rabatt.</summary>
     [Fact]
     public void EinFehlenderRabattWirdNichtBeanstandet()

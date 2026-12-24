@@ -162,8 +162,9 @@ Quelle der Wahrheit.
   Rechnung keine Umsatzsteuer aus, gelten alle Positionen als steuerbefreit. Ein
   fehlender Steuersatz, „0 %“ oder „umsatzsteuerfrei“ allein genügt nie. Ob die
   Regelung zutrifft, prüft die Anwendung nicht.
-- **Zwischenüberschriften, Zwischensummen und zweizeilige Tabellenköpfe
-  verwerfen die Tabelle.** Einige Rechnungsprogramme und Vorlagen verwenden sie.
+- **Zweizeilige Tabellenköpfe verwerfen die Tabelle.** Gruppen werden ab
+  Version 0.3.4 gelesen, wenn jede Überschrift mit einer passenden Zwischensumme
+  endet. Eine Überschrift ohne Zwischensumme verwirft die Tabelle weiterhin.
 - **Eine Zeile mit „Skonto“ liefert keinen Rechnungsbetrag** (ab Version 0.3.3).
   Steht der verminderte Betrag erst in der Zeile darunter, kann er weiterhin als
   Zahlbetrag gelesen werden. Die Tabelle wird dann verworfen, und Schritt 3 weist
@@ -186,8 +187,18 @@ Quelle der Wahrheit.
 - **Jede Spalte der Tabelle muss benannt und verstanden sein.** Eine
   unbekannte Zusatzspalte verwirft die Tabelle. Die einzige Ausnahme ist eine
   Lieferdatumsspalte; sie wird erkannt, damit die Spaltengrenzen stimmen, und
-  erzeugt kein Rechnungsfeld. Spalten für Rabatt, Nachlass, Zuschlag oder
+  erzeugt kein Rechnungsfeld. Spalten für Zuschlag oder
   Preisbasismenge werden nicht unterstützt und verwerfen die Tabelle.
+- **Rabatt wird je Position gelesen, ab Version 0.3.4.** Prozent oder Betrag muss
+  aus der Spalte hervorgehen, und Menge × Einzelpreis − Rabatt muss den
+  Zeilenbetrag ergeben. Ein Rabatt auf die ganze Rechnung wird nicht unterstützt.
+- **Eine Tabelle über mehrere Seiten braucht auf jeder Seite ihren Kopf**, und
+  zwar an derselben Stelle (ab Version 0.3.4). Ein Übertrag muss zur bisherigen
+  Summe passen, die Nummern müssen weiterzählen. Sonst wird die ganze Tabelle
+  verworfen, auch wenn die erste Seite für sich lesbar wäre.
+- **Die Bestellnummer wird nur aus eindeutigen Beschriftungen gelesen**, etwa
+  „Ihre Bestellnummer“ (ab Version 0.3.4). Stehen zwei verschiedene da, bleibt
+  das Feld leer. Die Kundenreferenz tragen Sie immer selbst ein.
 - **Eine lange Beschreibungszeile oder Einheit kann die ganze Tabelle
   verwerfen.** Eine Bezeichnung darf ab Version 0.3.3 bis zur Beschriftung der
   nächsten Spalte reichen. Reicht ein Text weiter, ist die Zeile nicht mehr eindeutig einer Spalte zuzuordnen. Die Erkennung lehnt

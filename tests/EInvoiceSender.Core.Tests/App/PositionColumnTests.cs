@@ -45,8 +45,8 @@ public sealed class PositionColumnTests
             Column("Beschreibung").Attribute("IsReadOnly")?.Value ?? "False");
 
     /// <summary>
-    /// Die übrigen Spalten bleiben, wie sie sind. Diese Änderung ergänzt eine
-    /// Spalte; sie baut die Tabelle nicht um.
+    /// Die Spalten und ihre Reihenfolge stehen fest. Der Rabatt folgt auf den
+    /// Einzelpreis, wie in den meisten Rechnungen (ER-034-LIN-01).
     /// </summary>
     [Fact]
     public void DieBestehendenSpaltenBleibenUnberührt()
@@ -62,9 +62,27 @@ public sealed class PositionColumnTests
         Assert.Equal(
             [
                 "Nr.", "Bezeichnung", "Beschreibung", "Menge", "Einheit",
-                "Einzelpreis", "Steuersatz %", "Steuerkategorie",
+                "Einzelpreis", "Rabatt €", "Steuersatz %", "Steuerkategorie",
             ],
             überschriften);
+    }
+
+    /// <summary>
+    /// ER-034-UI-01: Beide Angaben gehen in die E-Rechnung und müssen im
+    /// Formular zu sehen und zu ändern sein.
+    /// </summary>
+    [Theory]
+    [InlineData("Bestellnummer", "OrderReference")]
+    [InlineData("Kundenreferenz", "BuyerReference")]
+    public void BestellnummerUndKundenreferenzStehenImFormular(string name, string property)
+    {
+        XElement field = Assert.Single(
+            View().Descendants(Presentation + "TextBox"),
+            e => e.Attribute("AutomationProperties.Name")?.Value.StartsWith(name, StringComparison.Ordinal) == true);
+
+        Assert.Equal(
+            $"{{Binding Draft.{property}, UpdateSourceTrigger=PropertyChanged}}",
+            field.Attribute("Text")?.Value);
     }
 
     private static XElement Column(string header)

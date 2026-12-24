@@ -105,9 +105,9 @@ public sealed partial class PdfTextExtractor(ILogger<PdfTextExtractor> logger) :
     private readonly ILogger<PdfTextExtractor> _logger = logger;
 
     /// <summary>
-    /// Wörter, deren Grundlinien weniger als dieser Abstand trennt, gelten als
-    /// dieselbe Zeile. Zwei Punkte fangen die üblichen kleinen Schwankungen
-    /// innerhalb einer Zeile ab, ohne benachbarte Zeilen zu verschmelzen.
+    /// So weit dürfen die Grundlinien einer Zeile höchstens auseinanderliegen.
+    /// Das fängt die üblichen kleinen Schwankungen ab, ohne benachbarte Zeilen
+    /// zu verschmelzen.
     /// </summary>
     private const double LineToleranceInPoints = 2.5;
 
@@ -188,11 +188,7 @@ public sealed partial class PdfTextExtractor(ILogger<PdfTextExtractor> logger) :
 
         double pageTop = page.Height;
 
-        IEnumerable<IGrouping<double, Word>> rows = words
-            .GroupBy(w => Math.Round(w.BoundingBox.Bottom / LineToleranceInPoints) * LineToleranceInPoints)
-            .OrderByDescending(g => g.Key);
-
-        foreach (IGrouping<double, Word> row in rows)
+        foreach (Word[] row in SplitIntoRows([.. words.OrderByDescending(Baseline)]))
         {
             Word[] orderedWords = [.. row.OrderBy(w => w.BoundingBox.Left)];
             List<PdfTextSegment> segments = SplitIntoSegments(orderedWords);
@@ -204,7 +200,7 @@ public sealed partial class PdfTextExtractor(ILogger<PdfTextExtractor> logger) :
 
             string text = string.Join(" ", segments.Select(s => s.Text));
 
-            yield return new PdfTextLine(text, page.Number, pageTop - row.Key, segments)
+            yield return new PdfTextLine(text, page.Number, pageTop - Baseline(row[0]), segments)
             {
                 Tokens =
                 [
@@ -214,6 +210,37 @@ public sealed partial class PdfTextExtractor(ILogger<PdfTextExtractor> logger) :
             };
         }
     }
+
+    /// <summary>
+    /// Trennt die von oben nach unten sortierten Wörter in Zeilen. Liegen sie
+    /// weiter auseinander, als eine Zeile hoch sein darf, wird an der größten
+    /// Lücke geteilt, bis jeder Teil passt.
+    /// </summary>
+    private static IEnumerable<Word[]> SplitIntoRows(Word[] words)
+    {
+        var pending = new Stack<Word[]>([words]);
+
+        while (pending.TryPop(out Word[]? row))
+        {
+            if (Baseline(row[0]) - Baseline(row[^1]) <= LineToleranceInPoints)
+            {
+                yield return row;
+                continue;
+            }
+
+            int split = Enumerable.Range(1, row.Length - 1)
+                .MaxBy(index => Baseline(row[index - 1]) - Baseline(row[index]));
+
+            pending.Push(row[split..]);
+            pending.Push(row[..split]);
+        }
+    }
+
+    /// <summary>
+    /// Die Grundlinie des Wortes. Der untere Rand taugt dafür nicht: Er liegt
+    /// bei Buchstaben wie „g“ oder „p“ tiefer als bei anderen.
+    /// </summary>
+    private static double Baseline(Word word) => word.Letters[0].StartBaseLine.Y;
 
     /// <summary>
     /// Zerlegt die Wörter einer Grundlinie dort in Abschnitte, wo eine große

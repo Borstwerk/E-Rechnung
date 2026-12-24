@@ -196,6 +196,12 @@ public static class DraftPrefiller
             VatRate = Number(line.VatRate, RateFormat),
         };
 
+        if (line.AllowanceAmount > 0m)
+        {
+            draft.AllowanceAmount = Number(line.AllowanceAmount, AmountFormat);
+            draft.AllowanceReason = InvoiceLineDraft.DefaultAllowanceReason;
+        }
+
         return true;
     }
 
@@ -229,6 +235,8 @@ public static class DraftPrefiller
     {
         Set(d, log, own, "Rechnungsnummer", nameof(d.InvoiceNumber),
             detection.InvoiceNumber, v => d.InvoiceNumber = v);
+        Set(d, log, own, "Bestellnummer", nameof(d.OrderReference),
+            detection.OrderReference, v => d.OrderReference = v);
         Set(d, log, own, "Währung", nameof(d.Currency),
             detection.Currency, v => d.Currency = v);
 

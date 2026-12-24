@@ -76,6 +76,65 @@ public sealed class PdfTextExtractorTests : IDisposable
                  && l.Text.Contains("RE-2026-0815", StringComparison.Ordinal));
     }
 
+    /// <summary>
+    /// ER-034-DET-01: Ob zwei Wörter zusammengehören, hängt von ihrem Abstand
+    /// ab und nicht davon, auf welcher Höhe der Seite sie stehen.
+    /// </summary>
+    [Fact]
+    public async Task LeichterVersatzTrenntEineZeileAufKeinerHöhe()
+    {
+        for (double top = 100; top < 105; top += 0.25)
+        {
+            string path = Temp(TextPdfBuilder.CreatePositioned(
+            [
+                new PositionedPdfText("Einzelpreis", 56, top),
+                new PositionedPdfText("Gesamt", 300, top + 2),
+            ]));
+
+            PdfTextResult result = await _extractor.ExtractAsync(path, TestContext.Current.CancellationToken);
+
+            Assert.Equal("Einzelpreis Gesamt", Assert.Single(result.Lines).Text);
+        }
+    }
+
+    /// <summary>
+    /// Unterlängen gehören zur Schrift und nicht zur Lage: „jpg“ steht auf
+    /// derselben Grundlinie wie „ABC“.
+    /// </summary>
+    [Fact]
+    public async Task UnterlängenVerschiebenDieZeileNicht()
+    {
+        string path = Temp(TextPdfBuilder.CreatePositioned(
+        [
+            new PositionedPdfText("(jpg)", 56, 100), new PositionedPdfText("ABC", 300, 100),
+            new PositionedPdfText("(jpg)", 56, 118), new PositionedPdfText("ABC", 300, 118),
+        ]));
+
+        PdfTextResult result = await _extractor.ExtractAsync(path, TestContext.Current.CancellationToken);
+
+        Assert.Equal(["(jpg) ABC", "(jpg) ABC"], result.Lines.Select(line => line.Text));
+        Assert.Equal(18, result.Lines[1].Top - result.Lines[0].Top, 3);
+    }
+
+    /// <summary>
+    /// Viele kleine Versätze ergeben keine gemeinsame Zeile. Sonst wüchsen
+    /// eng gesetzte Zeilen über Zwischenstufen zusammen. Getrennt wird an
+    /// der größten Lücke.
+    /// </summary>
+    [Fact]
+    public async Task EineTreppeAusKleinenVersätzenWirdNichtZuEinerZeile()
+    {
+        string path = Temp(TextPdfBuilder.CreatePositioned(
+        [
+            new PositionedPdfText("eins", 56, 100), new PositionedPdfText("zwei", 156, 101),
+            new PositionedPdfText("drei", 256, 103), new PositionedPdfText("vier", 356, 104),
+        ]));
+
+        PdfTextResult result = await _extractor.ExtractAsync(path, TestContext.Current.CancellationToken);
+
+        Assert.Equal(["eins zwei", "drei vier"], result.Lines.Select(line => line.Text));
+    }
+
     [Fact]
     public async Task MehrereSeitenWerdenVollständigGelesen()
     {

@@ -102,6 +102,13 @@ public static class DetectionOverview
     private static IEnumerable<DetectionEntry> DocumentEntries(InvoiceDetectionResult d)
     {
         yield return Entry("Rechnungsnummer", d.InvoiceNumber, v => v);
+
+        // Freiwillig: Ihr Fehlen ist kein Hinweis wert.
+        if (d.OrderReference is not null)
+        {
+            yield return Entry("Bestellnummer", d.OrderReference, v => v);
+        }
+
         yield return Entry("Rechnungsdatum", d.IssueDate, Date);
         yield return Entry("Leistungsdatum", d.DeliveryDate, Date);
         yield return Entry("Leistungszeitraum von", d.BillingPeriodStart, Date);

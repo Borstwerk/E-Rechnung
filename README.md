@@ -145,11 +145,10 @@ Jeder erkannte Wert bleibt sichtbar und änderbar. Unsichere Werte werden gekenn
 nicht erst übernommen.
 
 **Rechnungspositionen** werden aus klar aufgebauten Tabellen übernommen: genau ein
-eindeutiger Tabellenkopf im gesamten Dokument, die vollständige Tabelle einschließlich
-Summengrenze auf derselben Seite, die Steuersätze 7 % oder 19 %, und die Summe der Positionen
+eindeutiger Tabellenkopf, die vollständige Tabelle einschließlich
+Summen, die Steuersätze 7 % oder 19 %, und die Summe der Positionen
 muss die Summe im Dokument treffen. Weitere PDF-Seiten dürfen Deckblätter oder Begleittext,
-aber keine unterstützten Tabellenköpfe oder unter der gewählten Tabellengeometrie vollständig
-parsebaren Positionszeilen enthalten. Über Seiten fortgesetzte Tabellen werden nicht übernommen.
+aber keine zweite Positionstabelle enthalten.
 Passt eine dieser Bedingungen nicht, wird **keine einzige** Position
 übernommen und die Tabelle ist von Hand zu erfassen – eine halb ausgefüllte Tabelle sähe fertig
 aus und wäre falsch. Haben Sie bereits selbst Positionen eingetragen, bleiben diese unangetastet.
@@ -158,6 +157,11 @@ Ab Version 0.3.3 werden mehr Beschriftungen verstanden, etwa „Artikelbezeichnu
 „Einzelpreis (EUR)“ oder „Summe“. Beruft sich die Rechnung ausdrücklich auf § 19 UStG und nennt sie
 keine Umsatzsteuer, werden ihre Positionen als steuerbefreit übernommen und die Begründung ist
 vorbelegt. Bitte prüfen Sie, ob die Befreiung zutrifft.
+
+Ab Version 0.3.4 werden auch Rabatte je Position, Gruppen mit Zwischensummen und Tabellen über
+mehrere Seiten gelesen. Zwischensumme und Übertrag müssen dabei zu den gelesenen Positionen passen,
+und jede Seite muss den Tabellenkopf wiederholen. Eine eindeutig beschriftete Bestellnummer wird
+ebenfalls übernommen.
 
 Bei der **Mengeneinheit** kommt es darauf an, was in der Rechnung steht:
 
