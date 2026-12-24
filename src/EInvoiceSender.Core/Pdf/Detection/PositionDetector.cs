@@ -319,6 +319,7 @@ internal static partial class PositionDetector
 
         var detected = new List<DetectedInvoiceLine>();
         var numbers = new HashSet<int>();
+        var group = new PositionGroup();
         int boundaryIndex = -1;
         double lastConsumedTop = header.Line.Top;
 
@@ -333,7 +334,17 @@ internal static partial class PositionDetector
                 continue;
             }
 
-            if (IsEndBoundary(line.Text))
+            bool isBoundary = IsEndBoundary(line.Text);
+
+            // „Zwischensumme“ beendet eine Gruppe oder die ganze Tabelle. Den
+            // Unterschied machen die Positionen, die danach noch kommen.
+            if (group.TryClose(line.Text)
+                && (!isBoundary || HasPrimaryLine(following.Skip(index + 1))))
+            {
+                continue;
+            }
+
+            if (isBoundary)
             {
                 boundaryIndex = index;
                 break;
@@ -349,11 +360,17 @@ internal static partial class PositionDetector
                 }
 
                 detected.Add(item);
+                group.Add(NetAmount(item));
                 lastConsumedTop = line.Top;
                 continue;
             }
 
-            if (detected.Count > 0
+            if (HasPrimaryLine(following.Skip(index + 1).Take(1)) && group.TryOpen(line.Text))
+            {
+                continue;
+            }
+
+            if (group.HasPositions
                 && !(smallBusiness && SmallBusinessNoteDetector.IsNote(line.Text))
                 && TryReadDescriptionContinuation(
                     line, header, lastConsumedTop, out string continuation))
@@ -378,34 +395,25 @@ internal static partial class PositionDetector
             return PositionDetectionResult.Empty;
         }
 
-        if (detected.Count == 0 || boundaryIndex < 0)
+        if (detected.Count == 0 || boundaryIndex < 0 || group.IsOpen)
         {
             return PositionDetectionResult.Empty;
         }
 
         // Eine Zwischensumme darf keine späteren Positionen verstecken. Auch
         // ein zweiter Tabellenkörper ohne eigenen Kopf wird so verworfen.
-        foreach (PdfTextLine line in following.Skip(boundaryIndex + 1))
+        if (HasPrimaryLine(following.Skip(boundaryIndex + 1)))
         {
-            if (TryReadPrimaryLine(
-                    line, header, documentVatRate, detected.Count + 1, out _))
-            {
-                return PositionDetectionResult.Empty;
-            }
+            return PositionDetectionResult.Empty;
         }
 
         // Andere Seiten dürfen Begleittext enthalten, aber keinen zweiten
         // Tabellenkörper ohne eigenen Kopf. Geprüft wird ausschließlich mit
         // derselben Spaltengeometrie und derselben vollständigen Zeilenlogik;
         // ein beliebiger Text in der Beschreibungsspalte ist kein Verdacht.
-        foreach (PdfTextLine line in lines.Where(
-                     line => line.PageNumber != tablePage))
+        if (HasPrimaryLine(lines.Where(line => line.PageNumber != tablePage)))
         {
-            if (TryReadPrimaryLine(
-                    line, header, documentVatRate, detected.Count + 1, out _))
-            {
-                return PositionDetectionResult.Empty;
-            }
+            return PositionDetectionResult.Empty;
         }
 
         if (!PassesDocumentTotalsGate(detected, totals, smallBusiness))
@@ -419,7 +427,14 @@ internal static partial class PositionDetector
             PageNumber = tablePage,
             HeaderText = header.Line.Text,
         };
+
+        bool HasPrimaryLine(IEnumerable<PdfTextLine> candidates)
+            => candidates.Any(line => TryReadPrimaryLine(
+                line, header, documentVatRate, detected.Count + 1, out _));
     }
+
+    private static decimal NetAmount(DetectedInvoiceLine line)
+        => Amounts.Round((line.Quantity * line.NetUnitPrice) - line.AllowanceAmount);
 
     private static HeaderLayout? TryBuildHeader(PdfTextLine line)
     {

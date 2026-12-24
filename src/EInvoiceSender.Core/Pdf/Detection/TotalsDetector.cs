@@ -115,8 +115,9 @@ internal static partial class TotalsDetector
     {
         var found = new List<TotalCandidate>();
 
-        foreach (TotalLabel label in FallbackLabels.Where(
-                     label => candidates.All(candidate => candidate.Kind != label.Kind)))
+        foreach (TotalLabel label in FallbackLabels.Where(label => candidates
+                     .Where(candidate => candidate.Kind == label.Kind)
+                     .All(candidate => IsUnrelatedSubtotal(candidate, candidates))))
         {
             foreach (PdfTextLine line in lines)
             {
@@ -137,6 +138,14 @@ internal static partial class TotalsDetector
         candidates.AddRange(found.Where(candidate =>
             candidate.Kind == TotalKind.Gross || IsPartOfCoherentNetTaxGross(candidate, all)));
     }
+
+    /// <summary>
+    /// Zwischensummen von Gruppen gehen nicht mit Steuer und Gesamtbetrag auf.
+    /// Sie dürfen die eigentliche Nettosumme deshalb nicht verdecken.
+    /// </summary>
+    private static bool IsUnrelatedSubtotal(TotalCandidate candidate, List<TotalCandidate> all)
+        => candidate is { Kind: TotalKind.Net, Strength: not LabelStrength.Explicit }
+           && !IsPartOfCoherentNetTaxGross(candidate, all);
 
     private static bool MatchesFallback(TotalKind kind, string text) => kind switch
     {

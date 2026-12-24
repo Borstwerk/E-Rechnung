@@ -331,16 +331,22 @@ public sealed class PositionDetectorTests : IDisposable
             });
     }
 
-    [Fact]
-    public async Task ZwischensummeVorWeitererPositionVerwirftDieTeilmenge()
+    /// <summary>
+    /// Eine Zwischensumme darf keine Position verstecken. Stimmt sie, werden
+    /// alle gelesen (ER-034-DET-02); stimmt sie nicht, keine.
+    /// </summary>
+    [Theory]
+    [InlineData("50,00", 2)]
+    [InlineData("40,00", 0)]
+    public async Task ZwischensummeVorWeitererPositionErgibtNieEineTeilmenge(string subtotal, int expected)
     {
         var fixture = new TableFixture();
         fixture.AddRow(1, "Erster Block", "1", "Std", "50,00", "50,00", "19 %");
-        fixture.AddBoundary("Zwischensumme", "50,00");
+        fixture.AddBoundary("Zwischensumme", subtotal);
         fixture.AddRow(2, "Zweiter Block", "1", "Std", "50,00", "50,00", "19 %");
         fixture.AddTotals("100,00", "19,00", "119,00");
 
-        await AssertEmpty(fixture, Totals(100m, 19m, 119m));
+        Assert.Equal(expected, (await Detect(fixture, Totals(100m, 19m, 119m))).Lines.Count);
     }
 
     [Theory]
