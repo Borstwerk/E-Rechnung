@@ -4,7 +4,7 @@ Nur echte, noch nicht erledigte Aufgaben. Abgeschlossenes gehört nicht
 hierher, sondern in die Commit-Historie.
 
 Verbindliche Arbeit für eine konkrete Version steht in der jeweiligen
-Requirements-Datei, zuletzt in [`REQUIREMENTS-0.3.2.md`](REQUIREMENTS-0.3.2.md).
+Requirements-Datei, aktuell in [`REQUIREMENTS-0.3.3.md`](REQUIREMENTS-0.3.3.md).
 Wiederkehrende manuelle Release- und Windows-Prüfungen stehen getrennt in
 [`RELEASE-CHECKLIST.md`](RELEASE-CHECKLIST.md).
 
@@ -13,13 +13,11 @@ Wiederkehrende manuelle Release- und Windows-Prüfungen stehen getrennt in
 Reihenfolge nach erwartetem Nutzen. Jeder Punkt braucht eine eigene Anforderung
 mit Positiv- und ebenso strengen Negativfällen (DEC-009).
 
-1. **Rechnungen ohne Umsatzsteuer erkennen.** Positionen werden heute nur mit 7 %
-   oder 19 % übernommen. Kleinunternehmer erfassen deshalb jede Position von
-   Hand, obwohl ihre Rechnung seit ER-032-TAX-01 erzeugt werden kann. Nötig wäre
-   ein ausdrücklicher Hinweis auf § 19 UStG im Dokument; ein bloß fehlender
-   Steuersatz darf nie als Befreiung gelten.
-2. **Rabattspalten.** Eine Spalte für Rabatt oder Nachlass verwirft die Tabelle.
+1. **Rabattspalten.** Eine Spalte für Rabatt oder Nachlass verwirft die Tabelle.
    Offen ist, ob der Rabatt als eigene Angabe oder im Einzelpreis landet.
+2. **Gruppen und zweizeilige Tabellenköpfe.** Das WISO-Muster enthält Gruppen mit
+   Zwischensummen, die neuere IHK-Musterrechnung einen Kopf über zwei Zeilen.
+   Beide bleiben deshalb unerkannt.
 3. **Tabellen über mehrere Seiten.** Heute muss die Tabelle auf einer Seite
    stehen. Übertrag und wiederholter Kopf müssten sicher erkannt werden.
 4. **Kurzformen von Zahlungsbedingungen** wie „14Tg/3%/30“. Skonto und Zahlungsziel
@@ -27,9 +25,6 @@ mit Positiv- und ebenso strengen Negativfällen (DEC-009).
 
 ## Bedienung
 
-- **Schritt 2 oben öffnen.** Bei der nächsten Rechnung steht Schritt 2 noch an der
-  zuletzt benutzten Scrollstelle. Der Hinweis, was aus der PDF übernommen wurde,
-  ist dann nicht zu sehen (beobachtet mit 0.3.2).
 - **Felder für Bestellnummer und Kundenreferenz.** Der Entwurf kennt beide Werte,
   das Formular zeigt sie nicht. Manche Empfänger verlangen sie.
 - **K (innergemeinschaftliche Lieferung) und O (nicht steuerbar) anbieten.** K

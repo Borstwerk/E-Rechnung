@@ -26,6 +26,12 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private bool _hasPrefilled;
 
     /// <summary>
+    /// Die PDF, mit der Schritt 2 zuletzt geöffnet wurde. Zu ihr gehören die
+    /// Angaben im Formular.
+    /// </summary>
+    private string? _shownPdf;
+
+    /// <summary>
     /// Hat der Anwender das Eingabeformular schon gesehen?
     ///
     /// Entscheidet, ob eine geänderte Firmenvorlage sofort greifen darf. Ab
@@ -276,10 +282,31 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
         switch (CurrentStep)
         {
-            case WizardStep.SelectPdf when PdfSelection.IsSuitable:
+            case WizardStep.SelectPdf when PdfSelection.IsSuitable && !PdfSelection.IsChecking:
+                bool replacesPdf = _shownPdf is not null && _shownPdf != PdfSelection.ContentId;
+
+                if (replacesPdf)
+                {
+                    await BeginInvoiceAsync(cancellationToken).ConfigureAwait(true);
+                }
+
                 await PrefillFromDetectionAsync(cancellationToken).ConfigureAwait(true);
+
+                if (replacesPdf)
+                {
+                    StatusMessage = "Sie haben eine andere PDF gewählt. Das Formular wurde dafür "
+                        + "neu ausgefüllt; Eingaben zur vorigen PDF sind nicht mehr enthalten.";
+                }
+
                 CurrentStep = WizardStep.EnterData;
                 _formWasOpened = true;
+
+                if (_shownPdf != PdfSelection.ContentId)
+                {
+                    _shownPdf = PdfSelection.ContentId;
+                    InvoiceData.ShowFromTop();
+                }
+
                 break;
 
             case WizardStep.EnterData:
@@ -297,7 +324,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     private bool CanGoForward() => CurrentStep switch
     {
-        WizardStep.SelectPdf => PdfSelection.IsSuitable && !IsBusy,
+        WizardStep.SelectPdf => PdfSelection.IsSuitable && !PdfSelection.IsChecking && !IsBusy,
         WizardStep.EnterData => !IsBusy,
         WizardStep.Review => Review.ContentMatchConfirmed && !IsBusy,
         _ => false,
@@ -444,17 +471,28 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public async Task StartOverAsync(CancellationToken cancellationToken = default)
     {
         PdfSelection.Reset();
+        _shownPdf = null;
+        _formWasOpened = false;
+
+        CurrentStep = WizardStep.SelectPdf;
+        ErrorMessage = string.Empty;
+        StatusMessage = "Wählen Sie die nächste PDF-Rechnung aus.";
+
+        await BeginInvoiceAsync(cancellationToken).ConfigureAwait(true);
+    }
+
+    /// <summary>
+    /// Verwirft alles, was zur vorigen Rechnung gehört, und trägt die
+    /// gespeicherten Vorgaben neu ein. Die gewählte PDF bleibt.
+    /// </summary>
+    private async Task BeginInvoiceAsync(CancellationToken cancellationToken)
+    {
         InvoiceData.Reset();
         Review.Reset();
         Generation.Reset();
         Result.Reset();
         _confirmedInvoice = null;
         _hasPrefilled = false;
-        _formWasOpened = false;
-
-        CurrentStep = WizardStep.SelectPdf;
-        ErrorMessage = string.Empty;
-        StatusMessage = "Wählen Sie die nächste PDF-Rechnung aus.";
 
         await LoadTemplateAsync(cancellationToken).ConfigureAwait(true);
     }

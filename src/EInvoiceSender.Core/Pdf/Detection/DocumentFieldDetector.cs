@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
 
 namespace EInvoiceSender.Core.Pdf.Detection;
@@ -56,6 +57,12 @@ internal static partial class DocumentFieldDetector
     private static readonly string[] BillingPeriodKeywords =
         ["leistungszeitraum", "abrechnungszeitraum", "leistungsperiode", "service period"];
 
+    private static readonly string[] MonthNames =
+    [
+        "januar", "februar", "märz", "april", "mai", "juni",
+        "juli", "august", "september", "oktober", "november", "dezember",
+    ];
+
     private static readonly string[] LocationDateBlockers =
     [
         "leistung", "liefer", "fällig", "zahlbar", "zahlungsziel",
@@ -80,11 +87,25 @@ internal static partial class DocumentFieldDetector
         (DetectedValue<DateOnly>? periodStart, DetectedValue<DateOnly>? periodEnd) =
             DetectBillingPeriod(lines);
 
+        if (periodStart is null)
+        {
+            (periodStart, periodEnd) = DetectBillingMonth(lines);
+        }
+
+        DetectedValue<DateOnly>? deliveryDate = DetectDate(lines, DeliveryDateKeywords);
+
+        // Ein eigenes Leistungsdatum oder ein Zeitraum ist genauer als der
+        // Verweis auf das Rechnungsdatum.
+        if (deliveryDate is null && periodStart is null)
+        {
+            deliveryDate = DetectDeliveryOnIssueDate(lines, issueDate);
+        }
+
         return new DetectedDocument
         {
             InvoiceNumber = invoiceNumber,
             IssueDate = issueDate,
-            DeliveryDate = DetectDate(lines, DeliveryDateKeywords),
+            DeliveryDate = deliveryDate,
             BillingPeriodStart = periodStart,
             BillingPeriodEnd = periodEnd,
             DueDate = DetectDate(lines, DueDateKeywords),
@@ -164,6 +185,11 @@ internal static partial class DocumentFieldDetector
             }
         }
 
+        if (candidates.Count == 0)
+        {
+            candidates.AddRange(DocumentNumberCandidates(lines));
+        }
+
         DetectedValue<string>[] distinct =
         [
             .. candidates
@@ -172,6 +198,53 @@ internal static partial class DocumentFieldDetector
         ];
 
         return distinct.Length == 1 ? distinct[0] : null;
+    }
+
+    /// <summary>
+    /// „Beleg-Nr.“ sagt weniger als „Rechnungsnummer“. Sie zählt deshalb nur,
+    /// wenn die Rechnung keine Rechnungsnummer nennt, die Beschriftung am
+    /// Anfang eines Abschnitts steht und die Angabe eine Ziffer enthält.
+    /// „Storno zu Beleg-Nr. …“ meint einen anderen Beleg.
+    /// </summary>
+    private static IEnumerable<DetectedValue<string>> DocumentNumberCandidates(
+        IReadOnlyList<PdfTextLine> lines)
+    {
+        foreach (PdfTextLine line in lines.Where(line => !ContainsBlocker(line.Text)))
+        {
+            foreach (string text in LabelledTexts(line))
+            {
+                Match match = DocumentNumber().Match(text);
+
+                if (match.Success
+                    && match.Groups["nr"].Value is { } value
+                    && value.Any(char.IsDigit)
+                    && !DetectionParsers.LooksLikeDate(value))
+                {
+                    yield return new DetectedValue<string>(
+                        value, DetectionConfidence.High, text,
+                        "Stand unmittelbar hinter \"Beleg-Nr.\".");
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Die Abschnitte einer Zeile, jeweils auch zusammen mit dem nächsten:
+    /// Vorlagen setzen den Wert oft mit Abstand hinter seine Beschriftung.
+    /// </summary>
+    private static IEnumerable<string> LabelledTexts(PdfTextLine line)
+    {
+        for (int index = 0; index < line.Segments.Count; index++)
+        {
+            string text = line.Segments[index].Text.Trim();
+
+            yield return text;
+
+            if (index + 1 < line.Segments.Count)
+            {
+                yield return text + " " + line.Segments[index + 1].Text.Trim();
+            }
+        }
     }
 
     private static bool TryAfterInvoiceHeading(string text, out string remainder)
@@ -226,6 +299,13 @@ internal static partial class DocumentFieldDetector
                 return new DetectedValue<DateOnly>(
                     sameLine, DetectionConfidence.High, line.Text,
                     $"Stand unmittelbar hinter \"{keyword}\".");
+            }
+
+            // „Das Rechnungsdatum entspricht dem Leistungsdatum“ ist ein Satz
+            // und keine Beschriftung für das Datum darunter.
+            if (DateComparison().IsMatch(line.Text))
+            {
+                continue;
             }
 
             // Manche Vorlagen setzen den Wert in die nächste Zeile. Der
@@ -399,6 +479,76 @@ internal static partial class DocumentFieldDetector
                 candidate.End, DetectionConfidence.High, candidate.Source, reason));
     }
 
+    /// <summary>
+    /// „Leistungsmonat: Dezember 2026“ meint den ganzen Monat. Ohne Jahr oder
+    /// mit weiteren Angaben dahinter bleibt der Zeitraum leer.
+    /// </summary>
+    private static (DetectedValue<DateOnly>? Start, DetectedValue<DateOnly>? End)
+        DetectBillingMonth(IReadOnlyList<PdfTextLine> lines)
+    {
+        var months = new List<(DateOnly Start, string Source)>();
+
+        foreach (string text in lines.SelectMany(LabelledTexts))
+        {
+            Match match = BillingMonth().Match(text);
+
+            if (!match.Success)
+            {
+                continue;
+            }
+
+            int month = match.Groups["name"].Success
+                ? Array.IndexOf(MonthNames, match.Groups["name"].Value.ToLowerInvariant()) + 1
+                : int.Parse(match.Groups["m"].Value, CultureInfo.InvariantCulture);
+            int year = int.Parse(match.Groups["y"].Value, CultureInfo.InvariantCulture);
+
+            months.Add((new DateOnly(year, month, 1), text));
+        }
+
+        if (months.Select(month => month.Start).Distinct().Count() != 1)
+        {
+            return (null, null);
+        }
+
+        (DateOnly start, string source) = months[0];
+        const string reason = "Stand unmittelbar hinter \"Leistungsmonat\".";
+
+        return (
+            new DetectedValue<DateOnly>(start, DetectionConfidence.High, source, reason),
+            new DetectedValue<DateOnly>(
+                start.AddMonths(1).AddDays(-1), DetectionConfidence.High, source, reason));
+    }
+
+    /// <summary>
+    /// Übernimmt das Rechnungsdatum als Leistungsdatum, wenn die Rechnung
+    /// beide ausdrücklich gleichsetzt.
+    ///
+    /// Der Satz kann ein stehender Vordruck sein. Er liefert deshalb nur einen
+    /// Wert zur Prüfung, und jede Einschränkung daneben hebt ihn auf.
+    /// </summary>
+    private static DetectedValue<DateOnly>? DetectDeliveryOnIssueDate(
+        IReadOnlyList<PdfTextLine> lines, DetectedValue<DateOnly>? issueDate)
+    {
+        if (issueDate is null)
+        {
+            return null;
+        }
+
+        for (int index = 0; index < lines.Count; index++)
+        {
+            if (lines[index].Segments.Any(segment => DeliveryOnIssueDate().IsMatch(segment.Text.Trim()))
+                && !lines.Skip(index - 1).Take(index == 0 ? 2 : 3)
+                    .Any(line => Reservation().IsMatch(line.Text)))
+            {
+                return new DetectedValue<DateOnly>(
+                    issueDate.Value, DetectionConfidence.Medium, lines[index].Text,
+                    "Die Rechnung setzt Leistungs- und Rechnungsdatum gleich.");
+            }
+        }
+
+        return null;
+    }
+
     private static DetectedValue<string>? DetectCurrency(IReadOnlyList<PdfTextLine> lines)
     {
         foreach (PdfTextLine line in lines)
@@ -424,4 +574,42 @@ internal static partial class DocumentFieldDetector
         @"^datum\s*:?\s*(?<date>\d{1,2}\.\d{1,2}\.(?:\d{4}|\d{2})|\d{4}-\d{2}-\d{2})$",
         RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex PlainDateLine();
+
+    [GeneratedRegex(
+        @"^beleg\s*-?\s*nr\b[.:\s]*(?<nr>[A-Za-z0-9][A-Za-z0-9\-/_.]{2,29})$",
+        RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    private static partial Regex DocumentNumber();
+
+    [GeneratedRegex(
+        @"^leistungsmonat\s*:?\s*(?:(?<name>januar|februar|märz|april|mai|juni|juli|august|september|oktober|november|dezember)\s+|(?<m>0?[1-9]|1[0-2])\s*/\s*)(?<y>20\d{2})$",
+        RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    private static partial Regex BillingMonth();
+
+    private const string IssueDateTerm = @"(?:rechnungsdatum|datum\s+der\s+rechnung)";
+
+    private const string DeliveryDateTerm =
+        @"(?:(?:liefer-?\s*(?:/|und)\s*)?leistungsdatum|lieferdatum)";
+
+    private const string DateEquality =
+        @"\s*(?:entspricht|=|ist\s+gleich)\s*(?:de[mr]\s+)?";
+
+    /// <summary>Ein vollständiger Satz, der beide Daten gleichsetzt.</summary>
+    [GeneratedRegex(
+        @"(?:^|[.!(]\s*)(?:das\s+)?(?:"
+        + IssueDateTerm + DateEquality + DeliveryDateTerm + "|"
+        + DeliveryDateTerm + DateEquality + IssueDateTerm
+        + @")\s*(?:[.!)]|$)",
+        RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    private static partial Regex DeliveryOnIssueDate();
+
+    /// <summary>Setzt die Zeile Rechnungs- und Leistungsdatum überhaupt in Beziehung?</summary>
+    [GeneratedRegex(
+        @"^(?=.*" + IssueDateTerm + ")(?=.*" + DeliveryDateTerm + @").*(?:entspricht|=|gleich)",
+        RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    private static partial Regex DateComparison();
+
+    [GeneratedRegex(
+        @"\b(?:sofern|soweit|falls|wenn|außer|ansonsten)\b",
+        RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    private static partial Regex Reservation();
 }

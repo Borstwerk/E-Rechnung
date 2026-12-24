@@ -83,7 +83,8 @@ public sealed partial class InvoiceDataDetector(
         // unabhängig erkannten Summen als Gate. Er verändert sie nicht und
         // korrigiert auch keine Dokumentsumme aus Positionswerten – sonst
         // würde sich die Tabelle ihr eigenes Prüfmaß schreiben.
-        PositionDetectionResult positions = PositionDetector.Detect(text.Lines, totals);
+        PositionDetectionResult positions = PositionDetector.Detect(
+            text.Lines, totals, SmallBusinessNoteDetector.Applies(text.Lines, totals));
 
         return Combine(text, document, parties, payment, totals, positions);
     }

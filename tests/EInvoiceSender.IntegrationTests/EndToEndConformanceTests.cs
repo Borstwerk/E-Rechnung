@@ -377,6 +377,76 @@ public sealed class EndToEndConformanceTests : IDisposable
         await AssertDraftIsConformant(draft);
     }
 
+    /// <summary>
+    /// ER-033-DET-01: Eine Rechnung nach § 19 UStG im Aufbau der älteren
+    /// IHK-Musterrechnung, aus der PDF gelesen und bis zur fertigen Datei
+    /// geführt. Kategorie, Satz und Begründung stammen aus der Erkennung.
+    /// </summary>
+    [Fact]
+    public async Task ErkannteKleinunternehmerRechnungErgibtEineGültigeDatei()
+    {
+        InvoiceDraft draft = await DetectIntoDraft(LayoutTablePdf.CreateInvoice(
+            ["Rechnung Nr. 2026-10001", "Datum: 15.12.2026"],
+            [
+                TableColumn.Text("Pos.", 71), TableColumn.Text("Bezeichnung", 114),
+                TableColumn.Text("Menge", 319), TableColumn.Money("Einzelpreis/€", 379, 432),
+                TableColumn.Money("Gesamt/€", 483, 525),
+            ],
+            [
+                ["1", "Hecke geschnitten und Laub entsorgt", "4,5 Std.", "20,00", "90,00"],
+                ["2", "Gartenabfallsäcke", "1 Stk.", "17,00", "17,00"],
+            ],
+            [("Rechnungsbetrag", "107,00")],
+            ["Als Kleinunternehmer im Sinne von § 19 Abs. 1 UStG wird Umsatzsteuer nicht berechnet!"]));
+
+        Assert.Equal(2, draft.Lines.Count);
+        Assert.All(draft.Lines, line => Assert.Equal(VatCategory.Exempt, line.VatCategory));
+        Assert.Equal(
+            "Steuerbefreiung für Kleinunternehmer (§ 19 UStG)",
+            Assert.Single(draft.ExemptionReasons).Reason);
+        await AssertDraftIsConformant(draft);
+    }
+
+    /// <summary>
+    /// ER-033-DET-02: Andere Beschriftungen, Artikelnummer zwischen Einheit und
+    /// Bezeichnung, „Summe“, „USt“ und „Endsumme“ sowie ein Skontosatz.
+    /// </summary>
+    [Fact]
+    public async Task ErkannteRechnungEinesAnderenProgrammsErgibtEineGültigeDatei()
+    {
+        InvoiceDraft draft = await DetectIntoDraft(LayoutTablePdf.CreateInvoice(
+            ["Beleg-Nr.: RE-2026-0301", "Rechnungsdatum: 15.12.2026", "Leistungsmonat: Dezember 2026"],
+            [
+                TableColumn.Text("Nr.", 30), TableColumn.Text("Menge", 60), TableColumn.Text("ME", 110),
+                TableColumn.Text("Artikelnr.", 150), TableColumn.Text("Artikelbezeichnung", 220),
+                TableColumn.Money("Einzelpreis (EUR)", 350, 425), TableColumn.Money("Gesamt (EUR)", 470, 530),
+            ],
+            [
+                ["1", "2", "Std.", "A-100", "Beratung", "100,00", "200,00"],
+                ["2", "3", "Stk.", "A-200", "Unterlagen", "20,00", "60,00"],
+            ],
+            [("Summe", "260,00 €"), ("19 % USt", "49,40 €"), ("Endsumme", "309,40 €")],
+            ["Bei Zahlung innerhalb von 10 Tagen abzüglich 2 % Skonto beträgt der Zahlbetrag 303,21 €."]));
+
+        Assert.Equal(["HUR", "C62"], draft.Lines.Select(line => line.Unit));
+        await AssertDraftIsConformant(draft);
+    }
+
+    private async Task<InvoiceDraft> DetectIntoDraft(byte[] pdf)
+    {
+        var detector = new InvoiceDataDetector(
+            new PdfTextExtractor(NullLogger<PdfTextExtractor>.Instance),
+            NullLogger<InvoiceDataDetector>.Instance);
+
+        InvoiceDraft draft = SelectableCategoryDrafts.For(VatCategory.StandardRate);
+        draft.Lines.Clear();
+        DraftPrefiller.Apply(
+            draft,
+            await detector.DetectAsync(Temp(pdf), null, TestContext.Current.CancellationToken));
+
+        return draft;
+    }
+
     private async Task AssertDraftIsConformant(InvoiceDraft draft)
     {
         IExternalDocumentValidator validator = _fixture.RequireValidator();

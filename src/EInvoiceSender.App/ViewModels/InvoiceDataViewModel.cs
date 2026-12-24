@@ -47,6 +47,18 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
     /// </summary>
     public event Action<CompanyTemplate>? CompanyTemplateSaved;
 
+    /// <summary>
+    /// Bittet die Ansicht, wieder am Anfang zu beginnen. Die Scrollstelle ist
+    /// reine Anzeige; wann sie zurückspringt, entscheidet der Ablauf.
+    /// </summary>
+    public event Action? ShowFromTopRequested;
+
+    /// <summary>Zeigt den Schritt von oben, etwa mit einer neuen PDF.</summary>
+    public void ShowFromTop()
+    {
+        ShowFromTopRequested?.Invoke();
+    }
+
     /// <summary>Das Eingabeformular.</summary>
     public InvoiceDraft Draft { get; } = new();
 

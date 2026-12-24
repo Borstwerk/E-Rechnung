@@ -28,6 +28,10 @@ namespace EInvoiceSender.Core.Pdf.Detection;
 /// Einheit. Diese Zahl schickt den Anwender an eine Stelle im Formular –
 /// sie muss dorthin zeigen, wo tatsächlich etwas leer ist.
 /// </param>
+/// <param name="SmallBusinessExemption">
+/// Wurden die Positionen wegen des Hinweises auf § 19 UStG steuerbefreit
+/// übernommen?
+/// </param>
 public sealed record PrefillSummary(
     int FilledFields,
     IReadOnlyList<string> UncertainFields,
@@ -35,7 +39,8 @@ public sealed record PrefillSummary(
     IReadOnlyList<string> SkippedProtected,
     int FilledLines = 0,
     int SkippedExistingLines = 0,
-    int LinesMissingUnit = 0);
+    int LinesMissingUnit = 0,
+    bool SmallBusinessExemption = false);
 
 /// <summary>
 /// Trägt ein Erkennungsergebnis in das Eingabeformular ein.
@@ -121,6 +126,17 @@ public static class DraftPrefiller
         foreach (InvoiceLineDraft item in converted)
         {
             draft.Lines.Add(item);
+        }
+
+        // Steuerbefreite Positionen liefert die Erkennung nur bei einem
+        // ausdrücklichen Hinweis auf § 19 UStG. Der Grund steht damit fest.
+        if (converted.Any(item => item.VatCategory == VatCategory.Exempt))
+        {
+            draft.UpdateExemptionReasons();
+            draft.ExemptionReasons
+                .Single(reason => reason.Category == VatCategory.Exempt)
+                .Reason = ExemptionReasonDraft.SmallBusinessReason;
+            log.SmallBusinessExemption();
         }
 
         log.FilledLines(
@@ -347,6 +363,7 @@ public static class DraftPrefiller
         private int _filledLines;
         private int _skippedExistingLines;
         private int _linesMissingUnit;
+        private bool _smallBusinessExemption;
 
         public void Filled(string label, FieldOrigin origin)
         {
@@ -370,8 +387,11 @@ public static class DraftPrefiller
 
         public void SkippedExistingLines(int count) => _skippedExistingLines = count;
 
+        public void SmallBusinessExemption() => _smallBusinessExemption = true;
+
         public PrefillSummary ToSummary() => new(
             _filled, _uncertain, _skipped, _protectedFields,
-            _filledLines, _skippedExistingLines, _linesMissingUnit);
+            _filledLines, _skippedExistingLines, _linesMissingUnit,
+            _smallBusinessExemption);
     }
 }

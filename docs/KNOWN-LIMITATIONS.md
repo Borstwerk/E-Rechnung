@@ -157,6 +157,17 @@ Quelle der Wahrheit.
   Position, und die Tabelle ist wie bisher von Hand zu erfassen. Eine teilweise
   übernommene Tabelle gibt es nicht: Sie sähe vollständig aus und würde den
   Rechnungsbetrag verändern.
+- **Ab Version 0.3.3 gibt es eine Ausnahme vom Steuersatz: § 19 UStG.** Nennt
+  eine Zeile § 19 zusammen mit „UStG“ oder „Umsatzsteuergesetz“ und weist die
+  Rechnung keine Umsatzsteuer aus, gelten alle Positionen als steuerbefreit. Ein
+  fehlender Steuersatz, „0 %“ oder „umsatzsteuerfrei“ allein genügt nie. Ob die
+  Regelung zutrifft, prüft die Anwendung nicht.
+- **Zwischenüberschriften, Zwischensummen und zweizeilige Tabellenköpfe
+  verwerfen die Tabelle.** Einige Rechnungsprogramme und Vorlagen verwenden sie.
+- **Eine Zeile mit „Skonto“ liefert keinen Rechnungsbetrag** (ab Version 0.3.3).
+  Steht der verminderte Betrag erst in der Zeile darunter, kann er weiterhin als
+  Zahlbetrag gelesen werden. Die Tabelle wird dann verworfen, und Schritt 3 weist
+  auf die Abweichung hin.
 - **Eine genannte Mengeneinheit muss unterstützt sein.** Unterstützt sind
   Stück, Stunde, Kilogramm und Meter, ab Version 0.3.2 auch Minute, Tag, Woche,
   Monat, Kilometer, Quadrat- und Kubikmeter, Liter, Tonne und Pauschale – in
@@ -178,8 +189,8 @@ Quelle der Wahrheit.
   erzeugt kein Rechnungsfeld. Spalten für Rabatt, Nachlass, Zuschlag oder
   Preisbasismenge werden nicht unterstützt und verwerfen die Tabelle.
 - **Eine lange Beschreibungszeile oder Einheit kann die ganze Tabelle
-  verwerfen.** Reicht ein Text über die aus dem Tabellenkopf abgeleitete
-  Spaltenbreite hinaus, ist die Zeile nicht mehr eindeutig einer Spalte zuzuordnen. Die Erkennung lehnt
+  verwerfen.** Eine Bezeichnung darf ab Version 0.3.3 bis zur Beschriftung der
+  nächsten Spalte reichen. Reicht ein Text weiter, ist die Zeile nicht mehr eindeutig einer Spalte zuzuordnen. Die Erkennung lehnt
   dann die gesamte Tabelle ab, statt zu raten.
 - **Bereits erfasste Positionen werden nie überschrieben.** Steht schon eine
   Zeile im Formular, bleibt die erkannte Tabelle draußen – vollständig. Die
@@ -196,6 +207,10 @@ Quelle der Wahrheit.
 - **Ein bloßes „Datum:“ ist ein schwacher Hinweis.** Es füllt das
   Rechnungsdatum nur, wenn kein ausdrückliches Rechnungsdatum dasteht und alle
   solchen Angaben übereinstimmen. Bitte prüfen Sie den Wert.
+- **„Das Rechnungsdatum entspricht dem Leistungsdatum“ ist oft ein fester
+  Vordruck.** Ab Version 0.3.3 füllt der Satz das Leistungsdatum mit dem Zusatz
+  „bitte prüfen“. Mit einer Einschränkung wie „sofern nicht anders angegeben“
+  bleibt das Feld leer.
 - **Kurzformen von Zahlungsbedingungen werden nicht gedeutet.** Aus
   „14Tg/3%/30“ entsteht kein Fälligkeitsdatum.
 - **Das Land des Käufers wird nur aus einem eindeutigen Käuferkontext
@@ -255,8 +270,9 @@ Ab Version 0.3.2 fragt Schritt 2 die Begründung der Steuerbefreiung ab.
   Rechnung.
 - **Je Kategorie gibt es eine Begründung.** Zwei verschiedene Befreiungsgründe
   für steuerbefreite Positionen (E) gehören zusammen in ein Feld.
-- **Der Befreiungsgrund wird nicht aus der PDF gelesen.** Auch Positionen ohne
-  7 % oder 19 % sind von Hand zu erfassen.
+- **Aus der PDF wird nur der Hinweis auf § 19 UStG gelesen** (ab Version 0.3.3).
+  Bei allen anderen Befreiungen sind Positionen und Begründung von Hand zu
+  erfassen.
 
 ## Keine Steuerberatung
 

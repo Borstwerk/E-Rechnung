@@ -41,6 +41,18 @@ internal static partial class TotalsDetector
         new("netto", TotalKind.Net, LabelStrength.Weak),
     ];
 
+    /// <summary>
+    /// Beschriftungen, die nur gelten, wenn die Seite die jeweilige Summe
+    /// nicht schon mit einem Begriff aus <see cref="Labels"/> nennt. So kann
+    /// eine Ergänzung nie eine bisher richtige Erkennung verschieben.
+    /// </summary>
+    private static readonly TotalLabel[] FallbackLabels =
+    [
+        new("endsumme", TotalKind.Gross, LabelStrength.Explicit),
+        new("ust", TotalKind.Tax, LabelStrength.Explicit),
+        new("summe", TotalKind.Net, LabelStrength.Explicit),
+    ];
+
     private enum TotalKind { Net, Tax, Gross, Payable }
 
     private enum LabelStrength { Weak, Normal, Explicit }
@@ -55,6 +67,8 @@ internal static partial class TotalsDetector
             CollectAmount(line, candidates);
             CollectVatRates(line, rates);
         }
+
+        AddFallbacks(lines, candidates);
 
         return new DetectedTotals
         {
@@ -78,7 +92,8 @@ internal static partial class TotalsDetector
 
         if (label is null
             || !DetectionParsers.TryParseLastAmount(line.Text, out decimal amount)
-            || HasPositionOrUnitPriceContext(line.Text))
+            || HasPositionOrUnitPriceContext(line.Text)
+            || IsCashDiscountLine(line.Text))
         {
             return;
         }
@@ -87,6 +102,65 @@ internal static partial class TotalsDetector
             label.Kind, amount, label.Text, label.Strength,
             line.PageNumber, line.Top, line.Text));
     }
+
+    /// <summary>
+    /// Ergänzt Summen aus <see cref="FallbackLabels"/>.
+    ///
+    /// „Summe“ sagt nicht, ob netto oder brutto gemeint ist, und „USt“ steht
+    /// auch in Bezeichnungen wie „Voranmeldung USt“. Beide zählen deshalb nur,
+    /// wenn Netto, Steuer und Gesamtbetrag desselben Summenblocks aufgehen.
+    /// </summary>
+    private static void AddFallbacks(
+        IReadOnlyList<PdfTextLine> lines, List<TotalCandidate> candidates)
+    {
+        var found = new List<TotalCandidate>();
+
+        foreach (TotalLabel label in FallbackLabels.Where(
+                     label => candidates.All(candidate => candidate.Kind != label.Kind)))
+        {
+            foreach (PdfTextLine line in lines)
+            {
+                if (MatchesFallback(label.Kind, line.Text)
+                    && !HasPositionOrUnitPriceContext(line.Text)
+                    && !IsCashDiscountLine(line.Text)
+                    && DetectionParsers.TryParseLastAmount(line.Text, out decimal amount))
+                {
+                    found.Add(new TotalCandidate(
+                        label.Kind, amount, label.Text, label.Strength,
+                        line.PageNumber, line.Top, line.Text));
+                }
+            }
+        }
+
+        TotalCandidate[] all = [.. candidates, .. found];
+
+        candidates.AddRange(found.Where(candidate =>
+            candidate.Kind == TotalKind.Gross || IsPartOfCoherentNetTaxGross(candidate, all)));
+    }
+
+    private static bool MatchesFallback(TotalKind kind, string text) => kind switch
+    {
+        TotalKind.Net => PlainSumLine().Match(text) is { Success: true } match
+                         && match.Groups["art"].Value.Equals("summe", StringComparison.OrdinalIgnoreCase),
+        TotalKind.Tax => TaxWord().IsMatch(text),
+        TotalKind.Gross => PlainSumLine().Match(text) is { Success: true } match
+                           && match.Groups["art"].Value.Equals("endsumme", StringComparison.OrdinalIgnoreCase),
+        _ => false,
+    };
+
+    /// <summary>
+    /// Besteht die Zeile nur aus „Summe“ oder „Endsumme“ und einem Betrag?
+    /// Eine Position, deren Bezeichnung so beginnt, trägt weitere Zellen und
+    /// fällt nicht darunter.
+    /// </summary>
+    public static bool IsPlainSumLine(string text) => PlainSumLine().IsMatch(text);
+
+    /// <summary>
+    /// Ein Betrag neben „Skonto“ ist das, was bei schneller Zahlung zu zahlen
+    /// wäre – nicht der Betrag dieser Rechnung.
+    /// </summary>
+    private static bool IsCashDiscountLine(string text)
+        => text.Contains("skonto", StringComparison.OrdinalIgnoreCase);
 
     private static DetectedValue<decimal>? Select(
         IReadOnlyList<TotalCandidate> allCandidates, TotalKind kind)
@@ -268,4 +342,15 @@ internal static partial class TotalsDetector
 
     [GeneratedRegex(@"\b\d+(?:[.,]\d+)?\s*[x×]\s*\d", RegexOptions.CultureInvariant)]
     private static partial Regex MultiplicationExpression();
+
+    [GeneratedRegex(
+        @"^\s*(?<art>summe|endsumme)\s*:?\s*(?:€|EUR)?\s*\d[\d.]*,\d{2}\s*(?:€|EUR)?\s*$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex PlainSumLine();
+
+    /// <summary>„USt“ als eigenes Wort, nicht als Teil von „August“ oder „USt-IdNr.“.</summary>
+    [GeneratedRegex(
+        @"\bust\b(?!\.?\s*-?\s*id)",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex TaxWord();
 }

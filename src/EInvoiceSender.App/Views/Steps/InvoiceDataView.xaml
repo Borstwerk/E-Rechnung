@@ -44,7 +44,7 @@
     </Style>
   </UserControl.Resources>
 
-  <ScrollViewer VerticalScrollBarVisibility="Auto">
+  <ScrollViewer x:Name="Seite" VerticalScrollBarVisibility="Auto">
     <StackPanel>
 
       <!--

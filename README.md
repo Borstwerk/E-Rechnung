@@ -154,6 +154,11 @@ Passt eine dieser Bedingungen nicht, wird **keine einzige** Position
 übernommen und die Tabelle ist von Hand zu erfassen – eine halb ausgefüllte Tabelle sähe fertig
 aus und wäre falsch. Haben Sie bereits selbst Positionen eingetragen, bleiben diese unangetastet.
 
+Ab Version 0.3.3 werden mehr Beschriftungen verstanden, etwa „Artikelbezeichnung“, „Stundensatz“,
+„Einzelpreis (EUR)“ oder „Summe“. Beruft sich die Rechnung ausdrücklich auf § 19 UStG und nennt sie
+keine Umsatzsteuer, werden ihre Positionen als steuerbefreit übernommen und die Begründung ist
+vorbelegt. Bitte prüfen Sie, ob die Befreiung zutrifft.
+
 Bei der **Mengeneinheit** kommt es darauf an, was in der Rechnung steht:
 
 - Steht dort eine unterstützte Einheit – Stück, Stunde, Kilogramm oder Meter, in einer eigenen

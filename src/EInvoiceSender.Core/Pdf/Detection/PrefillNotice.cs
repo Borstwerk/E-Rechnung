@@ -59,7 +59,7 @@ public static class PrefillNotice
         }
 
         return string.Join(
-            " ", [.. parts, .. MissingUnits(summary), .. Uncertain(summary), Closing]);
+            " ", [.. parts, .. SmallBusiness(summary), .. MissingUnits(summary), .. Uncertain(summary), Closing]);
     }
 
     private static IEnumerable<string> Fields(PrefillSummary summary)
@@ -107,6 +107,19 @@ public static class PrefillNotice
             + Plural.Word(summary.SkippedExistingLines, "Rechnungsposition", "Rechnungspositionen")
             + $" {Plural.Word(summary.SkippedExistingLines, "wurde", "wurden")} nicht übernommen, "
             + "weil bereits Positionen erfasst sind.";
+    }
+
+    /// <summary>
+    /// Die Befreiung ändert die ganze Rechnung. Woher sie kommt, gehört
+    /// deshalb in den Satz; ob sie zutrifft, weiß nur der Anwender.
+    /// </summary>
+    private static IEnumerable<string> SmallBusiness(PrefillSummary summary)
+    {
+        if (summary.SmallBusinessExemption)
+        {
+            yield return "Die Steuerbefreiung stammt aus dem Hinweis auf § 19 UStG. "
+                + "Bitte prüfen Sie, ob sie zutrifft.";
+        }
     }
 
     /// <summary>

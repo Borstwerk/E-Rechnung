@@ -451,11 +451,35 @@ ER-031-REL-01 verwendet dieselben Prüfungen. Der Versionstest hieß dort
 festen Zuordnungen. Ergebnisse, Brechproben und die Windows-Abnahme
 stehen in [`ACCEPTANCE-0.3.1-WINDOWS.md`](ACCEPTANCE-0.3.1-WINDOWS.md).
 
+### Erkennung und Bedienung 0.3.3
+
+- `ProgramLayoutTests` (ER-033-DET-02) bildet die gemessenen Tabellen- und
+  Summenaufbauten nach. Jede neue Beschriftung hat einen Gegenfall.
+- `SmallBusinessPositionTests` (ER-033-DET-01) prüft Schreibweisen von § 19 UStG,
+  Ausschlüsse, Widersprüche, die Summenprobe und den Aufbau einer älteren
+  IHK-Musterrechnung.
+- `InvoiceHeaderFieldTests` (ER-033-DET-03) prüft Belegnummer, gleichgesetztes
+  Datum und Leistungsmonat.
+- `NewInvoiceResetTests` (ER-033-UI-01, ER-033-UI-02) prüft nur die Verdrahtung.
+  Ob Schritt 2 oben steht und mit einer anderen PDF neu gefüllt ist, zeigt erst
+  die laufende Anwendung.
+- `EndToEndConformanceTests` führt je eine erkannte Rechnung zu DET-01 und DET-02
+  bis zur fertigen Datei und prüft sie mit Schematron und veraPDF.
+
+Die Seiten entstehen synthetisch mit `LayoutTablePdf.CreateInvoice`. Fremde
+Musterrechnungen liegen nicht im Repository.
+
 ### Versions- und Releasevorbereitung 0.3.2
 
 ER-032-REL-01 verwendet dieselben Prüfungen mit
 `DieFreigegebeneProduktversionIst032` und fünf festen Zuordnungen. Ergebnisse
 stehen in [`ACCEPTANCE-0.3.2-WINDOWS.md`](ACCEPTANCE-0.3.2-WINDOWS.md).
+
+### Versions- und Releasevorbereitung 0.3.3
+
+ER-033-REL-01 verwendet dieselben Prüfungen mit
+`DieFreigegebeneProduktversionIst033` und sechs festen Zuordnungen. Ergebnisse
+stehen in [`ACCEPTANCE-0.3.3-WINDOWS.md`](ACCEPTANCE-0.3.3-WINDOWS.md).
 
 ## Drittanbieterhinweise
 
