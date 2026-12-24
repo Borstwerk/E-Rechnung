@@ -27,6 +27,9 @@ mit Positiv- und ebenso strengen Negativfällen (DEC-009).
 
 ## Bedienung
 
+- **Schritt 2 oben öffnen.** Bei der nächsten Rechnung steht Schritt 2 noch an der
+  zuletzt benutzten Scrollstelle. Der Hinweis, was aus der PDF übernommen wurde,
+  ist dann nicht zu sehen (beobachtet mit 0.3.2).
 - **Felder für Bestellnummer und Kundenreferenz.** Der Entwurf kennt beide Werte,
   das Formular zeigt sie nicht. Manche Empfänger verlangen sie.
 - **K (innergemeinschaftliche Lieferung) und O (nicht steuerbar) anbieten.** K
