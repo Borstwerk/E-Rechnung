@@ -469,6 +469,19 @@ stehen in [`ACCEPTANCE-0.3.1-WINDOWS.md`](ACCEPTANCE-0.3.1-WINDOWS.md).
 Die Seiten entstehen synthetisch mit `LayoutTablePdf.CreateInvoice`. Fremde
 Musterrechnungen liegen nicht im Repository.
 
+### Erkennung und Bedienung 0.3.4
+
+- `PdfTextExtractorTests` (ER-034-DET-01) prüft, dass kleine Höhenunterschiede
+  eine Zeile nicht zerreißen und echte Nachbarzeilen getrennt bleiben.
+- `DiscountPositionTests` (ER-034-LIN-01), `GroupedPositionTests`
+  (ER-034-DET-02) und `MultiPagePositionTests` (ER-034-DET-03) enthalten zu
+  jeder Regel Gegenfälle, etwa falsche Zwischensumme, falscher Übertrag,
+  verschobener Kopf oder Lücke in den Nummern.
+- `InvoiceHeaderFieldTests` und `PositionColumnTests` (ER-034-UI-01) prüfen
+  Bestellnummer, Rabattspalte und die beiden neuen Felder.
+- `EndToEndConformanceTests` führt eine Rechnung mit Rabatt und eine über zwei
+  Seiten mit Gruppen bis zur geprüften Datei.
+
 ### Versions- und Releasevorbereitung 0.3.2
 
 ER-032-REL-01 verwendet dieselben Prüfungen mit

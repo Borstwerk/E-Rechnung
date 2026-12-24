@@ -4,7 +4,7 @@ Nur echte, noch nicht erledigte Aufgaben. Abgeschlossenes gehört nicht
 hierher, sondern in die Commit-Historie.
 
 Verbindliche Arbeit für eine konkrete Version steht in der jeweiligen
-Requirements-Datei, zuletzt in [`REQUIREMENTS-0.3.3.md`](REQUIREMENTS-0.3.3.md).
+Requirements-Datei, zuletzt in [`REQUIREMENTS-0.3.4.md`](REQUIREMENTS-0.3.4.md).
 Wiederkehrende manuelle Release- und Windows-Prüfungen stehen getrennt in
 [`RELEASE-CHECKLIST.md`](RELEASE-CHECKLIST.md).
 
@@ -13,20 +13,14 @@ Wiederkehrende manuelle Release- und Windows-Prüfungen stehen getrennt in
 Reihenfolge nach erwartetem Nutzen. Jeder Punkt braucht eine eigene Anforderung
 mit Positiv- und ebenso strengen Negativfällen (DEC-009).
 
-1. **Rabattspalten.** Eine Spalte für Rabatt oder Nachlass verwirft die Tabelle.
-   Offen ist, ob der Rabatt als eigene Angabe oder im Einzelpreis landet.
-2. **Gruppen und zweizeilige Tabellenköpfe.** Das WISO-Muster enthält Gruppen mit
-   Zwischensummen, die neuere IHK-Musterrechnung einen Kopf über zwei Zeilen.
-   Beide bleiben deshalb unerkannt.
-3. **Tabellen über mehrere Seiten.** Heute muss die Tabelle auf einer Seite
-   stehen. Übertrag und wiederholter Kopf müssten sicher erkannt werden.
-4. **Kurzformen von Zahlungsbedingungen** wie „14Tg/3%/30“. Skonto und Zahlungsziel
+1. **Rabatt auf die ganze Rechnung.** Ein Rabatt zwischen Positionen und
+   Nettosumme wird weder erkannt noch lässt er sich eintragen.
+2. **Zweizeilige Tabellenköpfe.** Sie verwerfen die Tabelle weiterhin.
+3. **Kurzformen von Zahlungsbedingungen** wie „14Tg/3%/30“. Skonto und Zahlungsziel
    dürfen dabei nicht verwechselt werden.
 
 ## Bedienung
 
-- **Felder für Bestellnummer und Kundenreferenz.** Der Entwurf kennt beide Werte,
-  das Formular zeigt sie nicht. Manche Empfänger verlangen sie.
 - **K (innergemeinschaftliche Lieferung) und O (nicht steuerbar) anbieten.** K
   braucht ein Feld für das Lieferland, O eine XML ohne Steuersatz und
   USt-IdNr. des Verkäufers. Beide sind seit ER-032-TAX-01 nicht mehr wählbar.

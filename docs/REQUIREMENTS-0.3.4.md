@@ -1,7 +1,7 @@
 # BorstWerk E-Rechnung – Anforderungen Version 0.3.4
 
 Anforderungen, Plan und beide Entscheidungen am 24.12.2026 vom Auftraggeber
-freigegeben. In Arbeit, noch nicht veröffentlicht.
+freigegeben. Umgesetzt, noch nicht veröffentlicht.
 
 **Ziel:** Rechnungen mit Rabatt, Gruppen und mehreren Seiten übernehmen. Weiter
 gilt: lieber eine Tabelle verwerfen als raten (DEC-009).
@@ -84,16 +84,24 @@ sich eine Rechnung, wird die Regel enger gefasst oder zurückgenommen.
 - Das neuere IHK-Muster bleibt wohl auch danach unerkannt: Im ausgelesenen Text
   fehlt die Menge der ersten Position.
 
-## Zu entscheiden
+## Entschieden
 
-1. **Rabatt:** eigene Angabe (Empfehlung) oder im Einzelpreis verrechnen? Als
-   eigene Angabe stimmt die E-Rechnung mit der sichtbaren PDF überein.
-2. **Mehrere Seiten:** in 0.3.4 oder eigene Version 0.3.5? Empfehlung: in 0.3.4
-   als letzter Punkt. Hält er auf, erscheint 0.3.4 ohne ihn.
+1. **Rabatt** steht als eigene Angabe in der E-Rechnung und wird nicht im
+   Einzelpreis verrechnet. So stimmt sie mit der sichtbaren PDF überein.
+2. **Mehrere Seiten** gehören als letzter Punkt zu 0.3.4.
 
-## Was gebraucht wird
+## Nachweis
 
-- Freigabe dieses Entwurfs und der beiden Entscheidungen.
-- Hilfreich, aber nicht zwingend: Test-PDFs mit erfundenen Daten aus echten
-  Programmen, vor allem mit Rabatt, Gruppen oder zwei Seiten. Ohne sie wird
-  mit selbst erstellten Word-Rechnungen und öffentlichen Mustern getestet.
+- Rote Tests vor jeder Umsetzung, Negativfälle für jeden Punkt und zehn
+  Brechproben: Jede absichtlich gelockerte Regel fällt in den Tests auf.
+- 26 vorhandene und 14 neue Word-Rechnungen sowie öffentliche Muster gemessen.
+  Das WISO-Muster liefert jetzt alle acht Positionen, eine Word-Rechnung über
+  drei Seiten alle 130. Keine bisher erkannte Rechnung wurde schlechter.
+- Drei Durchstiche von der PDF zur fertigen Datei (Rabatt, anderes Programm,
+  zwei Seiten mit Gruppen) sind laut Mustang gültig.
+- In der laufenden Anwendung geprüft: eine Word-Rechnung mit 60 Positionen,
+  Rabatt, Gruppen, zwei Seiten und Bestellnummer. Die erzeugte Datei ist laut
+  Mustang gültig, das Original unverändert.
+- **Nicht geprüft:** Rechnungen aus echten Programmen mit Rabatt oder mehreren
+  Seiten; solche Dateien liegen nicht vor. Lage und Inhalt der neuen Felder sind
+  ausgelesen, ein Blick auf das Fenster folgt bei der Windows-Abnahme.

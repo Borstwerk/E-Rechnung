@@ -9,7 +9,7 @@ Dieses Projekt folgt dem zentralen [BorstWerk-Entwicklungsprozess](https://githu
 
 Vor größeren Änderungen sind zuerst die für die Arbeit relevanten Unterlagen zu lesen:
 
-- die Anforderungen der Zielversion, aktuell [`docs/REQUIREMENTS-0.3.3.md`](docs/REQUIREMENTS-0.3.3.md),
+- die Anforderungen der Zielversion, aktuell [`docs/REQUIREMENTS-0.3.4.md`](docs/REQUIREMENTS-0.3.4.md),
 - [`docs/DECISIONS.md`](docs/DECISIONS.md),
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md),
 - [`docs/TESTING.md`](docs/TESTING.md).
@@ -230,6 +230,7 @@ zusätzlich gegen die Golden Master und die externen Referenzvalidatoren zu prü
 | Datei | Inhalt |
 |---|---|
 | [`docs/REQUIREMENTS-0.3.3.md`](docs/REQUIREMENTS-0.3.3.md) | Veröffentlichte Anforderungen für Version 0.3.3 |
+| [`docs/REQUIREMENTS-0.3.4.md`](docs/REQUIREMENTS-0.3.4.md) | Anforderungen, Plan und Nachweis für Version 0.3.4 |
 | [`docs/REQUIREMENTS-0.3.2.md`](docs/REQUIREMENTS-0.3.2.md) | Veröffentlichte Anforderungen für Version 0.3.2 |
 | [`docs/REQUIREMENTS-0.3.1.md`](docs/REQUIREMENTS-0.3.1.md) | Veröffentlichte Anforderungen für Version 0.3.1 |
 | [`docs/REQUIREMENTS-0.3.0.md`](docs/REQUIREMENTS-0.3.0.md) | Verbindliche Anforderungen und Planungsstand für Version 0.3.0 |
