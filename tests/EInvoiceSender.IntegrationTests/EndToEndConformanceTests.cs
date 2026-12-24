@@ -455,6 +455,52 @@ public sealed class EndToEndConformanceTests : IDisposable
         await AssertDraftIsConformant(draft);
     }
 
+    /// <summary>
+    /// ER-034-DET-02 und -DET-03: Zwei Gruppen, eine davon über den
+    /// Seitenwechsel, mit Bestellnummer bis zur fertigen Datei.
+    /// </summary>
+    [Fact]
+    public async Task ErkannteMehrseitigeRechnungErgibtEineGültigeDatei()
+    {
+        InvoiceDraft draft = await DetectIntoDraft(TextPdfBuilder.CreatePositionedPages(
+            [
+                .. Row(40, ("Rechnungsnummer: RE-2026-0303", 30)),
+                .. Row(58, ("Rechnungsdatum: 15.12.2026", 30)),
+                .. Row(76, ("Leistungsdatum: 14.12.2026", 30)),
+                .. Row(94, ("Ihre Bestellnummer: PO-4711", 30)),
+                .. Row(130, Header),
+                .. Row(150, ("Arbeit", 30)),
+                .. Row(168, ("1", 30), ("Beratung", 80), ("2", 220), ("Std.", 265), ("100,00", 340), ("200,00", 455)),
+                .. Row(186, ("Summe Arbeit", 30), ("200,00", 455)),
+                .. Row(204, ("Material", 30)),
+                .. Row(222, ("2", 30), ("Unterlagen", 80), ("3", 220), ("Stk.", 265), ("20,00", 340), ("60,00", 455)),
+                .. Row(240, ("Übertrag", 30), ("260,00", 455)),
+            ],
+            [
+                .. Row(60, Header),
+                .. Row(80, ("Übertrag", 30), ("260,00", 455)),
+                .. Row(98, ("3", 30), ("Ordner", 80), ("4", 220), ("Stk.", 265), ("10,00", 340), ("40,00", 455)),
+                .. Row(116, ("Summe Material", 30), ("100,00", 455)),
+                .. Row(140, ("Gesamt Netto", 30), ("300,00", 455)),
+                .. Row(158, ("Umsatzsteuer 19 %", 30), ("57,00", 455)),
+                .. Row(176, ("Gesamtbetrag", 30), ("357,00", 455)),
+            ]));
+
+        Assert.Equal(["Beratung", "Unterlagen", "Ordner"], draft.Lines.Select(line => line.Name));
+        Assert.Equal("PO-4711", draft.OrderReference);
+        draft.BuyerReference = "Kostenstelle 12";
+        await AssertDraftIsConformant(draft);
+    }
+
+    private static readonly (string Text, double Left)[] Header =
+    [
+        ("Pos.", 30), ("Bezeichnung", 80), ("Menge", 220),
+        ("Einheit", 265), ("Einzelpreis", 340), ("Gesamtpreis", 455),
+    ];
+
+    private static IEnumerable<PositionedPdfText> Row(double top, params (string Text, double Left)[] cells)
+        => cells.Select(cell => new PositionedPdfText(cell.Text, cell.Left, top));
+
     private async Task<InvoiceDraft> DetectIntoDraft(byte[] pdf)
     {
         var detector = new InvoiceDataDetector(

@@ -67,8 +67,24 @@ public sealed class MultiPagePositionTests : LayoutDetection
     [Fact]
     public async Task FußzeileWirdKeineBeschreibung()
         => AssertThreeLines(await DetectPages(
-            Page([Header, First, Second], tableTop: FooterTop - 56, footer: "Musterbau Beispiel GmbH, Seite 1 von 2"),
-            Page([Header, Third, .. Totals], footer: "Musterbau Beispiel GmbH, Seite 2 von 2")));
+            Page([Header, First, Second], tableTop: FooterTop - 56, footer: "Seite 1 von 2"),
+            Page([Header, Third, .. Totals], footer: "Seite 2 von 2")));
+
+    /// <summary>Die Überschrift der laufenden Gruppe steht auf Seite 2 noch einmal.</summary>
+    [Theory]
+    [InlineData("Material")]
+    [InlineData("Material (Fortsetzung)")]
+    public async Task WiederholteÜberschriftWirdKeineBeschreibung(string heading)
+        => AssertThreeLines(await DetectPages(
+            Page([Header, InDescription("Material"), First, Second]),
+            Page([Header, InDescription(heading), Third, Sum("Summe Material", "300,00"), .. Totals])));
+
+    /// <summary>Word trennt eine Tabellenzeile am Seitenende: Der Rest der Beschreibung folgt unter dem Kopf.</summary>
+    [Fact]
+    public async Task GetrennteBeschreibungWirdZusammengesetzt()
+        => Assert.Equal("mit Anlagen", (await DetectPages(
+            Page([Header, First, Second]),
+            Page([Header, InDescription("mit Anlagen"), Third, .. Totals]))).Lines[1].Description);
 
     [Fact]
     public async Task HinweisUnterDerErstenSeiteStörtNicht()
@@ -180,6 +196,8 @@ public sealed class MultiPagePositionTests : LayoutDetection
     }
 
     private static string[] Left(string text) => [text, "", "", "", "", ""];
+
+    private static string[] InDescription(string text) => ["", text, "", "", "", ""];
 
     private static string[] Sum(string label, string amount) => [label, "", "", "", "", amount];
 

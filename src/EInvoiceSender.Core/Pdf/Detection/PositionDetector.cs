@@ -403,6 +403,11 @@ internal static partial class PositionDetector
                 break;
             }
 
+            if (startsPage && group.RepeatsHeading(line.Text))
+            {
+                continue;
+            }
+
             if (HasPrimaryLine(following.Skip(index + 1).Take(1)) && group.TryOpen(line.Text))
             {
                 continue;

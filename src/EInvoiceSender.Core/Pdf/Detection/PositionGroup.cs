@@ -47,6 +47,15 @@ internal sealed partial class PositionGroup
     }
 
     /// <summary>
+    /// Wiederholt die Zeile die Überschrift der offenen Gruppe? Nach einem
+    /// Seitenwechsel ist das üblich, oft mit dem Zusatz „(Fortsetzung)“.
+    /// </summary>
+    public bool RepeatsHeading(string text)
+        => _heading is not null
+           && !Amount().IsMatch(text)
+           && Normalize(text).StartsWith(_heading, StringComparison.Ordinal);
+
+    /// <summary>
     /// Schließt die Gruppe, wenn die Zeile ihre Zwischensumme ist: Die
     /// Beschriftung nennt eine Summe oder die Gruppe, und der Betrag stimmt.
     /// </summary>
