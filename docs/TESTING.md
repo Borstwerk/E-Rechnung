@@ -431,7 +431,7 @@ Build aus einem uncommitteten Stand ist keine Veröffentlichungsfreigabe.
 
 ER-031-REL-01 verwendet dieselben Prüfungen. Der Versionstest heißt jetzt
 `DieFreigegebeneProduktversionIst031`; der ProductCode-Test schützt alle vier
-festen Zuordnungen. Ergebnisse, Brechproben und die offene Windows-Abnahme
+festen Zuordnungen. Ergebnisse, Brechproben und die Windows-Abnahme
 stehen in [`ACCEPTANCE-0.3.1-WINDOWS.md`](ACCEPTANCE-0.3.1-WINDOWS.md).
 
 ## Drittanbieterhinweise
