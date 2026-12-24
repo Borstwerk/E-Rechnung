@@ -22,28 +22,27 @@ Gedacht ist sie für den Fall, dass die Rechnung schon fertig ist – geschriebe
 LibreOffice, einer Branchenlösung oder sonst einem Programm – und daraus jetzt eine E-Rechnung
 werden soll.
 
-> **Status:** Version 0.3.1 ist veröffentlicht.
+> **Status:** Version 0.3.2 ist veröffentlicht.
 
 ## Download
 
-**Aktuelle Version: 0.3.1**
+**Aktuelle Version: 0.3.2**
 
 Für Windows 10 und Windows 11 (64 Bit):
 
-- **[MSI-Installer herunterladen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.3.1/BorstWerk-E-Rechnung-Setup.msi)** – empfohlen für die normale Installation und Updates
-- **[Portable ZIP herunterladen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.3.1/BorstWerk-E-Rechnung-portable-win-x64.zip)** – ohne Installation verwendbar
-- **[SHA-256-Prüfsummen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.3.1/SHA256SUMS.txt)**
+- **[MSI-Installer herunterladen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.3.2/BorstWerk-E-Rechnung-Setup.msi)** – empfohlen für die normale Installation und Updates
+- **[Portable ZIP herunterladen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.3.2/BorstWerk-E-Rechnung-portable-win-x64.zip)** – ohne Installation verwendbar
+- **[SHA-256-Prüfsummen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.3.2/SHA256SUMS.txt)**
 
-[**Release Notes zu Version 0.3.1**](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.3.1)
+[**Release Notes zu Version 0.3.2**](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.3.2)
 
-## Neu in 0.3.1
+## Neu in 0.3.2
 
-- Rechnungen im Aufbau älterer Lexware-Vorlagen erkennen: Positionen, Käufer und Rechnungsdatum
-- gültiges PDF/A-3 auch dann, wenn die Ausgangsdatei fehlerhafte Zeichenlisten zu Schriften enthält
-- Zahlen durchgehend in deutscher Schreibweise, lange Hinweise brechen im Fenster um
-- Sicherheitsupdate der mitgelieferten .NET-Laufzeit auf 10.0.16
+- Rechnungen ohne Umsatzsteuer erzeugen: Kleinunternehmer, steuerbefreite Leistungen, Reverse Charge und Ausfuhr
+- „m²“ und „m³“ werden richtig gelesen und nicht mehr als „Meter“ übernommen
+- mehr Mengeneinheiten erkennen, etwa Tag, Monat, Kilometer, Quadratmeter, Liter und Pauschale
 
-Alle Einzelheiten stehen in den [Release Notes zu Version 0.3.1](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.3.1).
+Alle Einzelheiten stehen in den [Release Notes zu Version 0.3.2](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.3.2).
 Der Prüfmodus für vorhandene E-Rechnungen kam mit [Version 0.3.0](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.3.0) hinzu.
 
 ## Vorhandene E-Rechnung technisch prüfen
@@ -167,7 +166,7 @@ Bei der **Mengeneinheit** kommt es darauf an, was in der Rechnung steht:
 - Steht dort eine Einheit, die diese Anwendung nicht kennt, wird die ganze Tabelle nicht
   übernommen.
 
-## Rechnungen ohne Umsatzsteuer (ab Version 0.3.2)
+## Rechnungen ohne Umsatzsteuer
 
 Für Kleinunternehmer, steuerbefreite Leistungen, Reverse Charge und Ausfuhren wählen Sie in
 Schritt 2 je Position die Steuerkategorie. Darunter erscheint ein Feld für die Begründung, die in
