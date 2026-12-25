@@ -107,6 +107,10 @@ public sealed record PipelineProgress(
 /// Die Bestätigung gilt für diesen einen Vorgang. Sie wird nirgends als
 /// Einstellung aufbewahrt.
 /// </param>
+/// <param name="Format">
+/// Was entstehen soll. Bei einer XRechnung wird die PDF nur gelesen und nicht
+/// eingebettet.
+/// </param>
 public sealed record CreateEInvoiceRequest(
     string SourcePdfPath,
     Invoice Invoice,
@@ -116,7 +120,8 @@ public sealed record CreateEInvoiceRequest(
     OverwriteBehavior OverwriteBehavior = OverwriteBehavior.CreateNumberedCopy,
     bool ExistingInvoiceReplacementConfirmed = false,
     bool WriteReportFiles = true,
-    bool RasterFallbackConfirmed = false);
+    bool RasterFallbackConfirmed = false,
+    EInvoiceFormat Format = EInvoiceFormat.Zugferd);
 
 /// <summary>
 /// Angaben zu einem beteiligten Prüfwerkzeug, für den Bericht.
@@ -141,6 +146,7 @@ public sealed record ValidatorInfo(string Name, string? Version, bool WasExecute
 /// <param name="ProfileId">Verwendete Profilkennung.</param>
 /// <param name="Validators">Beteiligte Prüfwerkzeuge mit Version.</param>
 /// <param name="Canceled">Wurde der Lauf vom Benutzer abgebrochen?</param>
+/// <param name="Format">Das erzeugte Format.</param>
 public sealed record CreateEInvoiceResult(
     bool Succeeded,
     StoredFile? OutputFile,
@@ -152,7 +158,8 @@ public sealed record CreateEInvoiceResult(
     string StandardDescription,
     string ProfileId,
     IReadOnlyList<ValidatorInfo> Validators,
-    bool Canceled = false);
+    bool Canceled = false,
+    EInvoiceFormat Format = EInvoiceFormat.Zugferd);
 
 /// <summary>
 /// Der zentrale Dienst des Kerns.
@@ -173,12 +180,13 @@ public interface IEInvoiceService
         CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Prüft die erfassten Rechnungsdaten gegen das Regelwerk EN 16931.
+    /// Prüft die erfassten Rechnungsdaten gegen das Regelwerk EN 16931 und,
+    /// falls gewählt, gegen die zusätzlichen Pflichtangaben der XRechnung.
     ///
     /// Läuft ohne Datei- und Prozesszugriff und ist deshalb während der
     /// Eingabe jederzeit aufrufbar.
     /// </summary>
-    ValidationReport ValidateInvoice(Invoice invoice);
+    ValidationReport ValidateInvoice(Invoice invoice, EInvoiceFormat format = EInvoiceFormat.Zugferd);
 
     /// <summary>Erzeugt und prüft die E-Rechnung.</summary>
     Task<CreateEInvoiceResult> CreateAsync(

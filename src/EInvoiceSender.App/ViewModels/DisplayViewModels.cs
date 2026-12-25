@@ -21,6 +21,12 @@ public sealed class FindingViewModel(ValidationFinding finding)
     /// <summary>Betroffenes Feld.</summary>
     public string FieldPath => Finding.FieldPath;
 
+    /// <summary>Das zugehörige Eingabefeld in Schritt 2, falls es genau eines gibt.</summary>
+    public string? DraftProperty => DraftFieldPaths.PropertyFor(Finding.FieldPath);
+
+    /// <summary>Lässt sich vom Befund zu einem Eingabefeld springen?</summary>
+    public bool LeadsToField => DraftProperty is not null;
+
     /// <summary>
     /// Schweregrad als Wort. Fehler werden **nicht nur** durch Farbe
     /// gekennzeichnet – das wäre für farbfehlsichtige Anwender unbrauchbar.

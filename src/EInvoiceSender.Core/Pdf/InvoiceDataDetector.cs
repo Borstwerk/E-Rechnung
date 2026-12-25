@@ -101,6 +101,7 @@ public sealed partial class InvoiceDataDetector(
             PageCount = text.PageCount,
             InvoiceNumber = document.InvoiceNumber,
             OrderReference = document.OrderReference,
+            BuyerReference = document.BuyerReference,
             IssueDate = document.IssueDate,
             DeliveryDate = document.DeliveryDate,
             BillingPeriodStart = document.BillingPeriodStart,

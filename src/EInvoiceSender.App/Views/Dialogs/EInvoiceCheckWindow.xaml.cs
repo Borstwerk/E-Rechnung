@@ -16,13 +16,13 @@ public partial class EInvoiceCheckWindow : Window
         DataContext = viewModel;
     }
 
-    /// <summary>Wählt genau eine vorhandene PDF-Datei zur Prüfung aus.</summary>
+    /// <summary>Wählt genau eine vorhandene PDF- oder XML-Datei zur Prüfung aus.</summary>
     private async void OnSelectClicked(object sender, RoutedEventArgs e)
     {
         var dialog = new OpenFileDialog
         {
             Title = "E-Rechnung prüfen",
-            Filter = "PDF-Dateien (*.pdf)|*.pdf",
+            Filter = "E-Rechnungen (*.pdf;*.xml)|*.pdf;*.xml",
             CheckFileExists = true,
             Multiselect = false,
         };

@@ -28,6 +28,7 @@ public sealed partial class ResultViewModel(
     [NotifyPropertyChangedFor(nameof(DirectoryPath))]
     [NotifyPropertyChangedFor(nameof(FileSizeText))]
     [NotifyPropertyChangedFor(nameof(Sha256Text))]
+    [NotifyPropertyChangedFor(nameof(IsXRechnung))]
     [NotifyCanExecuteChangedFor(nameof(OpenOutputFolderCommand))]
     [NotifyCanExecuteChangedFor(nameof(CreateEmailDraftCommand))]
     private CreateEInvoiceResult? _result;
@@ -49,6 +50,9 @@ public sealed partial class ResultViewModel(
 
     /// <summary>Liegt ein Ergebnis vor?</summary>
     public bool HasResult => Result?.OutputFile is not null;
+
+    /// <summary>Ist eine XRechnung entstanden?</summary>
+    public bool IsXRechnung => Result?.Format == EInvoiceFormat.XRechnung;
 
     /// <summary>Dateiname der erzeugten E-Rechnung.</summary>
     public string FileName => Result?.OutputFile is { } f ? Path.GetFileName(f.FullPath) : string.Empty;
@@ -101,7 +105,7 @@ public sealed partial class ResultViewModel(
             EmailBody =
                 "Sehr geehrte Damen und Herren,\n\n"
                 + $"anbei erhalten Sie die Rechnung {invoice.InvoiceNumber} "
-                + "als elektronische Rechnung.\n\n"
+                + (IsXRechnung ? "als XRechnung.\n\n" : "als elektronische Rechnung.\n\n")
                 + "Mit freundlichen Grüßen\n"
                 + invoice.Seller.Name;
         }
@@ -129,7 +133,7 @@ public sealed partial class ResultViewModel(
             To: string.IsNullOrWhiteSpace(EmailRecipient) ? [] : [EmailRecipient],
             Subject: EmailSubject,
             Body: EmailBody,
-            Attachments: [new EmailAttachment(Path.GetFileName(outputFile.FullPath), "application/pdf", content)]);
+            Attachments: [EmailAttachment.ForInvoice(Result.Format, Path.GetFileName(outputFile.FullPath), content)]);
 
         EmailDraftResult draftResult = await _emailDraftService
             .CreateDraftAsync(draft, cancellationToken).ConfigureAwait(true);

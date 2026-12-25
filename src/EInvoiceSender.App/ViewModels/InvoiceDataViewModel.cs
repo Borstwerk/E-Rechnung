@@ -145,6 +145,22 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
 
     private void OnDraftPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(InvoiceDraft.OutputFormat))
+        {
+            // Die Befunde gehören zur Prüfung des vorigen Formats.
+            ClearFindings();
+            OnPropertyChanged(nameof(IsZugferd));
+            OnPropertyChanged(nameof(IsXRechnung));
+            OnPropertyChanged(nameof(OutputFormatHint));
+            OnPropertyChanged(nameof(BuyerReferenceLabel));
+            OnPropertyChanged(nameof(SuggestsXRechnung));
+        }
+
+        if (e.PropertyName == nameof(InvoiceDraft.BuyerReference))
+        {
+            OnPropertyChanged(nameof(SuggestsXRechnung));
+        }
+
         if (e.PropertyName != nameof(InvoiceDraft.Origins))
         {
             return;
@@ -153,6 +169,72 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
         OnPropertyChanged(nameof(ShowsCompanyTemplateSaveOffer));
         SaveOwnCompanyDataCommand.NotifyCanExecuteChanged();
     }
+
+    /// <summary>Soll eine ZUGFeRD-PDF entstehen?</summary>
+    public bool IsZugferd
+    {
+        get => Draft.OutputFormat == EInvoiceFormat.Zugferd;
+        set
+        {
+            if (value)
+            {
+                Draft.OutputFormat = EInvoiceFormat.Zugferd;
+            }
+        }
+    }
+
+    /// <summary>Soll eine XRechnung entstehen?</summary>
+    public bool IsXRechnung
+    {
+        get => Draft.OutputFormat == EInvoiceFormat.XRechnung;
+        set
+        {
+            if (value)
+            {
+                Draft.OutputFormat = EInvoiceFormat.XRechnung;
+            }
+        }
+    }
+
+    /// <summary>Lässt sich die gewählte PDF als ZUGFeRD-Rechnung verwenden?</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(OutputFormatHint))]
+    private bool _zugferdAvailable = true;
+
+    /// <summary>
+    /// Wofür das gewählte Format gedacht ist. Welches der Empfänger verlangt,
+    /// entscheidet die Anwendung nicht.
+    /// </summary>
+    public string OutputFormatHint => IsZugferd
+        ? "Ihre PDF mit eingebetteten Rechnungsdaten. Das passt für die meisten Empfänger."
+        : "Eine reine XML-Datei ohne sichtbare Rechnung, wie viele Behörden sie verlangen. "
+          + "Welches Format gilt, sagt Ihnen Ihr Auftraggeber."
+          + (ZugferdAvailable ? string.Empty : " ZUGFeRD ist mit der gewählten PDF nicht möglich.");
+
+    /// <summary>
+    /// Spricht eine gültige Leitweg-ID für eine XRechnung? Das ist nur ein
+    /// Hinweis; umgeschaltet wird nie von selbst.
+    /// </summary>
+    public bool SuggestsXRechnung => IsZugferd && LeitwegId.IsValid(Draft.BuyerReference);
+
+    /// <summary>Übernimmt aus Schritt 1, welche Formate die PDF zulässt.</summary>
+    public void LimitFormats(bool zugferdAvailable)
+    {
+        ZugferdAvailable = zugferdAvailable;
+
+        if (!zugferdAvailable)
+        {
+            Draft.OutputFormat = EInvoiceFormat.XRechnung;
+        }
+    }
+
+    /// <summary>
+    /// Beschriftung der Käuferreferenz (BT-10). Behörden erwarten dort ihre
+    /// Leitweg-ID, und in einer XRechnung ist die Angabe Pflicht.
+    /// </summary>
+    public string BuyerReferenceLabel => Draft.OutputFormat == EInvoiceFormat.XRechnung
+        ? "Leitweg-ID oder Referenz"
+        : "Kundenreferenz (freiwillig)";
 
     [ObservableProperty]
     private InvoiceTotals? _totals;
@@ -339,7 +421,7 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
 
         Totals = InvoiceCalculator.Calculate(invoice);
 
-        ValidationReport ruleReport = _service.ValidateInvoice(invoice);
+        ValidationReport ruleReport = _service.ValidateInvoice(invoice, Draft.OutputFormat);
         ShowFindings(buildReport.Concat(ruleReport));
 
         statusMessage = ruleReport.HasErrors
@@ -361,6 +443,7 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
     public void Reset()
     {
         Draft.Reset();
+        ZugferdAvailable = true;
         Prefill = null;
         SelectedLine = null;
         SelectedAllowanceCharge = null;

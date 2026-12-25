@@ -72,6 +72,14 @@ public sealed partial class InvoiceDraft : ObservableObject
         }
     }
 
+    // --- Ausgabe -----------------------------------------------------------
+
+    /// <summary>
+    /// Was am Ende entstehen soll. Ein Wechsel ändert keine andere Angabe.
+    /// </summary>
+    [ObservableProperty]
+    private EInvoiceFormat _outputFormat = EInvoiceFormat.Zugferd;
+
     // --- Dokument ----------------------------------------------------------
 
     [ObservableProperty]
@@ -425,6 +433,8 @@ public sealed partial class InvoiceDraft : ObservableObject
     /// </summary>
     private void RestoreDefaults()
     {
+        OutputFormat = EInvoiceFormat.Zugferd;
+
         InvoiceNumber = string.Empty;
         IssueDate = DateOnly.FromDateTime(DateTime.Today);
         DueDate = null;
@@ -643,12 +653,20 @@ public sealed partial class InvoiceDraft : ObservableObject
             return null;
         }
 
+        // Eine XRechnung verlangt eine elektronische Adresse des Käufers. Ohne
+        // E-Mail-Adresse ist die gültige Leitweg-ID dafür vorgesehen.
+        bool addressedByLeitwegId = OutputFormat == EInvoiceFormat.XRechnung
+                                    && string.IsNullOrWhiteSpace(BuyerEmail)
+                                    && LeitwegId.IsValid(BuyerReference);
+
         return new BuyerParty(
             Name: BuyerName.Trim(),
             Address: new PostalAddress(
                 Blank(BuyerStreet), null, Blank(BuyerPostalCode), Blank(BuyerCity), country),
             Email: Blank(BuyerEmail),
-            VatId: Blank(BuyerVatId));
+            VatId: Blank(BuyerVatId),
+            ElectronicAddress: addressedByLeitwegId ? BuyerReference.Trim() : null,
+            ElectronicAddressScheme: addressedByLeitwegId ? LeitwegId.ElectronicAddressScheme : null);
     }
 
     private List<InvoiceLine> BuildLines(ValidationReportBuilder report)

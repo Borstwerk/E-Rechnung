@@ -673,7 +673,7 @@ public sealed class CreateEInvoiceUseCaseTests : IDisposable
         => new(
             PipelineParts.Preflight(_analyzer),
             new En16931RuleValidator(new FixedClock(FixedNow)),
-            writer,
+            [writer],
             _reader,
             new PdfAInvoiceComposer(_analyzer, NullLogger<PdfAInvoiceComposer>.Instance),
             PipelineParts.RasterComposer(),
@@ -704,7 +704,7 @@ public sealed class CreateEInvoiceUseCaseTests : IDisposable
         return new EInvoiceService(
             preflight,
             new En16931RuleValidator(new FixedClock(FixedNow)),
-            _writer,
+            [_writer],
             _reader,
             directComposer,
             rasterComposer,
@@ -827,6 +827,8 @@ internal sealed class StubClock(DateTimeOffset now) : IClock
 internal sealed class SellerIdentifierTamperingWriter(
     IInvoiceXmlWriter inner, string? identifier) : IInvoiceXmlWriter
 {
+    public EInvoiceFormat Format => inner.Format;
+
     public string ProfileId => inner.ProfileId;
 
     public string FormatDescription => inner.FormatDescription;

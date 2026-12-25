@@ -40,6 +40,8 @@ public static class CompanyTemplateApplier
             Set(d, changed, nameof(d.SellerCity), template.SellerCity, v => d.SellerCity = v);
             Set(d, changed, nameof(d.SellerCountry), template.SellerCountry, v => d.SellerCountry = v);
             Set(d, changed, nameof(d.SellerEmail), template.SellerEmail, v => d.SellerEmail = v);
+            Set(d, changed, nameof(d.SellerContactName), template.SellerContactName, v => d.SellerContactName = v);
+            Set(d, changed, nameof(d.SellerContactPhone), template.SellerContactPhone, v => d.SellerContactPhone = v);
             Set(d, changed, nameof(d.SellerVatId), template.SellerVatId, v => d.SellerVatId = v);
             Set(d, changed, nameof(d.SellerTaxNumber), template.SellerTaxNumber, v => d.SellerTaxNumber = v);
 

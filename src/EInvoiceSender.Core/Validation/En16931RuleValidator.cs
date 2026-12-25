@@ -41,7 +41,8 @@ public sealed class En16931RuleValidator : IBusinessRuleValidator
         => _timeProvider = timeProvider ?? TimeProvider.System;
 
     /// <inheritdoc />
-    public ValidationReport Validate(Invoice invoice, InvoiceTotals totals)
+    public ValidationReport Validate(
+        Invoice invoice, InvoiceTotals totals, EInvoiceFormat format = EInvoiceFormat.Zugferd)
     {
         ArgumentNullException.ThrowIfNull(invoice);
         ArgumentNullException.ThrowIfNull(totals);
@@ -56,6 +57,11 @@ public sealed class En16931RuleValidator : IBusinessRuleValidator
         VatRules.Validate(invoice, totals, report);
         TotalsRules.Validate(invoice, totals, report);
         PaymentRules.Validate(invoice, totals, report);
+
+        if (format == EInvoiceFormat.XRechnung)
+        {
+            XRechnungRules.Validate(invoice, report);
+        }
 
         return report.Build();
     }

@@ -92,6 +92,35 @@ Ein Werkzeug, das aus einem Bild Beträge errät und ins Formular schreibt, wär
 schlimmer als eines, das schweigt: Am Ende bestätigen Sie, dass die erfassten
 Daten mit der sichtbaren Rechnung übereinstimmen.
 
+## XRechnung
+
+Ab Version 0.4.0 entsteht wahlweise eine XRechnung 3.0 für Behörden.
+
+- **Es entsteht nur eine XML-Datei.** Die PDF wird gelesen, aber nicht
+  eingebettet. Eine PDF im ZUGFeRD-Profil XRECHNUNG erzeugt die Anwendung nicht.
+- **Welches Format der Empfänger verlangt, entscheiden Sie.** Eine Leitweg-ID in
+  der Rechnung führt zu einem Hinweis, nicht zum Umschalten.
+- **Die Leitweg-ID wird nur hinter ihrer Beschriftung gelesen**, mit richtiger
+  Prüfziffer und wenn keine zweite, abweichende dasteht. Ob es sie wirklich gibt,
+  prüft die Anwendung nicht.
+- **Anmeldung und Versand sind Ihre Sache.** Regeln einzelner Länder und Kommunen
+  kennt die Anwendung nicht.
+- **PDFs mit Signatur, Besitzerkennwort oder fehlenden Schriften genügen** für eine
+  XRechnung, weil nichts eingebettet wird. Beschädigte PDFs und solche mit
+  Öffnungskennwort oder aktiven Inhalten werden weiterhin abgelehnt.
+- **UBL wird erkannt, aber weder erzeugt noch ausgewertet.** Skonto steht nur als
+  Text in der Datei.
+- **Die Annahme durch eine echte Behörde ist nicht getestet.** In Entwicklung und
+  CI prüft der amtliche KoSIT-Validator.
+
+## Einzelpreise in ZUGFeRD-Dateien
+
+**Bis Version 0.3.5** schrieb die Anwendung Einzelpreise auf zwei Stellen gerundet
+in die Datei, aus 0,335 wurde 0,34. Zeilenbetrag und Summen stimmten trotzdem. Ab
+Version 0.4.0 steht der Preis mit bis zu vier Nachkommastellen in der Datei, so wie
+er erfasst und gerechnet wurde. Aus der PDF gelesen werden weiterhin nur Preise mit
+zwei Nachkommastellen; genauere tragen Sie von Hand ein.
+
 ## Bereits vorhandene Rechnungsdaten
 
 Enthält die gewählte PDF schon strukturierte Rechnungsdaten, werden diese

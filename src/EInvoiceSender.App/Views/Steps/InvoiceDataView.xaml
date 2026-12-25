@@ -82,6 +82,25 @@
         </StackPanel>
       </Border>
 
+      <!-- Was entstehen soll. Ein Wechsel ändert keine andere Eingabe. -->
+      <TextBlock Style="{StaticResource Abschnitt}" Text="Ausgabeformat" Margin="0,0,0,4" />
+      <StackPanel Margin="0,0,0,12">
+        <StackPanel Orientation="Horizontal">
+          <RadioButton Content="ZUGFeRD-PDF" GroupName="Ausgabeformat" TabIndex="7"
+                       IsChecked="{Binding IsZugferd}" IsEnabled="{Binding ZugferdAvailable}"
+                       VerticalContentAlignment="Center" Margin="0,0,24,0" />
+          <RadioButton Content="XRechnung (XML für Behörden)" GroupName="Ausgabeformat" TabIndex="8"
+                       IsChecked="{Binding IsXRechnung}" VerticalContentAlignment="Center" />
+        </StackPanel>
+        <TextBlock Text="{Binding OutputFormatHint}" TextWrapping="Wrap" Margin="0,4,0,0"
+                   Style="{StaticResource BorstWerk.Text.Hint}"
+                   AutomationProperties.LiveSetting="Polite" />
+        <TextBlock TextWrapping="Wrap" Margin="0,4,0,0" FontWeight="SemiBold"
+                   Text="In dieser Rechnung steht eine Leitweg-ID. Der Empfänger ist vermutlich eine Behörde und verlangt oft eine XRechnung."
+                   Visibility="{Binding SuggestsXRechnung, Converter={StaticResource BoolToVisibility}}"
+                   AutomationProperties.LiveSetting="Polite" />
+      </StackPanel>
+
       <!-- Dokument: drei gleich breite Spalten, je Feld eine Einheit. -->
       <TextBlock Style="{StaticResource Abschnitt}" Text="Dokument" Margin="0,0,0,4" />
       <Grid>
@@ -186,11 +205,14 @@
         </StackPanel>
 
         <StackPanel Grid.Row="3" Grid.Column="1" Style="{StaticResource Rasterzelle}">
-          <TextBlock Style="{StaticResource Feldbeschriftung}" Text="Kundenreferenz (freiwillig)" />
+          <TextBlock Style="{StaticResource Feldbeschriftung}" Text="{Binding BuyerReferenceLabel}" />
           <TextBox Style="{StaticResource Feld}" TabIndex="19"
                    Text="{Binding Draft.BuyerReference, UpdateSourceTrigger=PropertyChanged}"
-                   ToolTip="Ein Kennzeichen, das Ihr Kunde in der Rechnung sehen möchte, zum Beispiel eine Kostenstelle."
-                   AutomationProperties.Name="Kundenreferenz" />
+                   ToolTip="Ein Kennzeichen, das Ihr Kunde in der Rechnung sehen möchte, zum Beispiel eine Kostenstelle. Behörden verlangen hier ihre Leitweg-ID."
+                   AutomationProperties.Name="{Binding BuyerReferenceLabel}" />
+          <TextBlock Style="{StaticResource Herkunftshinweis}"
+                     Text="{Binding Draft.Origins, Converter={StaticResource FieldOrigin}, ConverterParameter=BuyerReference}"
+                     Visibility="{Binding Draft.Origins, Converter={StaticResource FieldOriginVisible}, ConverterParameter=BuyerReference}" />
         </StackPanel>
       </Grid>
 
@@ -219,6 +241,10 @@
               </Grid.ColumnDefinitions>
               <!-- Je Feld eine Zeile, darunter je eine Zeile für den Herkunftshinweis. -->
               <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
@@ -378,6 +404,30 @@
                          Style="{StaticResource Herkunftshinweis}"
                          Text="{Binding Draft.Origins, Converter={StaticResource FieldOrigin}, ConverterParameter=SellerEmail}"
                          Visibility="{Binding Draft.Origins, Converter={StaticResource FieldOriginVisible}, ConverterParameter=SellerEmail}" />
+
+              <TextBlock Grid.Row="21" Grid.Column="0" Style="{StaticResource Feldbeschriftung}"
+                         Text="Ansprechpartner" Margin="0,6,8,0" />
+              <TextBox Grid.Row="21" Grid.Column="1" Grid.ColumnSpan="3"
+                       Style="{StaticResource Feld}" TabIndex="30" Margin="0,6,0,0"
+                       Text="{Binding Draft.SellerContactName, UpdateSourceTrigger=PropertyChanged}"
+                       ToolTip="Name oder Abteilung für Rückfragen zur Rechnung. Für eine XRechnung Pflicht, sonst freiwillig."
+                       AutomationProperties.Name="Ansprechpartner des Rechnungsstellers" />
+              <TextBlock Grid.Row="22" Grid.Column="1" Grid.ColumnSpan="3"
+                         Style="{StaticResource Herkunftshinweis}"
+                         Text="{Binding Draft.Origins, Converter={StaticResource FieldOrigin}, ConverterParameter=SellerContactName}"
+                         Visibility="{Binding Draft.Origins, Converter={StaticResource FieldOriginVisible}, ConverterParameter=SellerContactName}" />
+
+              <TextBlock Grid.Row="23" Grid.Column="0" Style="{StaticResource Feldbeschriftung}"
+                         Text="Telefon" Margin="0,6,8,0" />
+              <TextBox Grid.Row="23" Grid.Column="1" Grid.ColumnSpan="3"
+                       Style="{StaticResource Feld}" TabIndex="31" Margin="0,6,0,0"
+                       Text="{Binding Draft.SellerContactPhone, UpdateSourceTrigger=PropertyChanged}"
+                       ToolTip="Für eine XRechnung Pflicht, sonst freiwillig."
+                       AutomationProperties.Name="Telefon des Rechnungsstellers" />
+              <TextBlock Grid.Row="24" Grid.Column="1" Grid.ColumnSpan="3"
+                         Style="{StaticResource Herkunftshinweis}"
+                         Text="{Binding Draft.Origins, Converter={StaticResource FieldOrigin}, ConverterParameter=SellerContactPhone}"
+                         Visibility="{Binding Draft.Origins, Converter={StaticResource FieldOriginVisible}, ConverterParameter=SellerContactPhone}" />
             </Grid>
           </StackPanel>
         </Border>
@@ -410,7 +460,7 @@
               <TextBlock Grid.Row="0" Grid.Column="0" Style="{StaticResource Feldbeschriftung}"
                          Text="Name" Margin="0,0,8,0" />
               <TextBox Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="3"
-                       Style="{StaticResource Feld}" TabIndex="30"
+                       Style="{StaticResource Feld}" TabIndex="32"
                        Text="{Binding Draft.BuyerName, UpdateSourceTrigger=PropertyChanged}"
                        AutomationProperties.Name="Name des Rechnungsempfängers" />
               <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3"
@@ -421,7 +471,7 @@
               <TextBlock Grid.Row="2" Grid.Column="0" Style="{StaticResource Feldbeschriftung}"
                          Text="Straße" Margin="0,6,8,0" />
               <TextBox Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="3"
-                       Style="{StaticResource Feld}" TabIndex="31" Margin="0,6,0,0"
+                       Style="{StaticResource Feld}" TabIndex="33" Margin="0,6,0,0"
                        Text="{Binding Draft.BuyerStreet, UpdateSourceTrigger=PropertyChanged}"
                        AutomationProperties.Name="Straße des Rechnungsempfängers" />
               <TextBlock Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="3"
@@ -431,13 +481,13 @@
 
               <TextBlock Grid.Row="4" Grid.Column="0" Style="{StaticResource Feldbeschriftung}"
                          Text="PLZ" Margin="0,6,8,0" />
-              <TextBox Grid.Row="4" Grid.Column="1" Style="{StaticResource Feld}" TabIndex="32"
+              <TextBox Grid.Row="4" Grid.Column="1" Style="{StaticResource Feld}" TabIndex="34"
                        Margin="0,6,12,0" MinWidth="70"
                        Text="{Binding Draft.BuyerPostalCode, UpdateSourceTrigger=PropertyChanged}"
                        AutomationProperties.Name="Postleitzahl des Rechnungsempfängers" />
               <TextBlock Grid.Row="4" Grid.Column="2" Style="{StaticResource Feldbeschriftung}"
                          Text="Ort" Margin="0,6,8,0" />
-              <TextBox Grid.Row="4" Grid.Column="3" Style="{StaticResource Feld}" TabIndex="33"
+              <TextBox Grid.Row="4" Grid.Column="3" Style="{StaticResource Feld}" TabIndex="35"
                        Margin="0,6,0,0"
                        Text="{Binding Draft.BuyerCity, UpdateSourceTrigger=PropertyChanged}"
                        AutomationProperties.Name="Ort des Rechnungsempfängers" />
@@ -452,7 +502,7 @@
               <TextBlock Grid.Row="6" Grid.Column="0" Style="{StaticResource Feldbeschriftung}"
                          Text="Land" Margin="0,6,8,0" />
               <ComboBox Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="3"
-                        Style="{StaticResource Auswahl}" TabIndex="34" Margin="0,6,0,0"
+                        Style="{StaticResource Auswahl}" TabIndex="36" Margin="0,6,0,0"
                         ItemsSource="{Binding Countries}"
                         DisplayMemberPath="Display" SelectedValuePath="Code"
                         SelectedValue="{Binding Draft.BuyerCountry}"
@@ -465,7 +515,7 @@
               <TextBlock Grid.Row="8" Grid.Column="0" Style="{StaticResource Feldbeschriftung}"
                          Text="USt-IdNr." Margin="0,6,8,0" />
               <TextBox Grid.Row="8" Grid.Column="1" Grid.ColumnSpan="3"
-                       Style="{StaticResource Feld}" TabIndex="35" Margin="0,6,0,0"
+                       Style="{StaticResource Feld}" TabIndex="37" Margin="0,6,0,0"
                        Text="{Binding Draft.BuyerVatId, UpdateSourceTrigger=PropertyChanged}"
                        AutomationProperties.Name="Umsatzsteuer-Identifikationsnummer des Empfängers" />
               <TextBlock Grid.Row="9" Grid.Column="1" Grid.ColumnSpan="3"
@@ -476,7 +526,7 @@
               <TextBlock Grid.Row="10" Grid.Column="0" Style="{StaticResource Feldbeschriftung}"
                          Text="E-Mail" Margin="0,6,8,0" />
               <TextBox Grid.Row="10" Grid.Column="1" Grid.ColumnSpan="3"
-                       Style="{StaticResource Feld}" TabIndex="36" Margin="0,6,0,0"
+                       Style="{StaticResource Feld}" TabIndex="38" Margin="0,6,0,0"
                        Text="{Binding Draft.BuyerEmail, UpdateSourceTrigger=PropertyChanged}"
                        AutomationProperties.Name="E-Mail des Rechnungsempfängers" />
               <TextBlock Grid.Row="11" Grid.Column="1" Grid.ColumnSpan="3"
@@ -766,8 +816,20 @@
       <!-- Befunde -->
       <TextBlock Style="{StaticResource Abschnitt}" Text="Prüfergebnis"
                  Visibility="{Binding HasFindings, Converter={StaticResource BoolToVisibility}}" />
-      <ItemsControl ItemsSource="{Binding Findings}"
-                    AutomationProperties.Name="Befunde der Datenprüfung" />
+      <ItemsControl ItemsSource="{Binding Findings}" IsTabStop="False"
+                    AutomationProperties.Name="Befunde der Datenprüfung">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Content="Zum Feld" TabIndex="59"
+                      Click="OnGoToFieldClicked" VerticalAlignment="Center" Margin="8,0,0,0"
+                      Visibility="{Binding LeadsToField, Converter={StaticResource BoolToVisibility}}"
+                      AutomationProperties.HelpText="{Binding Message}" />
+              <ContentPresenter Content="{Binding}" />
+            </DockPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
     </StackPanel>
   </ScrollViewer>
 </UserControl>

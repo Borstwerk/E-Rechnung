@@ -4,7 +4,7 @@ Nur echte, noch nicht erledigte Aufgaben. Abgeschlossenes gehört nicht
 hierher, sondern in die Commit-Historie.
 
 Verbindliche Arbeit für eine konkrete Version steht in der jeweiligen
-Requirements-Datei, zuletzt in [`REQUIREMENTS-0.3.5.md`](REQUIREMENTS-0.3.5.md).
+Requirements-Datei, zuletzt in [`REQUIREMENTS-0.4.0.md`](REQUIREMENTS-0.4.0.md).
 Wiederkehrende manuelle Release- und Windows-Prüfungen stehen getrennt in
 [`RELEASE-CHECKLIST.md`](RELEASE-CHECKLIST.md).
 
@@ -16,6 +16,13 @@ mit Positiv- und ebenso strengen Negativfällen (DEC-009).
 1. **Zweizeilige Tabellenköpfe.** Sie verwerfen die Tabelle weiterhin.
 2. **Kurzformen von Zahlungsbedingungen** wie „14Tg/3%/30“. Skonto und Zahlungsziel
    dürfen dabei nicht verwechselt werden.
+3. **Einzelpreise mit drei oder vier Nachkommastellen.** Sie verwerfen die Tabelle;
+   von Hand lassen sie sich eintragen.
+
+## Ausgabeformate
+
+- **XRechnung 4.0.** Die endgültige Fassung wird im Frühjahr 2027 erwartet. Sie
+  muss ergänzt sein, bevor Version 3.0 ausläuft.
 
 ## Bedienung
 

@@ -100,12 +100,18 @@ public sealed partial class EInvoiceCheckService : IEInvoiceCheckService
 
         if (!await _analyzer.LooksLikePdfAsync(request.SourcePath, cancellationToken).ConfigureAwait(false))
         {
+            if (await LooksLikeXmlAsync(request.SourcePath, cancellationToken).ConfigureAwait(false))
+            {
+                return await CheckXmlFileAsync(request.SourcePath, fileName, size, report, cancellationToken)
+                    .ConfigureAwait(false);
+            }
+
             report.Error(
                 CheckRuleIds.NotAPdf,
-                "Die Datei ist keine PDF-Datei. Geprüft werden können nur PDF-Rechnungen mit "
-                + "eingebetteten Rechnungsdaten.",
+                "Die Datei ist weder eine PDF- noch eine XML-Datei. Geprüft werden können "
+                + "PDF-Rechnungen mit eingebetteten Rechnungsdaten und XRechnungen als XML-Datei.",
                 "SourcePath",
-                "Die Datei beginnt nicht mit der Kennung %PDF-.");
+                "Die Datei beginnt weder mit der Kennung %PDF- noch mit einem XML-Element.");
 
             return Aborted(fileName, size, null, report);
         }
@@ -200,6 +206,86 @@ public sealed partial class EInvoiceCheckService : IEInvoiceCheckService
             info,
             inspection.Summary,
             report.Build());
+    }
+
+    /// <summary>
+    /// Nimmt eine einzelne Rechnungs-XML auf, etwa eine XRechnung.
+    ///
+    /// Prüfsumme und Auswertung beziehen sich auf dieselben, einmal gelesenen
+    /// Bytes. Angaben über eine PDF gibt es hier nicht.
+    /// </summary>
+    private async Task<CheckEInvoiceResult> CheckXmlFileAsync(
+        string path, string fileName, long size, ValidationReportBuilder report, CancellationToken cancellationToken)
+    {
+        if (size > SecureXml.MaxXmlSizeInBytes)
+        {
+            ReportXmlFileFailure(CiiStructureStatus.TooLarge, size, report);
+
+            return Aborted(fileName, size, null, report);
+        }
+
+        byte[] xml = await File.ReadAllBytesAsync(path, cancellationToken).ConfigureAwait(false);
+        string sha256 = Convert.ToHexStringLower(SHA256.HashData(xml));
+        CiiInspection inspection = _inspector.Inspect(xml);
+
+        if (inspection.Status != CiiStructureStatus.Cii)
+        {
+            ReportXmlFileFailure(inspection.Status, xml.Length, report);
+
+            return Aborted(fileName, xml.Length, sha256, report);
+        }
+
+        ReportProfile(inspection.Summary!, report);
+        LogChecked(_logger, "einzelne XML", xml.Length);
+
+        return new CheckEInvoiceResult(
+            Completed: true, Canceled: false, fileName, xml.Length, sha256,
+            DocumentInfo: null, inspection.Summary, report.Build());
+    }
+
+    /// <summary>Meldet, warum sich eine einzelne XML-Datei nicht auswerten ließ.</summary>
+    private static void ReportXmlFileFailure(
+        CiiStructureStatus status, long size, ValidationReportBuilder report)
+    {
+        (string ruleId, string message) = status switch
+        {
+            CiiStructureStatus.TooLarge => (
+                CheckRuleIds.InvoiceXmlTooLarge,
+                "Die XML-Datei ist zu groß und wurde aus Sicherheitsgründen nicht verarbeitet."),
+            CiiStructureStatus.Ubl => (
+                CheckRuleIds.UnsupportedInvoiceFormat,
+                "Die Datei enthält eine Rechnung in der XML-Sprache UBL. Das kann eine XRechnung "
+                + "sein, UBL wird hier aber nicht ausgewertet. Ausgewertet wird die XML-Sprache CII."),
+            CiiStructureStatus.NotCii => (
+                CheckRuleIds.InvoiceXmlNotCii,
+                "Die Datei ist lesbares XML, enthält aber keine Rechnung, die diese Anwendung "
+                + "auswerten kann."),
+            _ => (
+                CheckRuleIds.InvoiceXmlNotWellFormed,
+                "Die XML-Datei lässt sich nicht lesen. Sie ist entweder beschädigt oder verwendet "
+                + "Mittel, die aus Sicherheitsgründen abgelehnt werden."),
+        };
+
+        report.Error(
+            ruleId, message, "InvoiceXml",
+            $"{size} Bytes; Grenze: {SecureXml.MaxXmlSizeInBytes} Bytes.");
+    }
+
+    /// <summary>
+    /// Beginnt die Datei wie XML? Entscheidend ist der Inhalt, nicht die Endung.
+    /// Ob es wirklich XML ist, klärt danach der abgesicherte Leser.
+    /// </summary>
+    private static async Task<bool> LooksLikeXmlAsync(string path, CancellationToken cancellationToken)
+    {
+        await using var stream = new FileStream(
+            path, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, useAsync: true);
+
+        // Der Leser beachtet eine Bytereihenfolge am Anfang, auch die von UTF-16.
+        using var reader = new StreamReader(stream);
+        char[] start = new char[256];
+        int count = await reader.ReadBlockAsync(start, cancellationToken).ConfigureAwait(false);
+
+        return start.AsSpan(0, count).TrimStart().StartsWith("<");
     }
 
     /// <summary>
@@ -505,7 +591,7 @@ public static class CheckRuleIds
     /// <summary>Die ausgewählte Datei gibt es nicht.</summary>
     public const string SourceMissing = "APP-CHK-001";
 
-    /// <summary>Die Datei ist keine PDF.</summary>
+    /// <summary>Die Datei ist weder PDF noch XML.</summary>
     public const string NotAPdf = "APP-CHK-002";
 
     /// <summary>Die PDF ist beschädigt.</summary>

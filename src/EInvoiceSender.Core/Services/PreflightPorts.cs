@@ -93,6 +93,14 @@ public sealed record PdfPreflightReport(
     public bool CanProceed => Route != PdfProcessingRoute.Rejected;
 
     /// <summary>
+    /// Genügt die Datei für eine XRechnung?
+    ///
+    /// Dort wird die PDF nur gelesen und nicht eingebettet. Hindernisse, die
+    /// allein das Einbetten betreffen, zählen deshalb nicht.
+    /// </summary>
+    public bool AllowsXmlOnly { get; init; }
+
+    /// <summary>
     /// Führt der einzige verbleibende Weg über eine sichtbare Kopie? Dann muss
     /// der Benutzer dem Qualitätsverlust ausdrücklich zustimmen, bevor es
     /// weitergeht.

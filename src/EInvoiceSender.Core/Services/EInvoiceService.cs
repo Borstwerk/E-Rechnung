@@ -23,6 +23,9 @@ namespace EInvoiceSender.Core.Services;
 ///   verpflichtenden Prüfungen bestanden sind.
 /// * **Das Original bleibt unverändert.** Es wird ausschließlich gelesen.
 /// * **Temporäre Dateien verschwinden immer**, auch bei Fehler oder Abbruch.
+/// * **Eine XRechnung ist eine reine XML-Datei.** Die PDF wird dafür nur gelesen;
+///   die Schritte, die eine PDF erzeugen, entfallen und heißen dann
+///   übersprungen, nie bestanden.
 /// * **Ein Abbruch durch den Benutzer ist jederzeit möglich** und hinterlässt
 ///   keine Datei.
 ///
@@ -34,7 +37,7 @@ public sealed partial class EInvoiceService : IEInvoiceService
 {
     private readonly IPdfPreflightService _preflight;
     private readonly IBusinessRuleValidator _ruleValidator;
-    private readonly IInvoiceXmlWriter _xmlWriter;
+    private readonly Dictionary<EInvoiceFormat, IInvoiceXmlWriter> _xmlWriters;
     private readonly IInvoiceXmlReader _xmlReader;
     private readonly IPdfAInvoiceComposer _composer;
     private readonly IPdfARasterFallbackComposer _rasterComposer;
@@ -50,7 +53,7 @@ public sealed partial class EInvoiceService : IEInvoiceService
     public EInvoiceService(
         IPdfPreflightService preflight,
         IBusinessRuleValidator ruleValidator,
-        IInvoiceXmlWriter xmlWriter,
+        IEnumerable<IInvoiceXmlWriter> xmlWriters,
         IInvoiceXmlReader xmlReader,
         IPdfAInvoiceComposer composer,
         IPdfARasterFallbackComposer rasterComposer,
@@ -63,7 +66,8 @@ public sealed partial class EInvoiceService : IEInvoiceService
     {
         _preflight = preflight ?? throw new ArgumentNullException(nameof(preflight));
         _ruleValidator = ruleValidator ?? throw new ArgumentNullException(nameof(ruleValidator));
-        _xmlWriter = xmlWriter ?? throw new ArgumentNullException(nameof(xmlWriter));
+        _xmlWriters = (xmlWriters ?? throw new ArgumentNullException(nameof(xmlWriters)))
+            .ToDictionary(writer => writer.Format);
         _xmlReader = xmlReader ?? throw new ArgumentNullException(nameof(xmlReader));
         _composer = composer ?? throw new ArgumentNullException(nameof(composer));
         _rasterComposer = rasterComposer ?? throw new ArgumentNullException(nameof(rasterComposer));
@@ -81,8 +85,9 @@ public sealed partial class EInvoiceService : IEInvoiceService
         => _preflight.InspectAsync(pdfPath, cancellationToken);
 
     /// <inheritdoc />
-    public ValidationReport ValidateInvoice(Invoice invoice)
-        => _ruleValidator.Validate(invoice, InvoiceCalculator.Calculate(invoice));
+    public ValidationReport ValidateInvoice(
+        Invoice invoice, EInvoiceFormat format = EInvoiceFormat.Zugferd)
+        => _ruleValidator.Validate(invoice, InvoiceCalculator.Calculate(invoice), format);
 
     /// <inheritdoc />
     public async Task<CreateEInvoiceResult> CreateAsync(
@@ -93,7 +98,8 @@ public sealed partial class EInvoiceService : IEInvoiceService
         ArgumentNullException.ThrowIfNull(request);
 
         var stopwatch = Stopwatch.StartNew();
-        var context = new CreationContext(request, progress, _clock.Now, cancellationToken);
+        var context = new CreationContext(
+            request, _xmlWriters[request.Format], progress, _clock.Now, cancellationToken);
 
         // Die Bestätigung wird vor allem anderen geprüft - noch vor dem
         // Anlegen eines Arbeitsverzeichnisses. Sie ist keine Formalie der
@@ -209,6 +215,11 @@ public sealed partial class EInvoiceService : IEInvoiceService
             .InspectAsync(context.Request.SourcePdfPath, context.CancellationToken)
             .ConfigureAwait(false);
 
+        if (context.IsXRechnung)
+        {
+            return SourcePdfAllowsXmlOnly(context, preflight);
+        }
+
         context.Report.AddRange(preflight.Findings);
 
         // Die Prüfung läuft hier ein zweites Mal, und das bleibt so. Zwischen
@@ -268,13 +279,35 @@ public sealed partial class EInvoiceService : IEInvoiceService
         return true;
     }
 
+    /// <summary>
+    /// Für eine XRechnung muss die PDF nur lesbar sein: Sie ist die Vorlage, mit
+    /// der der Benutzer seine Angaben verglichen hat, und kommt nicht in die
+    /// Ausgabe. Befunde zum Einbetten gehören deshalb nicht in den Bericht, und
+    /// zu ersetzen gibt es auch nichts.
+    /// </summary>
+    private static bool SourcePdfAllowsXmlOnly(CreationContext context, PdfPreflightReport preflight)
+    {
+        if (preflight.AllowsXmlOnly)
+        {
+            context.Succeed(PipelineStep.Preflight, 1, "PDF gelesen");
+
+            return true;
+        }
+
+        context.Report.AddRange(preflight.Findings);
+        context.Fail(PipelineStep.Preflight, 1, "Die PDF-Datei ist nicht geeignet");
+
+        return false;
+    }
+
     private bool InvoiceDataIsValid(CreationContext context)
     {
         context.Begin(PipelineStep.ValidateInvoiceData, 2, "Rechnungsdaten werden geprüft");
 
         context.Totals = InvoiceCalculator.Calculate(context.Request.Invoice);
 
-        ValidationReport ruleReport = _ruleValidator.Validate(context.Request.Invoice, context.Totals);
+        ValidationReport ruleReport = _ruleValidator.Validate(
+            context.Request.Invoice, context.Totals, context.Request.Format);
         context.Report.AddRange(ruleReport);
 
         if (ruleReport.HasErrors)
@@ -293,11 +326,11 @@ public sealed partial class EInvoiceService : IEInvoiceService
         return true;
     }
 
-    private void CreateStructuredInvoice(CreationContext context)
+    private static void CreateStructuredInvoice(CreationContext context)
     {
         context.Begin(PipelineStep.CreateXml, 3, "Rechnungsdaten werden umgewandelt");
 
-        context.Xml = _xmlWriter.Write(context.Request.Invoice, context.Totals!);
+        context.Xml = context.Writer.Write(context.Request.Invoice, context.Totals!);
 
         context.Succeed(PipelineStep.CreateXml, 3, "Rechnungsdaten umgewandelt");
     }
@@ -306,7 +339,7 @@ public sealed partial class EInvoiceService : IEInvoiceService
     {
         context.Begin(PipelineStep.VerifyXml, 4, "Erzeugte Daten werden gegengeprüft");
 
-        if (!VerifyXmlEcho(context.Xml!, context.Request, context.Totals!, context.Report))
+        if (!VerifyXmlEcho(context.Xml!, context))
         {
             context.Fail(
                 PipelineStep.VerifyXml, 4,
@@ -322,6 +355,16 @@ public sealed partial class EInvoiceService : IEInvoiceService
 
     private async Task<bool> ComposePdfAAsync(CreationContext context)
     {
+        if (context.IsXRechnung)
+        {
+            context.ResultBytes = context.Xml;
+            context.ReportStep(
+                PipelineStep.ComposePdfA, StepState.Skipped, 5,
+                "Entfällt: Eine XRechnung ist eine reine XML-Datei");
+
+            return true;
+        }
+
         context.Begin(PipelineStep.ComposePdfA, 5, "E-Rechnung wird erzeugt");
 
         Invoice invoice = context.Request.Invoice;
@@ -333,7 +376,7 @@ public sealed partial class EInvoiceService : IEInvoiceService
             Author: invoice.Seller.Name,
             Subject: $"Rechnung {invoice.InvoiceNumber} an {invoice.Buyer.Name}",
             CreationDate: context.StartedAt,
-            Attachment: _xmlWriter.Attachment);
+            Attachment: context.Writer.Attachment);
 
         // Der Weg steht seit der Eingangsprüfung fest und wird hier nur noch
         // befolgt. Direkt heißt: Seiten übernehmen. Raster heißt: Seiten neu
@@ -355,7 +398,7 @@ public sealed partial class EInvoiceService : IEInvoiceService
             return false;
         }
 
-        context.ResultPdf = composition.PdfBytes;
+        context.ResultBytes = composition.PdfBytes;
         context.Succeed(
             PipelineStep.ComposePdfA, 5,
             context.Route == PdfProcessingRoute.RasterFallback
@@ -370,13 +413,12 @@ public sealed partial class EInvoiceService : IEInvoiceService
         context.Begin(PipelineStep.ReopenAndExtract, 6, "Ergebnis wird erneut geöffnet");
 
         context.WorkingCopy = await context.Workspace!
-            .WriteAsync("ergebnis.pdf", context.ResultPdf!, context.CancellationToken)
+            .WriteAsync(context.IsXRechnung ? "ergebnis.xml" : "ergebnis.pdf", context.ResultBytes!, context.CancellationToken)
             .ConfigureAwait(false);
 
-        bool readable = await VerifyResultAsync(
-                context.WorkingCopy, context.Xml!, context.Request, context.Totals!,
-                context.Report, context.CancellationToken)
-            .ConfigureAwait(false);
+        bool readable = context.IsXRechnung
+            ? await VerifyXmlFileAsync(context.WorkingCopy, context).ConfigureAwait(false)
+            : await VerifyResultAsync(context.WorkingCopy, context).ConfigureAwait(false);
 
         if (!readable)
         {
@@ -427,7 +469,7 @@ public sealed partial class EInvoiceService : IEInvoiceService
     {
         context.Begin(PipelineStep.BuildReport, 8, "Bericht wird erstellt");
 
-        context.Checksum = ComputeChecksum(context.ResultPdf!);
+        context.Checksum = ComputeChecksum(context.ResultBytes!);
 
         context.Succeed(PipelineStep.BuildReport, 8, "Bericht erstellt");
     }
@@ -439,11 +481,11 @@ public sealed partial class EInvoiceService : IEInvoiceService
         CreateEInvoiceRequest request = context.Request;
 
         string fileName = string.IsNullOrWhiteSpace(request.OutputFileName)
-            ? SafeFileName.BuildOutputFileName(request.Invoice.InvoiceNumber, request.Invoice.Buyer.Name)
+            ? BuildFileName(request)
             : request.OutputFileName;
 
         StoredFile stored = await _fileStorage.WriteAsync(
-            request.OutputDirectory, fileName, context.ResultPdf!,
+            request.OutputDirectory, fileName, context.ResultBytes!,
             request.OverwriteBehavior, context.CancellationToken).ConfigureAwait(false);
 
         ValidationReport finalReport = context.Report.Build();
@@ -454,8 +496,7 @@ public sealed partial class EInvoiceService : IEInvoiceService
         if (request.WriteReportFiles)
         {
             (jsonFile, textFile) = await WriteReportsAsync(
-                    request, stored, context.Checksum!, finalReport, context.StartedAt,
-                    context.Validators, context.Route, context.CancellationToken)
+                    context, stored, finalReport)
                 .ConfigureAwait(false);
         }
 
@@ -469,10 +510,17 @@ public sealed partial class EInvoiceService : IEInvoiceService
             Report: finalReport,
             CompletedSteps: context.Steps,
             CreatedAt: context.StartedAt,
-            StandardDescription: _xmlWriter.FormatDescription,
-            ProfileId: _xmlWriter.ProfileId,
-            Validators: context.Validators);
+            StandardDescription: context.Writer.FormatDescription,
+            ProfileId: context.Writer.ProfileId,
+            Validators: context.Validators,
+            Format: request.Format);
     }
+
+    private static string BuildFileName(CreateEInvoiceRequest request)
+        => request.Format == EInvoiceFormat.XRechnung
+            ? SafeFileName.BuildOutputFileName(
+                request.Invoice.InvoiceNumber, request.Invoice.Buyer.Name, "XRechnung", ".xml")
+            : SafeFileName.BuildOutputFileName(request.Invoice.InvoiceNumber, request.Invoice.Buyer.Name);
 
     /// <summary>
     /// Der Zustand eines einzelnen Erzeugungsvorgangs.
@@ -484,11 +532,17 @@ public sealed partial class EInvoiceService : IEInvoiceService
     /// </summary>
     private sealed class CreationContext(
         CreateEInvoiceRequest request,
+        IInvoiceXmlWriter writer,
         IProgress<PipelineProgress>? progress,
         DateTimeOffset startedAt,
         CancellationToken cancellationToken)
     {
         public CreateEInvoiceRequest Request { get; } = request;
+
+        /// <summary>Der Schreiber des gewählten Formats.</summary>
+        public IInvoiceXmlWriter Writer { get; } = writer;
+
+        public bool IsXRechnung => Request.Format == EInvoiceFormat.XRechnung;
 
         public DateTimeOffset StartedAt { get; } = startedAt;
 
@@ -514,7 +568,7 @@ public sealed partial class EInvoiceService : IEInvoiceService
 
         public byte[]? Xml { get; set; }
 
-        public byte[]? ResultPdf { get; set; }
+        public byte[]? ResultBytes { get; set; }
 
         public string? WorkingCopy { get; set; }
 
@@ -559,11 +613,11 @@ public sealed partial class EInvoiceService : IEInvoiceService
     /// werden sollte. Fängt Fehler im Writer ab, bevor eine Datei entsteht.
     /// </summary>
     private bool VerifyXmlEcho(
-        byte[] xml,
-        CreateEInvoiceRequest request,
-        InvoiceTotals totals,
-        ValidationReportBuilder report)
+        byte[] xml, CreationContext context)
     {
+        CreateEInvoiceRequest request = context.Request;
+        InvoiceTotals totals = context.Totals!;
+        ValidationReportBuilder report = context.Report;
         InvoiceEcho? echo = _xmlReader.ReadEcho(xml);
 
         if (echo is null)
@@ -578,13 +632,13 @@ public sealed partial class EInvoiceService : IEInvoiceService
 
         bool ok = true;
 
-        if (echo.ProfileId != _xmlWriter.ProfileId)
+        if (echo.ProfileId != context.Writer.ProfileId)
         {
             report.Error(
                 "APP-USE-011",
                 "Die erzeugten Rechnungsdaten tragen nicht die erwartete Profilkennung.",
                 "Xml",
-                $"Erwartet {_xmlWriter.ProfileId}, gelesen {echo.ProfileId}");
+                $"Erwartet {context.Writer.ProfileId}, gelesen {echo.ProfileId}");
             ok = false;
         }
 
@@ -644,20 +698,41 @@ public sealed partial class EInvoiceService : IEInvoiceService
     }
 
     /// <summary>
+    /// Liest die geschriebene XML-Datei erneut und vergleicht sie mit den
+    /// bestätigten Daten.
+    /// </summary>
+    private async Task<bool> VerifyXmlFileAsync(string filePath, CreationContext context)
+    {
+        byte[] reopened = await File.ReadAllBytesAsync(filePath, context.CancellationToken)
+            .ConfigureAwait(false);
+
+        if (!reopened.AsSpan().SequenceEqual(context.Xml))
+        {
+            context.Report.Error(
+                "APP-USE-023",
+                "Die geschriebene Datei stimmt nicht mit den erzeugten Rechnungsdaten überein.",
+                "Output",
+                $"Erzeugt {context.Xml!.Length} Bytes, gelesen {reopened.Length} Bytes");
+
+            return false;
+        }
+
+        return VerifyXmlEcho(reopened, context);
+    }
+
+    /// <summary>
     /// Öffnet die erzeugte Datei erneut, holt die XML heraus und vergleicht sie
     /// mit der erzeugten. Das ist der Nachweis, dass die Einbettung wirklich
     /// funktioniert hat und nicht nur scheinbar.
     /// </summary>
     private async Task<bool> VerifyResultAsync(
-        string filePath,
-        byte[] expectedXml,
-        CreateEInvoiceRequest request,
-        InvoiceTotals totals,
-        ValidationReportBuilder report,
-        CancellationToken cancellationToken)
+        string filePath, CreationContext context)
     {
+        byte[] expectedXml = context.Xml!;
+        ValidationReportBuilder report = context.Report;
+
         PdfAnalysisResult reopened = await _analyzer
-            .AnalyzeAsync(filePath, cancellationToken).ConfigureAwait(false);
+            .AnalyzeAsync(filePath, context.CancellationToken).ConfigureAwait(false);
 
         // Hier geht es tatsächlich um den Inhalt: Die soeben erzeugte Datei
         // muss die Rechnungsdaten nicht nur tragen, sondern lesbar tragen.
@@ -695,7 +770,7 @@ public sealed partial class EInvoiceService : IEInvoiceService
         }
 
         // Die extrahierte XML wird erneut fachlich gegengeprüft.
-        return VerifyXmlEcho(reopened.ExistingInvoiceXml, request, totals, report);
+        return VerifyXmlEcho(reopened.ExistingInvoiceXml, context);
     }
 
     /// <summary>
@@ -749,24 +824,19 @@ public sealed partial class EInvoiceService : IEInvoiceService
     }
 
     private async Task<(StoredFile? Json, StoredFile? Text)> WriteReportsAsync(
-        CreateEInvoiceRequest request,
-        StoredFile stored,
-        string checksum,
-        ValidationReport report,
-        DateTimeOffset createdAt,
-        IReadOnlyList<ValidatorInfo> validators,
-        PdfProcessingRoute route,
-        CancellationToken cancellationToken)
+        CreationContext context, StoredFile stored, ValidationReport report)
     {
+        CreateEInvoiceRequest request = context.Request;
+        CancellationToken cancellationToken = context.CancellationToken;
         string stem = Path.GetFileNameWithoutExtension(stored.FullPath);
 
         byte[] json = ValidationReportWriter.ToJson(
-            request, stored, checksum, report, createdAt,
-            _xmlWriter.FormatDescription, _xmlWriter.ProfileId, validators, route);
+            request, stored, context.Checksum!, report, context.StartedAt,
+            context.Writer.FormatDescription, context.Writer.ProfileId, context.Validators, context.Route);
 
         byte[] text = ValidationReportWriter.ToText(
-            request, stored, checksum, report, createdAt,
-            _xmlWriter.FormatDescription, _xmlWriter.ProfileId, validators, route);
+            request, stored, context.Checksum!, report, context.StartedAt,
+            context.Writer.FormatDescription, context.Writer.ProfileId, context.Validators, context.Route);
 
         StoredFile jsonFile = await _fileStorage.WriteAsync(
             request.OutputDirectory, $"{stem}-Prüfbericht.json", json,
@@ -783,7 +853,7 @@ public sealed partial class EInvoiceService : IEInvoiceService
         => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(content)).ToLowerInvariant();
 
 
-    private CreateEInvoiceResult Failed(CreationContext context, bool canceled = false)
+    private static CreateEInvoiceResult Failed(CreationContext context, bool canceled = false)
         => new(
             Succeeded: false,
             OutputFile: null,
@@ -792,10 +862,11 @@ public sealed partial class EInvoiceService : IEInvoiceService
             Report: context.Report.Build(),
             CompletedSteps: context.Steps,
             CreatedAt: context.StartedAt,
-            StandardDescription: _xmlWriter.FormatDescription,
-            ProfileId: _xmlWriter.ProfileId,
+            StandardDescription: context.Writer.FormatDescription,
+            ProfileId: context.Writer.ProfileId,
             Validators: context.Validators,
-            Canceled: canceled);
+            Canceled: canceled,
+            Format: context.Request.Format);
 
     [LoggerMessage(
         EventId = 6001, Level = LogLevel.Information,

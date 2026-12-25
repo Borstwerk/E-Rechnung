@@ -144,6 +144,8 @@ vorhanden, als eigene Prozesse zur Gegenprüfung aufgerufen.
 |---|---:|---|---|
 | Mustangproject CLI | 2.24.0 | Apache-2.0 | führt CEN-Schematron und veraPDF aus |
 | veraPDF | 1.30.2 | GPLv3 oder MPLv2 | PDF/A-Prüfung, Flavour 3b |
+| KoSIT-Validator | 1.6.3 | Apache-2.0 | amtliche Prüfung der XRechnung (ab 0.4.0) |
+| XRechnung-Prüfregeln (KoSIT) | 3.0.2, Stand 2026-08-31 | Apache-2.0 | amtliches Regelwerk der XRechnung (ab 0.4.0) |
 | CEN-Schematron (EN 16931) | über Mustang | jeweilige Primärbedingungen | offizielles Regelwerk |
 
 ## Installer-Buildwerkzeug

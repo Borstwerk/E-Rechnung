@@ -9,6 +9,7 @@ using EInvoiceSender.App.Views.Dialogs;
 using EInvoiceSender.Core.Checking;
 using EInvoiceSender.Core.Diagnostics;
 using EInvoiceSender.Core.Mail;
+using EInvoiceSender.Core.Models;
 using EInvoiceSender.Core.Pdf;
 using EInvoiceSender.Core.Security;
 using EInvoiceSender.Core.Services;
@@ -104,7 +105,8 @@ public partial class App : Application
         services.AddSingleton<IFileStorage, FileStorage>();
         services.AddSingleton<ITemporaryWorkspaceFactory, TemporaryWorkspaceFactory>();
         services.AddSingleton<IProcessRunner, ProcessRunner>();
-        services.AddSingleton<IInvoiceXmlWriter, CiiInvoiceWriter>();
+        services.AddSingleton<IInvoiceXmlWriter>(new CiiInvoiceWriter(EInvoiceFormat.Zugferd));
+        services.AddSingleton<IInvoiceXmlWriter>(new CiiInvoiceWriter(EInvoiceFormat.XRechnung));
         services.AddSingleton<IInvoiceXmlReader, CiiInvoiceReader>();
         services.AddSingleton<ICiiInvoiceInspector>(provider =>
             (ICiiInvoiceInspector)provider.GetRequiredService<IInvoiceXmlReader>());

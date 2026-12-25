@@ -84,9 +84,12 @@ public sealed record CheckedDocumentInfo(
 /// der Bericht bezieht, und macht nachprüfbar, dass die Datei unverändert
 /// geblieben ist.
 /// </param>
-/// <param name="DocumentInfo">Die technische Bestandsaufnahme; null, wenn nichts zu lesen war.</param>
+/// <param name="DocumentInfo">
+/// Die technische Bestandsaufnahme der PDF; null, wenn nichts zu lesen war oder
+/// die Rechnung als einzelne XML-Datei vorliegt.
+/// </param>
 /// <param name="InvoiceSummary">
-/// Die Kerndaten der eingebetteten Rechnung; null, wenn keine auswertbare
+/// Die Kerndaten der Rechnung; null, wenn keine auswertbare
 /// gefunden wurde.
 /// </param>
 /// <param name="Report">Alle Befunde der Prüfung.</param>

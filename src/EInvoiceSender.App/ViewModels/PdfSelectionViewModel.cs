@@ -54,6 +54,8 @@ public sealed partial class PdfSelectionViewModel(
     [NotifyPropertyChangedFor(nameof(RequiresRasterFallback))]
     [NotifyPropertyChangedFor(nameof(ShowsRasterFallbackOffer))]
     [NotifyPropertyChangedFor(nameof(RasterFallbackAccepted))]
+    [NotifyPropertyChangedFor(nameof(ShowsXmlOnlyOffer))]
+    [NotifyPropertyChangedFor(nameof(XmlOnlyAccepted))]
     private PdfPreflightReport? _report;
 
     /// <summary>
@@ -68,7 +70,21 @@ public sealed partial class PdfSelectionViewModel(
     [NotifyPropertyChangedFor(nameof(SummaryText))]
     [NotifyPropertyChangedFor(nameof(ShowsRasterFallbackOffer))]
     [NotifyPropertyChangedFor(nameof(RasterFallbackAccepted))]
+    [NotifyPropertyChangedFor(nameof(ShowsXmlOnlyOffer))]
     private bool _rasterFallbackConfirmed;
+
+    /// <summary>
+    /// Die Entscheidung, aus dieser PDF nur eine XRechnung zu erzeugen. Beginnt
+    /// wie die Zustimmung zur sichtbaren Kopie bei jeder Datei neu bei „nein“.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsSuitable))]
+    [NotifyPropertyChangedFor(nameof(SummaryText))]
+    [NotifyPropertyChangedFor(nameof(ShowsRasterFallbackOffer))]
+    [NotifyPropertyChangedFor(nameof(RasterFallbackAccepted))]
+    [NotifyPropertyChangedFor(nameof(ShowsXmlOnlyOffer))]
+    [NotifyPropertyChangedFor(nameof(XmlOnlyAccepted))]
+    private bool _xmlOnlyConfirmed;
 
     [ObservableProperty]
     private ImageSource? _previewImage;
@@ -97,16 +113,26 @@ public sealed partial class PdfSelectionViewModel(
     /// damit sie überhaupt geprüft wird.
     /// </summary>
     public bool IsSuitable
-        => Report?.CanProceed == true && (!RequiresRasterFallback || RasterFallbackConfirmed);
+        => XmlOnlyAccepted
+           || (Report?.CanProceed == true && (!RequiresRasterFallback || RasterFallbackConfirmed));
 
     /// <summary>Führt der einzige Weg über eine sichtbare Kopie?</summary>
     public bool RequiresRasterFallback => Report?.RequiresRasterFallback == true;
 
     /// <summary>Steht die Frage nach der sichtbaren Kopie gerade offen?</summary>
-    public bool ShowsRasterFallbackOffer => RequiresRasterFallback && !RasterFallbackConfirmed;
+    public bool ShowsRasterFallbackOffer => RequiresRasterFallback && !RasterFallbackConfirmed && !XmlOnlyConfirmed;
 
     /// <summary>Hat der Benutzer der sichtbaren Kopie zugestimmt?</summary>
-    public bool RasterFallbackAccepted => RequiresRasterFallback && RasterFallbackConfirmed;
+    public bool RasterFallbackAccepted => RequiresRasterFallback && RasterFallbackConfirmed && !XmlOnlyConfirmed;
+
+    /// <summary>
+    /// Taugt die Datei nur zum Einbetten nicht? Dann bleibt der Weg zur
+    /// XRechnung, die ohne die PDF auskommt.
+    /// </summary>
+    public bool ShowsXmlOnlyOffer => Report?.AllowsXmlOnly == true && !IsSuitable;
+
+    /// <summary>Hat sich der Benutzer für die reine XRechnung entschieden?</summary>
+    public bool XmlOnlyAccepted => Report?.AllowsXmlOnly == true && XmlOnlyConfirmed;
 
     /// <summary>
     /// Nimmt die sichtbare Kopie an.
@@ -118,6 +144,39 @@ public sealed partial class PdfSelectionViewModel(
     public void ConfirmRasterFallback() => RasterFallbackConfirmed = true;
 
     /// <summary>
+    /// Entscheidet sich für die XRechnung ohne eingebettete PDF.
+    ///
+    /// Die Befunde betrafen nur das Einbetten und entfallen damit. Erkannt
+    /// werden die Rechnungsdaten jetzt, falls die Prüfung vorher dort endete –
+    /// aber nicht aus einer Datei, deren Rechte eingeschränkt sind.
+    /// </summary>
+    [RelayCommand]
+    public async Task ConfirmXmlOnlyAsync(CancellationToken cancellationToken = default)
+    {
+        if (!ShowsXmlOnlyOffer)
+        {
+            return;
+        }
+
+        XmlOnlyConfirmed = true;
+        ClearFindings();
+
+        if (Detection is null && !Report!.IsEncrypted)
+        {
+            IsChecking = true;
+
+            try
+            {
+                await DetectAsync(FilePath, cancellationToken).ConfigureAwait(true);
+            }
+            finally
+            {
+                IsChecking = false;
+            }
+        }
+    }
+
+    /// <summary>
     /// Kurzfassung des Prüfergebnisses für die Anzeige.
     ///
     /// Nach einer bestandenen Prüfung nennt der Satz auch den nächsten
@@ -126,6 +185,10 @@ public sealed partial class PdfSelectionViewModel(
     /// </summary>
     public string SummaryText => Report is null
         ? "Es ist noch keine Datei geprüft."
+        : XmlOnlyAccepted
+            ? $"Die PDF wurde geprüft – {PageText}, {SizeText}. Sie dient als Vorlage für "
+              + "eine XRechnung und wird nicht eingebettet. Klicken Sie auf „Weiter“, um die "
+              + "Rechnungsdaten zu erfassen."
         : ShowsRasterFallbackOffer
             ? $"Die PDF wurde geprüft – {PageText}, {SizeText}. Sie lässt sich nicht "
               + "unverändert übernehmen. Entscheiden Sie, ob stattdessen eine sichtbare "
@@ -141,6 +204,9 @@ public sealed partial class PdfSelectionViewModel(
                 PreflightVerdict.SuitableWithWarnings =>
                     $"Die PDF wurde geprüft – {PageText}, {SizeText}. Bitte beachten Sie die "
                     + "Hinweise und klicken Sie danach auf „Weiter“.",
+                _ when ShowsXmlOnlyOffer =>
+                    "Aus dieser PDF lässt sich keine ZUGFeRD-Rechnung erzeugen. Die Liste nennt "
+                    + "den Grund und was Sie tun können. Für eine XRechnung genügt die Datei.",
                 _ => "Die Datei kann nicht verarbeitet werden. Die Liste nennt den Grund "
                      + "und was Sie tun können.",
             };
@@ -171,6 +237,7 @@ public sealed partial class PdfSelectionViewModel(
             // Jede neue Datei stellt die Frage neu. Eine Zustimmung, die von der
             // vorigen Datei stehen bliebe, wäre keine Zustimmung zu dieser.
             RasterFallbackConfirmed = false;
+            XmlOnlyConfirmed = false;
             ClearDetection();
 
             Report = await _service.AnalyzePdfAsync(path, cancellationToken).ConfigureAwait(true);
@@ -244,6 +311,7 @@ public sealed partial class PdfSelectionViewModel(
         FilePath = string.Empty;
         Report = null;
         RasterFallbackConfirmed = false;
+        XmlOnlyConfirmed = false;
         PreviewImage = null;
         ContentId = string.Empty;
         ClearDetection();

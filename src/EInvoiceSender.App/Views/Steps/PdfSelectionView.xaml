@@ -91,6 +91,23 @@
           </DockPanel>
         </Border>
 
+        <!--
+          Der Ausweg über die XRechnung. Er steht unter dem Angebot der Kopie:
+          Welches Format der Empfänger verlangt, weiß nur der Benutzer.
+        -->
+        <Border Style="{StaticResource BorstWerk.Status.Info}" Margin="0,0,0,12"
+                AutomationProperties.Name="XRechnung möglich"
+                Visibility="{Binding ShowsXmlOnlyOffer, Converter={StaticResource BoolToVisibility}}">
+          <StackPanel>
+            <TextBlock Text="Rechnung an eine Behörde?" FontWeight="SemiBold" />
+            <TextBlock TextWrapping="Wrap" Margin="0,6,0,0"
+                       Text="Für eine XRechnung genügt diese PDF. Es entsteht eine reine XML-Datei; die PDF wird nur gelesen und nicht eingebettet." />
+            <Button Content="Als _XRechnung fortfahren" Command="{Binding ConfirmXmlOnlyCommand}"
+                    TabIndex="4" HorizontalAlignment="Left" Margin="0,10,0,0"
+                    AutomationProperties.HelpText="Erzeugt später eine XRechnung als XML-Datei statt einer ZUGFeRD-PDF." />
+          </StackPanel>
+        </Border>
+
         <TextBlock Style="{StaticResource Abschnitt}" Text="Ergebnis der Prüfung"
                    Visibility="{Binding HasFindings, Converter={StaticResource BoolToVisibility}}" />
         <ItemsControl ItemsSource="{Binding Findings}"

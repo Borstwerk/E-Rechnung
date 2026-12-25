@@ -21,6 +21,8 @@ public sealed class CompanyTemplateSavePlannerTests
         nameof(InvoiceDraft.SellerCity),
         nameof(InvoiceDraft.SellerCountry),
         nameof(InvoiceDraft.SellerEmail),
+        nameof(InvoiceDraft.SellerContactName),
+        nameof(InvoiceDraft.SellerContactPhone),
         nameof(InvoiceDraft.SellerVatId),
         nameof(InvoiceDraft.SellerTaxNumber),
         nameof(InvoiceDraft.SellerLegalRegistrationId),

@@ -43,6 +43,15 @@ die Mustangproject-CLI. Geprüft werden unter anderem Schematron- und
 PDF/A-Ergebnis, Rückextraktion der eingebetteten XML mit Byte-Gleichheit,
 Anhangname `factur-x.xml`, MIME-Typ, `/AFRelationship`, Profilkennung und XMP.
 
+### XRechnung
+
+`XRechnungReferenceTests` und `XRechnungPipelineTests` legen die erzeugten Dateien
+dem amtlichen **KoSIT-Validator** vor. Er muss sie im Szenario für XRechnung
+annehmen; das allgemeine EN-16931-Szenario zählt nicht. Für jede eigene
+Pflichtregel gibt es eine Datei, die er wegen genau der Regel ablehnt, die unsere
+Meldung nennt. Die Golden Master sichern, dass ZUGFeRD-Dateien dabei gleich
+bleiben. Einzige gewollte Änderung in 0.4.0 ist der ungerundete Einzelpreis.
+
 ### Quelltextregeln der Oberfläche
 
 `Core.Tests/App/` prüft die WPF-Anwendung als **Text**. Das klingt ungewöhnlich
@@ -231,7 +240,8 @@ früh und verständlich; die Freigabe erteilen Schematron und veraPDF.
 
 ## REQUIRE_EXTERNAL_VALIDATORS
 
-Fehlt die Mustang-JAR unter `tools/mustang/`:
+Fehlt die Mustang-JAR unter `tools/mustang/` oder der KoSIT-Validator unter
+`tools/kosit/`:
 
 - **Örtlich:** Die betroffenen Tests werden übersprungen, damit ein frisch
   geklontes Repository nicht sofort rot ist.
@@ -519,6 +529,12 @@ stehen in [`ACCEPTANCE-0.3.4-WINDOWS.md`](ACCEPTANCE-0.3.4-WINDOWS.md).
 ER-035-REL-01 verwendet dieselben Prüfungen mit
 `DieFreigegebeneProduktversionIst035` und acht festen Zuordnungen. Ergebnisse
 stehen in [`ACCEPTANCE-0.3.5-WINDOWS.md`](ACCEPTANCE-0.3.5-WINDOWS.md).
+
+### Versions- und Releasevorbereitung 0.4.0
+
+ER-040-REL-01 verwendet dieselben Prüfungen mit
+`DieFreigegebeneProduktversionIst040` und neun festen Zuordnungen. Ergebnisse
+stehen in [`ACCEPTANCE-0.4.0-WINDOWS.md`](ACCEPTANCE-0.4.0-WINDOWS.md).
 
 ## Drittanbieterhinweise
 

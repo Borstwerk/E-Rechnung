@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using EInvoiceSender.App.ViewModels;
 
 namespace EInvoiceSender.App.Views.Steps;
@@ -30,6 +31,44 @@ public partial class InvoiceDataView : UserControl
     }
 
     private void OnShowFromTopRequested() => Seite.ScrollToTop();
+
+    /// <summary>Springt vom Befund zu dem Eingabefeld, das er meint.</summary>
+    private void OnGoToFieldClicked(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is FindingViewModel { DraftProperty: { } property }
+            && FindInput(Seite, $"Draft.{property}") is { } input)
+        {
+            input.BringIntoView();
+            input.Focus();
+        }
+    }
+
+    private static FrameworkElement? FindInput(DependencyObject parent, string path)
+    {
+        foreach (DependencyObject child in LogicalTreeHelper.GetChildren(parent).OfType<DependencyObject>())
+        {
+            DependencyProperty? value = child switch
+            {
+                TextBox => TextBox.TextProperty,
+                ComboBox => System.Windows.Controls.Primitives.Selector.SelectedValueProperty,
+                DatePicker => DatePicker.SelectedDateProperty,
+                _ => null,
+            };
+
+            if (value is not null
+                && BindingOperations.GetBinding(child, value)?.Path.Path == path)
+            {
+                return (FrameworkElement)child;
+            }
+
+            if (FindInput(child, path) is { } found)
+            {
+                return found;
+            }
+        }
+
+        return null;
+    }
 
     /// <summary>
     /// Schließt eine offene Zellenbearbeitung in beiden Tabellen ab, bevor eine

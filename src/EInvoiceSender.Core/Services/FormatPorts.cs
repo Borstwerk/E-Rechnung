@@ -9,6 +9,9 @@ namespace EInvoiceSender.Core.Services;
 /// </summary>
 public interface IInvoiceXmlWriter
 {
+    /// <summary>Welches Ausgabeformat dieser Schreiber erzeugt.</summary>
+    EInvoiceFormat Format { get; }
+
     /// <summary>Kennung des erzeugten Profils, z. B. <c>urn:cen.eu:en16931:2017</c>.</summary>
     string ProfileId { get; }
 
@@ -86,8 +89,12 @@ public sealed record InvoiceEcho(
 /// </summary>
 public interface IBusinessRuleValidator
 {
-    /// <summary>Prüft die Rechnung samt berechneter Summen.</summary>
-    ValidationReport Validate(Invoice invoice, InvoiceTotals totals);
+    /// <summary>
+    /// Prüft die Rechnung samt berechneter Summen. Für eine XRechnung gelten
+    /// zusätzlich die Pflichtangaben für Behörden.
+    /// </summary>
+    ValidationReport Validate(
+        Invoice invoice, InvoiceTotals totals, EInvoiceFormat format = EInvoiceFormat.Zugferd);
 }
 
 /// <summary>

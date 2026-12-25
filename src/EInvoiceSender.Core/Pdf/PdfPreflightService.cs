@@ -160,8 +160,22 @@ public sealed partial class PdfPreflightService : IPdfPreflightService
             HasXmpMetadata: analysis.DeclaredPdfAPart is not null
                             || analysis.DeclaredPdfAConformance is not null,
             DeclaredPdfALevel: BuildPdfALevel(analysis),
-            Findings: findings.Build());
+            Findings: findings.Build())
+        {
+            AllowsXmlOnly = analysis.UpgradeBlockers.All(OnlyPreventsEmbedding),
+        };
     }
+
+    /// <summary>
+    /// Hindernisse, die allein das Einbetten betreffen. Für eine XRechnung wird
+    /// die PDF nur gelesen, deshalb stehen sie ihr nicht im Weg. Beschädigte,
+    /// verschlüsselte und aktive Dateien bleiben ausgeschlossen: Dort ist nicht
+    /// sicher, was der Benutzer als Rechnung vor sich hatte.
+    /// </summary>
+    private static bool OnlyPreventsEmbedding(PdfUpgradeBlocker blocker) => blocker
+        is PdfUpgradeBlocker.FontsNotEmbedded
+        or PdfUpgradeBlocker.DigitallySigned
+        or PdfUpgradeBlocker.RightsRestricted;
 
     /// <summary>
     /// Entscheidet, auf welchem Weg diese Datei verarbeitet werden kann.

@@ -50,6 +50,15 @@ public static class Amounts
         => Round(value).ToString("F2", CultureInfo.InvariantCulture);
 
     /// <summary>
+    /// Schreibt einen Einzelpreis (BT-146) mit zwei bis vier Nachkommastellen.
+    /// Anders als Beträge darf er genauer sein als ein Cent; vier Stellen sind
+    /// das, was das Formular annimmt. Gekürzt ergäben Menge und Preis nicht mehr
+    /// den Zeilenbetrag.
+    /// </summary>
+    public static string PriceToXmlString(decimal value)
+        => Round(value, 4).ToString("0.00##", CultureInfo.InvariantCulture);
+
+    /// <summary>
     /// Schreibt einen Prozentsatz für die XML. Steuersätze dürfen
     /// Nachkommastellen haben (z. B. 8,25), sollen aber nicht unnötig
     /// aufgefüllt werden.

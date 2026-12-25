@@ -404,6 +404,105 @@ public sealed class EInvoiceCheckServiceTests : IDisposable
         Assert.Contains(ergebnis.Report.Findings, f => f.RuleId == CheckRuleIds.NotAPdf);
     }
 
+    // ------------------------------------------ ER-040-CHK-01: einzelne XML
+
+    /// <summary>
+    /// Eine XRechnung steht nicht in einer PDF. Sie zeigt dieselben Kerndaten
+    /// wie der Rechnungsanhang einer ZUGFeRD-Datei.
+    /// </summary>
+    [Theory]
+    [InlineData("rechnung.xml", false)]
+    [InlineData("ohne-passende-endung.txt", false)]
+    [InlineData("mit-bom.xml", true)]
+    public async Task EineEinzelneXRechnungWirdGelesen(string dateiname, bool mitBom)
+    {
+        InvoiceScenario szenario = InvoiceScenarios.ByKey("01-dienstleistung-19");
+        InvoiceTotals summen = InvoiceCalculator.Calculate(szenario.Invoice);
+        byte[] xml = new CiiInvoiceWriter(EInvoiceFormat.XRechnung).Write(szenario.Invoice, summen);
+        byte[] vorher = mitBom ? [0xEF, 0xBB, 0xBF, .. xml] : xml;
+        string pfad = await SchreibeAsync(dateiname, vorher);
+
+        CheckEInvoiceResult ergebnis = await Prüfe(pfad);
+
+        Assert.True(ergebnis.Completed);
+        CiiInvoiceSummary summary = Assert.IsType<CiiInvoiceSummary>(ergebnis.InvoiceSummary);
+        Assert.Equal(CiiConstants.ProfileXRechnung, summary.ProfileId);
+        Assert.Equal(szenario.Invoice.InvoiceNumber, summary.InvoiceNumber);
+        Assert.Equal(summen.GrandTotal, summary.GrandTotal);
+        Assert.Equal(summen.DuePayableAmount, summary.DuePayableAmount);
+        Assert.Equal(szenario.Invoice.Lines.Count, summary.LineCount);
+
+        ValidationFinding befund = Assert.Single(ergebnis.Report.Findings);
+        Assert.Equal(CheckRuleIds.ProfileDetected, befund.RuleId);
+        Assert.Contains("XRECHNUNG 3.0", befund.Message, StringComparison.Ordinal);
+
+        // Es gibt keine PDF, also auch keine Angaben über eine.
+        Assert.Null(ergebnis.DocumentInfo);
+        Assert.Equal(Convert.ToHexStringLower(SHA256.HashData(vorher)), ergebnis.SourceSha256);
+        Assert.Equal(vorher.Length, ergebnis.SourceSizeInBytes);
+        Assert.Equal(vorher, await File.ReadAllBytesAsync(pfad));
+        Assert.Single(Directory.GetFiles(_workspace));
+    }
+
+    /// <summary>UBL ist eine gültige XRechnung, nur keine, die hier ausgewertet wird.</summary>
+    [Theory]
+    [InlineData("Invoice")]
+    [InlineData("CreditNote")]
+    public async Task UblWirdBenanntUndNichtAusgewertet(string wurzel)
+    {
+        string pfad = await SchreibeAsync("ubl.xml", Encoding.UTF8.GetBytes(
+            $"<u:{wurzel} xmlns:u=\"urn:oasis:names:specification:ubl:schema:xsd:{wurzel}-2\"/>"));
+
+        CheckEInvoiceResult ergebnis = await Prüfe(pfad);
+
+        Assert.False(ergebnis.Completed);
+        Assert.Null(ergebnis.InvoiceSummary);
+        ValidationFinding befund = Assert.Single(ergebnis.Report.Findings);
+        Assert.Equal(CheckRuleIds.UnsupportedInvoiceFormat, befund.RuleId);
+        Assert.Contains("UBL", befund.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("<html><body/></html>", CheckRuleIds.InvoiceXmlNotCii)]
+    [InlineData("<Invoice xmlns=\"urn:beispiel\"/>", CheckRuleIds.InvoiceXmlNotCii)]
+    [InlineData("<kaputt>", CheckRuleIds.InvoiceXmlNotWellFormed)]
+    [InlineData("<!DOCTYPE a [<!ENTITY b SYSTEM \"file:///c:/windows/win.ini\">]><a>&b;</a>",
+        CheckRuleIds.InvoiceXmlNotWellFormed)]
+    public async Task EineAndereXmlNenntDenGrundOhneVonEinemAnhangZuSprechen(string inhalt, string regel)
+    {
+        CheckEInvoiceResult ergebnis = await Prüfe(
+            await SchreibeAsync("andere.xml", Encoding.UTF8.GetBytes(inhalt)));
+
+        Assert.False(ergebnis.Completed);
+        ValidationFinding befund = Assert.Single(ergebnis.Report.Findings);
+        Assert.Equal(regel, befund.RuleId);
+        Assert.DoesNotContain("nhang", befund.Message + befund.TechnicalDetail, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task EineZuGroßeXmlWirdNichtEingelesen()
+    {
+        string pfad = await SchreibeAsync("gross.xml", Encoding.UTF8.GetBytes("<a>"));
+
+        await using (var stream = new FileStream(pfad, FileMode.Open))
+        {
+            stream.SetLength(SecureXml.MaxXmlSizeInBytes + 1L);
+        }
+
+        CheckEInvoiceResult ergebnis = await Prüfe(pfad);
+
+        Assert.Equal(CheckRuleIds.InvoiceXmlTooLarge, Assert.Single(ergebnis.Report.Findings).RuleId);
+        Assert.Null(ergebnis.SourceSha256);
+    }
+
+    private async Task<string> SchreibeAsync(string dateiname, byte[] inhalt)
+    {
+        string pfad = Path.Combine(_workspace, dateiname);
+        await File.WriteAllBytesAsync(pfad, inhalt);
+
+        return pfad;
+    }
+
     [Fact]
     public async Task EineFehlendeDateiWirdAbgewiesen()
     {
