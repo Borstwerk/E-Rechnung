@@ -623,56 +623,120 @@
           <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
 
-        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Top">
+        <StackPanel Grid.Column="0" VerticalAlignment="Top">
           <!--
             Click schließt eine offene Zellenbearbeitung ab, bevor der Befehl
             läuft. WPF löst Click vor dem Command aus – siehe
             InvoiceDataView.xaml.cs.
           -->
-          <Button Content="Position _hinzufügen" Command="{Binding AddLineCommand}" TabIndex="51"
-                  Click="OnLineActionClicked" />
-          <Button Content="Position _entfernen" Command="{Binding RemoveLineCommand}" TabIndex="52"
-                  Click="OnLineActionClicked" />
-          <Button Content="Summen _neu berechnen" Command="{Binding RecalculateTotalsCommand}" TabIndex="53"
-                  Click="OnLineActionClicked" />
+          <StackPanel Orientation="Horizontal">
+            <Button Content="Position _hinzufügen" Command="{Binding AddLineCommand}" TabIndex="51"
+                    Click="OnLineActionClicked" />
+            <Button Content="Position _entfernen" Command="{Binding RemoveLineCommand}" TabIndex="52"
+                    Click="OnLineActionClicked" />
+            <Button Content="Summen _neu berechnen" Command="{Binding RecalculateTotalsCommand}" TabIndex="53"
+                    Click="OnLineActionClicked" />
+          </StackPanel>
+
+          <!--
+            Rabatt und Zuschläge auf die ganze Rechnung (BG-20, BG-21). Die
+            meisten Rechnungen haben keine; die Tabelle erscheint deshalb erst
+            mit der ersten Zeile.
+          -->
+          <TextBlock Style="{StaticResource BorstWerk.Text.CardTitle}" Margin="0,14,0,4"
+                     Text="Rabatt und Zuschläge auf die ganze Rechnung" />
+          <DataGrid x:Name="RabattUndVersand" Margin="0,0,16,8"
+                    ItemsSource="{Binding Draft.AllowancesAndCharges}"
+                    SelectedItem="{Binding SelectedAllowanceCharge}"
+                    Visibility="{Binding HasAllowancesAndCharges, Converter={StaticResource BoolToVisibility}}"
+                    AutoGenerateColumns="False" CanUserAddRows="False" HeadersVisibility="Column"
+                    MaxHeight="160" TabIndex="54"
+                    AutomationProperties.Name="Rabatt und Zuschläge auf die ganze Rechnung">
+            <DataGrid.Columns>
+              <DataGridComboBoxColumn Header="Art" Width="100"
+                                      SelectedValueBinding="{Binding IsCharge}"
+                                      DisplayMemberPath="Display" SelectedValuePath="IsCharge"
+                                      ItemsSource="{x:Static vm:InvoiceDataViewModel.AllowanceChargeKinds}" />
+              <DataGridTextColumn Header="Grund" Binding="{Binding Reason}" Width="*" MinWidth="90" />
+              <DataGridTextColumn Header="Betrag €" Binding="{Binding Amount}" Width="85" />
+              <DataGridTextColumn Header="Steuersatz %" Binding="{Binding VatRate}" Width="100" />
+              <DataGridComboBoxColumn Header="Steuerkategorie" Width="170"
+                                      SelectedValueBinding="{Binding VatCategory}"
+                                      DisplayMemberPath="Display" SelectedValuePath="Category"
+                                      ItemsSource="{x:Static vm:InvoiceDataViewModel.VatCategories}" />
+            </DataGrid.Columns>
+          </DataGrid>
+          <StackPanel Orientation="Horizontal">
+            <Button Content="Ra_batt hinzufügen" Command="{Binding AddAllowanceCommand}" TabIndex="55"
+                    Click="OnLineActionClicked" />
+            <Button Content="_Versand oder Zuschlag hinzufügen" Command="{Binding AddChargeCommand}" TabIndex="56"
+                    Click="OnLineActionClicked" />
+            <Button Content="Zei_le entfernen" Command="{Binding RemoveAllowanceChargeCommand}" TabIndex="57"
+                    Click="OnLineActionClicked" />
+          </StackPanel>
         </StackPanel>
 
-        <Grid Grid.Column="1" AutomationProperties.LiveSetting="Polite"
-              AutomationProperties.Name="Berechnete Summen">
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="Auto" />
-          </Grid.ColumnDefinitions>
-          <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-          </Grid.RowDefinitions>
+        <StackPanel Grid.Column="1" AutomationProperties.LiveSetting="Polite"
+                    AutomationProperties.Name="Berechnete Summen">
+          <!-- Nur mit Rabatt oder Zuschlag: Ohne sie ist die Positionssumme die Nettosumme. -->
+          <Grid HorizontalAlignment="Right"
+                Visibility="{Binding HasAllowancesAndCharges, Converter={StaticResource BoolToVisibility}}">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
 
-          <TextBlock Grid.Row="0" Grid.Column="0" Style="{StaticResource Betragsbeschriftung}" Text="Netto" />
-          <TextBlock Grid.Row="0" Grid.Column="1" Style="{StaticResource Betrag}"
-                     Text="{Binding Totals.TaxBasisTotal, StringFormat=N2}" />
+            <TextBlock Grid.Row="0" Grid.Column="0" Style="{StaticResource Betragsbeschriftung}" Text="Positionen" />
+            <TextBlock Grid.Row="0" Grid.Column="1" Style="{StaticResource Betrag}"
+                       Text="{Binding Totals.LineTotal, StringFormat=N2}" />
+            <TextBlock Grid.Row="1" Grid.Column="0" Style="{StaticResource Betragsbeschriftung}" Text="abzüglich Rabatt" />
+            <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource Betrag}"
+                       Text="{Binding Totals.AllowanceTotal, StringFormat=N2}" />
+            <TextBlock Grid.Row="2" Grid.Column="0" Style="{StaticResource Betragsbeschriftung}" Text="zuzüglich Zuschläge" />
+            <TextBlock Grid.Row="2" Grid.Column="1" Style="{StaticResource Betrag}"
+                       Text="{Binding Totals.ChargeTotal, StringFormat=N2}" />
+          </Grid>
+          <Grid HorizontalAlignment="Right">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
 
-          <TextBlock Grid.Row="1" Grid.Column="0" Style="{StaticResource Betragsbeschriftung}" Text="Steuer" />
-          <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource Betrag}"
-                     Text="{Binding Totals.TaxTotal, StringFormat=N2}" />
+            <TextBlock Grid.Row="0" Grid.Column="0" Style="{StaticResource Betragsbeschriftung}" Text="Netto" />
+            <TextBlock Grid.Row="0" Grid.Column="1" Style="{StaticResource Betrag}"
+                       Text="{Binding Totals.TaxBasisTotal, StringFormat=N2}" />
 
-          <Border Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,4,0,4"
-                  BorderBrush="{StaticResource BorstWerk.Brush.Border}" BorderThickness="0,1,0,0" />
+            <TextBlock Grid.Row="1" Grid.Column="0" Style="{StaticResource Betragsbeschriftung}" Text="Steuer" />
+            <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource Betrag}"
+                       Text="{Binding Totals.TaxTotal, StringFormat=N2}" />
 
-          <TextBlock Grid.Row="3" Grid.Column="0" Style="{StaticResource Betragsbeschriftung}"
-                     Text="Brutto" FontWeight="SemiBold" />
-          <TextBlock Grid.Row="3" Grid.Column="1" Style="{StaticResource Betrag}"
-                     Text="{Binding Totals.GrandTotal, StringFormat=N2}" FontWeight="SemiBold" />
+            <Border Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,4,0,4"
+                    BorderBrush="{StaticResource BorstWerk.Brush.Border}" BorderThickness="0,1,0,0" />
 
-          <TextBlock Grid.Row="4" Grid.Column="0" Style="{StaticResource Betragsbeschriftung}"
-                     Text="Zahlbetrag" FontWeight="Bold" FontSize="14" />
-          <TextBlock Grid.Row="4" Grid.Column="1" Style="{StaticResource Betrag}"
-                     Text="{Binding Totals.DuePayableAmount, StringFormat=N2}"
-                     FontWeight="Bold" FontSize="14" />
-        </Grid>
+            <TextBlock Grid.Row="3" Grid.Column="0" Style="{StaticResource Betragsbeschriftung}"
+                       Text="Brutto" FontWeight="SemiBold" />
+            <TextBlock Grid.Row="3" Grid.Column="1" Style="{StaticResource Betrag}"
+                       Text="{Binding Totals.GrandTotal, StringFormat=N2}" FontWeight="SemiBold" />
+
+            <TextBlock Grid.Row="4" Grid.Column="0" Style="{StaticResource Betragsbeschriftung}"
+                       Text="Zahlbetrag" FontWeight="Bold" FontSize="14" />
+            <TextBlock Grid.Row="4" Grid.Column="1" Style="{StaticResource Betrag}"
+                       Text="{Binding Totals.DuePayableAmount, StringFormat=N2}"
+                       FontWeight="Bold" FontSize="14" />
+          </Grid>
+        </StackPanel>
       </Grid>
 
       <!--
@@ -688,7 +752,7 @@
             <DataTemplate>
               <StackPanel Margin="0,4,0,4">
                 <TextBlock Style="{StaticResource Feldbeschriftung}" Text="{Binding Label}" />
-                <ComboBox Style="{StaticResource Auswahl}" TabIndex="54"
+                <ComboBox Style="{StaticResource Auswahl}" TabIndex="58"
                           IsEditable="True" IsTextSearchEnabled="False"
                           ItemsSource="{Binding Suggestions}"
                           Text="{Binding Reason, UpdateSourceTrigger=PropertyChanged}"

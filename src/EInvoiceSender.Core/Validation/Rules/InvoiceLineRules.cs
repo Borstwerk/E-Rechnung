@@ -97,7 +97,7 @@ internal static class InvoiceLineRules
                     "APP-LIN-008",
                     $"Rabatt und Zuschlag in {label} müssen als positive Beträge "
                     + "angegeben werden.",
-                    $"{field}.AllowanceAmount", normRule: "BR-31");
+                    $"{field}.AllowanceAmount", normRule: "BR-41");
             }
 
             decimal lineNet = InvoiceCalculator.CalculateLineNetAmount(line);
@@ -111,70 +111,12 @@ internal static class InvoiceLineRules
                     $"Positionsbetrag {SharedRules.Format(lineNet)}");
             }
 
-            ValidateVatCategoryAndRate(
-                line.VatCategory, line.VatRate, $"{field}.VatRate", label, report);
+            VatRateRules.Validate(
+                line.VatCategory, line.VatRate, $"{field}.VatRate", label, VatRateRules.ForLine, report);
 
             DocumentRules.ValidatePeriod(
                 line.ServicePeriodStart, line.ServicePeriodEnd,
                 "APP-LIN-010", $"{field}.ServicePeriod", $"Der Leistungszeitraum in {label}", report);
         }
     }
-
-    private static void ValidateVatCategoryAndRate(
-        VatCategory category, decimal rate, string field, string label,
-        ValidationReportBuilder report)
-    {
-        if (rate < 0m)
-        {
-            report.Error(
-                "APP-VAT-001",
-                $"Der Steuersatz in {label} ist negativ.",
-                field, normRule: "BR-CO-17");
-
-            return;
-        }
-
-        if (rate > 100m)
-        {
-            report.Error(
-                "APP-VAT-002",
-                $"Der Steuersatz in {label} ist größer als 100 Prozent.",
-                field,
-                $"Gelesen: {SharedRules.Format(rate)}");
-
-            return;
-        }
-
-        if (category.RequiresPositiveRate() && rate <= 0m)
-        {
-            report.Error(
-                "APP-VAT-003",
-                $"{label} ist als regelbesteuert gekennzeichnet, hat aber den Steuersatz null. "
-                + "Wählen Sie entweder einen Steuersatz größer null oder eine andere "
-                + "Steuerkategorie.",
-                field, normRule: "BR-S-05");
-        }
-
-        if (category == VatCategory.ZeroRated && rate != 0m)
-        {
-            report.Error(
-                "APP-VAT-004",
-                $"{label} ist als nullsatzbesteuert gekennzeichnet, hat aber einen "
-                + "Steuersatz größer null.",
-                field, normRule: "BR-Z-05");
-        }
-
-        if (category is VatCategory.Exempt or VatCategory.ReverseCharge
-            or VatCategory.IntraCommunitySupply or VatCategory.ExportOutsideEu
-            or VatCategory.OutsideScope
-            && rate != 0m)
-        {
-            report.Error(
-                "APP-VAT-005",
-                $"{label} ist steuerbefreit, hat aber einen Steuersatz größer null.",
-                field,
-                $"Kategorie {category.ToCode()}, Satz {SharedRules.Format(rate)}", "BR-E-05");
-        }
-    }
-
 }

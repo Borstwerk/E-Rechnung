@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using EInvoiceSender.Core.Calculation;
 using EInvoiceSender.Core.Models;
 using EInvoiceSender.Core.Validation;
+using EInvoiceSender.Core.Validation.Rules;
 
 namespace EInvoiceSender.Core.Models;
 
@@ -326,7 +327,39 @@ public sealed partial class InvoiceDraft : ObservableObject
     }
 
     /// <summary>
-    /// Gleicht die Begründungen mit den Steuerkategorien der Positionen ab: je
+    /// Fügt einen Rabatt oder Zuschlag auf die ganze Rechnung hinzu.
+    ///
+    /// Haben alle Positionen dieselbe Steuer, gilt sie als Vorschlag. Sonst
+    /// bleibt der Satz leer: Welcher gilt, weiß nur der Anwender.
+    /// </summary>
+    public AllowanceChargeDraft AddAllowanceCharge(bool isCharge)
+    {
+        var item = new AllowanceChargeDraft
+        {
+            IsCharge = isCharge,
+            Reason = isCharge ? string.Empty : InvoiceLineDraft.DefaultAllowanceReason,
+        };
+
+        (VatCategory Category, decimal? Rate)[] taxes =
+        [
+            .. Lines
+                .Select(l => (l.VatCategory, TryParseDecimal(l.VatRate, out decimal rate) ? rate : (decimal?)null))
+                .Distinct(),
+        ];
+
+        if (taxes is [(var category, not null)])
+        {
+            item.VatCategory = category;
+            item.VatRate = Lines[0].VatRate.Trim();
+        }
+
+        AllowancesAndCharges.Add(item);
+
+        return item;
+    }
+
+    /// <summary>
+    /// Gleicht die Begründungen mit den verwendeten Steuerkategorien ab: je
     /// Kategorie mit Begründungspflicht genau ein Eintrag, sonst keiner.
     ///
     /// Vorhandener Text bleibt stehen, solange die Kategorie vorkommt.
@@ -335,7 +368,10 @@ public sealed partial class InvoiceDraft : ObservableObject
     {
         VatCategory[] required =
         [
-            .. Lines.Select(l => l.VatCategory).Where(c => c.RequiresExemptionReason()).Distinct(),
+            .. Lines.Select(l => l.VatCategory)
+                .Concat(AllowancesAndCharges.Select(a => a.VatCategory))
+                .Where(c => c.RequiresExemptionReason())
+                .Distinct(),
         ];
 
         foreach (ExemptionReasonDraft entry in ExemptionReasons.ToArray())
@@ -466,13 +502,14 @@ public sealed partial class InvoiceDraft : ObservableObject
         var report = new ValidationReportBuilder();
 
         List<InvoiceLine> lines = BuildLines(report);
+        List<DocumentAllowanceCharge> allowancesAndCharges = BuildAllowancesAndCharges(report);
         decimal paid = ParseAmount(PaidAmount, "APP-EDT-010", "Bereits gezahlter Betrag", "PaidAmount", report);
         decimal rounding = ParseAmount(
             RoundingAmount, "APP-EDT-011", "Rundungsbetrag", "RoundingAmount", report);
 
         return report.Build().HasErrors
             ? null
-            : InvoiceCalculator.Calculate(lines, BuildAllowancesAndCharges(), paid, rounding);
+            : InvoiceCalculator.Calculate(lines, allowancesAndCharges, paid, rounding);
     }
 
     /// <summary>
@@ -502,6 +539,7 @@ public sealed partial class InvoiceDraft : ObservableObject
         SellerParty? seller = BuildSeller(report);
         BuyerParty? buyer = BuildBuyer(report);
         List<InvoiceLine> lines = BuildLines(report);
+        List<DocumentAllowanceCharge> allowancesAndCharges = BuildAllowancesAndCharges(report);
         PaymentDetails? payment = BuildPayment(report);
 
         decimal paid = ParseAmount(PaidAmount, "APP-EDT-010", "Bereits gezahlter Betrag", "PaidAmount", report);
@@ -528,7 +566,7 @@ public sealed partial class InvoiceDraft : ObservableObject
             Seller = seller,
             Buyer = buyer,
             Lines = lines,
-            AllowancesAndCharges = BuildAllowancesAndCharges(),
+            AllowancesAndCharges = allowancesAndCharges,
             ExemptionReasons = [.. ExemptionReasons
                 .Where(r => !string.IsNullOrWhiteSpace(r.Reason))
                 .Select(r => new VatExemptionReason(
@@ -672,15 +710,22 @@ public sealed partial class InvoiceDraft : ObservableObject
         return lines;
     }
 
-    private List<DocumentAllowanceCharge> BuildAllowancesAndCharges()
-        => [.. AllowancesAndCharges
-            .Where(a => !string.IsNullOrWhiteSpace(a.Amount))
-            .Select(a => new DocumentAllowanceCharge(
-                IsCharge: a.IsCharge,
-                Amount: TryParseDecimal(a.Amount, out decimal amount) ? amount : 0m,
-                Reason: a.Reason.Trim(),
-                VatCategory: a.VatCategory,
-                VatRate: TryParseDecimal(a.VatRate, out decimal rate) ? rate : 0m))];
+    private List<DocumentAllowanceCharge> BuildAllowancesAndCharges(ValidationReportBuilder report)
+        => [.. AllowancesAndCharges.Select((draft, index) =>
+        {
+            string field = $"AllowancesAndCharges[{index}]";
+            string label = DocumentAllowanceChargeRules.Label(index);
+
+            return new DocumentAllowanceCharge(
+                IsCharge: draft.IsCharge,
+                Amount: ParseRequiredAmount(
+                    draft.Amount, "APP-EDT-026", $"Der Betrag in {label}", $"{field}.Amount", report),
+                Reason: draft.Reason.Trim(),
+                VatCategory: draft.VatCategory,
+                VatRate: ParseRequiredAmount(
+                    draft.VatRate, "APP-EDT-027", $"Der Steuersatz in {label}", $"{field}.VatRate",
+                    report, decimals: 4));
+        })];
 
     private PaymentDetails? BuildPayment(ValidationReportBuilder report)
     {
@@ -923,14 +968,17 @@ public sealed partial class ExemptionReasonDraft : ObservableObject
     private string _reasonCode = string.Empty;
 }
 
-/// <summary>Ein bearbeitbarer Nachlass oder Zuschlag auf Dokumentebene.</summary>
+/// <summary>
+/// Ein bearbeitbarer Nachlass oder Zuschlag auf Dokumentebene. Betrag und Satz
+/// beginnen leer, aus demselben Grund wie bei <see cref="InvoiceLineDraft"/>.
+/// </summary>
 public sealed partial class AllowanceChargeDraft : ObservableObject
 {
     [ObservableProperty]
     private bool _isCharge;
 
     [ObservableProperty]
-    private string _amount = "0,00";
+    private string _amount = string.Empty;
 
     [ObservableProperty]
     private string _reason = string.Empty;
@@ -939,5 +987,14 @@ public sealed partial class AllowanceChargeDraft : ObservableObject
     private VatCategory _vatCategory = VatCategory.StandardRate;
 
     [ObservableProperty]
-    private string _vatRate = "19";
+    private string _vatRate = string.Empty;
+
+    /// <summary>Wie bei Positionen: Ohne Umsatzsteuer ist nur der Satz null zulässig.</summary>
+    partial void OnVatCategoryChanged(VatCategory value)
+    {
+        if (value.RequiresExemptionReason() && string.IsNullOrWhiteSpace(VatRate))
+        {
+            VatRate = "0";
+        }
+    }
 }
