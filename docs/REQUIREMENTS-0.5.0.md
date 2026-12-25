@@ -1,6 +1,8 @@
 # BorstWerk E-Rechnung – Anforderungen Version 0.5.0
 
-**Entwurf vom 25.12.2026, noch nicht freigegeben.** Es gibt noch keinen Code.
+**Entwurf vom 25.12.2026.** Der Auftraggeber hat ihn am selben Tag freigegeben und
+vorher eine Prüfung der Vorschriften verlangt. Sie ist unten eingearbeitet und hat
+TYP-01 und PAY-01 verändert. Es gibt noch keinen Code.
 
 **Ziel:** Nicht nur gewöhnliche Rechnungen, sondern auch Stornos, Gutschriften und
 Schlussrechnungen mit Anzahlung richtig als E-Rechnung ausgeben.
@@ -27,17 +29,32 @@ Schlussrechnungen mit Anzahlung richtig als E-Rechnung ausgeben.
   gibt es kein Feld. In der Datei stünden 1.190 € statt der offenen 714 €.
   Schritt 3 weist auf die Abweichung hin, beheben lässt sie sich nicht.
 
-**Rechtlicher Rahmen:**
+**Schon vorhanden:** Rechenkern, Schreiber und Codelisten können Gutschrift (381),
+Korrektur (384) und gezahlten Betrag seit August 2026, auch mit Tests. Die
+Oberfläche hat dafür nie eine Auswahl oder ein Feld bekommen, und der Verweis auf die
+ursprüngliche Rechnung fehlt. 0.5.0 baut darauf auf.
 
-- Wer 2026 mehr als 800.000 € umgesetzt hat, muss für Leistungen ab dem 1.1.2027 im
-  Inland an andere Unternehmen E-Rechnungen ausstellen (BMF 15.10.2024, Rn. 63 und
-  64; DIHK 16.12.2026).
-- Die Berichtigung einer E-Rechnung muss selbst eine E-Rechnung mit der passenden
-  Rechnungsart sein (BMF 15.10.2024, Rn. 49).
-- In einer Schlussrechnung dürfen Anzahlungen bis zum 30.6.2030 als Summe im Feld
-  „gezahlter Betrag“ (BT-113) stehen. Die Einzelheiten samt Steuer gehören in den
-  Freitext (BT-22). Das regelt laut Haufe (22.12.2026) und ETL das BMF-Schreiben vom
-  15.10.2026. **Das Original war nicht abrufbar und wird vor dem Bau gelesen.**
+## Rechtsprüfung vom 25.12.2026
+
+| Frage | Ergebnis | Quelle |
+|---|---|---|
+| Ab wann Pflicht? | Umsatz 2026 über 800.000 €: für Leistungen ab dem 1.1.2027 im Inland an Unternehmen. Alle anderen: ab 2028. | § 27 Abs. 38 UStG |
+| Muss eine Korrektur eine E-Rechnung sein? | Ja, sofern für den Aussteller schon E-Rechnungspflicht besteht. | BMF 15.10.2026, Rn. 20 |
+| Welcher Rechnungstyp? | Noch nicht festgelegt. Zulässig ist jede taugliche Art, wenn sich mit der ursprünglichen Rechnung zusammen ein eindeutiges Bild ergibt. | BMF 15.10.2026, Rn. 20 und 21 |
+| Muss sie die ursprüngliche Rechnung nennen? | Ja, eindeutig. In der Regel genügt deren Nummer. | § 31 Abs. 5 UStDV, Abschnitt 14.11 UStAE |
+| Ist das Wort „Gutschrift“ auf einer Erstattung ein Problem? | Allein noch nicht. | Abschnitt 14c.1 UStAE |
+| Wie stehen Anzahlungen in der Schlussrechnung? | Bis zum 30.6.2030 als Summe in BT-113, Einzelheiten in BT-22. Alternativ in einem eingebetteten Anhang mit Hinweis darauf. | BMF 15.10.2026, Rn. 3 und 4 |
+| Reicht bei mehreren Anzahlungen die Summe? | Ja, wenn auch die Summe der Steuer genannt ist. | Abschnitt 14.8 Abs. 7 UStAE |
+| Was, wenn sie fehlen? | Die Steuer auf die Anzahlungen wird zusätzlich geschuldet. | Abschnitt 14.8 Abs. 10 UStAE |
+
+Die BMF-Schreiben sowie UStG und UStDV wurden im amtlichen Text gelesen, der
+Anwendungserlass (UStAE) nur in einer zusammengefassten Fassung bei NWB.
+
+**Technisch geprüft** mit KoSIT-Validator 1.6.3 und Mustang 2.24.0, je als XRechnung
+und ZUGFeRD: Storno mit Minus, ersetzende Korrektur mit Plus, Verweis nur mit
+Nummer, Gutschrift, Anzahlung mit Einzelheiten im Freitext. Alles ohne Befund. Ohne
+Verweis meldet KoSIT beim Code 384 die Warnung BR-DE-26, beim Code 386 die Warnung
+BR-DE-17.
 
 ## ER-050-TYP-01 – Storno, Korrektur und Gutschrift
 
@@ -46,37 +63,48 @@ Schlussrechnungen mit Anzahlung richtig als E-Rechnung ausgeben.
    | Auswahl | Code | Beträge |
    |---|---|---|
    | Rechnung (vorausgewählt) | 380 | wie bisher |
-   | Storno oder Rechnungskorrektur | 384 | Minus bedeutet Erstattung |
+   | Storno oder Teilkorrektur | 384 | Minus bedeutet Erstattung |
+   | Korrigierte Rechnung, ersetzt die alte | 384 | neuer voller Betrag, Plus |
    | Gutschrift an den Kunden | 381 | Plus bedeutet Erstattung |
 
    Abschlags- und Schlussrechnungen bleiben „Rechnung“.
-2. Bei Storno und Gutschrift erscheinen zwei Felder: Nummer und Datum der
-   ursprünglichen Rechnung (BT-25, BT-26). Beim Storno ist die Nummer Pflicht, bei
-   der Gutschrift gibt es ohne sie einen Hinweis.
+2. Bei allen Arten außer „Rechnung“ erscheinen Nummer und Datum der ursprünglichen
+   Rechnung (BT-25, BT-26). Bei Storno und Korrektur ist die Nummer Pflicht, das
+   Datum freiwillig. Bei der Gutschrift, etwa einem Jahresbonus, gibt es ohne Nummer
+   einen Hinweis.
 3. Minus steht nur an der Menge, nie am Einzelpreis. Eine Gutschrift mit
-   Minusbeträgen wird angehalten, weil sich beides aufheben würde.
-4. Schritt 3 sagt in Worten, wer zahlt: „Der Kunde zahlt 238,00 €“ oder „Der Kunde
-   bekommt 238,00 € zurück“.
-5. Prüfbericht, Prüffenster und E-Mail-Entwurf nennen die Art der Rechnung.
-6. „Neue Rechnung“ und eine andere PDF stellen auf „Rechnung“ zurück.
-7. Gilt für ZUGFeRD und XRechnung.
+   Minusbeträgen wird angehalten, weil sich beides aufheben würde. Eine ersetzende
+   Rechnung mit negativem Endbetrag ebenso.
+4. Bei „Storno oder Teilkorrektur“ mit positivem Endbetrag fragt die Anwendung nach:
+   Bekommt der Kunde Geld zurück, passt „Gutschrift“ mit Verweis auf die alte
+   Rechnung. Fordert die Korrektur etwas nach, bestätigt der Anwender das.
+5. Schritt 3 sagt in Worten, wer zahlt: „Der Kunde zahlt 238,00 €“, „Der Kunde
+   bekommt 238,00 € zurück“ oder „Ersetzt Rechnung RE-1, neuer Betrag 238,00 €“.
+6. Der Verweis steht zusätzlich als Satz im Freitext (BT-22), etwa „Storno zu
+   Rechnung RE-1 vom 01.12.2026“.
+7. Prüfbericht, Prüffenster und E-Mail-Entwurf nennen die Art der Rechnung.
+8. „Neue Rechnung“ und eine andere PDF stellen auf „Rechnung“ zurück.
+9. Gilt für ZUGFeRD und XRechnung.
 
 **Nicht gemeint** ist die Gutschrift im Sinne des Umsatzsteuerrechts, bei der der
 Kunde die Abrechnung schreibt (389). Die Auswahl erklärt das in einem Satz.
 
 ## ER-050-PAY-01 – Anzahlungen in der Schlussrechnung
 
-1. Unter den Summen lassen sich Anzahlungen eintragen: Rechnungsnummer, Datum,
-   Nettobetrag, Steuersatz. Steuer und Bruttobetrag rechnet die Anwendung aus; die
-   Steuer lässt sich an die gedruckte Rechnung anpassen.
-2. Die Bruttosumme steht als gezahlter Betrag in der Datei, der Zahlbetrag ist der
-   Rest.
-3. Jede Anzahlung steht mit Nummer, Datum, Netto, Steuer und Brutto im Freitext der
-   E-Rechnung. Der Anwender sieht den Text vorher.
+1. Unter den Summen lassen sich Anzahlungen eintragen: Nettobetrag, Steuersatz sowie
+   Rechnungsnummer und Datum. Nummer und Datum sind freiwillig; mehrere Anzahlungen
+   dürfen als eine Summe je Steuersatz eingetragen werden. Steuer und Bruttobetrag
+   rechnet die Anwendung aus; die Steuer lässt sich an die gedruckte Rechnung
+   anpassen.
+2. Die Bruttosumme steht als gezahlter Betrag in der Datei (BT-113), der Zahlbetrag
+   ist der Rest.
+3. Jede Zeile steht mit Netto, Steuer und Brutto im Freitext der E-Rechnung (BT-22),
+   Nummer und Datum, wenn vorhanden. Der Anwender sieht den Text vorher.
 4. Summe und Zahlbetrag erscheinen in Schritt 2, Schritt 3 und im Prüfbericht.
 5. Sind die Anzahlungen höher als die Rechnung, gibt es wie bisher eine Warnung.
-6. Schritt 2 weist darauf hin, dass nur bereits **gezahlte** und mit Steuer
-   abgerechnete Beträge hierher gehören.
+6. Schritt 2 weist darauf hin, dass nur bereits **erhaltene** Zahlungen hierher
+   gehören, über die eine Rechnung mit Steuer geschrieben wurde. Nur gestellte, noch
+   offene Abschlagsrechnungen gehören nicht dazu.
 
 **Restrechnung:** Wer nur den offenen Rest berechnet, braucht nichts davon und trägt
 sie wie heute als gewöhnliche Rechnung ein.
@@ -90,9 +118,9 @@ sie wie heute als gewöhnliche Rechnung ein.
 
    | Überschrift | Beträge | Vorschlag |
    |---|---|---|
-   | Storno oder Korrektur | Minus | Storno |
+   | Storno oder Korrektur | Minus | Storno oder Teilkorrektur |
    | Gutschrift | Plus | Gutschrift |
-   | alles andere, etwa Storno mit Plusbeträgen | | kein Vorschlag, der Anwender muss wählen |
+   | alles andere, etwa Storno oder Korrektur mit Plusbeträgen | | kein Vorschlag, der Anwender muss wählen |
 
    Im letzten Fall geht es erst nach der Auswahl weiter. So entsteht aus einer
    Erstattung nie unbemerkt eine Forderung.
@@ -129,20 +157,14 @@ Freigabe.
 
 Jeder Punkt wird ein eigener Commit, rote Tests und Negativfälle zuerst.
 
-1. **BMF-Schreiben vom 15.10.2026** im Original lesen. Weicht es von PAY-01 ab, wird
-   zuerst dieser Entwurf angepasst und neu vorgelegt.
-2. **TYP-01:** `InvoiceDraft.TypeCode` gibt es schon, nur keine Auswahl. Neu sind
+1. **TYP-01:** `InvoiceDraft.TypeCode` gibt es schon, nur keine Auswahl. Neu sind
    der Verweis im Modell, `InvoiceReferencedDocument` im `CiiInvoiceWriter`, die
    Regeln und das Auslesen im `CiiInvoiceReader`.
-3. **PAY-01:** `PaidAmount` wird schon gerechnet und geschrieben, hat aber kein
+2. **PAY-01:** `PaidAmount` wird schon gerechnet und geschrieben, hat aber kein
    Feld. Der Betrag entsteht künftig aus der Liste der Anzahlungen.
-4. **DET-01:** Eigene Detektoren für Art, Verweis und Anzahlungen. Der
+3. **DET-01:** Eigene Detektoren für Art, Verweis und Anzahlungen. Der
    `PositionDetector` bekommt nur die Freigabe für Minusbeträge.
-5. **BUY-01**, danach Gesamtprüfung und Dokumente.
-
-**Machbarkeit:** Von Hand angepasste Dateien für Storno mit Minusbeträgen,
-Gutschrift und Anzahlung nehmen der KoSIT-Validator und Mustang ohne Befund an. Ohne
-Verweis meldet KoSIT beim Storno die Warnung BR-DE-26.
+4. **BUY-01**, danach Gesamtprüfung und Dokumente.
 
 **Nachweis:** Durchstiche von der PDF zur gültigen Datei für jede Art in beiden
 Formaten, Messung aller bisherigen Beispielrechnungen, Brechproben, laufende
@@ -165,27 +187,34 @@ Erkennung, Schritt 2 und 3, Berichte, Tests, Dokumente. Keine neue Abhängigkeit
 ## Nicht in 0.5.0
 
 - Baurechnungen mit eigenem Code (875 bis 877), Sicherheitseinbehalt, Aufmaß
+- eigener Code für Anzahlungsrechnungen: KoSIT und FeRD empfehlen 386, der
+  KoSIT-Validator warnt bei XRechnung aber genau davor. Sie bleiben „Rechnung“ (380).
+- eigenes Feld für das Datum eines Zahlungseingangs vor der Rechnung (BT-7)
 - mehrere ursprüngliche Rechnungen in einem Storno
 - Gutschriftverfahren (389)
 - Skonto in maschinenlesbarer Form, weitere Anlagen in der E-Rechnung
 - mehrere PDFs in einem Durchgang
 - XRechnung 4.0; die endgültige Fassung wird im Frühjahr 2027 erwartet
 
-## Zu entscheiden
+## Entschieden am 25.12.2026
 
-1. **Alles zusammen oder zuerst nur eine Warnung?** Vorschlag: alles zusammen. Die
-   Warnung allein wäre schneller fertig, der Anwender käme damit aber nicht zu einer
-   richtigen Datei.
-2. **Muss die Nummer der ursprünglichen Rechnung beim Storno Pflicht sein?**
-   Vorschlag: ja. Das amtliche Portal verlangt sie, der KoSIT-Validator warnt nur.
+1. Alle Punkte kommen zusammen, keine Zwischenversion mit bloßer Warnung.
+2. Die Nummer der ursprünglichen Rechnung ist bei Storno und Korrektur Pflicht. Die
+   Rechtsprüfung bestätigt das.
 
 ## Quellen
 
+- BMF-Schreiben vom 15.10.2026, III C 5 - S 7287-a/00019/021/017, Rn. 3, 4, 20 und 21,
+  gelesen in der [Kopie des ZDH](https://www.zdh.de/fileadmin/Oeffentlich/Steuern_und_Finanzen/Themen/E-Rechnung/20261015_BMF-Schreiben_E-Rechnung_final.pdf)
 - [BMF-Schreiben vom 15.10.2024](https://lstn.niedersachsen.de/download/214737),
   Rn. 47 bis 51, 63 und 64
-- [FAQ der Bundesverwaltung zur E-Rechnung](https://e-rechnung-bund.de/faq/),
-  Gutschriften, Korrekturen und gezahlte Beträge
-- DIHK, „E-Rechnung: 2027 endet für größere Betriebe die allgemeine
-  Übergangsfrist“, 16.12.2026 (dihk.de)
-- [Haufe zu Schlussrechnungen](https://www.haufe.de/steuern/steuerwissen-tipps/schlussrechnung-und-e-rechnung-korrekt-erstellen_170_705676.html)
-  und [ETL zu besonderen Rechnungsfällen](https://www.etl.de/e-rechnung/besondere-rechnungsfaelle/)
+- [§ 14](https://www.gesetze-im-internet.de/ustg_1980/__14.html),
+  [§ 14c](https://www.gesetze-im-internet.de/ustg_1980/__14c.html) und
+  [§ 27 UStG](https://www.gesetze-im-internet.de/ustg_1980/__27.html),
+  [§ 31 UStDV](https://www.gesetze-im-internet.de/ustdv_1980/__31.html)
+- UStAE bei NWB: Abschnitte [14.8](https://datenbank.nwb.de/Dokument/378652_14___8/),
+  [14.11](https://datenbank.nwb.de/Dokument/378652_14___11/) und
+  [14c.1](https://datenbank.nwb.de/Dokument/378652_14c___1/)
+- [Zuordnungstabelle von KoSIT und FeRD](https://xeinkauf.de/xrechnung/ustg), Stand
+  25.07.2025, vom BMF empfohlen
+- [FAQ der Bundesverwaltung zur E-Rechnung](https://e-rechnung-bund.de/faq/)
