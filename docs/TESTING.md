@@ -562,6 +562,12 @@ ER-041-REL-01 verwendet dieselben Prüfungen mit
 `DieFreigegebeneProduktversionIst041` und zehn festen Zuordnungen. Ergebnisse
 stehen in [`ACCEPTANCE-0.4.1-WINDOWS.md`](ACCEPTANCE-0.4.1-WINDOWS.md).
 
+### Versions- und Releasevorbereitung 0.5.0
+
+ER-050-REL-01 verwendet dieselben Prüfungen mit
+`DieFreigegebeneProduktversionIst050` und elf festen Zuordnungen. Ergebnisse
+stehen in [`ACCEPTANCE-0.5.0-WINDOWS.md`](ACCEPTANCE-0.5.0-WINDOWS.md).
+
 ## Drittanbieterhinweise
 
 `ThirdPartyNoticeTests` sichert die dokumentarische Seite auch auf Linux ab:
