@@ -24,6 +24,12 @@ public sealed record CompanyTemplate
     /// <summary>E-Mail-Adresse des Verkäufers.</summary>
     public string? SellerEmail { get; init; }
 
+    /// <summary>Ansprechpartner (BT-41). Für eine XRechnung Pflicht.</summary>
+    public string? SellerContactName { get; init; }
+
+    /// <summary>Telefon des Ansprechpartners (BT-42). Für eine XRechnung Pflicht.</summary>
+    public string? SellerContactPhone { get; init; }
+
     /// <summary>Umsatzsteuer-Identifikationsnummer.</summary>
     public string? SellerVatId { get; init; }
 

@@ -28,6 +28,8 @@ public sealed partial class SettingsViewModel(ISettingsStore store) : Observable
     [ObservableProperty] private string _sellerCity = string.Empty;
     [ObservableProperty] private string _sellerCountry = "DE";
     [ObservableProperty] private string _sellerEmail = string.Empty;
+    [ObservableProperty] private string _sellerContactName = string.Empty;
+    [ObservableProperty] private string _sellerContactPhone = string.Empty;
     [ObservableProperty] private string _sellerVatId = string.Empty;
     [ObservableProperty] private string _sellerTaxNumber = string.Empty;
 
@@ -125,6 +127,8 @@ public sealed partial class SettingsViewModel(ISettingsStore store) : Observable
         SellerCity = template.SellerCity ?? string.Empty;
         SellerCountry = template.SellerCountry ?? "DE";
         SellerEmail = template.SellerEmail ?? string.Empty;
+        SellerContactName = template.SellerContactName ?? string.Empty;
+        SellerContactPhone = template.SellerContactPhone ?? string.Empty;
         SellerVatId = template.SellerVatId ?? string.Empty;
         SellerTaxNumber = template.SellerTaxNumber ?? string.Empty;
         SellerLegalRegistrationId = template.SellerLegalRegistrationId ?? string.Empty;
@@ -147,6 +151,8 @@ public sealed partial class SettingsViewModel(ISettingsStore store) : Observable
         SellerCity = Blank(SellerCity),
         SellerCountry = Blank(SellerCountry),
         SellerEmail = Blank(SellerEmail),
+        SellerContactName = Blank(SellerContactName),
+        SellerContactPhone = Blank(SellerContactPhone),
         SellerVatId = Blank(SellerVatId),
         SellerTaxNumber = Blank(SellerTaxNumber),
         SellerLegalRegistrationId = Blank(SellerLegalRegistrationId),

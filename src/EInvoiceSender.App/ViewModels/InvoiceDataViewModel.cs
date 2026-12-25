@@ -145,6 +145,13 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
 
     private void OnDraftPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(InvoiceDraft.OutputFormat))
+        {
+            // Die Befunde gehören zur Prüfung des vorigen Formats.
+            ClearFindings();
+            OnPropertyChanged(nameof(BuyerReferenceLabel));
+        }
+
         if (e.PropertyName != nameof(InvoiceDraft.Origins))
         {
             return;
@@ -153,6 +160,14 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
         OnPropertyChanged(nameof(ShowsCompanyTemplateSaveOffer));
         SaveOwnCompanyDataCommand.NotifyCanExecuteChanged();
     }
+
+    /// <summary>
+    /// Beschriftung der Käuferreferenz (BT-10). Behörden erwarten dort ihre
+    /// Leitweg-ID, und in einer XRechnung ist die Angabe Pflicht.
+    /// </summary>
+    public string BuyerReferenceLabel => Draft.OutputFormat == EInvoiceFormat.XRechnung
+        ? "Leitweg-ID oder Referenz"
+        : "Kundenreferenz (freiwillig)";
 
     [ObservableProperty]
     private InvoiceTotals? _totals;
@@ -339,7 +354,7 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
 
         Totals = InvoiceCalculator.Calculate(invoice);
 
-        ValidationReport ruleReport = _service.ValidateInvoice(invoice);
+        ValidationReport ruleReport = _service.ValidateInvoice(invoice, Draft.OutputFormat);
         ShowFindings(buildReport.Concat(ruleReport));
 
         statusMessage = ruleReport.HasErrors

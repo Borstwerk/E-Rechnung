@@ -27,6 +27,8 @@ public static class CompanyTemplateSavePlanner
         nameof(InvoiceDraft.SellerCity),
         nameof(InvoiceDraft.SellerCountry),
         nameof(InvoiceDraft.SellerEmail),
+        nameof(InvoiceDraft.SellerContactName),
+        nameof(InvoiceDraft.SellerContactPhone),
         nameof(InvoiceDraft.SellerVatId),
         nameof(InvoiceDraft.SellerTaxNumber),
 
@@ -75,6 +77,11 @@ public static class CompanyTemplateSavePlanner
             SellerEmail = Approved(
                 draft, nameof(draft.SellerEmail), draft.SellerEmail, existing.SellerEmail,
                 proposal, DetectedOwnCompanyFieldKind.SellerEmail),
+            // Nur von Hand: Beides wird nicht aus der PDF erkannt.
+            SellerContactName = Manual(
+                draft, nameof(draft.SellerContactName), draft.SellerContactName, existing.SellerContactName),
+            SellerContactPhone = Manual(
+                draft, nameof(draft.SellerContactPhone), draft.SellerContactPhone, existing.SellerContactPhone),
             SellerVatId = Approved(
                 draft, nameof(draft.SellerVatId), draft.SellerVatId, existing.SellerVatId,
                 proposal, DetectedOwnCompanyFieldKind.SellerVatId),
@@ -302,6 +309,8 @@ public static class CompanyTemplateSavePlanner
             nameof(InvoiceDraft.SellerCity) => existing.SellerCity != candidate.SellerCity,
             nameof(InvoiceDraft.SellerCountry) => existing.SellerCountry != candidate.SellerCountry,
             nameof(InvoiceDraft.SellerEmail) => existing.SellerEmail != candidate.SellerEmail,
+            nameof(InvoiceDraft.SellerContactName) => existing.SellerContactName != candidate.SellerContactName,
+            nameof(InvoiceDraft.SellerContactPhone) => existing.SellerContactPhone != candidate.SellerContactPhone,
             nameof(InvoiceDraft.SellerVatId) => existing.SellerVatId != candidate.SellerVatId,
             nameof(InvoiceDraft.SellerTaxNumber) => existing.SellerTaxNumber != candidate.SellerTaxNumber,
             nameof(InvoiceDraft.SellerLegalRegistrationId) =>
@@ -319,6 +328,8 @@ public static class CompanyTemplateSavePlanner
         yield return template.SellerPostalCode;
         yield return template.SellerCity;
         yield return template.SellerEmail;
+        yield return template.SellerContactName;
+        yield return template.SellerContactPhone;
         yield return template.SellerVatId;
         yield return template.SellerTaxNumber;
         yield return template.SellerLegalRegistrationId;

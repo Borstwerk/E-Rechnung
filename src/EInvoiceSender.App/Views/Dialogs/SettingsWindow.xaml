@@ -57,6 +57,13 @@
           <TextBlock Text="Registerkennung" />
           <TextBox Text="{Binding SellerLegalRegistrationId, UpdateSourceTrigger=PropertyChanged}" TabIndex="9"
                    AutomationProperties.Name="Registerkennung, zum Beispiel die Handelsregisternummer" />
+          <!-- Für eine XRechnung Pflicht, sonst freiwillig. -->
+          <TextBlock Text="Ansprechpartner" />
+          <TextBox Text="{Binding SellerContactName, UpdateSourceTrigger=PropertyChanged}" TabIndex="10"
+                   AutomationProperties.Name="Ansprechpartner, für eine XRechnung Pflicht" />
+          <TextBlock Text="Telefon" />
+          <TextBox Text="{Binding SellerContactPhone, UpdateSourceTrigger=PropertyChanged}" TabIndex="11"
+                   AutomationProperties.Name="Telefon, für eine XRechnung Pflicht" />
         </UniformGrid>
 
         <TextBlock Style="{StaticResource Abschnitt}" Text="Bankverbindung" />
@@ -65,13 +72,13 @@
                    Margin="0,0,0,6" />
         <UniformGrid Columns="2">
           <TextBlock Text="Kontoinhaber" />
-          <TextBox Text="{Binding BankAccountHolder, UpdateSourceTrigger=PropertyChanged}" TabIndex="10"
+          <TextBox Text="{Binding BankAccountHolder, UpdateSourceTrigger=PropertyChanged}" TabIndex="12"
                    AutomationProperties.Name="Kontoinhaber" />
           <TextBlock Text="IBAN" />
-          <TextBox Text="{Binding BankIban, UpdateSourceTrigger=PropertyChanged}" TabIndex="11"
+          <TextBox Text="{Binding BankIban, UpdateSourceTrigger=PropertyChanged}" TabIndex="13"
                    AutomationProperties.Name="IBAN" />
           <TextBlock Text="BIC" />
-          <TextBox Text="{Binding BankBic, UpdateSourceTrigger=PropertyChanged}" TabIndex="12"
+          <TextBox Text="{Binding BankBic, UpdateSourceTrigger=PropertyChanged}" TabIndex="14"
                    AutomationProperties.Name="BIC" />
         </UniformGrid>
 
@@ -79,25 +86,25 @@
         <UniformGrid Columns="2">
           <TextBlock Text="Währung" />
           <ComboBox ItemsSource="{Binding Currencies}" DisplayMemberPath="Display"
-                    SelectedValuePath="Code" SelectedValue="{Binding DefaultCurrency}" TabIndex="13"
+                    SelectedValuePath="Code" SelectedValue="{Binding DefaultCurrency}" TabIndex="15"
                     AutomationProperties.Name="Standardwährung" />
           <TextBlock Text="Zahlungsziel (Tage)" />
-          <TextBox Text="{Binding DefaultPaymentTermDays, UpdateSourceTrigger=PropertyChanged}" TabIndex="14"
+          <TextBox Text="{Binding DefaultPaymentTermDays, UpdateSourceTrigger=PropertyChanged}" TabIndex="16"
                    AutomationProperties.Name="Standardzahlungsziel in Tagen" />
           <TextBlock Text="Zahlungsbedingungen" />
-          <TextBox Text="{Binding DefaultPaymentTerms, UpdateSourceTrigger=PropertyChanged}" TabIndex="15"
+          <TextBox Text="{Binding DefaultPaymentTerms, UpdateSourceTrigger=PropertyChanged}" TabIndex="17"
                    AutomationProperties.Name="Standardtext der Zahlungsbedingungen" />
           <TextBlock Text="Ausgabeverzeichnis" />
-          <TextBox Text="{Binding LastOutputDirectory, UpdateSourceTrigger=PropertyChanged}" TabIndex="16"
+          <TextBox Text="{Binding LastOutputDirectory, UpdateSourceTrigger=PropertyChanged}" TabIndex="18"
                    AutomationProperties.Name="Ausgabeverzeichnis" />
         </UniformGrid>
 
         <TextBlock Style="{StaticResource Abschnitt}" Text="Vorgaben des E-Mail-Entwurfs" />
         <TextBlock Text="Betreff" />
-        <TextBox Text="{Binding DefaultEmailSubject, UpdateSourceTrigger=PropertyChanged}" TabIndex="17"
+        <TextBox Text="{Binding DefaultEmailSubject, UpdateSourceTrigger=PropertyChanged}" TabIndex="19"
                  AutomationProperties.Name="Standardbetreff" />
         <TextBlock Text="Nachricht" Margin="0,8,0,0" />
-        <TextBox Text="{Binding DefaultEmailBody, UpdateSourceTrigger=PropertyChanged}" TabIndex="18"
+        <TextBox Text="{Binding DefaultEmailBody, UpdateSourceTrigger=PropertyChanged}" TabIndex="20"
                  AcceptsReturn="True" TextWrapping="Wrap" MinHeight="90"
                  VerticalScrollBarVisibility="Auto"
                  AutomationProperties.Name="Standardnachricht" />

@@ -73,7 +73,9 @@ public sealed class PositionColumnTests
     /// </summary>
     [Theory]
     [InlineData("Bestellnummer", "OrderReference")]
-    [InlineData("Kundenreferenz", "BuyerReference")]
+    // Die Beschriftung der Kundenreferenz richtet sich nach dem Format
+    // (ER-040-FLD-01); beide Wortlaute prüft XRechnungFieldTests.
+    [InlineData("{Binding BuyerReferenceLabel}", "BuyerReference")]
     public void BestellnummerUndKundenreferenzStehenImFormular(string name, string property)
     {
         XElement field = Assert.Single(

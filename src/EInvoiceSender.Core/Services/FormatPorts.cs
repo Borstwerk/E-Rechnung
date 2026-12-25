@@ -86,8 +86,12 @@ public sealed record InvoiceEcho(
 /// </summary>
 public interface IBusinessRuleValidator
 {
-    /// <summary>Prüft die Rechnung samt berechneter Summen.</summary>
-    ValidationReport Validate(Invoice invoice, InvoiceTotals totals);
+    /// <summary>
+    /// Prüft die Rechnung samt berechneter Summen. Für eine XRechnung gelten
+    /// zusätzlich die Pflichtangaben für Behörden.
+    /// </summary>
+    ValidationReport Validate(
+        Invoice invoice, InvoiceTotals totals, EInvoiceFormat format = EInvoiceFormat.Zugferd);
 }
 
 /// <summary>

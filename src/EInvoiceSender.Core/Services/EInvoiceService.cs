@@ -81,8 +81,9 @@ public sealed partial class EInvoiceService : IEInvoiceService
         => _preflight.InspectAsync(pdfPath, cancellationToken);
 
     /// <inheritdoc />
-    public ValidationReport ValidateInvoice(Invoice invoice)
-        => _ruleValidator.Validate(invoice, InvoiceCalculator.Calculate(invoice));
+    public ValidationReport ValidateInvoice(
+        Invoice invoice, EInvoiceFormat format = EInvoiceFormat.Zugferd)
+        => _ruleValidator.Validate(invoice, InvoiceCalculator.Calculate(invoice), format);
 
     /// <inheritdoc />
     public async Task<CreateEInvoiceResult> CreateAsync(

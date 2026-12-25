@@ -173,12 +173,13 @@ public interface IEInvoiceService
         CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Prüft die erfassten Rechnungsdaten gegen das Regelwerk EN 16931.
+    /// Prüft die erfassten Rechnungsdaten gegen das Regelwerk EN 16931 und,
+    /// falls gewählt, gegen die zusätzlichen Pflichtangaben der XRechnung.
     ///
     /// Läuft ohne Datei- und Prozesszugriff und ist deshalb während der
     /// Eingabe jederzeit aufrufbar.
     /// </summary>
-    ValidationReport ValidateInvoice(Invoice invoice);
+    ValidationReport ValidateInvoice(Invoice invoice, EInvoiceFormat format = EInvoiceFormat.Zugferd);
 
     /// <summary>Erzeugt und prüft die E-Rechnung.</summary>
     Task<CreateEInvoiceResult> CreateAsync(
