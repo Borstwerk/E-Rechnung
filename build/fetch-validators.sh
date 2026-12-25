@@ -88,7 +88,17 @@ fetch "XRechnung-Prüfregeln ${KOSIT_CONFIG_VERSION}" \
 # liegen bleiben.
 rm -rf "${KOSIT_CONFIG_DIR}"
 mkdir -p "${KOSIT_CONFIG_DIR}"
-unzip -q "${KOSIT_CONFIG_ZIP}" -d "${KOSIT_CONFIG_DIR}"
+if command -v unzip >/dev/null 2>&1; then
+    unzip -q "${KOSIT_CONFIG_ZIP}" -d "${KOSIT_CONFIG_DIR}"
+elif [[ -n "${SYSTEMROOT:-}" ]]; then
+    # Der Windows-Agent der CI hat kein unzip. Das mit Windows gelieferte tar
+    # liest ZIP; das tar aus der Git Bash kann das nicht, daher der volle Pfad.
+    "$(cygpath -u "${SYSTEMROOT}")/System32/tar.exe" \
+        -xf "$(cygpath -m "${KOSIT_CONFIG_ZIP}")" -C "$(cygpath -m "${KOSIT_CONFIG_DIR}")"
+else
+    echo "FEHLER: unzip fehlt; die XRechnung-Prüfregeln lassen sich nicht entpacken." >&2
+    exit 1
+fi
 
 if [[ ! -f "${KOSIT_CONFIG_DIR}/scenarios.xml" ]]; then
     echo "FEHLER: Die XRechnung-Prüfregeln enthalten keine scenarios.xml." >&2
