@@ -15,6 +15,9 @@ namespace EInvoiceSender.App.Views.Dialogs;
 /// </summary>
 public partial class ProblemReportWindow : Window
 {
+    private const int CopyAttempts = 4;
+    private static readonly TimeSpan CopyPause = TimeSpan.FromMilliseconds(150);
+
     private readonly IShellService _shellService;
 
     public ProblemReportWindow(IShellService shellService)
@@ -43,20 +46,41 @@ public partial class ProblemReportWindow : Window
         dialog.ShowDialog();
     }
 
-    private void OnCopyClicked(object sender, RoutedEventArgs e)
+    private async void OnCopyClicked(object sender, RoutedEventArgs e)
     {
-        try
+        if (await TryCopyAsync(Meldetext.Text).ConfigureAwait(true))
         {
-            Clipboard.SetText(Meldetext.Text);
             Rückmeldung.Text = "Der Text ist kopiert. Fügen Sie ihn im Formular unter „Angaben aus dem Programm“ ein.";
+
+            return;
         }
-        catch (Exception exception) when (exception is ExternalException or ArgumentNullException)
+
+        Meldetext.Focus();
+        Meldetext.SelectAll();
+        Rückmeldung.Text = "Die Zwischenablage ist gerade belegt. Der Text ist markiert; kopieren Sie ihn mit Strg+C.";
+    }
+
+    /// <summary>
+    /// Programme mit Zwischenablageverlauf lesen jede Änderung sofort und
+    /// sperren die Zwischenablage dabei kurz. Dann hilft ein neuer Versuch.
+    /// </summary>
+    private static async Task<bool> TryCopyAsync(string text)
+    {
+        for (int attempt = 0; attempt < CopyAttempts; attempt++)
         {
-            // Ein anderes Programm kann die Zwischenablage gerade sperren.
-            Meldetext.Focus();
-            Meldetext.SelectAll();
-            Rückmeldung.Text = "Die Zwischenablage ist gerade belegt. Der Text ist markiert; kopieren Sie ihn mit Strg+C.";
+            try
+            {
+                Clipboard.SetDataObject(text, copy: true);
+
+                return true;
+            }
+            catch (ExternalException)
+            {
+                await Task.Delay(CopyPause).ConfigureAwait(true);
+            }
         }
+
+        return false;
     }
 
     private async void OnOpenFormClicked(object sender, RoutedEventArgs e)
