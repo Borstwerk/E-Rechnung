@@ -565,12 +565,22 @@
 
               <TextBlock Grid.Row="6" Grid.Column="0" Style="{StaticResource Feldbeschriftung}"
                          Text="Land" Margin="0,6,8,0" />
-              <ComboBox Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="3"
-                        Style="{StaticResource Auswahl}" TabIndex="36" Margin="0,6,0,0"
-                        ItemsSource="{Binding Countries}"
-                        DisplayMemberPath="Display" SelectedValuePath="Code"
-                        SelectedValue="{Binding Draft.BuyerCountry}"
-                        AutomationProperties.Name="Land des Rechnungsempfängers" />
+              <Grid Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="3" Margin="0,6,0,0">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <ComboBox Grid.Column="0" x:Name="Käuferland"
+                          Style="{StaticResource Auswahl}" TabIndex="36"
+                          ItemsSource="{Binding Countries}"
+                          DisplayMemberPath="Display" SelectedValuePath="Code"
+                          SelectedValue="{Binding Draft.BuyerCountry}"
+                          AutomationProperties.Name="Land des Rechnungsempfängers" />
+                <Button Grid.Column="1" Content="Deu_tschland" TabIndex="36" Margin="8,0,0,0"
+                        Command="{Binding SetBuyerCountryToGermanyCommand}" Click="OnGermanyClicked"
+                        Visibility="{Binding IsBuyerCountryEmpty, Converter={StaticResource BoolToVisibility}}"
+                        AutomationProperties.Name="Deutschland als Land des Rechnungsempfängers eintragen" />
+              </Grid>
               <TextBlock Grid.Row="7" Grid.Column="1" Grid.ColumnSpan="3"
                          Style="{StaticResource Herkunftshinweis}"
                          Text="{Binding Draft.Origins, Converter={StaticResource FieldOrigin}, ConverterParameter=BuyerCountry}"

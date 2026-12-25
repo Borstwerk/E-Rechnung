@@ -207,6 +207,11 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
             OnPropertyChanged(nameof(AsksForAdditionalPayment));
         }
 
+        if (e.PropertyName == nameof(InvoiceDraft.BuyerCountry))
+        {
+            OnPropertyChanged(nameof(IsBuyerCountryEmpty));
+        }
+
         if (e.PropertyName == nameof(InvoiceDraft.Currency))
         {
             UpdatePrepaymentText();
@@ -225,6 +230,16 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
         OnPropertyChanged(nameof(ShowsCompanyTemplateSaveOffer));
         SaveOwnCompanyDataCommand.NotifyCanExecuteChanged();
     }
+
+    /// <summary>Fehlt das Land des Käufers noch? Dann gibt es den Knopf „Deutschland“.</summary>
+    public bool IsBuyerCountryEmpty => string.IsNullOrWhiteSpace(Draft.BuyerCountry);
+
+    /// <summary>
+    /// Trägt Deutschland als Land des Käufers ein. Nur auf Knopfdruck: Von
+    /// selbst wird das Land nie ergänzt (DEC-008).
+    /// </summary>
+    [RelayCommand]
+    public void SetBuyerCountryToGermany() => Draft.BuyerCountry = "DE";
 
     /// <summary>Gehört zu dieser Art eine ursprüngliche Rechnung?</summary>
     public bool ShowsPrecedingInvoice => Draft.Kind != InvoiceKind.Invoice;

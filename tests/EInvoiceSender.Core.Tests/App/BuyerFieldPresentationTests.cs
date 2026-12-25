@@ -1,4 +1,6 @@
 using System.Xml.Linq;
+using EInvoiceSender.Core.Models;
+using EInvoiceSender.Core.Pdf.Detection;
 using EInvoiceSender.Core.Tests.Support;
 using Xunit;
 
@@ -24,6 +26,48 @@ public sealed class BuyerFieldPresentationTests
         Assert.Contains(bindings, value => value.Contains("Draft.BuyerCountry", StringComparison.Ordinal));
         Assert.Contains(bindings, value => value.Contains("Draft.BuyerVatId", StringComparison.Ordinal));
         Assert.Contains(bindings, value => value.Contains("Draft.BuyerEmail", StringComparison.Ordinal));
+    }
+
+    /// <summary>ER-050-BUY-01: Das Land steht auf Inlandsrechnungen fast nie.</summary>
+    [Fact]
+    public void DeutschlandLässtSichMitEinemKlickEintragen()
+    {
+        XElement button = Assert.Single(
+            Load("InvoiceDataView.xaml").Descendants(Presentation + "Button"),
+            element => element.Attribute("Command")?.Value == "{Binding SetBuyerCountryToGermanyCommand}");
+
+        Assert.Equal("Deu_tschland", button.Attribute("Content")?.Value);
+        Assert.Equal(
+            "{Binding IsBuyerCountryEmpty, Converter={StaticResource BoolToVisibility}}",
+            button.Attribute("Visibility")?.Value);
+
+        string source = File.ReadAllText(ProjectFiles.With(".cs")
+            .Single(path => Path.GetFileName(path) == "InvoiceDataViewModel.cs"));
+
+        Assert.Contains(
+            "public void SetBuyerCountryToGermany() => Draft.BuyerCountry = \"DE\";", source, StringComparison.Ordinal);
+        Assert.Contains("OnPropertyChanged(nameof(IsBuyerCountryEmpty))", source, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// DEC-008: Von selbst wird das Land nicht ergänzt, auch nicht nach dem
+    /// Lesen einer PDF. Der Knopf zählt dagegen als eigene Eingabe.
+    /// </summary>
+    [Fact]
+    public void OhneKnopfdruckBleibtDasLandLeer()
+    {
+        var draft = new InvoiceDraft();
+        DraftPrefiller.Apply(draft, new InvoiceDetectionResult
+        {
+            HasUsableText = true,
+            Buyer = new DetectedParty { City = new DetectedValue<string>("Hamburg", DetectionConfidence.High) },
+        });
+
+        Assert.Empty(draft.BuyerCountry);
+        Assert.Contains(draft.TryBuildInvoice(out _).Findings, finding => finding.Message.StartsWith("Das Land des Rechnungsempfängers fehlt", StringComparison.Ordinal));
+
+        draft.BuyerCountry = "DE";
+        Assert.Equal(FieldOrigin.Manual, draft.OriginOf(nameof(draft.BuyerCountry)));
     }
 
     [Fact]

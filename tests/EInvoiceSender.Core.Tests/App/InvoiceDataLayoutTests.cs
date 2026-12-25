@@ -178,8 +178,11 @@ public sealed class InvoiceDataLayoutTests
 
         string field = FieldOf(hint, "Text");
 
+        // Neben dem Land steht ein Knopf. Beide teilen sich ein eigenes
+        // Raster; für die Lage zählt dann dieses.
         IEnumerable<XElement> nachbarn = parent.Elements()
-            .Where(e => InputElements.Contains(e.Name) && BoundField(e) == field);
+            .Where(e => IsInputOf(e, field)
+                        || (e.Name == Presentation + "Grid" && e.Elements().Any(inner => IsInputOf(inner, field))));
 
         if (hint.Attribute("Grid.Row") is null)
         {
@@ -194,6 +197,9 @@ public sealed class InvoiceDataLayoutTests
         return nachbarn.Any(e =>
             Attached(e, "Grid.Row") == row - 1 && Attached(e, "Grid.Column") == column);
     }
+
+    private static bool IsInputOf(XElement element, string field)
+        => InputElements.Contains(element.Name) && BoundField(element) == field;
 
     /// <summary>Die Entwurfseigenschaft, an die ein Bedienelement bindet.</summary>
     private static string BoundField(XElement input)

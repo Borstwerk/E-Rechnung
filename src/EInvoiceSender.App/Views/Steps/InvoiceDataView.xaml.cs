@@ -99,4 +99,10 @@ public partial class InvoiceDataView : UserControl
         RabattUndVersand.CommitEdit(DataGridEditingUnit.Row, exitEditingMode: true);
         Anzahlungen.CommitEdit(DataGridEditingUnit.Row, exitEditingMode: true);
     }
+
+    /// <summary>
+    /// Der Knopf verschwindet, sobald das Land eingetragen ist. Ohne diesen
+    /// Schritt verlöre die Tastatur dabei ihren Platz im Formular.
+    /// </summary>
+    private void OnGermanyClicked(object sender, RoutedEventArgs e) => Käuferland.Focus();
 }
