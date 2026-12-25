@@ -5,6 +5,8 @@ vorher eine Prüfung der Vorschriften verlangt. Sie ist unten eingearbeitet und 
 TYP-01 und PAY-01 verändert. Danach wurde die Umsetzung beauftragt, nicht die
 Veröffentlichung.
 
+**Stand:** TYP-01, PAY-01, DET-01 und BUY-01 sind umgesetzt, REL-01 ist offen.
+
 **Ziel:** Nicht nur gewöhnliche Rechnungen, sondern auch Stornos, Gutschriften und
 Schlussrechnungen mit Anzahlung richtig als E-Rechnung ausgeben.
 
@@ -81,8 +83,9 @@ BR-DE-17.
    Rechnung. Fordert die Korrektur etwas nach, bestätigt der Anwender das.
 5. Schritt 3 sagt in Worten, wer zahlt: „Der Kunde zahlt 238,00 €“, „Der Kunde
    bekommt 238,00 € zurück“ oder „Ersetzt Rechnung RE-1, neuer Betrag 238,00 €“.
-6. Der Verweis steht zusätzlich als Satz im Freitext (BT-22), etwa „Storno zu
-   Rechnung RE-1 vom 01.12.2026“.
+6. Der Verweis steht zusätzlich als Satz im Freitext (BT-22), etwa „Korrektur zu
+   Rechnung RE-1 vom 01.12.2026“. Das Wort „Storno“ steht dort nicht, weil dieselbe
+   Auswahl auch für Teilkorrekturen gilt.
 7. Prüfbericht, Prüffenster und E-Mail-Entwurf nennen die Art der Rechnung.
 8. „Neue Rechnung“ und eine andere PDF stellen auf „Rechnung“ zurück.
 9. Gilt für ZUGFeRD und XRechnung.
@@ -173,6 +176,21 @@ Anwendung. Dateien gewöhnlicher Rechnungen bleiben bytegleich.
 
 **Diff-Grenze:** Rechnungsmodell und Entwurf, Prüfregeln, XML schreiben und lesen,
 Erkennung, Schritt 2 und 3, Berichte, Tests, Dokumente. Keine neue Abhängigkeit.
+
+## Nachweis
+
+- Alle Tests bestanden: 2211 im Kern, 157 zur Integration, auch mit Mustang 2.24.0 und
+  KoSIT 1.6.3. Vier erkannte Belege laufen in beiden Formaten von der PDF bis zur
+  gültigen Datei. Die Dateien gewöhnlicher Rechnungen sind bytegleich.
+- Gegen 0.4.1 an 73 Beispiel-PDFs gemessen: Nur Gutschrift, Storno und Schlussrechnung
+  werden anders gelesen, alle übrigen gleich.
+- 21 Brechproben: Drei blieben zuerst unbemerkt. Dafür kamen Tests hinzu, seither
+  werden alle bemerkt.
+- Laufende Anwendung: Storno bis zur fertigen Datei, Schlussrechnung bis Schritt 3,
+  Sperre bei unklarer Art, Knopf „Deutschland“. Dabei fielen ein abgeschnittenes Datum
+  bei den Anzahlungen und technische Namen für Vorleseprogramme auf, beides behoben.
+- **Nicht geprüft:** Installation und Update, echte Belege aus anderen Programmen,
+  ein Vorleseprogramm selbst.
 
 ## Risiken
 

@@ -228,6 +228,20 @@ Quelle der Wahrheit.
   die Rechnung auf den Cent aufgeht. Bei mehreren Steuersätzen wird nichts
   übernommen; dann sind sie je Steuersatz von Hand einzutragen. Skonto,
   Anzahlungen und Abzüge nach der Steuer gelten nie als Rabatt.
+- **Storno, Korrektur und Gutschrift** werden ab Version 0.5.0 nur an einer
+  Überschrift oder Nummernbeschriftung über der Tabelle erkannt. Passen Überschrift
+  und Vorzeichen der Beträge nicht zusammen, müssen Sie die Art selbst wählen.
+  Fehlt eine solche Überschrift, werden Minusbeträge nicht gelesen.
+- **Minus zählt nur an der Menge.** Ein negativer Einzelpreis mit positiver Menge
+  verwirft die Tabelle. Dasselbe gilt für Rabatt auf die ganze Rechnung, Überträge
+  und Zwischensummen auf einem Storno mit Minusbeträgen.
+- **Eine Zeile wie „Storno Rechnung RE-1“ ist mehrdeutig:** RE-1 kann die eigene oder
+  die alte Nummer sein. Die Nummer bleibt dann leer.
+- **Anzahlungen** werden ab Version 0.5.0 übernommen, wenn Bruttobetrag minus
+  Anzahlungen genau den gedruckten Zahlbetrag ergibt. Fehlt der Zahlbetrag, steht ein
+  ungeklärter Betrag dazwischen oder wurde vor der Steuer abgezogen, tragen Sie sie
+  von Hand ein. Bei mehreren Steuersätzen fehlen Netto und Steuer, solange sie nicht
+  gedruckt sind.
 - **Die Anwendung sucht nicht nach neuen Versionen.** Ab Version 0.3.5 öffnet ein
   Knopf unter „Über …“ die Downloadseite im Browser; ob sie neuer ist, vergleichen
   Sie selbst.
@@ -329,6 +343,21 @@ Ab Version 0.3.2 fragt Schritt 2 die Begründung der Steuerbefreiung ab.
 - **Aus der PDF wird nur der Hinweis auf § 19 UStG gelesen** (ab Version 0.3.3).
   Bei allen anderen Befreiungen sind Positionen und Begründung von Hand zu
   erfassen.
+
+## Storno, Gutschrift und Schlussrechnung
+
+Ab Version 0.5.0 lassen sie sich ausgeben. Grenzen dabei:
+
+- Ein Storno nennt **eine** ursprüngliche Rechnung, nicht mehrere.
+- „Gutschrift“ meint eine Erstattung an den Kunden. Das Gutschriftverfahren, bei dem
+  der Kunde die Abrechnung schreibt, wird nicht unterstützt.
+- Abschlags- und Schlussrechnungen bleiben gewöhnliche Rechnungen (Code 380).
+  Sicherheitseinbehalt und Aufmaß werden nicht abgebildet.
+- Die Anwendung prüft nicht, ob eine Anzahlung wirklich eingegangen ist und mit Steuer
+  abgerechnet wurde. Fehlt sie in der Schlussrechnung, kann die Steuer doppelt
+  geschuldet sein.
+- Echte Belege aus anderen Programmen lagen nicht vor. Geprüft wurde mit
+  nachgebauten.
 
 ## Keine Steuerberatung
 
