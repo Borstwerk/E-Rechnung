@@ -49,6 +49,15 @@ internal sealed record PositionDetectionResult
     public string? HeaderText { get; init; }
 
     public bool HasPositions => Lines.Count > 0;
+
+    /// <summary>Rabatt und Zuschläge auf die ganze Rechnung, die in der Rechenprobe aufgehen.</summary>
+    public IReadOnlyList<DetectedAllowanceCharge> AllowancesAndCharges { get; init; } = [];
+
+    /// <summary>
+    /// Die Summen unterhalb von Rabatt und Zuschlägen, falls es solche gibt.
+    /// Sie stammen allein aus der PDF; aus Positionen wird nichts korrigiert.
+    /// </summary>
+    public DetectedTotals? Totals { get; init; }
 }
 
 /// <summary>
@@ -304,6 +313,44 @@ internal static partial class PositionDetector
             return PositionDetectionResult.Empty;
         }
 
+        // Zuerst ohne Rabatt und Zuschläge. Geht die Rechnung so auf, sind
+        // solche Zeilen nur ein Hinweis – es sei denn, unter ihnen steht keine
+        // sichere Summe mehr, die das bestätigt.
+        PositionDetectionResult plain = DetectTable(lines, headers, headerLines, totals, null, smallBusiness);
+        DocumentAllowanceSection? section = DocumentAllowanceSection.Find(lines, headerLines[0], totals);
+
+        return section is null || (plain.HasPositions && HasHighTotal(section.Totals))
+            ? plain
+            : DetectTable(
+                lines, headers, headerLines, WithDerivedNet(section.Totals), section, smallBusiness);
+    }
+
+    /// <summary>
+    /// Manche Rechnungen nennen nach Rabatt oder Versand gleich die Steuer.
+    /// Der Nettobetrag ist dann der Gesamtbetrag ohne Steuer; bestätigen muss
+    /// ihn die Rechenprobe wie jeden gelesenen.
+    /// </summary>
+    private static DetectedTotals WithDerivedNet(DetectedTotals totals)
+        => totals.Net is null && IsHigh(totals.Tax) && IsHigh(totals.Gross)
+            ? totals with { Net = totals.Gross! with { Value = totals.Gross.Value - totals.Tax!.Value } }
+            : totals;
+
+    private static bool HasHighTotal(DetectedTotals totals)
+        => IsHigh(totals.Net) || IsHigh(totals.Tax) || IsHigh(totals.Gross) || IsHigh(totals.Payable);
+
+    /// <summary>
+    /// Liest die Tabelle einmal. Mit <paramref name="section"/> gehören Rabatt
+    /// und Zuschläge auf die ganze Rechnung zur Rechenprobe, die dann auf den
+    /// Cent aufgehen muss.
+    /// </summary>
+    private static PositionDetectionResult DetectTable(
+        IReadOnlyList<PdfTextLine> lines,
+        HeaderLayout[] headers,
+        PdfTextLine[] headerLines,
+        DetectedTotals totals,
+        DocumentAllowanceSection? section,
+        bool smallBusiness)
+    {
         HeaderLayout header = headers[0];
         decimal? documentVatRate = smallBusiness ? 0m : ResolveDocumentVatRate(header, totals);
 
@@ -317,6 +364,7 @@ internal static partial class PositionDetector
         var numbers = new HashSet<int>();
         var group = new PositionGroup();
         int boundaryIndex = -1;
+        bool endsWithSubtotal = false;
         double lastConsumedTop = header.Line.Top;
         PdfTextLine currentHeader = header.Line;
         bool startsPage = false;
@@ -348,11 +396,13 @@ internal static partial class PositionDetector
                 continue;
             }
 
-            bool isBoundary = IsEndBoundary(line.Text);
+            bool isBoundary = IsEndBoundary(line.Text)
+                || (section?.StartsWith(line, detected.Sum(NetAmount)) == true && !TableContinuesAfter(index));
+            bool isSubtotal = group.TryClose(line.Text) || group.IsRunningTotal(line.Text);
 
             // „Zwischensumme“ beendet eine Gruppe oder die ganze Tabelle. Den
             // Unterschied macht, ob die Tabelle danach noch weitergeht.
-            if ((group.TryClose(line.Text) || group.IsRunningTotal(line.Text))
+            if (isSubtotal
                 && (!isBoundary || TableContinuesAfter(index))
                 && !PositionGroup.IsCarry(line.Text))
             {
@@ -362,6 +412,7 @@ internal static partial class PositionDetector
             if (isBoundary)
             {
                 boundaryIndex = index;
+                endsWithSubtotal = isSubtotal;
                 break;
             }
 
@@ -472,7 +523,15 @@ internal static partial class PositionDetector
             return PositionDetectionResult.Empty;
         }
 
-        if (!PassesDocumentTotalsGate(detected, totals, smallBusiness))
+        IReadOnlyList<DetectedAllowanceCharge>? allowancesAndCharges = section is null
+            ? []
+            : section.Reconcile(
+                following[boundaryIndex], endsWithSubtotal, detected, detected.Sum(NetAmount));
+
+        if (allowancesAndCharges is null
+            || !PassesDocumentTotalsGate(
+                detected, allowancesAndCharges, totals, smallBusiness,
+                section is null ? DocumentTotalTolerance : 0m))
         {
             return PositionDetectionResult.Empty;
         }
@@ -482,6 +541,8 @@ internal static partial class PositionDetector
             Lines = detected,
             PageNumber = header.Line.PageNumber,
             HeaderText = header.Line.Text,
+            AllowancesAndCharges = allowancesAndCharges,
+            Totals = section?.Totals,
         };
 
         bool HasPrimaryLine(IEnumerable<PdfTextLine> candidates)
@@ -1253,8 +1314,10 @@ internal static partial class PositionDetector
     /// </summary>
     private static bool PassesDocumentTotalsGate(
         List<DetectedInvoiceLine> detected,
+        IReadOnlyList<DetectedAllowanceCharge> allowancesAndCharges,
         DetectedTotals document,
-        bool smallBusiness)
+        bool smallBusiness,
+        decimal tolerance)
     {
         var lines = new List<InvoiceLine>(detected.Count);
 
@@ -1279,7 +1342,11 @@ internal static partial class PositionDetector
                 AllowanceAmount: item.AllowanceAmount));
         }
 
-        InvoiceTotals calculated = InvoiceCalculator.Calculate(lines, [], 0m, 0m);
+        InvoiceTotals calculated = InvoiceCalculator.Calculate(
+            lines,
+            [.. allowancesAndCharges.Select(item => new DocumentAllowanceCharge(
+                item.IsCharge, item.Amount, item.Reason, item.VatCategory, item.VatRate))],
+            0m, 0m);
         bool hasHighNet = IsHigh(document.Net);
         bool hasHighTaxAndGross = IsHigh(document.Tax) && IsHigh(document.Gross);
 
@@ -1290,17 +1357,18 @@ internal static partial class PositionDetector
             return false;
         }
 
-        return MatchesIfHigh(document.Net, calculated.TaxBasisTotal)
-               && MatchesIfHigh(document.Tax, calculated.TaxTotal)
-               && MatchesIfHigh(document.Gross, calculated.GrandTotal)
-               && MatchesIfHigh(document.Payable, calculated.DuePayableAmount);
+        return MatchesIfHigh(document.Net, calculated.TaxBasisTotal, tolerance)
+               && MatchesIfHigh(document.Tax, calculated.TaxTotal, tolerance)
+               && MatchesIfHigh(document.Gross, calculated.GrandTotal, tolerance)
+               && MatchesIfHigh(document.Payable, calculated.DuePayableAmount, tolerance);
     }
 
     private static bool IsHigh(DetectedValue<decimal>? value)
         => value?.Confidence == DetectionConfidence.High;
 
-    private static bool MatchesIfHigh(DetectedValue<decimal>? value, decimal calculated)
-        => !IsHigh(value) || Math.Abs(value!.Value - calculated) <= DocumentTotalTolerance;
+    private static bool MatchesIfHigh(
+        DetectedValue<decimal>? value, decimal calculated, decimal tolerance)
+        => !IsHigh(value) || Math.Abs(value!.Value - calculated) <= tolerance;
 
     private static bool TryMapUnit(string text, out string code)
     {

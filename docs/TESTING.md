@@ -482,6 +482,20 @@ Musterrechnungen liegen nicht im Repository.
 - `EndToEndConformanceTests` führt eine Rechnung mit Rabatt und eine über zwei
   Seiten mit Gruppen bis zur geprüften Datei.
 
+### Rabatt, Versand und neue Version 0.3.5
+
+- `UpdateLinkTests` (ER-035-UPD-01) sichert die feste Adresse und dass der
+  Quelltext keine Netzwerkfunktion enthält.
+- `DocumentAllowanceDraftTests`, `DocumentAllowanceChargeRuleTests` und
+  `DocumentAllowanceFormTests` (ER-035-TOT-01) prüfen Eingabe, Regeln und
+  Formular, auch eindeutige Zugriffstasten.
+- `DocumentAllowanceDetectionTests` (ER-035-DET-01) enthält überwiegend
+  Gegenfälle: Skonto, Anzahlung, Abzug nach der Steuer, bloße Hinweise,
+  widersprüchliche Vorzeichen, falscher Prozentsatz und mehrere Steuersätze.
+- `EndToEndConformanceTests` führt Rabatt, Versand, beides und eine
+  Kleinunternehmerrechnung von der PDF bis zur geprüften Datei, dazu einen von
+  Hand auf zwei Steuersätze verteilten Rabatt.
+
 ### Versions- und Releasevorbereitung 0.3.2
 
 ER-032-REL-01 verwendet dieselben Prüfungen mit
@@ -499,6 +513,12 @@ stehen in [`ACCEPTANCE-0.3.3-WINDOWS.md`](ACCEPTANCE-0.3.3-WINDOWS.md).
 ER-034-REL-01 verwendet dieselben Prüfungen mit
 `DieFreigegebeneProduktversionIst034` und sieben festen Zuordnungen. Ergebnisse
 stehen in [`ACCEPTANCE-0.3.4-WINDOWS.md`](ACCEPTANCE-0.3.4-WINDOWS.md).
+
+### Versions- und Releasevorbereitung 0.3.5
+
+ER-035-REL-01 verwendet dieselben Prüfungen mit
+`DieFreigegebeneProduktversionIst035` und acht festen Zuordnungen. Ergebnisse
+stehen in [`ACCEPTANCE-0.3.5-WINDOWS.md`](ACCEPTANCE-0.3.5-WINDOWS.md).
 
 ## Drittanbieterhinweise
 

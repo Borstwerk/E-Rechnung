@@ -38,6 +38,7 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
         // sich, sobald die Zelle bestätigt ist – nicht bei jedem Tastendruck.
         // Mehr Ereignisse braucht es dafür nicht.
         Draft.Lines.CollectionChanged += OnLinesChanged;
+        Draft.AllowancesAndCharges.CollectionChanged += OnAllowancesAndChargesChanged;
         Draft.PropertyChanged += OnDraftPropertyChanged;
     }
 
@@ -101,9 +102,37 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
         RecalculateTotals();
     }
 
+    /// <summary>Dasselbe für Rabatt und Zuschläge auf die ganze Rechnung.</summary>
+    private void OnAllowancesAndChargesChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        foreach (AllowanceChargeDraft item in e.OldItems?.OfType<AllowanceChargeDraft>() ?? [])
+        {
+            item.PropertyChanged -= OnAllowanceChargeChanged;
+        }
+
+        foreach (AllowanceChargeDraft item in Draft.AllowancesAndCharges)
+        {
+            item.PropertyChanged -= OnAllowanceChargeChanged;
+            item.PropertyChanged += OnAllowanceChargeChanged;
+        }
+
+        OnPropertyChanged(nameof(HasAllowancesAndCharges));
+        UpdateExemptionReasons();
+        RecalculateTotals();
+    }
+
+    private void OnAllowanceChargeChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        UpdateExemptionReasons();
+        RecalculateTotals();
+    }
+
+    /// <summary>Gibt es Rabatt oder Zuschläge auf die ganze Rechnung?</summary>
+    public bool HasAllowancesAndCharges => Draft.AllowancesAndCharges.Count > 0;
+
     /// <summary>
-    /// Hält die Begründungsfelder passend zu den Steuerkategorien der
-    /// Positionen.
+    /// Hält die Begründungsfelder passend zu den verwendeten
+    /// Steuerkategorien.
     /// </summary>
     private void UpdateExemptionReasons()
     {
@@ -111,7 +140,7 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
         OnPropertyChanged(nameof(HasExemptionReasons));
     }
 
-    /// <summary>Braucht mindestens eine Position eine Begründung der Steuerbefreiung?</summary>
+    /// <summary>Braucht mindestens eine Angabe eine Begründung der Steuerbefreiung?</summary>
     public bool HasExemptionReasons => Draft.ExemptionReasons.Count > 0;
 
     private void OnDraftPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -203,6 +232,10 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
     [NotifyCanExecuteChangedFor(nameof(RemoveLineCommand))]
     private InvoiceLineDraft? _selectedLine;
 
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(RemoveAllowanceChargeCommand))]
+    private AllowanceChargeDraft? _selectedAllowanceCharge;
+
     /// <summary>Auswahlliste der Währungen.</summary>
     public static IReadOnlyList<CodeChoice> Currencies { get; } =
         [.. CurrencyCodeList.All.Select(e => new CodeChoice(e.Code, e.Name))];
@@ -220,6 +253,10 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
     /// </summary>
     public static IReadOnlyList<VatCategoryChoice> VatCategories { get; } =
         [.. CodeValues.SelectableVatCategories.Select(c => new VatCategoryChoice(c, c.ToDisplayText()))];
+
+    /// <summary>Auswahlliste: Rabatt oder Zuschlag.</summary>
+    public static IReadOnlyList<AllowanceChargeKind> AllowanceChargeKinds { get; } =
+        [new(IsCharge: false, "Rabatt"), new(IsCharge: true, "Zuschlag")];
 
     /// <summary>Fügt eine Position hinzu.</summary>
     [RelayCommand]
@@ -245,6 +282,29 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
     }
 
     private bool CanRemoveLine() => SelectedLine is not null;
+
+    /// <summary>Fügt einen Rabatt auf die ganze Rechnung hinzu.</summary>
+    [RelayCommand]
+    public void AddAllowance() => SelectedAllowanceCharge = Draft.AddAllowanceCharge(isCharge: false);
+
+    /// <summary>Fügt einen Zuschlag auf die ganze Rechnung hinzu, etwa Versandkosten.</summary>
+    [RelayCommand]
+    public void AddCharge() => SelectedAllowanceCharge = Draft.AddAllowanceCharge(isCharge: true);
+
+    /// <summary>Entfernt den gewählten Rabatt oder Zuschlag.</summary>
+    [RelayCommand(CanExecute = nameof(CanRemoveAllowanceCharge))]
+    public void RemoveAllowanceCharge()
+    {
+        if (SelectedAllowanceCharge is null)
+        {
+            return;
+        }
+
+        Draft.AllowancesAndCharges.Remove(SelectedAllowanceCharge);
+        SelectedAllowanceCharge = Draft.AllowancesAndCharges.LastOrDefault();
+    }
+
+    private bool CanRemoveAllowanceCharge() => SelectedAllowanceCharge is not null;
 
     /// <summary>
     /// Berechnet die Summen aus dem aktuellen Formularstand neu.
@@ -303,6 +363,7 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
         Draft.Reset();
         Prefill = null;
         SelectedLine = null;
+        SelectedAllowanceCharge = null;
         Totals = null;
         ChangedTemplate = null;
         _pendingCompanyTemplateSave = null;
@@ -531,3 +592,6 @@ public sealed record CodeChoice(string Code, string Name)
 
 /// <summary>Eine Steuerkategorie, wie sie ein Auswahlfeld anzeigt.</summary>
 public sealed record VatCategoryChoice(VatCategory Category, string Display);
+
+/// <summary>Rabatt oder Zuschlag, wie ihn ein Auswahlfeld anzeigt.</summary>
+public sealed record AllowanceChargeKind(bool IsCharge, string Display);

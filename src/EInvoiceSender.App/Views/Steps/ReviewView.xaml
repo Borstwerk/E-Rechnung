@@ -60,6 +60,13 @@
           <TextBlock Text="{Binding PayableText}" FontWeight="SemiBold" />
         </UniformGrid>
 
+        <!-- Rabatt und Zuschläge verändern die Nettosumme und gehen in die E-Rechnung. -->
+        <StackPanel Margin="0,8,0,0"
+                    Visibility="{Binding HasAllowanceCharge, Converter={StaticResource BoolToVisibility}}">
+          <TextBlock Text="Rabatt und Zuschläge auf die ganze Rechnung" />
+          <TextBlock Text="{Binding AllowanceChargeText}" TextWrapping="Wrap" FontWeight="SemiBold" />
+        </StackPanel>
+
         <!--
           Nicht im Raster oben: Dort sind alle Zeilen gleich hoch, und ein
           langer Text würde jede von ihnen strecken.

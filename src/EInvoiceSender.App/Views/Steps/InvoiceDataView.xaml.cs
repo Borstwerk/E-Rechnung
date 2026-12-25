@@ -32,8 +32,8 @@ public partial class InvoiceDataView : UserControl
     private void OnShowFromTopRequested() => Seite.ScrollToTop();
 
     /// <summary>
-    /// Schließt eine offene Zellenbearbeitung ab, bevor eine Schaltfläche der
-    /// Positionsleiste ihre Arbeit tut.
+    /// Schließt eine offene Zellenbearbeitung in beiden Tabellen ab, bevor eine
+    /// Schaltfläche darunter ihre Arbeit tut.
     ///
     /// **Der Fall aus dem manuellen Test:** Der Anwender tippt den Steuersatz
     /// der letzten Position, klickt sofort auf „Summen neu berechnen“ – und die
@@ -51,5 +51,8 @@ public partial class InvoiceDataView : UserControl
     /// abgeschlossen, nicht die Anzeige neu aufgebaut.
     /// </summary>
     private void OnLineActionClicked(object sender, RoutedEventArgs e)
-        => Positionen.CommitEdit(DataGridEditingUnit.Row, exitEditingMode: true);
+    {
+        Positionen.CommitEdit(DataGridEditingUnit.Row, exitEditingMode: true);
+        RabattUndVersand.CommitEdit(DataGridEditingUnit.Row, exitEditingMode: true);
+    }
 }

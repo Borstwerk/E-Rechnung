@@ -25,9 +25,17 @@ public abstract class LayoutDetection : IDisposable
         IReadOnlyList<TableColumn> columns,
         IReadOnlyList<IReadOnlyList<string>> rows,
         string net, string tax, string gross)
-        => Detect(LayoutTablePdf.CreateInvoice(
-            Intro, columns, rows,
-            [("Gesamt Netto", net), ("Umsatzsteuer 19 %", tax), ("Gesamtbetrag", gross)], []));
+        => DetectTable(
+            columns, rows,
+            [("Gesamt Netto", net), ("Umsatzsteuer 19 %", tax), ("Gesamtbetrag", gross)]);
+
+    /// <summary>Liest eine Tabelle mit frei wählbaren Zeilen im Summenblock.</summary>
+    protected Task<InvoiceDetectionResult> DetectTable(
+        IReadOnlyList<TableColumn> columns,
+        IReadOnlyList<IReadOnlyList<string>> rows,
+        IReadOnlyList<(string Label, string Amount)> totals,
+        IReadOnlyList<string>? notes = null)
+        => Detect(LayoutTablePdf.CreateInvoice(Intro, columns, rows, totals, notes ?? []));
 
     protected async Task<InvoiceDetectionResult> Detect(byte[] pdf)
     {

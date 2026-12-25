@@ -120,6 +120,15 @@ public sealed partial class ReviewViewModel : StepViewModel
     /// <summary>Zahlbetrag.</summary>
     public string PayableText => Money(Totals?.DuePayableAmount);
 
+    /// <summary>Rabatt und Zuschläge auf die ganze Rechnung, je Angabe eine Zeile.</summary>
+    public string AllowanceChargeText => string.Join(
+        Environment.NewLine,
+        (Invoice?.AllowancesAndCharges ?? [])
+            .Select(a => $"{a.Reason}: {(a.IsCharge ? "+" : "−")} {Money(a.Amount)}"));
+
+    /// <summary>Enthält die Rechnung Rabatt oder Zuschläge auf den Gesamtbetrag?</summary>
+    public bool HasAllowanceCharge => AllowanceChargeText.Length > 0;
+
     /// <summary>Begründungen der Steuerbefreiung, je Kategorie eine Zeile.</summary>
     public string ExemptionReasonText => string.Join(
         Environment.NewLine,
@@ -148,6 +157,8 @@ public sealed partial class ReviewViewModel : StepViewModel
         OnPropertyChanged(nameof(TaxText));
         OnPropertyChanged(nameof(GrossText));
         OnPropertyChanged(nameof(PayableText));
+        OnPropertyChanged(nameof(AllowanceChargeText));
+        OnPropertyChanged(nameof(HasAllowanceCharge));
         OnPropertyChanged(nameof(ExemptionReasonText));
         OnPropertyChanged(nameof(HasExemptionReason));
     }

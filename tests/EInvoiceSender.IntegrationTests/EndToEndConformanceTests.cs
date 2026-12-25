@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Runtime.Versioning;
 using System.Text;
 using EInvoiceSender.Core.Calculation;
@@ -452,6 +453,75 @@ public sealed class EndToEndConformanceTests : IDisposable
             []));
 
         Assert.Equal(["45,00", ""], draft.Lines.Select(line => line.AllowanceAmount));
+        await AssertDraftIsConformant(draft);
+    }
+
+    /// <summary>
+    /// ER-035-DET-01: Rabatt und Versand auf die ganze Rechnung, gelesen und bis
+    /// zur Datei geführt.
+    /// </summary>
+    [Theory]
+    [InlineData("Rabatt", 247.00, "46,93", "293,93")]
+    [InlineData("Versand", 265.90, "50,52", "316,42")]
+    [InlineData("Rabatt und Versand", 252.90, "48,05", "300,95")]
+    [InlineData("Kleinunternehmer", 247.00, "", "247,00")]
+    public async Task ErkannterRabattUndVersandErgebenEineGültigeDatei(
+        string fall, double netto, string tax, string gross)
+    {
+        bool smallBusiness = tax.Length == 0;
+        string net = netto.ToString("0.00", CultureInfo.InvariantCulture).Replace('.', ',');
+        InvoiceDraft draft = await DetectIntoDraft(LayoutTablePdf.CreateInvoice(
+            ["Rechnungsnummer: RE-2026-0350", "Rechnungsdatum: 15.12.2026", "Leistungsdatum: 14.12.2026"],
+            [
+                TableColumn.Text("Pos.", 30), TableColumn.Text("Bezeichnung", 65),
+                TableColumn.Text("Menge", 200), TableColumn.Text("Einheit", 245),
+                TableColumn.Money("Einzelpreis", 310, 360), TableColumn.Money("Gesamtpreis", 470, 525),
+            ],
+            [
+                ["1", "Beratung", "2", "Std.", "100,00", "200,00"],
+                ["2", "Unterlagen", "3", "Stk.", "20,00", "60,00"],
+            ],
+            [
+                ("Zwischensumme", "260,00 EUR"),
+                .. fall == "Versand" ? Array.Empty<(string, string)>() : [("abzgl. 5 % Rabatt", "-13,00 EUR")],
+                .. fall.Contains("Versand", StringComparison.Ordinal) ? [("Versandkosten", "5,90 EUR")] : Array.Empty<(string, string)>(),
+                .. smallBusiness
+                    ? Array.Empty<(string, string)>()
+                    : [("Gesamt Netto", net + " EUR"), ("Umsatzsteuer 19 %", tax + " EUR")],
+                ("Gesamtbetrag", gross + " EUR"),
+            ],
+            smallBusiness ? ["Gemäß § 19 UStG wird keine Umsatzsteuer berechnet."] : []));
+
+        Assert.Equal(fall == "Rabatt und Versand" ? 2 : 1, draft.AllowancesAndCharges.Count);
+        Assert.Equal((decimal)netto, draft.TryCalculateTotals()?.TaxBasisTotal);
+        await AssertDraftIsConformant(draft);
+    }
+
+    /// <summary>
+    /// ER-035-TOT-01: Bei 7 und 19 Prozent trägt der Anwender den Rabatt je
+    /// Steuersatz ein, dazu einen steuerfreien Zuschlag mit Begründung.
+    /// </summary>
+    [Fact]
+    public async Task VonHandVerteilterRabattErgibtEineGültigeDatei()
+    {
+        InvoiceDraft draft = SelectableCategoryDrafts.For(
+            VatCategory.StandardRate, withStandardRateLine: true);
+        draft.Lines[1].VatRate = "7";
+
+        foreach ((string amount, string rate) in new[] { ("10,00", "19"), ("5,00", "7") })
+        {
+            AllowanceChargeDraft item = draft.AddAllowanceCharge(isCharge: false);
+            item.Amount = amount;
+            item.VatRate = rate;
+        }
+
+        AllowanceChargeDraft charge = draft.AddAllowanceCharge(isCharge: true);
+        charge.Amount = "5,90";
+        charge.Reason = "Versand";
+        charge.VatCategory = VatCategory.Exempt;
+        draft.UpdateExemptionReasons();
+        draft.ExemptionReasons[0].Reason = "Steuerfrei nach § 4 UStG";
+
         await AssertDraftIsConformant(draft);
     }
 
