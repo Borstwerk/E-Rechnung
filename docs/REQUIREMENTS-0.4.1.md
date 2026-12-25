@@ -37,9 +37,10 @@ Zeile mit „EUR“ oder „€“.
    zusammengelesen, auch über einen Trennstrich.
 2. Das zusammengesetzte Wort muss eine bekannte Beschriftung ergeben. Ein
    unbekanntes Wort in einer der beiden Zeilen verwirft die Tabelle wie bisher.
-3. Einzeilige Köpfe werden zuerst und unverändert gelesen. Der neue Weg greift
-   nur, wenn dabei kein Kopf gefunden wird.
-4. Eine Rechnungsposition wird nie als zweite Kopfzeile gelesen.
+3. Einzeilige Köpfe werden unverändert gelesen. Die Zeile darunter kommt nur
+   dazu, wenn das Zusammengesetzte bekannt ist. Eine Zeile nur mit „EUR“ darf wie
+   bisher noch folgen.
+4. Eine Rechnungsposition oder Gruppe wird nie als zweite Kopfzeile gelesen.
 5. Tabellen über mehrere Seiten müssen denselben zweizeiligen Kopf wiederholen.
 
 **Negativfälle:** Wort zwischen zwei Spalten, zwei mögliche Deutungen, „brutto“

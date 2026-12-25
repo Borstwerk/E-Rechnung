@@ -71,6 +71,7 @@ internal static partial class PositionDetector
     private const decimal DocumentTotalTolerance = 0.02m;
     private const double MaximumDescriptionContinuationDistanceInPoints = 24d;
     private const double MaximumCurrencyRowDistanceInPoints = 24d;
+    private const double MaximumHeaderRowDistanceInPoints = 24d;
 
     /// <summary>
     /// Größter Abstand zwischen zwei Wörtern desselben Textes. Was
@@ -299,6 +300,8 @@ internal static partial class PositionDetector
             return PositionDetectionResult.Empty;
         }
 
+        lines = JoinTwoLineHeaders(lines);
+
         HeaderLayout[] headers =
         [
             .. lines.Select(TryBuildHeader)
@@ -323,6 +326,53 @@ internal static partial class PositionDetector
             ? plain
             : DetectTable(
                 lines, headers, headerLines, WithDerivedNet(section.Totals), section, smallBusiness);
+    }
+
+    /// <summary>
+    /// Ersetzt zwei Kopfzeilen durch eine, wenn sie zusammen einen bekannten
+    /// Tabellenkopf ergeben. Alle anderen Zeilen bleiben, wie sie sind.
+    /// </summary>
+    private static List<PdfTextLine> JoinTwoLineHeaders(IReadOnlyList<PdfTextLine> lines)
+    {
+        var joined = new List<PdfTextLine>(lines.Count);
+
+        for (int index = 0; index < lines.Count; index++)
+        {
+            if (index + 1 < lines.Count && TryJoinHeader(lines[index], lines[index + 1]) is { } header)
+            {
+                joined.Add(header);
+                index++;
+                continue;
+            }
+
+            joined.Add(lines[index]);
+        }
+
+        return joined;
+    }
+
+    private static PdfTextLine? TryJoinHeader(PdfTextLine upper, PdfTextLine lower)
+    {
+        double distance = lower.Top - upper.Top;
+
+        // Ist schon die untere Zeile allein ein Kopf, gehört die obere nicht dazu.
+        if (upper.PageNumber != lower.PageNumber
+            || distance is <= 0d or > MaximumHeaderRowDistanceInPoints
+            || TryBuildHeader(lower) is not null)
+        {
+            return null;
+        }
+
+        // Eine reine Währungszeile liest die Tabelle selbst, und zwar nur einmal.
+        if (TryBuildHeader(upper) is { } single && IsCurrencyRow(lower, single, upper.Top))
+        {
+            return null;
+        }
+
+        return TwoLineHeader.Join(upper, lower, MaximumWordGapInPoints) is { } joined
+               && TryBuildHeader(joined) is not null
+            ? joined
+            : null;
     }
 
     /// <summary>
