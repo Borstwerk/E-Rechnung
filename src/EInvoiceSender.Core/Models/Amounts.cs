@@ -52,7 +52,8 @@ public static class Amounts
     /// <summary>
     /// Schreibt einen Einzelpreis (BT-146) mit zwei bis vier Nachkommastellen.
     /// Anders als Beträge darf er genauer sein als ein Cent; vier Stellen sind
-    /// das, was das Formular annimmt.
+    /// das, was das Formular annimmt. Gekürzt ergäben Menge und Preis nicht mehr
+    /// den Zeilenbetrag.
     /// </summary>
     public static string PriceToXmlString(decimal value)
         => Round(value, 4).ToString("0.00##", CultureInfo.InvariantCulture);

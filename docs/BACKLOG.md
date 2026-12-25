@@ -16,13 +16,11 @@ mit Positiv- und ebenso strengen Negativfällen (DEC-009).
 1. **Zweizeilige Tabellenköpfe.** Sie verwerfen die Tabelle weiterhin.
 2. **Kurzformen von Zahlungsbedingungen** wie „14Tg/3%/30“. Skonto und Zahlungsziel
    dürfen dabei nicht verwechselt werden.
+3. **Einzelpreise mit drei oder vier Nachkommastellen.** Sie verwerfen die Tabelle;
+   von Hand lassen sie sich eintragen.
 
 ## Ausgabeformate
 
-- **Einzelpreis in ZUGFeRD mit bis zu vier Nachkommastellen.** Heute wird er auf
-  zwei gerundet geschrieben, siehe [`KNOWN-LIMITATIONS.md`](KNOWN-LIMITATIONS.md).
-  Die Änderung betrifft jede ZUGFeRD-Datei mit genaueren Preisen und braucht eine
-  eigene Freigabe.
 - **XRechnung 4.0.** Die endgültige Fassung wird im Frühjahr 2027 erwartet. Sie
   muss ergänzt sein, bevor Version 3.0 ausläuft.
 

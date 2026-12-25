@@ -119,7 +119,7 @@ public sealed class CiiInvoiceWriter(EInvoiceFormat format = EInvoiceFormat.Zugf
         w.WriteEndElement();
     }
 
-    private void WriteLine(XmlWriter w, InvoiceLine line, decimal lineNetAmount)
+    private static void WriteLine(XmlWriter w, InvoiceLine line, decimal lineNetAmount)
     {
         Ram(w, "IncludedSupplyChainTradeLineItem", () =>
         {
@@ -140,12 +140,7 @@ public sealed class CiiInvoiceWriter(EInvoiceFormat format = EInvoiceFormat.Zugf
                 Ram(w, "NetPriceProductTradePrice", () =>
                 {
                     // Reihenfolge: ChargeAmount, BasisQuantity
-                    //
-                    // ZUGFeRD kürzt den Preis bisher auf zwei Stellen. Das bleibt
-                    // hier unverändert, weil 0.4.0 ZUGFeRD-Dateien bytegleich lässt.
-                    RamText(w, "ChargeAmount", Format == EInvoiceFormat.XRechnung
-                        ? Amounts.PriceToXmlString(line.NetUnitPrice)
-                        : Amounts.ToXmlString(line.NetUnitPrice));
+                    RamText(w, "ChargeAmount", Amounts.PriceToXmlString(line.NetUnitPrice));
                     if (line.PriceBaseQuantity != 1m && line.PriceBaseQuantity > 0m)
                     {
                         WriteQuantity(w, "BasisQuantity", line.PriceBaseQuantity, line.Unit);

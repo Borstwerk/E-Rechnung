@@ -4,13 +4,15 @@
 ER-040-REL-01; die Veröffentlichung ist noch nicht freigegeben.
 
 **Ziel:** Aus einer vorhandenen PDF-Rechnung auch eine XRechnung für Behörden
-erzeugen. ZUGFeRD bleibt der Normalfall und ändert sich nicht.
+erzeugen. ZUGFeRD bleibt der Normalfall und ändert sich nur im genauen Einzelpreis
+(ER-040-XML-02).
 
 | Anforderung | Nutzen | Aufwand |
 |---|---|---|
 | ER-040-OUT-01 – XRechnung als zweites Ausgabeformat | hoch | mittel |
 | ER-040-FLD-01 – Pflichtangaben für Behörden erfassen | hoch | mittel |
 | ER-040-XML-01 – XRechnung-Datei erzeugen und prüfen | hoch | mittel |
+| ER-040-XML-02 – Einzelpreis auch in ZUGFeRD ungerundet | mittel | klein |
 | ER-040-DET-01 – Leitweg-ID aus der PDF erkennen | mittel | klein |
 | ER-040-MAIL-01 – E-Mail-Entwurf nur mit der XML | mittel | klein |
 | ER-040-CHK-01 – XRechnung-Datei öffnen und prüfen | mittel | mittel |
@@ -74,6 +76,16 @@ und Telefon kennt der Entwurf schon, in der Oberfläche fehlen sie.
 5. Der Prüfbericht nennt nur Prüfungen, die wirklich liefen. Bei einer XML steht
    dort nichts über PDF/A.
 6. Eine Datei mit Fehlern wird nicht gespeichert.
+
+## ER-040-XML-02 – Einzelpreis auch in ZUGFeRD ungerundet
+
+**Problem:** ZUGFeRD-Dateien enthielten den Einzelpreis auf zwei Stellen gerundet,
+obwohl vier erlaubt sind und genau gerechnet wird. Gefunden beim Bau von XML-01,
+nachträglich freigegeben am 25.12.2026.
+
+1. Der Einzelpreis steht mit zwei bis vier Nachkommastellen in der Datei, so wie er
+   erfasst wurde.
+2. Preise mit höchstens zwei Nachkommastellen und alle Beträge bleiben unverändert.
 
 ## ER-040-DET-01 – Leitweg-ID aus der PDF erkennen
 
@@ -141,7 +153,8 @@ Abhängigkeit in der Anwendung.
 |---|---|
 | OUT-01 | `OutputFormatChoiceTests`, `XRechnungPipelineTests` |
 | FLD-01 | `LeitwegIdTests`, `XRechnungRuleTests`, `XRechnungFieldTests`, `SellerContactTemplateTests` |
-| XML-01 | `XRechnungWriterTests`, `XRechnungReferenceTests`, unveränderte Golden Master |
+| XML-01 | `XRechnungWriterTests`, `XRechnungReferenceTests`, Golden Master |
+| XML-02 | `XRechnungWriterTests`, Golden Master `06-rundung` |
 | DET-01 | `LeitwegIdDetectionTests` |
 | MAIL-01 | `EmlDraftServiceTests`, `OutputFormatChoiceTests` |
 | CHK-01 | `EInvoiceCheckServiceTests`, `OutputFormatChoiceTests` |
@@ -158,9 +171,8 @@ Abhängigkeit in der Anwendung.
   Prüffenster, signierte PDF als XRechnung und Rückkehr zu ZUGFeRD.
 - **Nicht geprüft:** Annahme durch eine echte Behörde und das Öffnen des
   Entwurfs in einem Mailprogramm.
-- **Aufgefallen:** ZUGFeRD-Dateien enthalten den Einzelpreis auf zwei Stellen
-  gerundet. Das war schon immer so und bleibt hier unverändert, siehe
-  [`KNOWN-LIMITATIONS.md`](KNOWN-LIMITATIONS.md).
+- XML-02 ändert von zehn Golden Mastern genau einen, und darin nur die drei
+  Einzelpreise. Mustang beurteilt alle 15 Vergleichsdateien wie erwartet.
 
 ## Nicht in 0.4.0
 

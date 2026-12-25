@@ -115,10 +115,11 @@ Ab Version 0.4.0 entsteht wahlweise eine XRechnung 3.0 für Behörden.
 
 ## Einzelpreise in ZUGFeRD-Dateien
 
-Schritt 2 nimmt Einzelpreise mit bis zu vier Nachkommastellen an und rechnet damit
-genau. In die ZUGFeRD-Datei schreibt die Anwendung den Einzelpreis aber auf zwei
-Stellen gerundet, aus 0,335 wird 0,34. Zeilenbetrag und Summen stimmen. Eine
-XRechnung enthält den genauen Preis.
+**Bis Version 0.3.5** schrieb die Anwendung Einzelpreise auf zwei Stellen gerundet
+in die Datei, aus 0,335 wurde 0,34. Zeilenbetrag und Summen stimmten trotzdem. Ab
+Version 0.4.0 steht der Preis mit bis zu vier Nachkommastellen in der Datei, so wie
+er erfasst und gerechnet wurde. Aus der PDF gelesen werden weiterhin nur Preise mit
+zwei Nachkommastellen; genauere tragen Sie von Hand ein.
 
 ## Bereits vorhandene Rechnungsdaten
 

@@ -49,8 +49,8 @@ Anhangname `factur-x.xml`, MIME-Typ, `/AFRelationship`, Profilkennung und XMP.
 dem amtlichen **KoSIT-Validator** vor. Er muss sie im Szenario für XRechnung
 annehmen; das allgemeine EN-16931-Szenario zählt nicht. Für jede eigene
 Pflichtregel gibt es eine Datei, die er wegen genau der Regel ablehnt, die unsere
-Meldung nennt. Ein eigener Vergleich sichert, dass ZUGFeRD-Dateien bytegleich
-bleiben.
+Meldung nennt. Die Golden Master sichern, dass ZUGFeRD-Dateien dabei gleich
+bleiben. Einzige gewollte Änderung in 0.4.0 ist der ungerundete Einzelpreis.
 
 ### Quelltextregeln der Oberfläche
 

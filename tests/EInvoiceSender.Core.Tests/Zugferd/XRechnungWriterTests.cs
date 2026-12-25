@@ -58,12 +58,14 @@ public sealed class XRechnungWriterTests
     /// wurde. Auf zwei Stellen gekürzt ergäben Menge und Preis nicht mehr den
     /// Zeilenbetrag (PEPPOL-EN16931-R120).
     /// </summary>
-    [Fact]
-    public void DerEinzelpreisBehältSeineNachkommastellen()
+    [Theory]
+    [InlineData(EInvoiceFormat.Zugferd)]
+    [InlineData(EInvoiceFormat.XRechnung)]
+    public void DerEinzelpreisBehältSeineNachkommastellen(EInvoiceFormat format)
     {
         Invoice invoice = InvoiceScenarios.ByKey("06-rundung").Invoice;
         using var stream = new MemoryStream(
-            new CiiInvoiceWriter(EInvoiceFormat.XRechnung).Write(invoice, InvoiceCalculator.Calculate(invoice)));
+            new CiiInvoiceWriter(format).Write(invoice, InvoiceCalculator.Calculate(invoice)));
 
         Assert.Equal(
             ["0.335", "1.115", "2.225"],
