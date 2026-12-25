@@ -55,6 +55,28 @@ public sealed class EInvoiceCheckDisplayFormattingTests
         }
     }
 
+    [Theory]
+    [InlineData("380", "380 – Handelsrechnung")]
+    [InlineData("381", "381 – Gutschrift")]
+    [InlineData("384", "384 – Rechnungskorrektur")]
+    [InlineData("999", "999")]
+    [InlineData("abc", "abc")]
+    [InlineData(null, "–")]
+    public void DieRechnungsartStehtMitKlartextDa(string? code, string expected)
+        => Assert.Equal(expected, EInvoiceCheckDisplayFormatter.FormatTypeCode(code));
+
+    [Fact]
+    public void DieUrsprünglicheRechnungStehtMitDatumDa()
+    {
+        var date = new DateOnly(2026, 12, 1);
+
+        Assert.Equal("RE-1 vom 01.12.2026", EInvoiceCheckDisplayFormatter.FormatPrecedingInvoice(["RE-1"], date));
+        Assert.Equal("RE-1", EInvoiceCheckDisplayFormatter.FormatPrecedingInvoice(["RE-1"], null));
+        Assert.Equal("RE-1, RE-2", EInvoiceCheckDisplayFormatter.FormatPrecedingInvoice(["RE-1", "RE-2"], date));
+        Assert.Equal("–", EInvoiceCheckDisplayFormatter.FormatPrecedingInvoice([], null));
+        Assert.Equal("–", EInvoiceCheckDisplayFormatter.FormatPrecedingInvoice(null, null));
+    }
+
     [Fact]
     public void NormregelBleibtMitVerständlicherTechnischerBeschriftungSichtbar()
     {

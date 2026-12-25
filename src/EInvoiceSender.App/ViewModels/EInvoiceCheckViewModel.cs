@@ -43,6 +43,9 @@ public sealed partial class EInvoiceCheckViewModel(
     [NotifyPropertyChangedFor(nameof(TaxTotalText))]
     [NotifyPropertyChangedFor(nameof(GrandTotalText))]
     [NotifyPropertyChangedFor(nameof(DuePayableAmountText))]
+    [NotifyPropertyChangedFor(nameof(TypeCodeText))]
+    [NotifyPropertyChangedFor(nameof(PaidAmountText))]
+    [NotifyPropertyChangedFor(nameof(PrecedingInvoiceText))]
     private CheckEInvoiceResult? _result;
 
     /// <summary>Liegt ein Ergebnis vor, auch wenn es vorzeitig endete?</summary>
@@ -72,6 +75,16 @@ public sealed partial class EInvoiceCheckViewModel(
 
     /// <summary>BT-115 mit der gelesenen Rechnungswährung.</summary>
     public string DuePayableAmountText => FormatMoney(Result?.InvoiceSummary?.DuePayableAmount);
+
+    /// <summary>Rechnungsart (BT-3) als Code und Klartext.</summary>
+    public string TypeCodeText => EInvoiceCheckDisplayFormatter.FormatTypeCode(Result?.InvoiceSummary?.TypeCode);
+
+    /// <summary>Bereits gezahlter Betrag (BT-113).</summary>
+    public string PaidAmountText => FormatMoney(Result?.InvoiceSummary?.PaidAmount);
+
+    /// <summary>Ursprüngliche Rechnung (BG-3).</summary>
+    public string PrecedingInvoiceText => EInvoiceCheckDisplayFormatter.FormatPrecedingInvoice(
+        Result?.InvoiceSummary?.PrecedingInvoiceNumbers, Result?.InvoiceSummary?.PrecedingInvoiceDate);
 
     /// <summary>Zusammenfassung ohne Aussage über Normkonformität.</summary>
     [ObservableProperty]

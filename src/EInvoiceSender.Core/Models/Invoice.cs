@@ -10,7 +10,7 @@ namespace EInvoiceSender.Core.Models;
 /// <param name="Number">Positionsnummer (BT-126). Muss innerhalb der Rechnung eindeutig sein.</param>
 /// <param name="Name">Kurzbezeichnung der Leistung (BT-153).</param>
 /// <param name="Description">Ausführliche Beschreibung (BT-154), optional.</param>
-/// <param name="Quantity">Menge (BT-129). Bei Gutschriften ebenfalls positiv anzugeben.</param>
+/// <param name="Quantity">Menge (BT-129). Bei Gutschriften positiv, bei einem Storno negativ.</param>
 /// <param name="Unit">Mengeneinheit (BT-130).</param>
 /// <param name="NetUnitPrice">Netto-Einzelpreis (BT-146).</param>
 /// <param name="PriceBaseQuantity">
@@ -99,6 +99,30 @@ public sealed record Invoice
 
     /// <summary>Rechnungsart (BT-3).</summary>
     public InvoiceTypeCode TypeCode { get; init; } = InvoiceTypeCode.CommercialInvoice;
+
+    /// <summary>Verweis auf die ursprüngliche Rechnung (BG-3) bei Korrektur und Gutschrift.</summary>
+    public InvoiceReference? PrecedingInvoice { get; init; }
+
+    /// <summary>
+    /// Bei Code 384: Tritt dieser Beleg mit neuem vollem Betrag an die Stelle
+    /// der alten Rechnung? Sonst enthält er nur den Unterschied.
+    /// </summary>
+    public bool ReplacesPrecedingInvoice { get; init; }
+
+    /// <summary>
+    /// Der Anwender hat bestätigt, dass eine Korrektur mit positiven Beträgen
+    /// wirklich etwas nachfordert.
+    /// </summary>
+    public bool DemandsAdditionalPayment { get; init; }
+
+    /// <summary>Die Belegart, abgeleitet aus Code und Ersetzung.</summary>
+    public InvoiceKind Kind => TypeCode switch
+    {
+        InvoiceTypeCode.CreditNote => InvoiceKind.CreditNote,
+        InvoiceTypeCode.CorrectedInvoice when ReplacesPrecedingInvoice => InvoiceKind.Replacement,
+        InvoiceTypeCode.CorrectedInvoice => InvoiceKind.Cancellation,
+        _ => InvoiceKind.Invoice,
+    };
 
     /// <summary>Währung (BT-5).</summary>
     public CurrencyCode Currency { get; init; } = CurrencyCode.Euro;

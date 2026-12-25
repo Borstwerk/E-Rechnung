@@ -181,6 +181,7 @@ public sealed partial class InvoiceDraft : ObservableObject
         int days = _invoicePaymentTermDays > 0 ? _invoicePaymentTermDays : _defaultPaymentTermDays;
 
         if (days <= 0
+            || Kind?.IsUsuallyRefund() == true
             || IssueDate is not { } issueDate
             || (_invoicePaymentTermDays > 0 && _issueDateIsPlaceholder))
         {
@@ -204,8 +205,27 @@ public sealed partial class InvoiceDraft : ObservableObject
     [ObservableProperty]
     private DateOnly? _billingPeriodEnd;
 
+    /// <summary>
+    /// Die Art der Rechnung. <c>null</c> heißt: Die PDF ist nicht eindeutig,
+    /// und der Anwender muss selbst wählen.
+    /// </summary>
     [ObservableProperty]
-    private InvoiceTypeCode _typeCode = InvoiceTypeCode.CommercialInvoice;
+    private InvoiceKind? _kind = InvoiceKind.Invoice;
+
+    /// <summary>Bei einer Erstattung gibt es kein Zahlungsziel des Kunden.</summary>
+    partial void OnKindChanged(InvoiceKind? value) => SynchronizeDueDate();
+
+    /// <summary>Nummer der ursprünglichen Rechnung (BT-25).</summary>
+    [ObservableProperty]
+    private string _precedingInvoiceNumber = string.Empty;
+
+    /// <summary>Datum der ursprünglichen Rechnung (BT-26).</summary>
+    [ObservableProperty]
+    private DateOnly? _precedingInvoiceDate;
+
+    /// <summary>Bestätigung: Diese Korrektur fordert vom Kunden etwas nach.</summary>
+    [ObservableProperty]
+    private bool _demandsAdditionalPayment;
 
     [ObservableProperty]
     private string _currency = "EUR";
@@ -467,7 +487,10 @@ public sealed partial class InvoiceDraft : ObservableObject
         DeliveryDate = null;
         BillingPeriodStart = null;
         BillingPeriodEnd = null;
-        TypeCode = InvoiceTypeCode.CommercialInvoice;
+        Kind = InvoiceKind.Invoice;
+        PrecedingInvoiceNumber = string.Empty;
+        PrecedingInvoiceDate = null;
+        DemandsAdditionalPayment = false;
         Currency = "EUR";
         OrderReference = string.Empty;
         BuyerReference = string.Empty;
@@ -571,6 +594,15 @@ public sealed partial class InvoiceDraft : ObservableObject
             issueDate = IssueDate.Value;
         }
 
+        if (Kind is null)
+        {
+            report.Error(
+                "APP-EDT-040",
+                "Bitte wählen Sie die Art der Rechnung. Aus der PDF geht nicht eindeutig hervor, "
+                + "ob der Kunde zahlt oder Geld zurückbekommt.",
+                "Kind");
+        }
+
         CurrencyCode currency = ParseCurrency(report);
         SellerParty? seller = BuildSeller(report);
         BuyerParty? buyer = BuildBuyer(report);
@@ -589,6 +621,8 @@ public sealed partial class InvoiceDraft : ObservableObject
             return result;
         }
 
+        InvoiceKind kind = Kind ?? InvoiceKind.Invoice;
+
         invoice = new Invoice
         {
             InvoiceNumber = InvoiceNumber.Trim(),
@@ -597,7 +631,12 @@ public sealed partial class InvoiceDraft : ObservableObject
             DeliveryDate = DeliveryDate,
             BillingPeriodStart = BillingPeriodStart,
             BillingPeriodEnd = BillingPeriodEnd,
-            TypeCode = TypeCode,
+            TypeCode = kind.ToTypeCode(),
+            PrecedingInvoice = kind == InvoiceKind.Invoice || Blank(PrecedingInvoiceNumber) is not { } preceding
+                ? null
+                : new InvoiceReference(preceding, PrecedingInvoiceDate),
+            ReplacesPrecedingInvoice = kind == InvoiceKind.Replacement,
+            DemandsAdditionalPayment = kind == InvoiceKind.Cancellation && DemandsAdditionalPayment,
             Currency = currency,
             Seller = seller,
             Buyer = buyer,
@@ -735,6 +774,14 @@ public sealed partial class InvoiceDraft : ObservableObject
                 draft.PriceBaseQuantity, "APP-EDT-025", $"Die Preisbasismenge in {label}",
                 $"{field}.PriceBaseQuantity", report, decimals: 4);
 
+            string? reason = allowance == 0m
+                ? null
+                : Blank(draft.AllowanceReason) ?? InvoiceLineDraft.DefaultAllowanceReason;
+
+            // Mit Minusmenge wird der Rabatt zurückgenommen: −100 € mit 10 €
+            // Rabatt sind −90 €. Die Norm kennt dafür nur den Zuschlag.
+            bool reversed = quantity < 0m && allowance != 0m;
+
             lines.Add(new InvoiceLine(
                 Number: draft.Number,
                 Name: draft.Name.Trim(),
@@ -745,10 +792,10 @@ public sealed partial class InvoiceDraft : ObservableObject
                 VatRate: vatRate,
                 Description: Blank(draft.Description),
                 PriceBaseQuantity: baseQuantity == 0m ? 1m : baseQuantity,
-                AllowanceAmount: allowance,
-                AllowanceReason: allowance == 0m
-                    ? null
-                    : Blank(draft.AllowanceReason) ?? InvoiceLineDraft.DefaultAllowanceReason));
+                AllowanceAmount: reversed ? 0m : allowance,
+                AllowanceReason: reversed ? null : reason,
+                ChargeAmount: reversed ? Math.Abs(allowance) : 0m,
+                ChargeReason: reversed ? reason : null));
         }
 
         return lines;

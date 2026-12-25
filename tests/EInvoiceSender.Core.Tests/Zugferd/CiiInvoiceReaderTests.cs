@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using EInvoiceSender.Core.Calculation;
 using EInvoiceSender.Core.Security;
@@ -32,7 +33,10 @@ public sealed class CiiInvoiceReaderTests
         Assert.Equal(CiiConstants.ProfileEn16931, echo.ProfileId);
         Assert.Equal(scenario.Invoice.InvoiceNumber, echo.InvoiceNumber);
         Assert.Equal(scenario.Invoice.IssueDate, echo.IssueDate);
-        Assert.Equal("380", echo.TypeCode);
+        Assert.Equal(((int)scenario.Invoice.TypeCode).ToString(CultureInfo.InvariantCulture), echo.TypeCode);
+        Assert.Equal(scenario.Invoice.PrecedingInvoice?.Number, echo.PrecedingInvoiceNumbers.SingleOrDefault());
+        Assert.Equal(scenario.Invoice.PrecedingInvoice?.IssueDate, echo.PrecedingInvoiceDate);
+        Assert.Equal(totals.PaidAmount, echo.PaidAmount);
         Assert.Equal("EUR", echo.Currency);
         Assert.Equal(scenario.Invoice.Lines.Count, echo.LineCount);
 

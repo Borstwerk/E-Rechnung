@@ -57,7 +57,8 @@ internal static class TotalsRules
                 "Der bereits gezahlte Betrag darf nicht negativ sein.",
                 "PaidAmount");
         }
-        else if (invoice.PaidAmount > totals.GrandTotal + SharedRules.ToleranceInCurrency)
+        else if (invoice.PaidAmount > 0m
+                 && invoice.PaidAmount > totals.GrandTotal + SharedRules.ToleranceInCurrency)
         {
             report.Warning(
                 "APP-SUM-008",
@@ -76,17 +77,17 @@ internal static class TotalsRules
                 $"Gelesen: {SharedRules.Format(totals.RoundingAmount)}");
         }
 
-        // Eine Handelsrechnung mit negativem Zahlbetrag ist fast immer ein
-        // Bedienfehler; gemeint ist dann die Rechnungsart 381.
-        if (!invoice.TypeCode.IsCreditNote()
+        // Eine gewöhnliche Rechnung mit negativem Zahlbetrag ist fast immer
+        // eine Erstattung mit falsch gewählter Art.
+        if (invoice.Kind == InvoiceKind.Invoice
             && totals.DuePayableAmount < 0m
             && invoice.PaidAmount == 0m)
         {
             report.Error(
                 "APP-SUM-010",
-                "Der Zahlbetrag ist negativ, die Rechnungsart ist aber eine normale "
-                + "Rechnung. Für eine Erstattung wählen Sie die Rechnungsart "
-                + "'Gutschrift' (381).",
+                "Der Zahlbetrag ist negativ, die Art ist aber eine gewöhnliche Rechnung. "
+                + "Für eine Erstattung mit Minusbeträgen wählen Sie „"
+                + InvoiceKind.Cancellation.ToDisplayText() + "“.",
                 "DuePayableAmount",
                 $"Zahlbetrag {SharedRules.Format(totals.DuePayableAmount)}");
         }

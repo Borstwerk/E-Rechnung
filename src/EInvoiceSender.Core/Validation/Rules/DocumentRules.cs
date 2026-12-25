@@ -75,9 +75,12 @@ internal static class DocumentRules
         {
             report.Error(
                 "APP-DOC-006",
-                "Es fehlt eine Angabe, bis wann gezahlt werden soll. Geben Sie ein "
-                + "Fälligkeitsdatum oder einen Zahlungsbedingungstext an.",
-                "DueDate", normRule: "BR-CO-25");
+                invoice.Kind == InvoiceKind.CreditNote
+                    ? "Es fehlt eine Angabe zur Erstattung. Tragen Sie bei den Zahlungsbedingungen "
+                      + "zum Beispiel ein: „Der Betrag wird auf Ihr Konto überwiesen.“"
+                    : "Es fehlt eine Angabe, bis wann gezahlt werden soll. Geben Sie ein "
+                      + "Fälligkeitsdatum oder einen Zahlungsbedingungstext an.",
+                invoice.Kind == InvoiceKind.CreditNote ? "Payment.Terms" : "DueDate", normRule: "BR-CO-25");
         }
 
         // Der frühere Normverweis BR-CO-03 war schlicht falsch. Im

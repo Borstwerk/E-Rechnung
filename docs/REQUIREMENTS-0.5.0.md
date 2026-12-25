@@ -2,7 +2,8 @@
 
 **Entwurf vom 25.12.2026.** Der Auftraggeber hat ihn am selben Tag freigegeben und
 vorher eine Prüfung der Vorschriften verlangt. Sie ist unten eingearbeitet und hat
-TYP-01 und PAY-01 verändert. Es gibt noch keinen Code.
+TYP-01 und PAY-01 verändert. Danach wurde die Umsetzung beauftragt, nicht die
+Veröffentlichung.
 
 **Ziel:** Nicht nur gewöhnliche Rechnungen, sondern auch Stornos, Gutschriften und
 Schlussrechnungen mit Anzahlung richtig als E-Rechnung ausgeben.

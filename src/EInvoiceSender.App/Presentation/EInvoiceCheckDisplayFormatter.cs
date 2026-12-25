@@ -35,6 +35,35 @@ internal static class EInvoiceCheckDisplayFormatter
     }
 
     /// <summary>
+    /// Formatiert BT-3 als Code mit Klartext. Ein unbekannter Code bleibt, wie
+    /// er in der Datei steht.
+    /// </summary>
+    public static string FormatTypeCode(string? code)
+    {
+        if (string.IsNullOrWhiteSpace(code))
+        {
+            return "–";
+        }
+
+        return int.TryParse(code, NumberStyles.None, CultureInfo.InvariantCulture, out int number)
+               && InvoiceTypeCodes.TryGetName(number, out string? name)
+            ? $"{code} – {name}"
+            : code;
+    }
+
+    /// <summary>
+    /// Formatiert BG-3. Mehrere Verweise stehen mit ihren Nummern
+    /// nebeneinander; das Datum gehört nur zu einem einzelnen Verweis.
+    /// </summary>
+    public static string FormatPrecedingInvoice(IReadOnlyList<string>? numbers, DateOnly? date)
+        => numbers switch
+        {
+            null or { Count: 0 } => "–",
+            { Count: 1 } when date is not null => $"{numbers[0]} vom {FormatDate(date)}",
+            _ => string.Join(", ", numbers),
+        };
+
+    /// <summary>
     /// Stellt interne und belegte Normkennungen als nachrangige, verständlich
     /// beschriftete Detailzeile dar, ohne den Befundtext zu wiederholen.
     /// </summary>

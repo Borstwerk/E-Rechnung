@@ -80,6 +80,22 @@ public sealed partial class ReviewViewModel : StepViewModel
     /// <summary>Gehört die Referenz zu den Pflichtangaben?</summary>
     public bool ShowsBuyerReference => Format == EInvoiceFormat.XRechnung;
 
+    /// <summary>Die Art der Rechnung.</summary>
+    public string KindText => Invoice?.Kind.ToDisplayText() ?? string.Empty;
+
+    /// <summary>Der Verweis auf die ursprüngliche Rechnung, wie er in der E-Rechnung steht.</summary>
+    public string ReferenceText => Invoice is null
+        ? string.Empty
+        : InvoiceWording.ReferenceText(Invoice) ?? string.Empty;
+
+    /// <summary>Verweist der Beleg auf eine ursprüngliche Rechnung?</summary>
+    public bool HasReference => ReferenceText.Length > 0;
+
+    /// <summary>Wer zahlt an wen? Daran fällt eine vertauschte Richtung auf.</summary>
+    public string PaymentDirectionText => Invoice is null || Totals is null
+        ? string.Empty
+        : InvoiceWording.PaymentDirection(Invoice, Totals);
+
     /// <summary>Verkäufer, einzeilig.</summary>
     public string SellerText => Invoice is null
         ? string.Empty
@@ -166,6 +182,10 @@ public sealed partial class ReviewViewModel : StepViewModel
         SourceAlreadyContainsInvoice = alreadyHybrid;
 
         OnPropertyChanged(nameof(FormatText));
+        OnPropertyChanged(nameof(KindText));
+        OnPropertyChanged(nameof(ReferenceText));
+        OnPropertyChanged(nameof(HasReference));
+        OnPropertyChanged(nameof(PaymentDirectionText));
         OnPropertyChanged(nameof(BuyerReferenceText));
         OnPropertyChanged(nameof(ShowsBuyerReference));
         OnPropertyChanged(nameof(SellerText));

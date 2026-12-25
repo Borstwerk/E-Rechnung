@@ -156,6 +156,16 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
             OnPropertyChanged(nameof(SuggestsXRechnung));
         }
 
+        if (e.PropertyName == nameof(InvoiceDraft.Kind))
+        {
+            // Die Befunde gehören zur Prüfung der vorigen Art.
+            ClearFindings();
+            OnPropertyChanged(nameof(ShowsPrecedingInvoice));
+            OnPropertyChanged(nameof(PrecedingInvoiceNumberLabel));
+            OnPropertyChanged(nameof(KindHint));
+            OnPropertyChanged(nameof(AsksForAdditionalPayment));
+        }
+
         if (e.PropertyName == nameof(InvoiceDraft.BuyerReference))
         {
             OnPropertyChanged(nameof(SuggestsXRechnung));
@@ -169,6 +179,34 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
         OnPropertyChanged(nameof(ShowsCompanyTemplateSaveOffer));
         SaveOwnCompanyDataCommand.NotifyCanExecuteChanged();
     }
+
+    /// <summary>Gehört zu dieser Art eine ursprüngliche Rechnung?</summary>
+    public bool ShowsPrecedingInvoice => Draft.Kind != InvoiceKind.Invoice;
+
+    /// <summary>Bei der Gutschrift ist die Nummer freiwillig.</summary>
+    public string PrecedingInvoiceNumberLabel => Draft.Kind == InvoiceKind.CreditNote
+        ? "Nummer der alten Rechnung (wenn vorhanden)"
+        : "Nummer der alten Rechnung";
+
+    /// <summary>Was die gewählte Art für die Beträge bedeutet.</summary>
+    public string KindHint => Draft.Kind switch
+    {
+        null => "Bitte wählen Sie die Art. Aus der PDF geht nicht eindeutig hervor, "
+                + "ob der Kunde zahlt oder Geld zurückbekommt.",
+        InvoiceKind.Cancellation => "Nimmt eine Rechnung ganz oder teilweise zurück. Mengen mit Minus "
+                                    + "bedeuten: Der Kunde bekommt Geld zurück. Der Preis bleibt ohne Minus.",
+        InvoiceKind.Replacement => "Tritt an die Stelle der alten Rechnung und nennt den neuen vollen Betrag.",
+        InvoiceKind.CreditNote => "Der Kunde bekommt Geld zurück. Tragen Sie die Beträge ohne Minus ein. "
+                                  + "Nicht gemeint ist eine Abrechnung, die Ihr Kunde für Sie ausstellt.",
+        _ => "Auch für Abschlags- und Schlussrechnungen.",
+    };
+
+    /// <summary>
+    /// Eine Korrektur mit positiven Beträgen fordert Geld nach. Das ist
+    /// selten gemeint und wird deshalb bestätigt.
+    /// </summary>
+    public bool AsksForAdditionalPayment
+        => Draft.Kind == InvoiceKind.Cancellation && Totals?.GrandTotal > 0m;
 
     /// <summary>Soll eine ZUGFeRD-PDF entstehen?</summary>
     public bool IsZugferd
@@ -237,6 +275,7 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
         : "Kundenreferenz (freiwillig)";
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AsksForAdditionalPayment))]
     private InvoiceTotals? _totals;
 
     /// <summary>
@@ -335,6 +374,10 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
     /// </summary>
     public static IReadOnlyList<VatCategoryChoice> VatCategories { get; } =
         [.. CodeValues.SelectableVatCategories.Select(c => new VatCategoryChoice(c, c.ToDisplayText()))];
+
+    /// <summary>Auswahlliste: Art der Rechnung.</summary>
+    public static IReadOnlyList<InvoiceKindChoice> InvoiceKinds { get; } =
+        [.. Enum.GetValues<InvoiceKind>().Select(k => new InvoiceKindChoice(k, k.ToDisplayText()))];
 
     /// <summary>Auswahlliste: Rabatt oder Zuschlag.</summary>
     public static IReadOnlyList<AllowanceChargeKind> AllowanceChargeKinds { get; } =
@@ -675,6 +718,9 @@ public sealed record CodeChoice(string Code, string Name)
 
 /// <summary>Eine Steuerkategorie, wie sie ein Auswahlfeld anzeigt.</summary>
 public sealed record VatCategoryChoice(VatCategory Category, string Display);
+
+/// <summary>Eine Art der Rechnung, wie sie ein Auswahlfeld anzeigt.</summary>
+public sealed record InvoiceKindChoice(InvoiceKind Kind, string Display);
 
 /// <summary>Rabatt oder Zuschlag, wie ihn ein Auswahlfeld anzeigt.</summary>
 public sealed record AllowanceChargeKind(bool IsCharge, string Display);

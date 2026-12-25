@@ -218,6 +218,57 @@ public static class InvoiceScenarios
                 SellerIdentifier = "LIEF-4711",
             }),
             ExpectedToBeValid: true),
+
+        // Storno (ER-050-TYP-01): Minus steht an der Menge. Der Rabatt der
+        // Position und der Rabatt auf die ganze Rechnung werden zurückgenommen
+        // und sind deshalb Zuschläge. Kein Zahlungsziel, denn der Kunde
+        // bekommt Geld zurück.
+        new("11-storno",
+            "Storno mit Minusmengen und zurückgenommenen Rabatten",
+            Build("ST-2026-0011",
+            [
+                Line(1, "Beratung", -10m, UnitCode.Hour, 95.00m, VatCategory.StandardRate, 19m,
+                    charge: 50m, chargeReason: "Rabatt"),
+                Line(2, "Fachbuch", -2m, UnitCode.Piece, 20.00m, VatCategory.StandardRate, 7m),
+            ],
+            allowancesAndCharges:
+            [
+                new DocumentAllowanceCharge(true, 90m, "Rabatt", VatCategory.StandardRate, 19m),
+            ]) with
+            {
+                TypeCode = InvoiceTypeCode.CorrectedInvoice,
+                PrecedingInvoice = new InvoiceReference("RE-2026-0003", new DateOnly(2026, 3, 1)),
+                DueDate = null,
+                Payment = Payment with { Terms = null, Reference = null },
+            },
+            ExpectedToBeValid: true),
+
+        new("12-korrigierte-rechnung",
+            "Korrigierte Rechnung mit neuem vollem Betrag, Verweis ohne Datum",
+            Build("RE-2026-0012",
+            [
+                Line(1, "Beratung", 8m, UnitCode.Hour, 95.00m, VatCategory.StandardRate, 19m),
+            ]) with
+            {
+                TypeCode = InvoiceTypeCode.CorrectedInvoice,
+                ReplacesPrecedingInvoice = true,
+                PrecedingInvoice = new InvoiceReference("RE-2026-0004"),
+            },
+            ExpectedToBeValid: true),
+
+        new("13-gutschrift",
+            "Kaufmännische Gutschrift mit positiven Beträgen",
+            Build("GS-2026-0013",
+            [
+                Line(1, "Rücknahme Tischplatte", 1m, UnitCode.Piece, 200.00m, VatCategory.StandardRate, 19m),
+            ]) with
+            {
+                TypeCode = InvoiceTypeCode.CreditNote,
+                PrecedingInvoice = new InvoiceReference("RE-2026-0005", new DateOnly(2026, 3, 2)),
+                DueDate = null,
+                Payment = Payment with { Terms = "Der Betrag wird auf Ihr Konto überwiesen.", Reference = null },
+            },
+            ExpectedToBeValid: true),
     ];
 
     /// <summary>Sucht einen Fall anhand seines Kurznamens.</summary>

@@ -169,7 +169,9 @@ public sealed class XRechnungPipelineTests(ExternalValidatorFixture fixture) : I
         CreateEInvoiceResult result = await CreateAsync(
             TestPdfFactory.CreateSimplePdf(),
             Scenario("01-dienstleistung-19"),
-            writer: new SellerIdentifierTamperingWriter(new CiiInvoiceWriter(EInvoiceFormat.XRechnung), "FALSCH"));
+            writer: new TamperingWriter(
+                new CiiInvoiceWriter(EInvoiceFormat.XRechnung),
+                i => i with { Seller = i.Seller with { SellerIdentifier = "FALSCH" } }));
 
         Assert.False(result.Succeeded);
         Assert.Contains(result.Report.Findings, f => f.RuleId == "APP-USE-014");

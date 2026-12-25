@@ -36,6 +36,8 @@
         <UniformGrid Columns="2">
           <TextBlock Text="Ausgabeformat" />
           <TextBlock Text="{Binding FormatText}" TextWrapping="Wrap" FontWeight="SemiBold" />
+          <TextBlock Text="Art der Rechnung" />
+          <TextBlock Text="{Binding KindText}" TextWrapping="Wrap" FontWeight="SemiBold" />
           <TextBlock Text="Verkäufer" />
           <TextBlock Text="{Binding SellerText}" TextWrapping="Wrap" FontWeight="SemiBold" />
           <TextBlock Text="Käufer" />
@@ -61,6 +63,16 @@
           <TextBlock Text="Zahlbetrag" />
           <TextBlock Text="{Binding PayableText}" FontWeight="SemiBold" />
         </UniformGrid>
+
+        <!-- In Worten, weil ein vertauschtes Vorzeichen in Zahlen leicht übersehen wird. -->
+        <TextBlock Margin="0,10,0,0" Text="{Binding PaymentDirectionText}" TextWrapping="Wrap"
+                   FontWeight="Bold" FontSize="14" AutomationProperties.LiveSetting="Polite" />
+
+        <StackPanel Margin="0,8,0,0"
+                    Visibility="{Binding HasReference, Converter={StaticResource BoolToVisibility}}">
+          <TextBlock Text="Verweis in der E-Rechnung" />
+          <TextBlock Text="{Binding ReferenceText}" TextWrapping="Wrap" FontWeight="SemiBold" />
+        </StackPanel>
 
         <!-- In der XRechnung Pflicht: Daran ordnet die Behörde die Rechnung zu. -->
         <StackPanel Margin="0,8,0,0"

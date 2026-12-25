@@ -13,6 +13,9 @@ public static class DraftFieldPaths
         ["DueDate"] = nameof(InvoiceDraft.DueDate),
         ["DeliveryDate"] = nameof(InvoiceDraft.DeliveryDate),
         ["BillingPeriod"] = nameof(InvoiceDraft.BillingPeriodStart),
+        ["Kind"] = nameof(InvoiceDraft.Kind),
+        ["PrecedingInvoice.Number"] = nameof(InvoiceDraft.PrecedingInvoiceNumber),
+        ["PrecedingInvoice.IssueDate"] = nameof(InvoiceDraft.PrecedingInvoiceDate),
         ["Currency"] = nameof(InvoiceDraft.Currency),
         ["BuyerReference"] = nameof(InvoiceDraft.BuyerReference),
 

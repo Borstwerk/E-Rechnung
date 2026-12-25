@@ -50,6 +50,7 @@ public sealed class En16931RuleValidator : IBusinessRuleValidator
         var report = new ValidationReportBuilder();
 
         DocumentRules.Validate(invoice, totals, report, _timeProvider);
+        InvoiceKindRules.Validate(invoice, totals, report);
         SellerRules.Validate(invoice.Seller, report);
         BuyerRules.Validate(invoice.Buyer, report);
         InvoiceLineRules.Validate(invoice, report);

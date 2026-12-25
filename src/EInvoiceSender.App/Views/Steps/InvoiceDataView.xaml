@@ -109,6 +109,61 @@
 
       <!-- Dokument: drei gleich breite Spalten, je Feld eine Einheit. -->
       <TextBlock Style="{StaticResource Abschnitt}" Text="Dokument" Margin="0,0,0,4" />
+
+      <!--
+        Die Art der Rechnung steht zuerst: Von ihr hängt ab, ob der Kunde zahlt
+        oder Geld zurückbekommt. Nummer und Datum der alten Rechnung erscheinen
+        nur, wenn sie gebraucht werden.
+      -->
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <StackPanel Grid.Column="0" Style="{StaticResource Rasterzelle}" Margin="0,0,16,2">
+          <TextBlock Style="{StaticResource Feldbeschriftung}" Text="Art der Rechnung" />
+          <ComboBox Style="{StaticResource Auswahl}" TabIndex="10"
+                    ItemsSource="{x:Static vm:InvoiceDataViewModel.InvoiceKinds}"
+                    DisplayMemberPath="Display" SelectedValuePath="Kind"
+                    SelectedValue="{Binding Draft.Kind}"
+                    AutomationProperties.Name="Art der Rechnung" />
+          <TextBlock Style="{StaticResource Herkunftshinweis}"
+                     Text="{Binding Draft.Origins, Converter={StaticResource FieldOrigin}, ConverterParameter=Kind}"
+                     Visibility="{Binding Draft.Origins, Converter={StaticResource FieldOriginVisible}, ConverterParameter=Kind}" />
+        </StackPanel>
+
+        <StackPanel Grid.Column="1" Style="{StaticResource Rasterzelle}" Margin="0,0,16,2"
+                    Visibility="{Binding ShowsPrecedingInvoice, Converter={StaticResource BoolToVisibility}}">
+          <TextBlock Style="{StaticResource Feldbeschriftung}" Text="{Binding PrecedingInvoiceNumberLabel}" />
+          <TextBox Style="{StaticResource Feld}" TabIndex="10"
+                   Text="{Binding Draft.PrecedingInvoiceNumber, UpdateSourceTrigger=PropertyChanged}"
+                   AutomationProperties.Name="{Binding PrecedingInvoiceNumberLabel}" />
+          <TextBlock Style="{StaticResource Herkunftshinweis}"
+                     Text="{Binding Draft.Origins, Converter={StaticResource FieldOrigin}, ConverterParameter=PrecedingInvoiceNumber}"
+                     Visibility="{Binding Draft.Origins, Converter={StaticResource FieldOriginVisible}, ConverterParameter=PrecedingInvoiceNumber}" />
+        </StackPanel>
+
+        <StackPanel Grid.Column="2" Style="{StaticResource RasterzelleRechts}" Margin="0,0,0,2"
+                    Visibility="{Binding ShowsPrecedingInvoice, Converter={StaticResource BoolToVisibility}}">
+          <TextBlock Style="{StaticResource Feldbeschriftung}" Text="Datum der alten Rechnung (freiwillig)" />
+          <DatePicker Style="{StaticResource Datumsfeld}" TabIndex="10"
+                      SelectedDate="{Binding Draft.PrecedingInvoiceDate, Converter={StaticResource DateOnly}}"
+                      AutomationProperties.Name="Datum der alten Rechnung" />
+          <TextBlock Style="{StaticResource Herkunftshinweis}"
+                     Text="{Binding Draft.Origins, Converter={StaticResource FieldOrigin}, ConverterParameter=PrecedingInvoiceDate}"
+                     Visibility="{Binding Draft.Origins, Converter={StaticResource FieldOriginVisible}, ConverterParameter=PrecedingInvoiceDate}" />
+        </StackPanel>
+      </Grid>
+      <TextBlock Style="{StaticResource BorstWerk.Text.Hint}" Margin="0,0,0,10" TextWrapping="Wrap"
+                 Text="{Binding KindHint}" AutomationProperties.LiveSetting="Polite" />
+      <CheckBox IsChecked="{Binding Draft.DemandsAdditionalPayment}" TabIndex="10" Margin="0,0,0,12"
+                Visibility="{Binding AsksForAdditionalPayment, Converter={StaticResource BoolToVisibility}}"
+                AutomationProperties.Name="Bestätigung der Nachforderung">
+        <TextBlock TextWrapping="Wrap"
+                   Text="Diese Korrektur fordert etwas nach: Der Kunde soll den Betrag zusätzlich zahlen." />
+      </CheckBox>
       <Grid>
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="*" />
