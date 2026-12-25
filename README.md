@@ -22,27 +22,27 @@ Gedacht ist sie für den Fall, dass die Rechnung schon fertig ist – geschriebe
 LibreOffice, einer Branchenlösung oder sonst einem Programm – und daraus jetzt eine E-Rechnung
 werden soll.
 
-> **Status:** Version 0.3.4 ist veröffentlicht.
+> **Status:** Version 0.3.5 ist veröffentlicht.
 
 ## Download
 
-**Aktuelle Version: 0.3.4**
+**Aktuelle Version: 0.3.5**
 
 Für Windows 10 und Windows 11 (64 Bit):
 
-- **[MSI-Installer herunterladen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.3.4/BorstWerk-E-Rechnung-Setup.msi)** – empfohlen für die normale Installation und Updates
-- **[Portable ZIP herunterladen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.3.4/BorstWerk-E-Rechnung-portable-win-x64.zip)** – ohne Installation verwendbar
-- **[SHA-256-Prüfsummen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.3.4/SHA256SUMS.txt)**
+- **[MSI-Installer herunterladen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.3.5/BorstWerk-E-Rechnung-Setup.msi)** – empfohlen für die normale Installation und Updates
+- **[Portable ZIP herunterladen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.3.5/BorstWerk-E-Rechnung-portable-win-x64.zip)** – ohne Installation verwendbar
+- **[SHA-256-Prüfsummen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.3.5/SHA256SUMS.txt)**
 
-[**Release Notes zu Version 0.3.4**](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.3.4)
+[**Release Notes zu Version 0.3.5**](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.3.5)
 
-## Neu in 0.3.4
+## Neu in 0.3.5
 
-- Rabatt je Position aus der PDF übernehmen oder von Hand eintragen
-- Tabellen mit Gruppen, Zwischensummen und mehreren Seiten lesen
-- Bestellnummer und Kundenreferenz als freiwillige Felder in Schritt 2
+- Rabatt und Versandkosten auf die ganze Rechnung aus der PDF übernehmen
+- Rabatt und Zuschläge in Schritt 2 von Hand eintragen
+- „Nach neuer Version sehen“ öffnet die Downloadseite im Browser
 
-Alle Einzelheiten stehen in den [Release Notes zu Version 0.3.4](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.3.4).
+Alle Einzelheiten stehen in den [Release Notes zu Version 0.3.5](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.3.5).
 Der Prüfmodus für vorhandene E-Rechnungen kam mit [Version 0.3.0](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.3.0) hinzu.
 
 ## Vorhandene E-Rechnung technisch prüfen
@@ -162,6 +162,10 @@ Ab Version 0.3.4 werden auch Rabatte je Position, Gruppen mit Zwischensummen und
 mehrere Seiten gelesen. Zwischensumme und Übertrag müssen dabei zu den gelesenen Positionen passen,
 und jede Seite muss den Tabellenkopf wiederholen. Eine eindeutig beschriftete Bestellnummer wird
 ebenfalls übernommen.
+
+Ab Version 0.3.5 werden eindeutig benannte Rabatte und Versandkosten auf die ganze Rechnung
+übernommen, wenn die Rechnung damit auf den Cent aufgeht. Bei mehreren Steuersätzen tragen Sie sie je
+Satz von Hand ein.
 
 Bei der **Mengeneinheit** kommt es darauf an, was in der Rechnung steht:
 
