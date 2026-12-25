@@ -143,15 +143,15 @@ public sealed class InstallerScopeTests
 
     /// <summary>
     /// Jede festgelegte Produktversion behält ihren festen ProductCode.
-    /// Die veröffentlichten Codes von 0.1.0 bis 0.3.4 bleiben unveränderlich;
-    /// 0.3.5 bekommt einen eigenen, ebenfalls festen Code.
+    /// Die veröffentlichten Codes von 0.1.0 bis 0.3.5 bleiben unveränderlich;
+    /// 0.4.0 bekommt einen eigenen, ebenfalls festen Code.
     /// </summary>
     [Fact]
     public void DieProductCodesDerVeröffentlichtenFassungenBleibenStabil()
     {
         Dictionary<string, string> mappings = ProductCodeMappings();
 
-        Assert.Equal(8, mappings.Count);
+        Assert.Equal(9, mappings.Count);
         Assert.Equal(
             "723d8a8e-cb3d-4ec0-81d2-3821a56be91d",
             mappings["0.1.0"],
@@ -183,6 +183,10 @@ public sealed class InstallerScopeTests
         Assert.Equal(
             "f597e01c-0e37-457b-b679-08ef9169af76",
             mappings["0.3.5"],
+            ignoreCase: true);
+        Assert.Equal(
+            "838adbb1-927c-4e0e-a31d-a140dcae5f3e",
+            mappings["0.4.0"],
             ignoreCase: true);
         Assert.False(
             string.Equals(mappings["0.1.0"], mappings["0.2.0"], StringComparison.OrdinalIgnoreCase));
