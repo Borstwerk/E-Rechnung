@@ -1,7 +1,7 @@
 # BorstWerk E-Rechnung – Anforderungen Version 0.4.0
 
-**Freigegeben am 25.12.2026** (Gate 2: alle Punkte). Umgesetzt und geprüft bis auf
-ER-040-REL-01. **Noch nicht veröffentlicht;** die Veröffentlichung ist beauftragt.
+**Freigegeben am 25.12.2026** (Gate 2: alle Punkte).
+**Veröffentlicht am 25.12.2026.**
 
 **Ziel:** Aus einer vorhandenen PDF-Rechnung auch eine XRechnung für Behörden
 erzeugen. ZUGFeRD bleibt der Normalfall und ändert sich nur im genauen Einzelpreis
