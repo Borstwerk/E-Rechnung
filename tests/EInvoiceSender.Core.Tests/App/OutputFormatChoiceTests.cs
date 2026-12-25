@@ -91,6 +91,22 @@ public sealed class OutputFormatChoiceTests
             Source("InvoiceDataViewModel.cs"), StringComparison.Ordinal);
     }
 
+    /// <summary>ER-040-MAIL-01: Der Entwurf folgt dem Format, der Versand bleibt beim Nutzer.</summary>
+    [Fact]
+    public void DerEntwurfTrägtDieErzeugteDateiUndErklärtDenVersand()
+    {
+        Assert.Contains(
+            "Attachments: [EmailAttachment.ForInvoice(Result.Format, Path.GetFileName(outputFile.FullPath), content)]",
+            Source("ResultViewModel.cs"), StringComparison.Ordinal);
+
+        XElement hint = Assert.Single(
+            Load("ResultView.xaml").Descendants(Presentation + "TextBlock"),
+            text => text.Attribute("Visibility")?.Value.Contains("IsXRechnung", StringComparison.Ordinal) == true);
+
+        Assert.Contains("Anmeldung", hint.Attribute("Text")!.Value, StringComparison.Ordinal);
+        Assert.Contains("selbst", hint.Attribute("Text")!.Value, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void NachNeuerRechnungIstZugferdWiederWählbar()
     {

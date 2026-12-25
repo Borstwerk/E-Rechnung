@@ -74,6 +74,10 @@
       <ItemsControl ItemsSource="{Binding Findings}" AutomationProperties.Name="Prüfbericht" />
 
       <TextBlock Style="{StaticResource Abschnitt}" Text="E-Mail vorbereiten" />
+      <TextBlock TextWrapping="Wrap" Margin="0,0,0,8"
+                 Style="{StaticResource BorstWerk.Text.Hint}"
+                 Text="Behörden nehmen XRechnungen oft nur über eine eigene Plattform oder E-Mail-Adresse an, meist nach Anmeldung. Darum und um den Versand kümmern Sie sich selbst. Der Entwurf enthält nur die XML-Datei; weitere Anhänge können zur Ablehnung führen."
+                 Visibility="{Binding IsXRechnung, Converter={StaticResource BoolToVisibility}}" />
       <UniformGrid Columns="2">
         <TextBlock Text="Empfänger" />
         <TextBox Text="{Binding EmailRecipient, UpdateSourceTrigger=PropertyChanged}" TabIndex="80"

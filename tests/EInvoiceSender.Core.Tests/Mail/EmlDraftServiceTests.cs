@@ -1,5 +1,6 @@
 using System.Text;
 using EInvoiceSender.Core.Mail;
+using EInvoiceSender.Core.Models;
 using EInvoiceSender.Core.Services;
 using Microsoft.Extensions.Logging.Abstractions;
 using MimeKit;
@@ -55,6 +56,37 @@ public sealed class EmlDraftServiceTests : IDisposable
         MimePart attachment = Assert.Single(message.Attachments.OfType<MimePart>());
         Assert.Equal("RE-2026-0001_Beispielkunde_ZUGFeRD.pdf", attachment.FileName);
         Assert.Equal("application/pdf", attachment.ContentType.MimeType);
+    }
+
+    /// <summary>
+    /// ER-040-MAIL-01: Ein XRechnung-Entwurf trägt nur die XML, Byte für Byte.
+    /// Behörden weisen Nachrichten mit weiteren Anhängen zurück.
+    /// </summary>
+    [Fact]
+    public async Task EineXRechnungIstDerEinzigeAnhangUndBleibtUnverändert()
+    {
+        byte[] xml = Encoding.UTF8.GetBytes("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<a>Größe\n</a>");
+
+        EmailDraftResult result = await _service.CreateDraftAsync(
+            BuildDraft() with
+            {
+                Attachments = [EmailAttachment.ForInvoice(EInvoiceFormat.XRechnung, "RE-1_Amt_XRechnung.xml", xml)],
+            },
+            TestContext.Current.CancellationToken);
+
+        MimeMessage message = await MimeMessage.LoadAsync(
+            result.DraftFilePath!, TestContext.Current.CancellationToken);
+        MimePart attachment = Assert.IsType<MimePart>(Assert.Single(message.Attachments));
+
+        Assert.Equal("RE-1_Amt_XRechnung.xml", attachment.FileName);
+        Assert.Equal("application/xml", attachment.ContentType.MimeType);
+
+        using var content = new MemoryStream();
+        await attachment.Content!.DecodeToAsync(content, TestContext.Current.CancellationToken);
+        Assert.Equal(xml, content.ToArray());
+
+        Assert.Equal(
+            "application/pdf", EmailAttachment.ForInvoice(EInvoiceFormat.Zugferd, "a.pdf", xml).MimeType);
     }
 
     [Fact]

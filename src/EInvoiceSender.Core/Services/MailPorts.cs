@@ -1,10 +1,18 @@
+using EInvoiceSender.Core.Models;
+
 namespace EInvoiceSender.Core.Services;
 
 /// <summary>Ein Anhang eines E-Mail-Entwurfs.</summary>
 /// <param name="FileName">Dateiname, wie er im Mailprogramm erscheinen soll.</param>
 /// <param name="MimeType">MIME-Typ, z. B. <c>application/pdf</c>.</param>
 /// <param name="Content">Inhalt des Anhangs.</param>
-public sealed record EmailAttachment(string FileName, string MimeType, ReadOnlyMemory<byte> Content);
+public sealed record EmailAttachment(string FileName, string MimeType, ReadOnlyMemory<byte> Content)
+{
+    /// <summary>Die fertige E-Rechnung als Anhang, mit dem Typ ihres Formats.</summary>
+    public static EmailAttachment ForInvoice(
+        EInvoiceFormat format, string fileName, ReadOnlyMemory<byte> content)
+        => new(fileName, format == EInvoiceFormat.XRechnung ? "application/xml" : "application/pdf", content);
+}
 
 /// <summary>
 /// Beschreibung eines vorzubereitenden E-Mail-Entwurfs.
