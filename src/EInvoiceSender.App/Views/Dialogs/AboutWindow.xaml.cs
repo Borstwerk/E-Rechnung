@@ -29,6 +29,7 @@ public partial class AboutWindow : Window
         InitializeComponent();
 
         Fassung.Text = $"Fassung {ReadVersion()}";
+        Downloadseite.Text = ProjectLinks.LatestRelease.AbsoluteUri;
     }
 
     /// <summary>
@@ -64,6 +65,9 @@ public partial class AboutWindow : Window
     }
 
     private void OnCloseClicked(object sender, RoutedEventArgs e) => Close();
+
+    private async void OnLookForNewVersionClicked(object sender, RoutedEventArgs e)
+        => await _shellService.OpenUriAsync(ProjectLinks.LatestRelease).ConfigureAwait(true);
 
     private async void OnOpenDiagnosisFolderClicked(object sender, RoutedEventArgs e)
     {

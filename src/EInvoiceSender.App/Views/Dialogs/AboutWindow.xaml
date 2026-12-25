@@ -42,6 +42,20 @@
       <TextBlock Style="{StaticResource BorstWerk.Text.Body}" Margin="0,0,0,16"
                  Text="Erstellt aus einer vorhandenen PDF-Rechnung und den von Ihnen bestätigten Angaben eine elektronische Rechnung im Format ZUGFeRD/Factur-X, Profil EN 16931." />
 
+      <!--
+        Der Knopf öffnet nur den Browser. Die Anwendung sucht nicht selbst
+        nach Versionen, sonst stimmte der Satz unter „Verarbeitung“ nicht mehr.
+        Die Adresse steht daneben, falls sich kein Browser öffnet.
+      -->
+      <TextBlock Text="Neue Version" Style="{StaticResource BorstWerk.Text.CardTitle}" Margin="0,0,0,4" />
+      <TextBlock Style="{StaticResource BorstWerk.Text.Body}" Margin="0,0,0,8"
+                 Text="Die neueste Version steht auf GitHub. Der Knopf öffnet die Seite in Ihrem Browser; die Anwendung selbst sucht nicht nach Updates und lädt nichts herunter." />
+      <Button Content="Nach neuer _Version sehen" Click="OnLookForNewVersionClicked"
+              HorizontalAlignment="Left" Margin="0,0,0,8"
+              Style="{StaticResource BorstWerk.Button.Secondary}" />
+      <TextBox x:Name="Downloadseite" IsReadOnly="True" Margin="0,0,0,16"
+               AutomationProperties.Name="Adresse der neuesten Version" />
+
       <TextBlock Text="Verarbeitung" Style="{StaticResource BorstWerk.Text.CardTitle}" Margin="0,0,0,4" />
       <TextBlock Style="{StaticResource BorstWerk.Text.Body}" Margin="0,0,0,16"
                  Text="Die Anwendung arbeitet vollständig auf diesem Rechner. Rechnungsdaten, PDF-Dateien, Bankverbindungen und E-Mail-Adressen werden nicht an andere Stellen übertragen. Es gibt keine Nutzungsstatistik und keine automatische Fehlerübermittlung." />
