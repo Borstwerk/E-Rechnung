@@ -89,6 +89,7 @@ public sealed class InvoiceKindDetectionTests : LayoutDetection
         PrefillSummary summary = DraftPrefiller.Apply(draft, result);
 
         Assert.Null(draft.Kind);
+        Assert.Equal(FieldOrigin.Default, draft.OriginOf(nameof(draft.Kind)));
         Assert.Contains("wählen Sie die Art der Rechnung", PrefillNotice.Describe(summary), StringComparison.Ordinal);
         Assert.Contains(
             DetectionOverview.Describe(result),
@@ -198,6 +199,17 @@ public sealed class InvoiceKindDetectionTests : LayoutDetection
 
         Assert.Null(result.InvoiceNumber);
         Assert.Null(result.IssueDate);
+        Assert.Equal("RE-0301", result.PrecedingInvoiceNumber?.Value);
+    }
+
+    /// <summary>Manche Programme drucken auf dem Storno nur die Nummer der alten Rechnung.</summary>
+    [Fact]
+    public async Task DieselbeNummerAnZweiStellenIstDieAlte()
+    {
+        InvoiceDetectionResult result = await DetectWith(
+            ["Stornorechnung", "Rechnungsnummer: RE-0301", "Storno zu Rechnung RE-0301"], isNegative: true);
+
+        Assert.Null(result.InvoiceNumber);
         Assert.Equal("RE-0301", result.PrecedingInvoiceNumber?.Value);
     }
 

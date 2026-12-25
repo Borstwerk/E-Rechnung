@@ -185,6 +185,8 @@ public sealed class PrepaymentDetectionTests : LayoutDetection
         { "Skonto", "abzgl. 2 % Skonto=-23,80 EUR", "1.166,20 EUR" },
         { "Skonto neben Anzahlung", "Anzahlung RE-0250=-476,00 EUR|2 % Skonto=-14,28 EUR", "699,72 EUR" },
         { "unbekannter Abzug", "Anzahlung RE-0250=-476,00 EUR|Sicherheitseinbehalt=-59,50 EUR", "654,50 EUR" },
+        { "Skonto als Hinweis dazwischen", "Anzahlung RE-0250=-476,00 EUR|2 % Skonto=14,28 EUR", "714,00 EUR" },
+        { "ungeklärter Betrag dazwischen", "Anzahlung RE-0250=-476,00 EUR|Gewährleistung=59,50 EUR", "714,00 EUR" },
         { "falsche Summe", "Anzahlung RE-0250=-476,00 EUR|Summe Anzahlungen=-500,00 EUR", "714,00 EUR" },
     };
 

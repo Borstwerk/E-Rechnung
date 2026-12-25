@@ -889,7 +889,7 @@
         <DataGrid.Columns>
           <DataGridTextColumn Header="Rechnungsnummer (freiwillig)" Binding="{Binding InvoiceNumber}"
                               Width="*" MinWidth="120" />
-          <DataGridTemplateColumn Header="Datum (freiwillig)" Width="140">
+          <DataGridTemplateColumn Header="Datum (freiwillig)" Width="190">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate>
                 <DatePicker SelectedDate="{Binding Date, Converter={StaticResource DateOnly}, UpdateSourceTrigger=PropertyChanged}"

@@ -371,7 +371,6 @@ public static class DraftPrefiller
             && FieldOriginRules.CanReplace(d.OriginOf(nameof(d.Kind)), FieldOrigin.DetectedUncertain))
         {
             d.Kind = null;
-            d.MarkOrigin(nameof(d.Kind), FieldOrigin.DetectedUncertain);
             log.KindUnclear();
         }
 

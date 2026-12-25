@@ -10,6 +10,26 @@ namespace EInvoiceSender.Core.Tests.App;
 /// </summary>
 public sealed class InvoiceKindFormTests
 {
+    /// <summary>
+    /// Ein Record gibt sich sonst mit Typ und allen Feldern aus, und genau das
+    /// läse ein Vorleseprogramm vor.
+    /// </summary>
+    [Theory]
+    [InlineData("CodeChoice")]
+    [InlineData("VatCategoryChoice")]
+    [InlineData("InvoiceKindChoice")]
+    [InlineData("AllowanceChargeKind")]
+    public void AuswahllistenNennenVorleseprogrammenDenAngezeigtenText(string record)
+    {
+        string source = File.ReadAllText(ProjectFiles.With(".cs")
+            .Single(path => Path.GetFileName(path) == "InvoiceDataViewModel.cs"));
+        string body = source[source.IndexOf("record " + record + "(", StringComparison.Ordinal)..];
+
+        Assert.Contains(
+            "public override string ToString() => Display;", body[..body.IndexOf("\n}", StringComparison.Ordinal)],
+            StringComparison.Ordinal);
+    }
+
     private static readonly XNamespace Presentation =
         "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
 

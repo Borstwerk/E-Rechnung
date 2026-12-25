@@ -799,13 +799,28 @@ public sealed record CodeChoice(string Code, string Name)
 {
     /// <summary>Anzeigetext: Code und Klartext, damit beides erkennbar bleibt.</summary>
     public string Display => $"{Code} – {Name}";
+
+    /// <inheritdoc cref="VatCategoryChoice.ToString" />
+    public override string ToString() => Display;
 }
 
 /// <summary>Eine Steuerkategorie, wie sie ein Auswahlfeld anzeigt.</summary>
-public sealed record VatCategoryChoice(VatCategory Category, string Display);
+public sealed record VatCategoryChoice(VatCategory Category, string Display)
+{
+    /// <summary>Vorleseprogramme nennen einen Eintrag so, wie er sich als Text ausgibt.</summary>
+    public override string ToString() => Display;
+}
 
 /// <summary>Eine Art der Rechnung, wie sie ein Auswahlfeld anzeigt.</summary>
-public sealed record InvoiceKindChoice(InvoiceKind Kind, string Display);
+public sealed record InvoiceKindChoice(InvoiceKind Kind, string Display)
+{
+    /// <inheritdoc cref="VatCategoryChoice.ToString" />
+    public override string ToString() => Display;
+}
 
 /// <summary>Rabatt oder Zuschlag, wie ihn ein Auswahlfeld anzeigt.</summary>
-public sealed record AllowanceChargeKind(bool IsCharge, string Display);
+public sealed record AllowanceChargeKind(bool IsCharge, string Display)
+{
+    /// <inheritdoc cref="VatCategoryChoice.ToString" />
+    public override string ToString() => Display;
+}
