@@ -1,3 +1,4 @@
+using EInvoiceSender.Core.Pdf;
 using EInvoiceSender.Core.Pdf.Detection;
 using EInvoiceSender.Core.Tests.Support;
 using Xunit;
@@ -79,6 +80,33 @@ public sealed class TwoLineHeaderTests : LayoutDetection
 
         Assert.Empty((await DetectPages(page)).Lines);
     }
+
+    [Fact]
+    public void WortUnterZweiSpaltenWirdKeinerZugeordnet()
+    {
+        PdfTextLine upper = Line(("Einzel", 100, 130), ("Gesamt", 160, 190));
+
+        Assert.Null(TwoLineHeader.Join(upper, Line(("preis", 110, 180)), 10));
+        Assert.Null(TwoLineHeader.Join(Line(("Preis", 110, 180)), upper, 10));
+    }
+
+    /// <summary>Word trennt mit einem Zeichen, das in der PDF unsichtbar bleibt.</summary>
+    [Theory]
+    [InlineData("Einzel-")]
+    [InlineData("Einzel\u00AD")]
+    [InlineData("Einzel\u2010")]
+    public void DerTrennstrichVerschwindet(string upper)
+        => Assert.Equal(
+            "Einzelpreis",
+            TwoLineHeader.Join(Line((upper, 100, 130)), Line(("preis", 100, 125)), 10)!.Text);
+
+    private static PdfTextLine Line(params (string Text, double Left, double Right)[] words)
+        => new(
+            string.Join(' ', words.Select(word => word.Text)), 1, 100,
+            [.. words.Select(word => new PdfTextSegment(word.Text, word.Left))])
+        {
+            Tokens = [.. words.Select(word => new PdfTextToken(word.Text, word.Left, word.Right))],
+        };
 
     [Fact]
     public async Task ZuWeitEntfernteZeileGehörtNichtZumKopf()
