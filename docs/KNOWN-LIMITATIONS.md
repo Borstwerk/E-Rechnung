@@ -118,8 +118,8 @@ Ab Version 0.4.0 entsteht wahlweise eine XRechnung 3.0 für Behörden.
 **Bis Version 0.3.5** schrieb die Anwendung Einzelpreise auf zwei Stellen gerundet
 in die Datei, aus 0,335 wurde 0,34. Zeilenbetrag und Summen stimmten trotzdem. Ab
 Version 0.4.0 steht der Preis mit bis zu vier Nachkommastellen in der Datei, so wie
-er erfasst und gerechnet wurde. Aus der PDF gelesen werden weiterhin nur Preise mit
-zwei Nachkommastellen; genauere tragen Sie von Hand ein.
+er erfasst und gerechnet wurde. Aus der PDF gelesen werden solche Preise ab
+Version 0.4.1; bis dahin tragen Sie sie von Hand ein.
 
 ## Bereits vorhandene Rechnungsdaten
 
@@ -191,7 +191,9 @@ Quelle der Wahrheit.
   Rechnung keine Umsatzsteuer aus, gelten alle Positionen als steuerbefreit. Ein
   fehlender Steuersatz, „0 %“ oder „umsatzsteuerfrei“ allein genügt nie. Ob die
   Regelung zutrifft, prüft die Anwendung nicht.
-- **Zweizeilige Tabellenköpfe verwerfen die Tabelle.** Gruppen werden ab
+- **Ein Tabellenkopf darf ab Version 0.4.1 zwei Zeilen haben**, etwa „Einzel-“ über
+  „preis“. Drei Zeilen oder senkrecht zentrierte Beschriftungen verwerfen die
+  Tabelle weiterhin. Gruppen werden ab
   Version 0.3.4 gelesen, wenn jede Überschrift mit einer passenden Zwischensumme
   endet. Eine Überschrift ohne Zwischensumme verwirft die Tabelle weiterhin.
 - **Eine Zeile mit „Skonto“ liefert keinen Rechnungsbetrag** (ab Version 0.3.3).
@@ -259,8 +261,14 @@ Quelle der Wahrheit.
   Vordruck.** Ab Version 0.3.3 füllt der Satz das Leistungsdatum mit dem Zusatz
   „bitte prüfen“. Mit einer Einschränkung wie „sofern nicht anders angegeben“
   bleibt das Feld leer.
-- **Kurzformen von Zahlungsbedingungen werden nicht gedeutet.** Aus
-  „14Tg/3%/30“ entsteht kein Fälligkeitsdatum.
+- **Ein Zahlungsziel in Tagen ergibt ab Version 0.4.1 ein Fälligkeitsdatum**, etwa
+  „Zahlbar innerhalb von 14 Tagen“ oder „14Tg/3%/30“. Gezählt wird ab
+  Rechnungsdatum bis zur Zahlung ohne Abzug, nie bis zum Ende der Skontofrist.
+  Bitte prüfen Sie den Wert. „Nach Erhalt“, „sofort“, Werktage und zwei
+  verschiedene Fristen bleiben leer.
+- **„Problem melden“ sendet nichts** (ab Version 0.4.1). Der Text enthält keine
+  Werte aus der Rechnung. Sie fügen ihn selbst in das öffentliche Formular auf
+  GitHub ein und brauchen dafür ein Konto.
 - **Das Land des Käufers wird nur aus einem eindeutigen Käuferkontext
   gelesen.** Steht es im Adressblock des Rechnungsempfängers, wird es
   vorgeschlagen; lässt es sich nicht belastbar zuordnen, bleibt das Feld leer,

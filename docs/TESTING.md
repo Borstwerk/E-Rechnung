@@ -506,6 +506,17 @@ Musterrechnungen liegen nicht im Repository.
   Kleinunternehmerrechnung von der PDF bis zur geprüften Datei, dazu einen von
   Hand auf zwei Steuersätze verteilten Rabatt.
 
+### Erkennung und Fehlermeldung 0.4.1
+
+- `PrecisePriceDetectionTests`, `TwoLineHeaderTests` und `PaymentTermDetectionTests`
+  prüfen genaue Einzelpreise, Köpfe über zwei Zeilen und Zahlungsziele in Tagen,
+  jeweils mit den Fällen, die leer bleiben müssen.
+- `DetectedInvoiceConformanceTests` führt eine Rechnung mit allen drei
+  Besonderheiten von der PDF bis zur Datei, die Mustang und KoSIT annehmen.
+- `ProblemReportTests` vergleicht den Meldetext zweier Rechnungen mit gleichem
+  Aufbau und anderem Inhalt. Beide Texte müssen gleich sein; so fällt auch ein Wert
+  auf, an den niemand gedacht hat.
+
 ### Versions- und Releasevorbereitung 0.3.2
 
 ER-032-REL-01 verwendet dieselben Prüfungen mit

@@ -1,6 +1,7 @@
 # BorstWerk E-Rechnung – Anforderungen Version 0.4.1
 
-**Entwurf vom 25.12.2026, noch nicht freigegeben.** Es gibt noch keinen Code.
+**Freigegeben am 25.12.2026.** DET-01 bis REP-01 sind umgesetzt und geprüft, aber
+noch nicht veröffentlicht. REL-01 braucht eine eigene Freigabe.
 
 **Ziel:** Mehr Rechnungen vollständig aus der PDF übernehmen. Und wer eine
 Rechnung hat, die nicht erkannt wird, soll das mit wenig Aufwand melden können.
@@ -126,6 +127,33 @@ Jeder Punkt wird ein eigener Commit, rote Tests und Negativfälle zuerst.
 bisherigen Beispielrechnungen, Brechproben, Prüfung in der laufenden Anwendung.
 Das Formular wird im Browser nur geöffnet, nicht abgeschickt.
 
+## Nachweis
+
+| Anforderung | Belegt durch |
+|---|---|
+| DET-01 | `PrecisePriceDetectionTests`, `MultiPagePositionTests` |
+| DET-02 | `TwoLineHeaderTests` |
+| DET-03 | `PaymentTermDetectionTests` |
+| REP-01 | `ProblemReportTests`, `ProblemReportWindowTests` |
+| alle drei Erkennungspunkte bis zur Datei | `DetectedInvoiceConformanceTests` |
+
+- 1925 Kerntests und 143 Integrationstests bestanden, dabei kein externer
+  Validator übersprungen. Mustang nimmt die ZUGFeRD-Datei aus dem Durchstich an,
+  der KoSIT-Validator die XRechnung.
+- 29 Brechproben. Vier blieben zuerst unbemerkt; für drei davon gibt es jetzt
+  eigene Tests. Die vierte entfernt eine zusätzliche Absicherung bei einzeiligen
+  Köpfen und ändert kein Ergebnis.
+- Alle bisherigen Beispielrechnungen neu gemessen: Bei sieben kommt ein
+  Zahlungsziel dazu, sonst ist nichts anders.
+- Vier neue PDFs aus Word: Umbruch mit und ohne Trennstrich und zwei Seiten werden
+  gelesen, die mit falscher Summe wird verworfen.
+- In der laufenden Anwendung geprüft: berechnetes Fälligkeitsdatum mit Hinweis,
+  Meldetext aus Schritt 2 und „Über …“, Grund einer verworfenen Tabelle, Kopieren
+  und das Angebot nach einer absichtlich ausgelösten Störung. Dabei fiel auf, dass
+  Kopieren bei kurz gesperrter Zwischenablage scheiterte; es wird jetzt wiederholt.
+- **Nicht geprüft:** das ausgefüllte Formular auf GitHub. Das neue Feld und die
+  neue Vorlage gibt es dort erst, wenn dieser Stand auf `main` ist.
+
 ## Risiken
 
 - **Falsches Fälligkeitsdatum:** Es fällt weniger auf als ein leeres Feld. Darum
@@ -146,8 +174,9 @@ Das Formular wird im Browser nur geöffnet, nicht abgeschickt.
 - Skonto in der maschinenlesbaren Form der XRechnung
 - automatisches Senden von Meldungen, Anhängen der PDF oder des Diagnoseprotokolls
 
-## Zu entscheiden
+## Entschieden am 25.12.2026
 
-1. **Gibt es einen Meldeweg ohne GitHub-Konto?** Vorschlag: vorerst nein. Eine
-   E-Mail-Adresse würde öffentlich im Programm stehen und Rechnungen mit echten
-   Kundendaten anziehen. Der kopierte Text lässt sich trotzdem frei verwenden.
+1. **Gibt es einen Meldeweg ohne GitHub-Konto?** Nein, gemeldet wird nur über
+   GitHub. Eine E-Mail-Adresse würde öffentlich im Programm stehen und Rechnungen
+   mit echten Kundendaten anziehen. Der kopierte Text lässt sich trotzdem frei
+   verwenden.
