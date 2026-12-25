@@ -1,7 +1,8 @@
 # BorstWerk E-Rechnung – Anforderungen Version 0.3.5
 
 Anforderungen, Plan und beide Entscheidungen am 25.12.2026 vom Auftraggeber
-freigegeben. Umsetzung läuft, noch nicht veröffentlicht.
+freigegeben. UPD-01, TOT-01 und DET-01 sind umgesetzt und geprüft. **Noch nicht
+veröffentlicht;** REL-01 ist offen.
 
 **Ziel:** Rabatt und Versandkosten auf die ganze Rechnung übernehmen und neue
 Versionen leichter finden. Weiter gilt: lieber nichts übernehmen als raten
@@ -35,8 +36,8 @@ Rechnung schon (BG-20, BG-21). In Schritt 2 fehlt die Eingabe. Außerdem würde
 ein unlesbarer Betrag heute ohne Meldung als 0 gerechnet, und eine Prüfung
 dieser Angaben fehlt.
 
-1. Unter den Positionen gibt es eine kleine, anfangs leere Tabelle „Rabatt und
-   Zuschläge auf die ganze Rechnung“: Art (Rabatt oder Zuschlag), Grund,
+1. Unter den Positionen gibt es eine kleine Tabelle „Rabatt und Zuschläge auf
+   die ganze Rechnung“, die mit der ersten Zeile erscheint: Art (Rabatt oder Zuschlag), Grund,
    Nettobetrag in Euro, Steuerkategorie und Steuersatz.
 2. Haben alle Positionen dieselbe Steuer, wird sie für eine neue Zeile
    vorgeschlagen. Sonst wählt der Nutzer sie selbst; bei mehreren Steuersätzen
@@ -105,6 +106,25 @@ Positions- und Summenerkennung, Tests, Dokumente. Keine neue Abhängigkeit.
 
 **Risiko:** DET-01 greift in die Rechenprobe ein, die falsche Positionen abhält.
 Sie wird nur um eindeutig gelesene Beträge ergänzt und nicht gelockert.
+
+## Nachweis
+
+- Rote Tests vor jeder Umsetzung, Negativfälle für jeden Punkt und 15
+  Brechproben: Jede absichtlich gelockerte Regel fällt in den Tests auf. Zwei
+  blieben zuerst unbemerkt; die Tests dazu wurden geschärft.
+- 46 vorhandene Rechnungen neu gemessen, das Ergebnis ist Zeile für Zeile gleich.
+- 13 neue Word-Rechnungen: Zehn liefern Positionen samt Rabatt oder Versand, eine
+  mit kostenlosem Versand nur die Positionen. Zwei absichtlich unpassende
+  (falscher Rabatt, Anzahlung) bleiben leer.
+- Fünf Durchstiche bis zur fertigen Datei sind laut Mustang gültig: Rabatt,
+  Versand, beides, Kleinunternehmer und ein von Hand auf 7 und 19 Prozent
+  verteilter Rabatt.
+- In der laufenden Anwendung geprüft: Rabatt und Versand aus einer Word-Rechnung,
+  Zeile hinzufügen und entfernen, kleinste Fensterbreite, fertige Datei und die
+  Adresse im Über-Fenster.
+- **Nicht geprüft:** Rechnungen aus echten Programmen mit Rabatt oder Versand;
+  solche Dateien liegen nicht vor. Der Knopf „Nach neuer Version sehen“ wurde in
+  der laufenden Anwendung nicht gedrückt.
 
 ## Nicht in 0.3.5
 

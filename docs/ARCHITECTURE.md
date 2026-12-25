@@ -264,12 +264,18 @@ Drei Eigenschaften machen das ungefährlich:
    verschwindet.
 
 **Rechnungspositionen werden erkannt, aber nur geschlossen.** Die Erkennung
-nimmt eine Positionstabelle nur an, wenn sie auf einer Seite steht, einen
-eindeutigen Tabellenkopf hat, ausschließlich bekannte Einheiten und Steuersätze
+nimmt eine Positionstabelle nur an, wenn sie einen eindeutigen Tabellenkopf
+hat, ausschließlich bekannte Einheiten und Steuersätze
 verwendet und ihre Summe die im Dokument gefundene Netto- oder Steuer- und
 Bruttosumme trifft. Hält eine dieser Bedingungen nicht, entsteht **keine
 einzige** Position – nie eine Teilmenge. Eine halb übernommene Tabelle sähe
 vollständig aus und wäre falsch.
+
+**Rabatt und Zuschläge auf die ganze Rechnung sind ein zweiter Versuch.** Zuerst
+läuft die Rechenprobe ohne sie. Nur wenn sie scheitert, liest
+`DocumentAllowanceSection` die Zeilen zwischen Positionen und Nettosumme. Dann
+muss jede Zeile mit einem Betrag und die ganze Rechnung auf den Cent aufgehen,
+sonst bleiben auch die Positionen leer.
 
 **Die Mengeneinheit kennt drei Zustände, und sie dürfen nie zusammenfallen:**
 

@@ -150,7 +150,7 @@ Quelle der Wahrheit.
   Vertrauensstufe. Was nicht mindestens mittlere Sicherheit hat, wird
   angezeigt, aber nicht eingetragen.
 - **Rechnungspositionen werden nur aus klar aufgebauten Tabellen erkannt.**
-  Angenommen wird eine Tabelle nur, wenn sie auf einer Seite steht, einen
+  Angenommen wird eine Tabelle nur, wenn sie einen
   eindeutigen Kopf mit Beschreibung, Menge und Einzelpreis hat, nur die
   Steuersätze 7 % oder 19 % verwendet und ihre Summe die im Dokument gefundene
   Summe trifft. Fehlt eine dieser Bedingungen, entsteht **keine einzige**
@@ -191,7 +191,15 @@ Quelle der Wahrheit.
   Preisbasismenge werden nicht unterstützt und verwerfen die Tabelle.
 - **Rabatt wird je Position gelesen, ab Version 0.3.4.** Prozent oder Betrag muss
   aus der Spalte hervorgehen, und Menge × Einzelpreis − Rabatt muss den
-  Zeilenbetrag ergeben. Ein Rabatt auf die ganze Rechnung wird nicht unterstützt.
+  Zeilenbetrag ergeben.
+- **Rabatt und Versandkosten auf die ganze Rechnung** werden ab Version 0.3.5
+  gelesen, wenn sie zwischen Positionen und Nettosumme eindeutig benannt sind und
+  die Rechnung auf den Cent aufgeht. Bei mehreren Steuersätzen wird nichts
+  übernommen; dann sind sie je Steuersatz von Hand einzutragen. Skonto,
+  Anzahlungen und Abzüge nach der Steuer gelten nie als Rabatt.
+- **Die Anwendung sucht nicht nach neuen Versionen.** Ab Version 0.3.5 öffnet ein
+  Knopf unter „Über …“ die Downloadseite im Browser; ob sie neuer ist, vergleichen
+  Sie selbst.
 - **Eine Tabelle über mehrere Seiten braucht auf jeder Seite ihren Kopf**, und
   zwar an derselben Stelle (ab Version 0.3.4). Ein Übertrag muss zur bisherigen
   Summe passen, die Nummern müssen weiterzählen. Sonst wird die ganze Tabelle
