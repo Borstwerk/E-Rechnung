@@ -194,7 +194,8 @@ Erkennung, Schritt 2 und 3, Berichte, Tests, Dokumente. Keine neue Abhängigkeit
 - Laufende Anwendung: Storno bis zur fertigen Datei, Schlussrechnung bis Schritt 3,
   Sperre bei unklarer Art, Knopf „Deutschland“. Dabei fielen ein abgeschnittenes Datum
   bei den Anzahlungen und technische Namen für Vorleseprogramme auf, beides behoben.
-- **Nicht geprüft:** Installation und Update, echte Belege aus anderen Programmen,
+- Installation und Update: siehe [`ACCEPTANCE-0.5.0-WINDOWS.md`](ACCEPTANCE-0.5.0-WINDOWS.md).
+- **Nicht geprüft:** echte Belege aus anderen Programmen,
   ein Vorleseprogramm selbst.
 
 ## Risiken
