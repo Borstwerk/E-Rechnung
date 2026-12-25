@@ -5,8 +5,8 @@
 **BorstWerk E-Rechnung** ist ein kostenloses Open-Source-Windows-Werkzeug für kleine Unternehmen,
 Selbstständige und Vereine. Es erzeugt aus einer **bereits vorhandenen PDF-Rechnung** eine
 **ZUGFeRD-/Factur-X-E-Rechnung** im Profil **EN 16931**. Das Ergebnis ist eine PDF/A-3-Datei mit
-eingebetteten strukturierten Rechnungsdaten; die Verarbeitung läuft vollständig lokal auf dem
-eigenen Rechner.
+eingebetteten strukturierten Rechnungsdaten. Für Behörden entsteht auf Wunsch stattdessen eine
+**XRechnung** als reine XML-Datei. Die Verarbeitung läuft vollständig lokal auf dem eigenen Rechner.
 
 BorstWerk E-Rechnung ist ein Werkzeug der [BorstWerk-Werkzeugfamilie](https://github.com/Borstwerk).
 BorstWerk entstand aus konkreten Aufgaben im eigenen Alltag und im Umfeld von Familie und Freunden:
@@ -22,41 +22,43 @@ Gedacht ist sie für den Fall, dass die Rechnung schon fertig ist – geschriebe
 LibreOffice, einer Branchenlösung oder sonst einem Programm – und daraus jetzt eine E-Rechnung
 werden soll.
 
-> **Status:** Version 0.3.5 ist veröffentlicht.
+> **Status:** Version 0.4.0 ist veröffentlicht.
 
 ## Download
 
-**Aktuelle Version: 0.3.5**
+**Aktuelle Version: 0.4.0**
 
 Für Windows 10 und Windows 11 (64 Bit):
 
-- **[MSI-Installer herunterladen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.3.5/BorstWerk-E-Rechnung-Setup.msi)** – empfohlen für die normale Installation und Updates
-- **[Portable ZIP herunterladen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.3.5/BorstWerk-E-Rechnung-portable-win-x64.zip)** – ohne Installation verwendbar
-- **[SHA-256-Prüfsummen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.3.5/SHA256SUMS.txt)**
+- **[MSI-Installer herunterladen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.4.0/BorstWerk-E-Rechnung-Setup.msi)** – empfohlen für die normale Installation und Updates
+- **[Portable ZIP herunterladen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.4.0/BorstWerk-E-Rechnung-portable-win-x64.zip)** – ohne Installation verwendbar
+- **[SHA-256-Prüfsummen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.4.0/SHA256SUMS.txt)**
 
-[**Release Notes zu Version 0.3.5**](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.3.5)
+[**Release Notes zu Version 0.4.0**](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.4.0)
 
-## Neu in 0.3.5
+## Neu in 0.4.0
 
-- Rabatt und Versandkosten auf die ganze Rechnung aus der PDF übernehmen
-- Rabatt und Zuschläge in Schritt 2 von Hand eintragen
-- „Nach neuer Version sehen“ öffnet die Downloadseite im Browser
+- XRechnung (reine XML-Datei) für Behörden als zweites Ausgabeformat
+- Leitweg-ID aus der PDF erkennen, Ansprechpartner und Telefon erfassen
+- einzelne XML-Rechnungen im Prüffenster öffnen
+- Einzelpreise stehen mit bis zu vier Nachkommastellen in der Datei
 
-Alle Einzelheiten stehen in den [Release Notes zu Version 0.3.5](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.3.5).
+Alle Einzelheiten stehen in den [Release Notes zu Version 0.4.0](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.4.0).
 Der Prüfmodus für vorhandene E-Rechnungen kam mit [Version 0.3.0](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.3.0) hinzu.
 
 ## Vorhandene E-Rechnung technisch prüfen
 
 Über **E-Rechnung prüfen …** öffnet sich ein getrennter read-only Prüfmodus
-für bereits fertige ZUGFeRD-/Factur-X-Hybridrechnungen. Er zeigt technische
+für bereits fertige ZUGFeRD-/Factur-X-Hybridrechnungen und einzelne
+XML-Rechnungen, etwa eine XRechnung in der XML-Sprache CII. Er zeigt technische
 Dokument- und Anhanginformationen, gelesene CII-Kerndaten, Summen, Befunde und
 eine SHA-256-Prüfsumme, ohne die Quelldatei zu verändern. Ein begonnener
 Erzeugungsvorgang bleibt erhalten.
 
 Diese technische Bestandsaufnahme ist **keine vollständige EN-16931- oder
 PDF/A-Konformitätsprüfung**. Der Checker repariert oder verändert keine Datei.
-Bekannte XRechnung-/Order-X-Anhänge werden als nicht unterstützte Formate
-erkannt, aber nicht fachlich ausgewertet.
+XRechnung- und Order-X-Anhänge in einer PDF sowie Rechnungen in der XML-Sprache UBL
+werden erkannt, aber nicht fachlich ausgewertet.
 
 ## Was die Anwendung kann
 
@@ -67,6 +69,7 @@ erkannt, aber nicht fachlich ausgewertet.
 - wiederkehrende eigene Firmendaten einmalig hinterlegen
 - eine ZUGFeRD-/Factur-X-Rechnung im Profil EN 16931 erzeugen
 - die strukturierten Rechnungsdaten als XML in eine PDF/A-3-Datei einbetten
+- wahlweise eine XRechnung 3.0 als reine XML-Datei für Behörden erzeugen
 - das Ergebnis erneut öffnen und gegenprüfen
 - einen Prüfbericht mit SHA-256-Prüfsumme schreiben
 - einen E-Mail-Entwurf als `.eml`-Datei für das vorhandene Mailprogramm vorbereiten
@@ -85,7 +88,8 @@ Die Original-PDF wird dabei ausschließlich gelesen und niemals verändert.
   kann die Anwendung nicht beurteilen
 - keine Zusicherung, dass sich jede beliebige PDF verarbeiten lässt
 - keine Verarbeitung kennwortgeschützter oder rechtebeschränkter PDFs
-- keine Veränderung digital signierter PDFs
+- keine Veränderung digital signierter PDFs; als Vorlage für eine XRechnung genügen sie
+- keine Anmeldung und kein Hochladen bei Behördenportalen
 
 ## Vor der ersten Rechnung
 
@@ -115,7 +119,7 @@ Die Firmendaten werden lokal gespeichert und können jederzeit geändert werden.
 3. **Sichtbare Rechnung und strukturierte Daten vergleichen.** Vor der Erzeugung ist ausdrücklich
    zu bestätigen, dass beides übereinstimmt.
 4. **E-Rechnung erzeugen und prüfen.** Die strukturierte XML wird erstellt, gegengeprüft und in
-   die PDF/A-3-Datei eingebettet.
+   die PDF/A-3-Datei eingebettet. Bei einer XRechnung bleibt es bei der XML-Datei.
 5. **Speichern und E-Mail vorbereiten.** Die fertige Datei und der Prüfbericht werden abgelegt,
    auf Wunsch dazu ein `.eml`-Entwurf.
 
@@ -178,6 +182,16 @@ Bei der **Mengeneinheit** kommt es darauf an, was in der Rechnung steht:
   „Stück“ wäre bei einer Stundenrechnung nicht aufgefallen.
 - Steht dort eine Einheit, die diese Anwendung nicht kennt, wird die ganze Tabelle nicht
   übernommen.
+
+## XRechnung für Behörden
+
+Ab Version 0.4.0 wählen Sie in Schritt 2 zwischen „ZUGFeRD-PDF“ und „XRechnung (XML für
+Behörden)“. Eine XRechnung ist eine reine XML-Datei ohne sichtbare Rechnung. Dafür sind zusätzlich
+Ansprechpartner, Telefon, E-Mail-Adresse und meist die Leitweg-ID nötig, die Ihnen die Behörde
+nennt. Findet die Anwendung eine Leitweg-ID in der PDF, weist sie auf XRechnung hin; das Format
+wählen Sie selbst. Welches Format und welchen Weg die Behörde verlangt, klären Sie bitte mit ihr.
+Die Dateien sind mit dem amtlichen KoSIT-Validator geprüft, aber noch nicht bei einer echten Behörde
+eingereicht worden.
 
 ## Rechnungen ohne Umsatzsteuer
 
