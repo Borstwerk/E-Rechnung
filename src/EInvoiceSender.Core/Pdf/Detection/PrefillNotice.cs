@@ -52,6 +52,8 @@ public static class PrefillNotice
             .. TakenLines(summary),
             .. SkippedLines(summary),
             .. AllowancesAndCharges(summary),
+            .. Prepayments(summary),
+            .. Kind(summary),
         ];
 
         if (parts.Length == 0)
@@ -128,6 +130,50 @@ public static class PrefillNotice
                 + Plural.Word(skipped, "erkannter Rabatt oder Zuschlag", "erkannte Rabatte und Zuschläge")
                 + $" {Plural.Word(skipped, "wurde", "wurden")} nicht übernommen, "
                 + "weil bereits einer erfasst ist.";
+        }
+    }
+
+    /// <summary>
+    /// Anzahlungen verändern den Zahlbetrag. Woher Netto und Steuer stammen
+    /// oder dass sie fehlen, muss der Anwender wissen.
+    /// </summary>
+    private static IEnumerable<string> Prepayments(PrefillSummary summary)
+    {
+        if (summary.FilledPrepayments is > 0 and int filled)
+        {
+            yield return Plural.Count(filled, "Anzahlung", "Anzahlungen")
+                + $" {Plural.Word(filled, "wurde", "wurden")} übernommen.";
+        }
+
+        if (summary.CalculatedPrepayments > 0)
+        {
+            yield return "Netto und Steuer der "
+                + Plural.Word(summary.CalculatedPrepayments, "Anzahlung", "Anzahlungen")
+                + " sind aus dem Bruttobetrag berechnet. Bitte vergleichen Sie sie mit der "
+                + "Anzahlungsrechnung.";
+        }
+
+        if (summary.IncompletePrepayments is > 0 and int incomplete)
+        {
+            yield return $"Bei {Plural.Count(incomplete, "Anzahlung", "Anzahlungen")} "
+                + "fehlt der Steuersatz. Bitte tragen Sie ihn ein.";
+        }
+
+        if (summary.SkippedPrepayments is > 0 and int skipped)
+        {
+            yield return $"{skipped} "
+                + Plural.Word(skipped, "erkannte Anzahlung", "erkannte Anzahlungen")
+                + $" {Plural.Word(skipped, "wurde", "wurden")} nicht übernommen, "
+                + "weil bereits eine erfasst ist.";
+        }
+    }
+
+    private static IEnumerable<string> Kind(PrefillSummary summary)
+    {
+        if (summary.KindUnclear)
+        {
+            yield return "Die Überschrift nennt Storno, Korrektur oder Gutschrift, die Beträge passen "
+                + "aber nicht eindeutig dazu. Bitte wählen Sie die Art der Rechnung aus.";
         }
     }
 

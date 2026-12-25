@@ -16,6 +16,10 @@ public sealed record DetectedDocument
     public DetectedValue<DateOnly>? BillingPeriodEnd { get; init; }
     public DetectedValue<DateOnly>? DueDate { get; init; }
     public DetectedValue<string>? Currency { get; init; }
+
+    /// <summary>Nummer der Rechnung, auf die sich Storno oder Gutschrift bezieht.</summary>
+    public DetectedValue<string>? PrecedingInvoiceNumber { get; init; }
+    public DetectedValue<DateOnly>? PrecedingInvoiceDate { get; init; }
 }
 
 /// <summary>
@@ -82,11 +86,18 @@ internal static partial class DocumentFieldDetector
     /// <summary>Beschriftungen desselben Blocks beginnen an derselben Kante.</summary>
     private const double SameLabelColumnToleranceInPoints = 5;
 
-    public static DetectedDocument Detect(IReadOnlyList<PdfTextLine> lines)
+    /// <param name="lines">Alle Textzeilen des Dokuments.</param>
+    /// <param name="kind">
+    /// Was <see cref="InvoiceKindDetector"/> zu Storno, Korrektur oder
+    /// Gutschrift gefunden hat. Dann stehen meist zwei Rechnungen im Dokument.
+    /// </param>
+    public static DetectedDocument Detect(
+        IReadOnlyList<PdfTextLine> lines, DetectedKindFacts? kind = null)
     {
-        DetectedValue<string>? invoiceNumber = DetectInvoiceNumber(lines);
-        DetectedValue<DateOnly>? issueDate = DetectDate(lines, IssueDateKeywords)
-            ?? DetectUnlabelledIssueDate(lines, invoiceNumber is not null);
+        DetectedNumbers numbers = kind is null or { Heading: KindHeading.None }
+            ? DetectNumbers(lines)
+            : DetectNumbers(kind);
+        DetectedValue<DateOnly>? issueDate = numbers.IssueDate;
         (DetectedValue<DateOnly>? periodStart, DetectedValue<DateOnly>? periodEnd) =
             DetectBillingPeriod(lines);
 
@@ -106,7 +117,9 @@ internal static partial class DocumentFieldDetector
 
         return new DetectedDocument
         {
-            InvoiceNumber = invoiceNumber,
+            InvoiceNumber = numbers.InvoiceNumber,
+            PrecedingInvoiceNumber = numbers.PrecedingNumber,
+            PrecedingInvoiceDate = numbers.PrecedingDate,
             OrderReference = DetectOrderReference(lines),
             BuyerReference = DetectLeitwegId(lines),
             IssueDate = issueDate,
@@ -117,6 +130,75 @@ internal static partial class DocumentFieldDetector
             Currency = DetectCurrency(lines),
         };
     }
+
+    private static DetectedNumbers DetectNumbers(IReadOnlyList<PdfTextLine> lines)
+    {
+        DetectedValue<string>? number = DetectInvoiceNumber(lines);
+
+        return new DetectedNumbers(
+            number,
+            DetectDate(lines, IssueDateKeywords) ?? DetectUnlabelledIssueDate(lines, number is not null));
+    }
+
+    /// <summary>
+    /// Trennt die eigene Nummer von der ursprünglichen. „Gutschrift Nr.“ gilt
+    /// immer als eigene. Eine „Rechnungsnummer“ daneben meint die ursprüngliche
+    /// Rechnung; steht sie allein da, ist sie die eigene. Ist die Zuordnung
+    /// nur erschlossen, soll der Anwender sie prüfen.
+    /// </summary>
+    private static DetectedNumbers DetectNumbers(DetectedKindFacts kind)
+    {
+        (DetectedValue<string>? labelled, DetectedValue<DateOnly>? labelledDate, _, _) =
+            DetectNumbers(kind.OwnLines);
+
+        DetectedValue<string>? reference = kind.References is [var only] ? only : null;
+        bool labelledIsOther = kind.OwnNumbers.Count > 0
+                               && labelled is not null
+                               && !kind.OwnNumbers.Any(own => IsSame(own, labelled));
+
+        DetectedValue<string>? number = kind.OwnNumbers.Count switch
+        {
+            0 when reference is null => Uncertain(labelled),
+            0 => labelled,
+            1 => kind.OwnNumbers[0],
+            _ => null,
+        };
+
+        if (number is not null && kind.References.Any(other => IsSame(other, number)))
+        {
+            number = null;
+        }
+
+        DetectedValue<string>? preceding = reference
+            ?? (kind.References.Count == 0 && labelledIsOther ? Uncertain(labelled) : null);
+
+        // Neben „Gutschriftdatum“ gehört ein „Rechnungsdatum“ zur anderen Rechnung.
+        DetectedValue<DateOnly>? otherDate =
+            kind.OwnDate is { } own && labelledDate is not null && labelledDate.Value != own.Value
+                ? Uncertain(labelledDate)
+                : null;
+
+        return new DetectedNumbers(
+            number,
+            kind.OwnDate ?? (labelledIsOther ? Uncertain(labelledDate) : labelledDate),
+            preceding,
+            preceding is null ? null : kind.ReferenceDate ?? otherDate);
+    }
+
+    private static bool IsSame(DetectedValue<string> first, DetectedValue<string> second)
+        => first.Value.Equals(second.Value, StringComparison.OrdinalIgnoreCase);
+
+    private static DetectedValue<T>? Uncertain<T>(DetectedValue<T>? value)
+        => value is { Confidence: DetectionConfidence.High }
+            ? value with { Confidence = DetectionConfidence.Medium }
+            : value;
+
+    /// <summary>Nummer und Datum dieser und der ursprünglichen Rechnung.</summary>
+    private sealed record DetectedNumbers(
+        DetectedValue<string>? InvoiceNumber,
+        DetectedValue<DateOnly>? IssueDate,
+        DetectedValue<string>? PrecedingNumber = null,
+        DetectedValue<DateOnly>? PrecedingDate = null);
 
     private static DetectedValue<string>? DetectInvoiceNumber(IReadOnlyList<PdfTextLine> lines)
     {
@@ -216,7 +298,7 @@ internal static partial class DocumentFieldDetector
     {
         foreach (PdfTextLine line in lines.Where(line => !ContainsBlocker(line.Text)))
         {
-            foreach (string text in LabelledTexts(line))
+            foreach (string text in PdfTextLabels.Of(line))
             {
                 Match match = DocumentNumber().Match(text);
 
@@ -241,7 +323,7 @@ internal static partial class DocumentFieldDetector
     {
         DetectedValue<string>[] distinct =
         [
-            .. lines.SelectMany(LabelledTexts)
+            .. lines.SelectMany(PdfTextLabels.Of)
                 .Select(text => OrderNumber().Match(text))
                 .Where(match => match.Success
                                 && match.Groups["nr"].Value.Any(char.IsDigit)
@@ -264,7 +346,7 @@ internal static partial class DocumentFieldDetector
     {
         DetectedValue<string>[] distinct =
         [
-            .. lines.SelectMany(LabelledTexts)
+            .. lines.SelectMany(PdfTextLabels.Of)
                 .Select(text => LabelledLeitwegId().Match(text))
                 .Where(match => match.Success)
                 .Select(match => new DetectedValue<string>(
@@ -274,25 +356,6 @@ internal static partial class DocumentFieldDetector
         ];
 
         return distinct.Length == 1 && LeitwegId.IsValid(distinct[0].Value) ? distinct[0] : null;
-    }
-
-    /// <summary>
-    /// Die Abschnitte einer Zeile, jeweils auch zusammen mit dem nächsten:
-    /// Vorlagen setzen den Wert oft mit Abstand hinter seine Beschriftung.
-    /// </summary>
-    private static IEnumerable<string> LabelledTexts(PdfTextLine line)
-    {
-        for (int index = 0; index < line.Segments.Count; index++)
-        {
-            string text = line.Segments[index].Text.Trim();
-
-            yield return text;
-
-            if (index + 1 < line.Segments.Count)
-            {
-                yield return text + " " + line.Segments[index + 1].Text.Trim();
-            }
-        }
     }
 
     private static bool TryAfterInvoiceHeading(string text, out string remainder)
@@ -537,7 +600,7 @@ internal static partial class DocumentFieldDetector
     {
         var months = new List<(DateOnly Start, string Source)>();
 
-        foreach (string text in lines.SelectMany(LabelledTexts))
+        foreach (string text in lines.SelectMany(PdfTextLabels.Of))
         {
             Match match = BillingMonth().Match(text);
 

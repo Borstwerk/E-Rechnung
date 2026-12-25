@@ -1,3 +1,4 @@
+using EInvoiceSender.Core.Calculation;
 using EInvoiceSender.Core.Models;
 using EInvoiceSender.Core.Pdf;
 using EInvoiceSender.Core.Pdf.Detection;
@@ -51,6 +52,17 @@ public abstract class LayoutDetection : IDisposable
         DraftPrefiller.Apply(draft, result);
 
         return draft;
+    }
+
+    /// <summary>Rechnet den Entwurf mit Stück als Einheit, wenn die Tabelle keine nennt.</summary>
+    protected static InvoiceTotals? Calculate(InvoiceDraft draft)
+    {
+        foreach (InvoiceLineDraft line in draft.Lines.Where(line => line.Unit.Length == 0))
+        {
+            line.Unit = "C62";
+        }
+
+        return draft.TryCalculateTotals();
     }
 
     public void Dispose()

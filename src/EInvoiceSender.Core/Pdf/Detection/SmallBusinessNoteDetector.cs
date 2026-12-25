@@ -27,7 +27,7 @@ internal static partial class SmallBusinessNoteDetector
 
         return notes.Length > 0
                && !notes.Any(index => Exclusion().IsMatch(WithNeighbours(lines, index)))
-               && totals.Tax is not { Value: > 0m }
+               && totals.Tax is null or { Value: 0m }
                && totals.VatRates.All(rate => rate.Value == 0m);
     }
 

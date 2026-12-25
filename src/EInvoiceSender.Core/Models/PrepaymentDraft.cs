@@ -1,5 +1,4 @@
 using CommunityToolkit.Mvvm.ComponentModel;
-using EInvoiceSender.Core.Calculation;
 
 namespace EInvoiceSender.Core.Models;
 
@@ -11,6 +10,8 @@ public sealed partial class PrepaymentDraft : ObservableObject
 {
     private bool _calculating;
     private bool _taxWasTyped;
+    private bool _settingAmounts;
+    private bool _followsPrintedGross = true;
 
     /// <summary>Nummer der Anzahlungs- oder Abschlagsrechnung, freiwillig.</summary>
     [ObservableProperty]
@@ -35,16 +36,61 @@ public sealed partial class PrepaymentDraft : ObservableObject
     [NotifyPropertyChangedFor(nameof(GrossAmount))]
     private string _taxAmount = string.Empty;
 
+    /// <summary>
+    /// Der Bruttobetrag aus der PDF, wenn dort Netto und Steuer fehlen. Mit dem
+    /// Steuersatz lassen sich beide daraus berechnen.
+    /// </summary>
+    internal decimal? PrintedGross { get; init; }
+
     /// <summary>Brutto, nur zur Anzeige.</summary>
     public string GrossAmount
         => InvoiceDraft.TryParseDecimal(NetAmount, out decimal net)
            && InvoiceDraft.TryParseDecimal(TaxAmount, out decimal tax)
             ? (net + tax).ToString("0.00", InvoiceWording.German)
-            : string.Empty;
+            : PrintedGross?.ToString("0.00", InvoiceWording.German) ?? string.Empty;
 
-    partial void OnNetAmountChanged(string value) => CalculateTax();
+    partial void OnNetAmountChanged(string value)
+    {
+        // Ein geleertes Feld heißt: wieder aus dem Bruttobetrag rechnen.
+        _followsPrintedGross = _settingAmounts || string.IsNullOrWhiteSpace(value);
+        CalculateTax();
+    }
 
-    partial void OnVatRateChanged(string value) => CalculateTax();
+    partial void OnVatRateChanged(string value)
+    {
+        if (PrintedGross is { } gross
+            && _followsPrintedGross
+            && InvoiceDraft.TryParseDecimal(value, out decimal rate)
+            && rate >= 0m)
+        {
+            SetAmounts(Amounts.NetOfGross(gross, rate), gross);
+
+            return;
+        }
+
+        CalculateTax();
+    }
+
+    /// <summary>
+    /// Setzt Netto und Brutto. Weicht die Steuer durch Rundung von der
+    /// gerechneten ab, gilt sie als eingetragen.
+    /// </summary>
+    internal void SetAmounts(decimal net, decimal gross)
+    {
+        string tax = (gross - net).ToString("0.00", InvoiceWording.German);
+
+        _settingAmounts = true;
+        _taxWasTyped = false;
+        NetAmount = net.ToString("0.00", InvoiceWording.German);
+        CalculateTax();
+
+        if (TaxAmount != tax)
+        {
+            TaxAmount = tax;
+        }
+
+        _settingAmounts = false;
+    }
 
     partial void OnTaxAmountChanged(string value)
     {
@@ -55,6 +101,7 @@ public sealed partial class PrepaymentDraft : ObservableObject
 
         // Ein geleertes Feld heißt: wieder selbst rechnen.
         _taxWasTyped = !string.IsNullOrWhiteSpace(value);
+        _followsPrintedGross &= _settingAmounts || !_taxWasTyped;
         CalculateTax();
     }
 

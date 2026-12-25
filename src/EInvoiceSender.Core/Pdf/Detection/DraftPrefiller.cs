@@ -44,6 +44,15 @@ namespace EInvoiceSender.Core.Pdf.Detection;
 /// <param name="DueDateConflict">
 /// Der Wortlaut eines Zahlungsziels, das nicht zum gedruckten Datum passt.
 /// </param>
+/// <param name="KindUnclear">Muss der Anwender die Art der Rechnung selbst wählen?</param>
+/// <param name="FilledPrepayments">Anzahl übernommener Anzahlungen.</param>
+/// <param name="SkippedPrepayments">
+/// Anzahl erkannter, aber nicht übernommener, weil schon eine erfasst war.
+/// </param>
+/// <param name="CalculatedPrepayments">
+/// Anzahl der Anzahlungen, deren Netto und Steuer aus dem Bruttobetrag berechnet sind.
+/// </param>
+/// <param name="IncompletePrepayments">Anzahl der Anzahlungen ohne Steuersatz.</param>
 public sealed record PrefillSummary(
     int FilledFields,
     IReadOnlyList<string> UncertainFields,
@@ -56,7 +65,12 @@ public sealed record PrefillSummary(
     int FilledAllowancesAndCharges = 0,
     int SkippedAllowancesAndCharges = 0,
     string? DueDateSource = null,
-    string? DueDateConflict = null);
+    string? DueDateConflict = null,
+    bool KindUnclear = false,
+    int FilledPrepayments = 0,
+    int SkippedPrepayments = 0,
+    int CalculatedPrepayments = 0,
+    int IncompletePrepayments = 0);
 
 /// <summary>
 /// Trägt ein Erkennungsergebnis in das Eingabeformular ein.
@@ -88,6 +102,7 @@ public static class DraftPrefiller
             ApplyPartyFields(d, detection, ownCompany, log);
             ApplyPaymentFields(d, detection, ownCompany, log);
             ApplyLines(d, detection, log);
+            ApplyPrepayments(d, detection, log);
         });
 
         return log.ToSummary();
@@ -193,6 +208,42 @@ public static class DraftPrefiller
     }
 
     /// <summary>
+    /// Übernimmt die Anzahlungen. Sie sind an Gesamtbetrag und Zahlbetrag
+    /// nachgerechnet und hängen deshalb nicht an den Positionen.
+    /// </summary>
+    private static void ApplyPrepayments(
+        InvoiceDraft draft, InvoiceDetectionResult detection, PrefillLog log)
+    {
+        if (draft.Prepayments.Count > 0)
+        {
+            log.SkippedPrepayments(detection.Prepayments.Count);
+
+            return;
+        }
+
+        foreach (DetectedPrepayment item in detection.Prepayments)
+        {
+            bool isPrinted = item is { NetAmount: not null, IsCalculated: false };
+            var prepayment = new PrepaymentDraft
+            {
+                InvoiceNumber = item.InvoiceNumber ?? string.Empty,
+                Date = item.Date,
+                PrintedGross = isPrinted ? null : item.GrossAmount,
+                VatRate = item.VatRate is { } rate ? Number(rate, RateFormat) : string.Empty,
+            };
+
+            if (item.NetAmount is { } net)
+            {
+                prepayment.SetAmounts(net, item.GrossAmount);
+            }
+
+            draft.Prepayments.Add(prepayment);
+        }
+
+        log.FilledPrepayments(detection.Prepayments);
+    }
+
+    /// <summary>
     /// Wandelt eine erkannte Position in eine bearbeitbare um.
     ///
     /// Die Einheit wird gegen die Codeliste geprüft, obwohl Phase A das
@@ -244,9 +295,10 @@ public static class DraftPrefiller
             VatRate = Number(line.VatRate, RateFormat),
         };
 
-        if (line.AllowanceAmount > 0m)
+        // Das Formular erwartet den Rabatt auch bei negativer Menge ohne Minus.
+        if (line.AllowanceAmount != 0m)
         {
-            draft.AllowanceAmount = Number(line.AllowanceAmount, AmountFormat);
+            draft.AllowanceAmount = Number(Math.Abs(line.AllowanceAmount), AmountFormat);
             draft.AllowanceReason = InvoiceLineDraft.DefaultAllowanceReason;
         }
 
@@ -284,6 +336,7 @@ public static class DraftPrefiller
     private static void ApplyDocumentFields(
         InvoiceDraft d, InvoiceDetectionResult detection, CompanyTemplate? own, PrefillLog log)
     {
+        ApplyKind(d, detection, log);
         Set(d, log, own, "Rechnungsnummer", nameof(d.InvoiceNumber),
             detection.InvoiceNumber, v => d.InvoiceNumber = v);
         Set(d, log, own, "Bestellnummer", nameof(d.OrderReference),
@@ -304,6 +357,29 @@ public static class DraftPrefiller
         SetDate(d, log, "Fälligkeitsdatum", nameof(d.DueDate),
             detection.DueDate, v => d.DueDate = v);
         ApplyPaymentTerm(d, detection, log);
+    }
+
+    /// <summary>
+    /// Wählt die Art der Rechnung vor. Ist sie unklar, wird die Auswahl
+    /// geleert: Eine Erstattung darf nicht als gewöhnliche Rechnung durchgehen.
+    /// </summary>
+    private static void ApplyKind(InvoiceDraft d, InvoiceDetectionResult detection, PrefillLog log)
+    {
+        Set(d, log, "Rechnungsart", nameof(d.Kind), detection.Kind, OriginOf(detection.Kind), v => d.Kind = v);
+
+        if (detection.IsKindUnclear
+            && FieldOriginRules.CanReplace(d.OriginOf(nameof(d.Kind)), FieldOrigin.DetectedUncertain))
+        {
+            d.Kind = null;
+            d.MarkOrigin(nameof(d.Kind), FieldOrigin.DetectedUncertain);
+            log.KindUnclear();
+        }
+
+        Set(d, log, "Nummer der ursprünglichen Rechnung", nameof(d.PrecedingInvoiceNumber),
+            detection.PrecedingInvoiceNumber, OriginOf(detection.PrecedingInvoiceNumber),
+            v => d.PrecedingInvoiceNumber = v);
+        SetDate(d, log, "Datum der ursprünglichen Rechnung", nameof(d.PrecedingInvoiceDate),
+            detection.PrecedingInvoiceDate, v => d.PrecedingInvoiceDate = v);
     }
 
     /// <summary>
@@ -473,6 +549,9 @@ public static class DraftPrefiller
         private int _skippedAllowancesAndCharges;
         private string? _dueDateSource;
         private string? _dueDateConflict;
+        private bool _kindUnclear;
+        private IReadOnlyList<DetectedPrepayment> _prepayments = [];
+        private int _skippedPrepayments;
 
         public void Filled(string label, FieldOrigin origin)
         {
@@ -502,6 +581,12 @@ public static class DraftPrefiller
 
         public void SkippedAllowancesAndCharges(int count) => _skippedAllowancesAndCharges = count;
 
+        public void KindUnclear() => _kindUnclear = true;
+
+        public void FilledPrepayments(IReadOnlyList<DetectedPrepayment> items) => _prepayments = items;
+
+        public void SkippedPrepayments(int count) => _skippedPrepayments = count;
+
         public void DueDateSource(string text) => _dueDateSource = text;
 
         public void DueDateConflict(string text) => _dueDateConflict = text;
@@ -511,6 +596,10 @@ public static class DraftPrefiller
             _filledLines, _skippedExistingLines, _linesMissingUnit,
             _smallBusinessExemption,
             _filledAllowancesAndCharges, _skippedAllowancesAndCharges,
-            _dueDateSource, _dueDateConflict);
+            _dueDateSource, _dueDateConflict,
+            _kindUnclear,
+            _prepayments.Count, _skippedPrepayments,
+            _prepayments.Count(item => item.IsCalculated),
+            _prepayments.Count(item => item.NetAmount is null));
     }
 }

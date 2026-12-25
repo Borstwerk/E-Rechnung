@@ -292,10 +292,15 @@ internal static partial class PositionDetector
     /// (<see cref="SmallBusinessNoteDetector"/>)? Dann sind alle Positionen
     /// steuerbefreit und tragen den Satz null.
     /// </param>
+    /// <param name="signed">
+    /// Dürfen Mengen und Beträge ein Minus tragen? Nur bei Storno, Korrektur
+    /// und Gutschrift.
+    /// </param>
     public static PositionDetectionResult Detect(
         IReadOnlyList<PdfTextLine> lines,
         DetectedTotals totals,
-        bool smallBusiness = false)
+        bool smallBusiness = false,
+        bool signed = false)
     {
         ArgumentNullException.ThrowIfNull(lines);
         ArgumentNullException.ThrowIfNull(totals);
@@ -311,7 +316,8 @@ internal static partial class PositionDetector
         [
             .. lines.Select(TryBuildHeader)
                 .Where(header => header is not null)
-                .Cast<HeaderLayout>(),
+                .Cast<HeaderLayout>()
+                .Select(header => header with { IsSigned = signed }),
         ];
 
         PdfTextLine[] headerLines = [.. headers.Select(candidate => candidate.Line)];
@@ -333,6 +339,10 @@ internal static partial class PositionDetector
             : DetectTable(
                 lines, headers, headerLines, WithDerivedNet(section.Totals), section, smallBusiness);
     }
+
+    /// <summary>Der erste Kopf einer Positionstabelle, falls es einen gibt.</summary>
+    public static PdfTextLine? FindHeader(IReadOnlyList<PdfTextLine> lines)
+        => JoinTwoLineHeaders(lines).Find(line => TryBuildHeader(line) is not null);
 
     /// <summary>
     /// Ersetzt zwei Kopfzeilen durch eine, wenn sie zusammen einen bekannten
@@ -452,7 +462,7 @@ internal static partial class PositionDetector
                 continue;
             }
 
-            bool isBoundary = IsEndBoundary(line.Text)
+            bool isBoundary = IsEndBoundary(line.Text, header.IsSigned)
                 || (section?.StartsWith(line, detected.Sum(NetAmount)) == true && !TableContinuesAfter(index));
             bool isSubtotal = group.TryClose(line.Text) || group.IsRunningTotal(line.Text);
 
@@ -940,11 +950,20 @@ internal static partial class PositionDetector
             return false;
         }
 
+        bool isNegative = false;
+
+        if (header.IsSigned)
+        {
+            quantityText = DetectionParsers.WithoutMinus(quantityText, out isNegative);
+        }
+
         if (!TryReadQuantityAndUnit(
                 cells, header, quantityText, out decimal quantity, out string? unitCode))
         {
             return false;
         }
+
+        quantity = isNegative ? -quantity : quantity;
 
         int number = fallbackNumber;
 
@@ -990,7 +1009,7 @@ internal static partial class PositionDetector
 
         if (header.Has(ColumnRole.LineTotal))
         {
-            if (!TryParseMoneyCell(Cell(cells, ColumnRole.LineTotal), out decimal parsedTotal))
+            if (!TryParseMoneyCell(Cell(cells, ColumnRole.LineTotal), header.IsSigned, out decimal parsedTotal))
             {
                 return false;
             }
@@ -1095,11 +1114,18 @@ internal static partial class PositionDetector
             candidates.Add(Amounts.Round(gross) - Amounts.Round(gross * (100m - value) / 100m));
         }
 
-        allowance = candidates.FirstOrDefault(candidate
-            => candidate >= 0m && candidate <= gross
-               && (total is null || Amounts.Round(gross - candidate) == total), -1m);
+        // Bei negativer Menge mindert der Rabatt die Erstattung. Gerechnet wird
+        // ohne Vorzeichen, der Betrag trägt danach das der Zeile.
+        int direction = gross < 0m ? -1 : 1;
+        decimal? found = candidates
+            .Select(candidate => (decimal?)Math.Abs(candidate))
+            .FirstOrDefault(candidate
+                => candidate <= direction * gross
+                   && (total is null || Amounts.Round(gross - (direction * candidate.Value)) == total));
 
-        return allowance >= 0m;
+        allowance = direction * (found ?? 0m);
+
+        return found is not null;
     }
 
     /// <summary>
@@ -1128,14 +1154,14 @@ internal static partial class PositionDetector
         decimal lineVat = Amounts.Round(lineNet * vatRate / 100m);
 
         if (header.Has(ColumnRole.LineVatAmount)
-            && (!TryParseMoneyCell(Cell(cells, ColumnRole.LineVatAmount), out decimal parsedVat)
+            && (!TryParseMoneyCell(Cell(cells, ColumnRole.LineVatAmount), header.IsSigned, out decimal parsedVat)
                 || parsedVat != lineVat))
         {
             return false;
         }
 
         if (header.Has(ColumnRole.LineGrossTotal)
-            && (!TryParseMoneyCell(Cell(cells, ColumnRole.LineGrossTotal), out decimal parsedGross)
+            && (!TryParseMoneyCell(Cell(cells, ColumnRole.LineGrossTotal), header.IsSigned, out decimal parsedGross)
                 || parsedGross != lineNet + lineVat))
         {
             return false;
@@ -1454,8 +1480,15 @@ internal static partial class PositionDetector
                && DetectionParsers.TryParseGermanDecimal(text, out value);
     }
 
-    private static bool TryParseMoneyCell(string text, out decimal value)
-        => TryParseMoneyCell(text, MoneyCell(), out value);
+    private static bool TryParseMoneyCell(string text, bool signed, out decimal value)
+    {
+        bool isNegative = false;
+        string amount = signed ? DetectionParsers.WithoutMinus(text, out isNegative) : text;
+        bool success = TryParseMoneyCell(amount, MoneyCell(), out value);
+        value = isNegative ? -value : value;
+
+        return success;
+    }
 
     private static bool TryParseMoneyCell(string text, Regex pattern, out decimal value)
     {
@@ -1484,12 +1517,12 @@ internal static partial class PositionDetector
         return value is 7m or 19m;
     }
 
-    private static bool IsEndBoundary(string text)
+    private static bool IsEndBoundary(string text, bool signed)
     {
         string lower = text.ToLowerInvariant();
 
         return EndMarkers.Any(marker => lower.Contains(marker, StringComparison.Ordinal))
-               || TotalsDetector.IsPlainSumLine(text);
+               || TotalsDetector.IsPlainSumLine(text, signed);
     }
 
     private static string Cell(IReadOnlyDictionary<ColumnRole, string> cells, ColumnRole role)
@@ -1648,6 +1681,9 @@ internal static partial class PositionDetector
     private sealed record HeaderLayout(
         PdfTextLine Line, IReadOnlyList<HeaderColumn> Columns, string? QuantityUnitCode)
     {
+        /// <summary>Zählt ein Minus vor Mengen und Beträgen?</summary>
+        public bool IsSigned { get; init; }
+
         /// <summary>„%“ oder „€“ aus der Beschriftung der Rabattspalte, sonst leer.</summary>
         public string AllowanceSign { get; init; } = string.Empty;
 

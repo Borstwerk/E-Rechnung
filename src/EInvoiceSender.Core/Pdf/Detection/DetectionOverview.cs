@@ -108,7 +108,32 @@ public static class DetectionOverview
 
     private static IEnumerable<DetectionEntry> DocumentEntries(InvoiceDetectionResult d)
     {
+        // Nur, wenn die Überschrift etwas anderes als eine Rechnung nennt.
+        if (d.Kind is not null)
+        {
+            yield return Entry("Rechnungsart", d.Kind, kind => kind.ToDisplayText());
+        }
+        else if (d.IsKindUnclear)
+        {
+            yield return new DetectionEntry(
+                DetectionEntryKind.Missing,
+                "Rechnungsart nicht eindeutig. Bitte wählen Sie sie im nächsten Schritt aus.")
+            {
+                Label = "Rechnungsart",
+            };
+        }
+
         yield return Entry("Rechnungsnummer", d.InvoiceNumber, v => v);
+
+        if (d.PrecedingInvoiceNumber is not null)
+        {
+            yield return Entry("Nummer der ursprünglichen Rechnung", d.PrecedingInvoiceNumber, v => v);
+        }
+
+        if (d.PrecedingInvoiceDate is not null)
+        {
+            yield return Entry("Datum der ursprünglichen Rechnung", d.PrecedingInvoiceDate, Date);
+        }
 
         // Freiwillig: Ihr Fehlen ist kein Hinweis wert.
         if (d.OrderReference is not null)
@@ -155,6 +180,13 @@ public static class DetectionOverview
             yield return Found(
                 item.IsCharge ? "Zuschlag auf die ganze Rechnung" : "Rabatt auf die ganze Rechnung",
                 Money(item.Amount));
+        }
+
+        foreach (DetectedPrepayment item in d.Prepayments)
+        {
+            yield return item is { NetAmount: not null, IsCalculated: false }
+                ? Found("Anzahlung", Money(item.GrossAmount))
+                : Uncertain("Anzahlung", Money(item.GrossAmount));
         }
     }
 
