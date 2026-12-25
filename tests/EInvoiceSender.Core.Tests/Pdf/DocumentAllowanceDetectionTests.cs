@@ -1,3 +1,4 @@
+using System.Globalization;
 using EInvoiceSender.Core.Models;
 using EInvoiceSender.Core.Pdf.Detection;
 using EInvoiceSender.Core.Tests.Support;
@@ -313,7 +314,10 @@ public sealed class DocumentAllowanceDetectionTests : LayoutDetection
             PrefillNotice.Describe(summary), StringComparison.Ordinal);
         Assert.Contains(
             DetectionOverview.Describe(result),
-            entry => entry.Text.StartsWith("Rabatt auf die ganze Rechnung erkannt: 10,00", StringComparison.Ordinal));
+            // Die Übersicht folgt der Ländereinstellung, auf dem CI-Rechner also nicht der deutschen.
+            entry => entry.Text.StartsWith(
+                "Rabatt auf die ganze Rechnung erkannt: " + 10m.ToString("N2", CultureInfo.CurrentCulture),
+                StringComparison.Ordinal));
     }
 
     [Fact]
