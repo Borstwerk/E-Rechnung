@@ -67,6 +67,7 @@ public sealed class DocumentAllowanceDetectionTests : LayoutDetection
     [InlineData("Summe")]
     [InlineData("Nettosumme")]
     [InlineData("Warenwert")]
+    [InlineData("Gesamtsumme netto")]
     public async Task EineZwischensummeDavorIstNichtDieNettosumme(string label)
     {
         InvoiceDetectionResult result = await DetectWith(
@@ -124,6 +125,38 @@ public sealed class DocumentAllowanceDetectionTests : LayoutDetection
             [("Rabatt", "-10,00 EUR"), ("Versandkosten", "0,00 EUR"), .. TotalsWithDiscount]);
 
         Assert.False(Assert.Single(result.AllowancesAndCharges).IsCharge);
+    }
+
+    /// <summary>„Versandkosten 0,00“ allein darf die Positionen nicht kosten.</summary>
+    [Fact]
+    public async Task NurKostenloserVersandLässtDiePositionenStehen()
+    {
+        InvoiceDetectionResult result = await DetectWith(
+        [
+            ("Versandkosten", "0,00 EUR"),
+            ("Gesamt Netto", "200,00 EUR"), ("Umsatzsteuer 19 %", "38,00 EUR"), ("Gesamtbetrag", "238,00 EUR"),
+        ]);
+
+        Assert.Equal(2, result.Lines.Count);
+        Assert.Empty(result.AllowancesAndCharges);
+    }
+
+    /// <summary>Die Zwischensumme der letzten Gruppe ist nicht die Summe aller Positionen.</summary>
+    [Fact]
+    public async Task GruppenUndRabattSchließenSichNichtAus()
+    {
+        InvoiceDetectionResult result = await DetectTable(
+            Columns(null),
+            [
+                ["", "Arbeit", "", "", ""], ["1", "Beratung", "1", "140,00", "140,00"],
+                ["", "Summe Arbeit", "", "", "140,00"],
+                ["", "Material", "", "", ""], ["2", "Unterlagen", "3", "20,00", "60,00"],
+                ["", "Summe Material", "", "", "60,00"],
+            ],
+            [("5 % Rabatt", "-10,00 EUR"), .. TotalsWithDiscount]);
+
+        Assert.Equal(2, result.Lines.Count);
+        Assert.Equal(10.00m, Assert.Single(result.AllowancesAndCharges).Amount);
     }
 
     [Theory]

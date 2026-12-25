@@ -86,6 +86,7 @@ internal static partial class TotalsDetector
     /// </summary>
     public static bool IsTaxOrGrossLine(string text)
         => DetectionParsers.TryParseLastAmount(text, out _)
+           && !NetSumLine().IsMatch(text)
            && (FindLabel(text) is { Kind: not TotalKind.Net }
                || MatchesFallback(TotalKind.Tax, text)
                || MatchesFallback(TotalKind.Gross, text));
@@ -372,6 +373,12 @@ internal static partial class TotalsDetector
         @"^\s*(?<art>summe|endsumme)\s*:?\s*(?:€|EUR)?\s*\d[\d.]*,\d{2}\s*(?:€|EUR)?\s*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex PlainSumLine();
+
+    /// <summary>„Gesamtsumme netto“ nennt den Nettobetrag, nicht den Gesamtbetrag.</summary>
+    [GeneratedRegex(
+        @"^\s*(?:gesamtsumme|gesamtbetrag|rechnungsbetrag)\s*\(?netto\b",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex NetSumLine();
 
     /// <summary>„USt“ als eigenes Wort, nicht als Teil von „August“ oder „USt-IdNr.“.</summary>
     [GeneratedRegex(

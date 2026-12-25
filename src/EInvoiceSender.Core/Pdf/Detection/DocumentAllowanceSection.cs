@@ -55,7 +55,7 @@ internal sealed partial class DocumentAllowanceSection
         int end = Array.FindIndex(below, line => TotalsDetector.IsTaxOrGrossLine(line.Text));
         int last = Array.FindLastIndex(
             below, (end < 0 ? below.Length : end) - 1,
-            line => TryRead(line.Text, out Row row) && row.Amount > 0m);
+            line => TryRead(line.Text, out _));
 
         return last < 0
             ? null
