@@ -1,7 +1,7 @@
 # BorstWerk E-Rechnung – Anforderungen Version 0.4.1
 
-**Freigegeben am 25.12.2026.** DET-01 bis REP-01 sind umgesetzt und geprüft, aber
-noch nicht veröffentlicht. REL-01 braucht eine eigene Freigabe.
+**Freigegeben am 25.12.2026.** DET-01 bis REP-01 sind umgesetzt und geprüft.
+**Noch nicht veröffentlicht;** die Veröffentlichung ist beauftragt.
 
 **Ziel:** Mehr Rechnungen vollständig aus der PDF übernehmen. Und wer eine
 Rechnung hat, die nicht erkannt wird, soll das mit wenig Aufwand melden können.
@@ -104,8 +104,12 @@ Dateien annimmt, können nur Anwender herausfinden.
 
 ## ER-041-REL-01 – Version 0.4.1 veröffentlichen
 
-Es gelten die Regeln von ER-040-REL-01. Die Veröffentlichung braucht eine eigene
-Freigabe.
+Veröffentlichung am 25.12.2026 vom Auftraggeber beauftragt. Es gelten die Regeln
+von ER-040-REL-01.
+
+**Nachweis:** `VersioningTests`, `InstallerScopeTests`,
+[`ACCEPTANCE-0.4.1-WINDOWS.md`](ACCEPTANCE-0.4.1-WINDOWS.md) und
+[`RELEASE-NOTES-0.4.1.md`](RELEASE-NOTES-0.4.1.md).
 
 ## Plan (Gate 2)
 
