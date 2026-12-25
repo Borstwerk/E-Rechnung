@@ -1,0 +1,55 @@
+<Window x:Class="EInvoiceSender.App.Views.Dialogs.ProblemReportWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Language="de-DE"
+        Title="Problem melden"
+        Icon="/Assets/BorstWerkEInvoice.ico"
+        Background="{StaticResource BorstWerk.Brush.Background}"
+        Height="600" Width="620" MinHeight="460" MinWidth="480"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner">
+
+  <!--
+    Das Fenster sendet nichts. Es zeigt einen Text, den der Anwender liest,
+    ändert, kopiert und selbst in das Formular auf GitHub einfügt.
+  -->
+  <Grid Margin="24">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <TextBlock Grid.Row="0" Style="{StaticResource BorstWerk.Text.Body}" Margin="0,0,0,12"
+               Text="Fehler werden auf GitHub gemeldet. Die Anwendung selbst sendet nichts: Sie kopieren den Text, öffnen das Formular im Browser, fügen ihn dort ein und schicken es selbst ab." />
+
+    <Border Grid.Row="1" Style="{StaticResource BorstWerk.Status.Warning}" Margin="0,0,0,12">
+      <TextBlock TextWrapping="Wrap"
+                 Text="Meldungen sind öffentlich, und Sie brauchen ein GitHub-Konto. Laden Sie bitte keine echte Rechnung hoch und nennen Sie keine Kundendaten." />
+    </Border>
+
+    <TextBlock Grid.Row="2" Style="{StaticResource BorstWerk.Text.Body}" Margin="0,0,0,4"
+               Text="Diese Angaben helfen bei der Suche. Es stehen nur Bezeichnungen darin, keine Werte aus Ihrer Rechnung. Sie können den Text ändern." />
+
+    <TextBox x:Name="Meldetext" Grid.Row="3" TabIndex="1"
+             AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+             VerticalContentAlignment="Top" FontFamily="Consolas"
+             AutomationProperties.Name="Text der Meldung" />
+
+    <TextBlock x:Name="Rückmeldung" Grid.Row="4" Style="{StaticResource BorstWerk.Text.Hint}"
+               Margin="0,8,0,0" MinHeight="18" TextWrapping="Wrap"
+               AutomationProperties.LiveSetting="Polite" />
+
+    <DockPanel Grid.Row="5" Margin="0,8,0,0" LastChildFill="False">
+      <Button Content="1. Text _kopieren" Click="OnCopyClicked" TabIndex="2"
+              Style="{StaticResource BorstWerk.Button.Primary}" Margin="0,0,8,0" />
+      <Button Content="2. Meldung auf _GitHub öffnen" Click="OnOpenFormClicked" TabIndex="3"
+              Style="{StaticResource BorstWerk.Button.Secondary}" Margin="0" />
+      <Button Content="_Schließen" IsCancel="True" DockPanel.Dock="Right" TabIndex="4"
+              Style="{StaticResource BorstWerk.Button.Secondary}" Margin="0" />
+    </DockPanel>
+  </Grid>
+</Window>

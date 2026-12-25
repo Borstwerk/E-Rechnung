@@ -1,0 +1,35 @@
+name: XRechnung bei einer Behörde eingereicht
+description: Kurz berichten, ob eine XRechnung aus BorstWerk E-Rechnung angenommen wurde
+title: "[XRechnung] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke, dass du berichtest. Ob echte Behörden die Dateien annehmen, können nur Anwender herausfinden.
+
+        **Diese Meldung ist öffentlich. Bitte keine echte Rechnung hochladen** und keine Namen, Rechnungsnummern, Beträge oder Bankdaten nennen.
+
+  - type: dropdown
+    id: accepted
+    attributes:
+      label: Wurde die Datei angenommen?
+      options:
+        - Ja
+        - Nein
+        - Noch keine Antwort
+    validations:
+      required: true
+
+  - type: textarea
+    id: rejection
+    attributes:
+      label: Wie lautete die Ablehnung?
+      description: Falls sie abgelehnt wurde, bitte den Wortlaut der Meldung ohne persönliche Angaben einfügen. Kennungen wie BR-DE-15 helfen besonders.
+
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Datenschutz
+      options:
+        - label: Mein Text enthält keine Namen, Rechnungsnummern, Beträge oder Bankdaten.
+          required: true

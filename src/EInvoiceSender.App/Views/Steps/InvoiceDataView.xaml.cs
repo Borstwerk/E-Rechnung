@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using EInvoiceSender.App.ViewModels;
+using EInvoiceSender.App.Views.Dialogs;
 
 namespace EInvoiceSender.App.Views.Steps;
 
@@ -42,6 +43,9 @@ public partial class InvoiceDataView : UserControl
             input.Focus();
         }
     }
+
+    private void OnReportProblemClicked(object sender, RoutedEventArgs e)
+        => ProblemReportWindow.Open(Window.GetWindow(this));
 
     private static FrameworkElement? FindInput(DependencyObject parent, string path)
     {

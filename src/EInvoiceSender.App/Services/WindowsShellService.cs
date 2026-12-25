@@ -64,7 +64,8 @@ public sealed partial class WindowsShellService : IShellService
             return Task.CompletedTask;
         }
 
-        return StartAsync(uri.ToString());
+        // ToString() löst Kodierungen wie %20 wieder auf.
+        return StartAsync(uri.AbsoluteUri);
     }
 
     private Task StartAsync(string target)

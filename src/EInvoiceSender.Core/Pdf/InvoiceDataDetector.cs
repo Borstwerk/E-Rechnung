@@ -116,6 +116,7 @@ public sealed partial class InvoiceDataDetector(
             Bic = payment.Bic,
             Totals = positions.Totals ?? totals,
             Lines = positions.Lines,
+            PositionRejection = positions.Rejection,
             AllowancesAndCharges = positions.AllowancesAndCharges,
         };
 

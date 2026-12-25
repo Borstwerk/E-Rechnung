@@ -1,7 +1,9 @@
 using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using EInvoiceSender.App.Services;
 using EInvoiceSender.Core.Calculation;
+using EInvoiceSender.Core.Diagnostics;
 using EInvoiceSender.Core.Models;
 using EInvoiceSender.Core.Pdf.Detection;
 using EInvoiceSender.Core.Services;
@@ -151,6 +153,23 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         WizardStep.Generate => "Schritt 4 von 5: E-Rechnung erzeugen und prüfen",
         WizardStep.Finish => "Schritt 5 von 5: Speichern und versenden",
         _ => "E-Rechnung erstellen",
+    };
+
+    /// <summary>
+    /// Der aktuelle Stand für das Fenster „Problem melden“. Was davon in den
+    /// Text darf, entscheidet <see cref="ProblemReport"/>.
+    /// </summary>
+    public ProblemReportFacts DescribeState() => new()
+    {
+        ProgramVersion = ProgramVersion.Text,
+        WindowsVersion = Environment.OSVersion.Version,
+        Step = (int)CurrentStep,
+        Format = InvoiceData.Draft.OutputFormat,
+        Pdf = PdfSelection.Report,
+        Detection = PdfSelection.Detection,
+        MessageIds = new StepViewModel[] { PdfSelection, InvoiceData, Review, Generation, Result }
+            .SelectMany(step => step.Findings)
+            .Select(finding => finding.Finding.RuleId),
     };
 
     /// <summary>

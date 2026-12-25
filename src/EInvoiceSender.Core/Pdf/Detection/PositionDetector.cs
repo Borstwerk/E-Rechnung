@@ -44,6 +44,11 @@ internal sealed record PositionDetectionResult
 {
     public static PositionDetectionResult Empty { get; } = new();
 
+    public static PositionDetectionResult Rejected(PositionRejection reason) => new() { Rejection = reason };
+
+    /// <summary>Warum es keine Positionen gibt. Leer, wenn welche da sind.</summary>
+    public PositionRejection Rejection { get; init; }
+
     public IReadOnlyList<DetectedInvoiceLine> Lines { get; init; } = [];
     public int? PageNumber { get; init; }
     public string? HeaderText { get; init; }
@@ -313,7 +318,8 @@ internal static partial class PositionDetector
 
         if (!PositionTablePages.FormOneTable(headerLines))
         {
-            return PositionDetectionResult.Empty;
+            return PositionDetectionResult.Rejected(
+                headers.Length == 0 ? PositionRejection.NoHeader : PositionRejection.SeveralTables);
         }
 
         // Zuerst ohne Rabatt und Zuschläge. Geht die Rechnung so auf, sind
@@ -406,7 +412,7 @@ internal static partial class PositionDetector
 
         if (!header.Has(ColumnRole.Vat) && documentVatRate is null)
         {
-            return PositionDetectionResult.Empty;
+            return PositionDetectionResult.Rejected(PositionRejection.VatRateUnclear);
         }
 
         PdfTextLine[] following = PositionTablePages.Body(lines, headerLines);
@@ -429,7 +435,7 @@ internal static partial class PositionDetector
                 if (LinesAbove(line).Any(above => PositionGroup.IsCarry(above.Text)
                                                   && !group.IsRunningTotal(above.Text)))
                 {
-                    return PositionDetectionResult.Empty;
+                    return PositionDetectionResult.Rejected(PositionRejection.CarryMismatch);
                 }
 
                 currentHeader = line;
@@ -475,7 +481,7 @@ internal static partial class PositionDetector
                 if (!numbers.Add(item.Number)
                     || (startsPage && detected.Count > 0 && item.Number != NextNumber(detected)))
                 {
-                    return PositionDetectionResult.Empty;
+                    return PositionDetectionResult.Rejected(PositionRejection.NumberingBroken);
                 }
 
                 startsPage = false;
@@ -490,7 +496,7 @@ internal static partial class PositionDetector
             {
                 if (!group.IsRunningTotal(line.Text))
                 {
-                    return PositionDetectionResult.Empty;
+                    return PositionDetectionResult.Rejected(PositionRejection.CarryMismatch);
                 }
 
                 if (TableContinuesAfter(index))
@@ -548,19 +554,19 @@ internal static partial class PositionDetector
             // Zwischen Kopf und Summengrenze wird keine inhaltliche Zeile
             // übersprungen. Was weder Position noch Fortsetzung ist, macht
             // die scheinbar vollständige Tabelle unzuverlässig.
-            return PositionDetectionResult.Empty;
+            return PositionDetectionResult.Rejected(PositionRejection.LineNotUnderstood);
         }
 
         if (detected.Count == 0 || boundaryIndex < 0 || group.IsOpen)
         {
-            return PositionDetectionResult.Empty;
+            return PositionDetectionResult.Rejected(PositionRejection.EndNotFound);
         }
 
         // Eine Zwischensumme darf keine späteren Positionen verstecken. Auch
         // ein zweiter Tabellenkörper wird so verworfen, mit und ohne Kopf.
         if (TableContinuesAfter(boundaryIndex))
         {
-            return PositionDetectionResult.Empty;
+            return PositionDetectionResult.Rejected(PositionRejection.PositionsAfterEnd);
         }
 
         // Andere Seiten dürfen Begleittext enthalten, aber keinen zweiten
@@ -570,7 +576,7 @@ internal static partial class PositionDetector
         if (HasPrimaryLine(lines.Where(line => headerLines.All(h => h.PageNumber != line.PageNumber)))
             || headerLines.Skip(1).Any(repeated => HasPrimaryLine(LinesAbove(repeated))))
         {
-            return PositionDetectionResult.Empty;
+            return PositionDetectionResult.Rejected(PositionRejection.PositionsAfterEnd);
         }
 
         IReadOnlyList<DetectedAllowanceCharge>? allowancesAndCharges = section is null
@@ -578,12 +584,16 @@ internal static partial class PositionDetector
             : section.Reconcile(
                 following[boundaryIndex], endsWithSubtotal, detected, detected.Sum(NetAmount));
 
-        if (allowancesAndCharges is null
-            || !PassesDocumentTotalsGate(
+        if (allowancesAndCharges is null)
+        {
+            return PositionDetectionResult.Rejected(PositionRejection.AllowanceMismatch);
+        }
+
+        if (!PassesDocumentTotalsGate(
                 detected, allowancesAndCharges, totals, smallBusiness,
                 section is null ? DocumentTotalTolerance : 0m))
         {
-            return PositionDetectionResult.Empty;
+            return PositionDetectionResult.Rejected(PositionRejection.TotalsMismatch);
         }
 
         return new PositionDetectionResult

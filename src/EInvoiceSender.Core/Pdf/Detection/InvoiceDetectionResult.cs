@@ -142,6 +142,9 @@ public sealed record InvoiceDetectionResult
     /// </summary>
     internal IReadOnlyList<DetectedInvoiceLine> Lines { get; init; } = [];
 
+    /// <summary>Warum <see cref="Lines"/> leer ist.</summary>
+    internal PositionRejection PositionRejection { get; init; }
+
     /// <summary>
     /// Rabatt und Zuschläge auf die ganze Rechnung. Nur zusammen mit
     /// <see cref="Lines"/> gefüllt, denn erst die Positionen bestätigen sie.

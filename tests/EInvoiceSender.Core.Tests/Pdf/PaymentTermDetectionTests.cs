@@ -55,6 +55,8 @@ public sealed class PaymentTermDetectionTests : LayoutDetection
     [InlineData("Widerruf innerhalb von 14 Tagen, Rückzahlung innerhalb von 14 Tagen")]
     [InlineData("Nach 30 Tagen geraten Sie in Zahlungsverzug.")]
     [InlineData("Beanstandungen bitte innerhalb von 14 Tagen.")]
+    [InlineData("Bitte antworten Sie uns innerhalb von 14 Tagen.")]
+    [InlineData("Zahlung per Überweisung. Bitte antworten Sie innerhalb von 14 Tagen.")]
     [InlineData("Zahlbar innerhalb von 10 Tagen abzüglich 2 % Skonto.")]
     [InlineData("Bei Zahlung innerhalb von 10 Tagen 2 % Skonto")]
     [InlineData("14 Tage 3 % Skonto, 30 Tage")]

@@ -18,7 +18,14 @@ public enum DetectionEntryKind
 }
 
 /// <summary>Eine Zeile der Übersicht „PDF analysiert“.</summary>
-public sealed record DetectionEntry(DetectionEntryKind Kind, string Text);
+public sealed record DetectionEntry(DetectionEntryKind Kind, string Text)
+{
+    /// <summary>
+    /// Nur die Bezeichnung des Feldes, ohne Wert. Sie darf in eine öffentliche
+    /// Fehlermeldung.
+    /// </summary>
+    public string? Label { get; init; }
+}
 
 /// <summary>
 /// Fasst ein Erkennungsergebnis in Sätzen zusammen, die ein Anwender liest.
@@ -201,13 +208,13 @@ public static class DetectionOverview
     }
 
     private static DetectionEntry Found(string label, string value)
-        => new(DetectionEntryKind.Found, $"{label} erkannt: {value}");
+        => new(DetectionEntryKind.Found, $"{label} erkannt: {value}") { Label = label };
 
     private static DetectionEntry Uncertain(string label, string value)
-        => new(DetectionEntryKind.Uncertain, $"{label} erkannt: {value} – bitte prüfen");
+        => new(DetectionEntryKind.Uncertain, $"{label} erkannt: {value} – bitte prüfen") { Label = label };
 
     private static DetectionEntry NotFound(string label)
-        => new(DetectionEntryKind.Missing, $"{label} nicht gefunden");
+        => new(DetectionEntryKind.Missing, $"{label} nicht gefunden") { Label = label };
 
     /// <summary>
     /// Nur Anfang und Ende der IBAN. Mehr braucht niemand, um zu erkennen, ob
