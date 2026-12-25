@@ -118,7 +118,9 @@ public static class DetectionOverview
         yield return Entry("Leistungsdatum", d.DeliveryDate, Date);
         yield return Entry("Leistungszeitraum von", d.BillingPeriodStart, Date);
         yield return Entry("Leistungszeitraum bis", d.BillingPeriodEnd, Date);
-        yield return Entry("Fälligkeitsdatum", d.DueDate, Date);
+        yield return d.DueDate is null && d.PaymentTerm is not null
+            ? Entry("Zahlungsziel", d.PaymentTerm, term => Plural.Count(term.NetDays, "Tag", "Tage"))
+            : Entry("Fälligkeitsdatum", d.DueDate, Date);
         yield return Entry("Währung", d.Currency, v => v);
     }
 

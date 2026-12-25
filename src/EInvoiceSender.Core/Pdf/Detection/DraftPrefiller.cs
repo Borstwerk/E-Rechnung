@@ -38,6 +38,12 @@ namespace EInvoiceSender.Core.Pdf.Detection;
 /// <param name="SkippedAllowancesAndCharges">
 /// Anzahl erkannter, aber nicht übernommener, weil schon einer erfasst war.
 /// </param>
+/// <param name="DueDateSource">
+/// Der Wortlaut, aus dem das Fälligkeitsdatum berechnet wurde.
+/// </param>
+/// <param name="DueDateConflict">
+/// Der Wortlaut eines Zahlungsziels, das nicht zum gedruckten Datum passt.
+/// </param>
 public sealed record PrefillSummary(
     int FilledFields,
     IReadOnlyList<string> UncertainFields,
@@ -48,7 +54,9 @@ public sealed record PrefillSummary(
     int LinesMissingUnit = 0,
     bool SmallBusinessExemption = false,
     int FilledAllowancesAndCharges = 0,
-    int SkippedAllowancesAndCharges = 0);
+    int SkippedAllowancesAndCharges = 0,
+    string? DueDateSource = null,
+    string? DueDateConflict = null);
 
 /// <summary>
 /// Trägt ein Erkennungsergebnis in das Eingabeformular ein.
@@ -295,6 +303,50 @@ public static class DraftPrefiller
             detection.BillingPeriodEnd, v => d.BillingPeriodEnd = v);
         SetDate(d, log, "Fälligkeitsdatum", nameof(d.DueDate),
             detection.DueDate, v => d.DueDate = v);
+        ApplyPaymentTerm(d, detection, log);
+    }
+
+    /// <summary>
+    /// Berechnet das Fälligkeitsdatum aus den Tagen der Rechnung. Ein
+    /// gedrucktes Datum bleibt stehen; passt es nicht, wird das gesagt.
+    /// </summary>
+    private static void ApplyPaymentTerm(
+        InvoiceDraft d, InvoiceDetectionResult detection, PrefillLog log)
+    {
+        const string Label = "Fälligkeitsdatum";
+        DetectedPaymentTerm? term = detection.PaymentTerm is { IsUsable: true } usable ? usable.Value : null;
+        DateOnly? issueDate = detection.IssueDate is { IsUsable: true } issue ? issue.Value : null;
+
+        if (term is null || detection.DueDate is { IsUsable: true })
+        {
+            d.ConfigureInvoicePaymentTermDays(0, issueDateKnown: true);
+
+            if (term is not null
+                && issueDate is { } start
+                && detection.DueDate!.Value.DayNumber - start.DayNumber != term.NetDays)
+            {
+                log.DueDateConflict(term.Text);
+            }
+        }
+        else if (!FieldOriginRules.CanReplace(d.OriginOf(nameof(d.DueDate)), FieldOrigin.DetectedUncertain))
+        {
+            log.Protected(Label);
+        }
+        else if (d.ConfigureInvoicePaymentTermDays(
+                     term.NetDays,
+                     issueDate is not null || d.OriginOf(nameof(d.IssueDate)) == FieldOrigin.Manual)
+                 && d.DueDate is not null)
+        {
+            log.Filled(Label, FieldOrigin.DetectedUncertain);
+            log.DueDateSource(term.Text);
+        }
+
+        if (term is not null)
+        {
+            Set(d, log, "Zahlungsbedingungen", nameof(d.PaymentTerms),
+                new DetectedValue<string>(term.Text, DetectionConfidence.Medium),
+                FieldOrigin.DetectedUncertain, v => d.PaymentTerms = v);
+        }
     }
 
     private static void ApplyPartyFields(
@@ -419,6 +471,8 @@ public static class DraftPrefiller
         private bool _smallBusinessExemption;
         private int _filledAllowancesAndCharges;
         private int _skippedAllowancesAndCharges;
+        private string? _dueDateSource;
+        private string? _dueDateConflict;
 
         public void Filled(string label, FieldOrigin origin)
         {
@@ -448,10 +502,15 @@ public static class DraftPrefiller
 
         public void SkippedAllowancesAndCharges(int count) => _skippedAllowancesAndCharges = count;
 
+        public void DueDateSource(string text) => _dueDateSource = text;
+
+        public void DueDateConflict(string text) => _dueDateConflict = text;
+
         public PrefillSummary ToSummary() => new(
             _filled, _uncertain, _skipped, _protectedFields,
             _filledLines, _skippedExistingLines, _linesMissingUnit,
             _smallBusinessExemption,
-            _filledAllowancesAndCharges, _skippedAllowancesAndCharges);
+            _filledAllowancesAndCharges, _skippedAllowancesAndCharges,
+            _dueDateSource, _dueDateConflict);
     }
 }

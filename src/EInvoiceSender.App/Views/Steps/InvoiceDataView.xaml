@@ -172,6 +172,9 @@
           <TextBox Style="{StaticResource Feld}" TabIndex="15"
                    Text="{Binding Draft.PaymentTerms, UpdateSourceTrigger=PropertyChanged}"
                    AutomationProperties.Name="Zahlungsbedingungen" />
+          <TextBlock Style="{StaticResource Herkunftshinweis}"
+                     Text="{Binding Draft.Origins, Converter={StaticResource FieldOrigin}, ConverterParameter=PaymentTerms}"
+                     Visibility="{Binding Draft.Origins, Converter={StaticResource FieldOriginVisible}, ConverterParameter=PaymentTerms}" />
         </StackPanel>
 
         <StackPanel Grid.Row="2" Grid.Column="0" Style="{StaticResource Rasterzelle}">

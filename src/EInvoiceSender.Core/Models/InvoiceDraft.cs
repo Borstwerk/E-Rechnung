@@ -24,6 +24,8 @@ public sealed partial class InvoiceDraft : ObservableObject
 {
     private readonly FieldOriginTracker _origins = new();
     private int _defaultPaymentTermDays;
+    private int _invoicePaymentTermDays;
+    private bool _issueDateIsPlaceholder;
 
     /// <summary>Woher der Inhalt eines Feldes stammt.</summary>
     public FieldOrigin OriginOf(string propertyName) => _origins.OriginOf(propertyName);
@@ -103,33 +105,52 @@ public sealed partial class InvoiceDraft : ObservableObject
     {
         _defaultPaymentTermDays = Math.Max(0, days);
 
-        return SynchronizeTemplateDefaultDueDate();
+        return SynchronizeDueDate();
     }
 
     /// <summary>
-    /// Hält ein automatisch aus der Vorlage abgeleitetes Fälligkeitsdatum am
+    /// Merkt sich das Zahlungsziel, das die Rechnung selbst nennt. Es geht dem
+    /// der Firmenvorlage vor. Ist das Rechnungsdatum unbekannt, steht im
+    /// Formular der heutige Tag; daraus entsteht keine Fälligkeit.
+    /// </summary>
+    internal bool ConfigureInvoicePaymentTermDays(int days, bool issueDateKnown)
+    {
+        _invoicePaymentTermDays = Math.Max(0, days);
+        _issueDateIsPlaceholder = !issueDateKnown;
+
+        return _invoicePaymentTermDays > 0 && SynchronizeDueDate();
+    }
+
+    /// <summary>
+    /// Hält ein aus einer Tageszahl abgeleitetes Fälligkeitsdatum am
     /// Rechnungsdatum. Der Hook läuft sowohl bei PDF-Vorbefüllung als auch bei
     /// einer manuellen Datumsänderung.
     /// </summary>
     partial void OnIssueDateChanged(DateOnly? value)
-        => SynchronizeTemplateDefaultDueDate();
+    {
+        _issueDateIsPlaceholder = false;
+        SynchronizeDueDate();
+    }
 
-    private bool SynchronizeTemplateDefaultDueDate()
+    private bool SynchronizeDueDate()
     {
         FieldOrigin currentOrigin = OriginOf(nameof(DueDate));
+        FieldOrigin origin = _invoicePaymentTermDays > 0
+            ? FieldOrigin.DetectedUncertain
+            : FieldOrigin.TemplateDefault;
 
-        if (!FieldOriginRules.CanReplace(currentOrigin, FieldOrigin.TemplateDefault))
+        if (!FieldOriginRules.CanReplace(currentOrigin, origin))
         {
             return false;
         }
 
-        DateOnly? synchronized = CalculateTemplateDefaultDueDate();
+        DateOnly? synchronized = CalculateDueDate();
 
         // Ohne Rechnungsdatum oder positives Zahlungsziel gibt es noch gar
         // keinen abgeleiteten Wert. Ein leeres Default-Feld muss deshalb auch
         // nicht sichtbar als Vorlagenwert markiert werden.
         if (DueDate == synchronized
-            && (synchronized is null || currentOrigin == FieldOrigin.TemplateDefault))
+            && (synchronized is null || currentOrigin == origin))
         {
             return false;
         }
@@ -137,7 +158,7 @@ public sealed partial class InvoiceDraft : ObservableObject
         void Apply()
         {
             DueDate = synchronized;
-            MarkOrigin(nameof(DueDate), FieldOrigin.TemplateDefault);
+            MarkOrigin(nameof(DueDate), synchronized is null ? FieldOrigin.TemplateDefault : origin);
         }
 
         // CompanyTemplateApplier und DraftPrefiller laufen bereits in einem
@@ -155,14 +176,18 @@ public sealed partial class InvoiceDraft : ObservableObject
         return true;
     }
 
-    private DateOnly? CalculateTemplateDefaultDueDate()
+    private DateOnly? CalculateDueDate()
     {
-        if (_defaultPaymentTermDays <= 0 || IssueDate is not { } issueDate)
+        int days = _invoicePaymentTermDays > 0 ? _invoicePaymentTermDays : _defaultPaymentTermDays;
+
+        if (days <= 0
+            || IssueDate is not { } issueDate
+            || (_invoicePaymentTermDays > 0 && _issueDateIsPlaceholder))
         {
             return null;
         }
 
-        long targetDayNumber = (long)issueDate.DayNumber + _defaultPaymentTermDays;
+        long targetDayNumber = (long)issueDate.DayNumber + days;
 
         return targetDayNumber >= DateOnly.MinValue.DayNumber
             && targetDayNumber <= DateOnly.MaxValue.DayNumber
@@ -418,6 +443,7 @@ public sealed partial class InvoiceDraft : ObservableObject
     public void Reset()
     {
         _defaultPaymentTermDays = 0;
+        _invoicePaymentTermDays = 0;
         Prefill(d => d.RestoreDefaults());
 
         _origins.Clear();

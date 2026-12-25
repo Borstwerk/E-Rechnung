@@ -105,6 +105,9 @@ public sealed record InvoiceDetectionResult
     public DetectedValue<DateOnly>? BillingPeriodStart { get; init; }
     public DetectedValue<DateOnly>? BillingPeriodEnd { get; init; }
     public DetectedValue<DateOnly>? DueDate { get; init; }
+
+    /// <summary>Ein Zahlungsziel in Tagen. Ein gedrucktes Datum hat Vorrang.</summary>
+    public DetectedValue<DetectedPaymentTerm>? PaymentTerm { get; init; }
     public DetectedValue<string>? Currency { get; init; }
 
     // --- Parteien ----------------------------------------------------------

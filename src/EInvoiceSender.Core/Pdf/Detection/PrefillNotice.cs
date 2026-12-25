@@ -60,7 +60,7 @@ public static class PrefillNotice
         }
 
         return string.Join(
-            " ", [.. parts, .. SmallBusiness(summary), .. MissingUnits(summary), .. Uncertain(summary), Closing]);
+            " ", [.. parts, .. DueDate(summary), .. SmallBusiness(summary), .. MissingUnits(summary), .. Uncertain(summary), Closing]);
     }
 
     private static IEnumerable<string> Fields(PrefillSummary summary)
@@ -128,6 +128,23 @@ public static class PrefillNotice
                 + Plural.Word(skipped, "erkannter Rabatt oder Zuschlag", "erkannte Rabatte und Zuschläge")
                 + $" {Plural.Word(skipped, "wurde", "wurden")} nicht übernommen, "
                 + "weil bereits einer erfasst ist.";
+        }
+    }
+
+    /// <summary>
+    /// Ein berechnetes Datum steht so nicht in der Rechnung. Der Anwender muss
+    /// sehen, woraus es entstanden ist.
+    /// </summary>
+    private static IEnumerable<string> DueDate(PrefillSummary summary)
+    {
+        if (summary.DueDateSource is { } source)
+        {
+            yield return $"Das Fälligkeitsdatum ist aus „{source}“ berechnet.";
+        }
+
+        if (summary.DueDateConflict is { } conflict)
+        {
+            yield return $"Das gedruckte Fälligkeitsdatum passt nicht zu „{conflict}“. Bitte prüfen Sie es.";
         }
     }
 
