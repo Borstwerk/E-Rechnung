@@ -82,6 +82,21 @@
         </StackPanel>
       </Border>
 
+      <!-- Was entstehen soll. Ein Wechsel ändert keine andere Eingabe. -->
+      <TextBlock Style="{StaticResource Abschnitt}" Text="Ausgabeformat" Margin="0,0,0,4" />
+      <StackPanel Margin="0,0,0,12">
+        <StackPanel Orientation="Horizontal">
+          <RadioButton Content="ZUGFeRD-PDF" GroupName="Ausgabeformat" TabIndex="7"
+                       IsChecked="{Binding IsZugferd}" IsEnabled="{Binding ZugferdAvailable}"
+                       VerticalContentAlignment="Center" Margin="0,0,24,0" />
+          <RadioButton Content="XRechnung (XML für Behörden)" GroupName="Ausgabeformat" TabIndex="8"
+                       IsChecked="{Binding IsXRechnung}" VerticalContentAlignment="Center" />
+        </StackPanel>
+        <TextBlock Text="{Binding OutputFormatHint}" TextWrapping="Wrap" Margin="0,4,0,0"
+                   Style="{StaticResource BorstWerk.Text.Hint}"
+                   AutomationProperties.LiveSetting="Polite" />
+      </StackPanel>
+
       <!-- Dokument: drei gleich breite Spalten, je Feld eine Einheit. -->
       <TextBlock Style="{StaticResource Abschnitt}" Text="Dokument" Margin="0,0,0,4" />
       <Grid>

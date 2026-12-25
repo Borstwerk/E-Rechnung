@@ -149,6 +149,9 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
         {
             // Die Befunde gehören zur Prüfung des vorigen Formats.
             ClearFindings();
+            OnPropertyChanged(nameof(IsZugferd));
+            OnPropertyChanged(nameof(IsXRechnung));
+            OnPropertyChanged(nameof(OutputFormatHint));
             OnPropertyChanged(nameof(BuyerReferenceLabel));
         }
 
@@ -159,6 +162,58 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
 
         OnPropertyChanged(nameof(ShowsCompanyTemplateSaveOffer));
         SaveOwnCompanyDataCommand.NotifyCanExecuteChanged();
+    }
+
+    /// <summary>Soll eine ZUGFeRD-PDF entstehen?</summary>
+    public bool IsZugferd
+    {
+        get => Draft.OutputFormat == EInvoiceFormat.Zugferd;
+        set
+        {
+            if (value)
+            {
+                Draft.OutputFormat = EInvoiceFormat.Zugferd;
+            }
+        }
+    }
+
+    /// <summary>Soll eine XRechnung entstehen?</summary>
+    public bool IsXRechnung
+    {
+        get => Draft.OutputFormat == EInvoiceFormat.XRechnung;
+        set
+        {
+            if (value)
+            {
+                Draft.OutputFormat = EInvoiceFormat.XRechnung;
+            }
+        }
+    }
+
+    /// <summary>Lässt sich die gewählte PDF als ZUGFeRD-Rechnung verwenden?</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(OutputFormatHint))]
+    private bool _zugferdAvailable = true;
+
+    /// <summary>
+    /// Wofür das gewählte Format gedacht ist. Welches der Empfänger verlangt,
+    /// entscheidet die Anwendung nicht.
+    /// </summary>
+    public string OutputFormatHint => IsZugferd
+        ? "Ihre PDF mit eingebetteten Rechnungsdaten. Das passt für die meisten Empfänger."
+        : "Eine reine XML-Datei ohne sichtbare Rechnung, wie viele Behörden sie verlangen. "
+          + "Welches Format gilt, sagt Ihnen Ihr Auftraggeber."
+          + (ZugferdAvailable ? string.Empty : " ZUGFeRD ist mit der gewählten PDF nicht möglich.");
+
+    /// <summary>Übernimmt aus Schritt 1, welche Formate die PDF zulässt.</summary>
+    public void LimitFormats(bool zugferdAvailable)
+    {
+        ZugferdAvailable = zugferdAvailable;
+
+        if (!zugferdAvailable)
+        {
+            Draft.OutputFormat = EInvoiceFormat.XRechnung;
+        }
     }
 
     /// <summary>
@@ -376,6 +431,7 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
     public void Reset()
     {
         Draft.Reset();
+        ZugferdAvailable = true;
         Prefill = null;
         SelectedLine = null;
         SelectedAllowanceCharge = null;

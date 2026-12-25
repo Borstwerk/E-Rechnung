@@ -34,6 +34,8 @@
       <StackPanel>
         <TextBlock Style="{StaticResource Abschnitt}" Text="Erfasste Kerndaten" />
         <UniformGrid Columns="2">
+          <TextBlock Text="Ausgabeformat" />
+          <TextBlock Text="{Binding FormatText}" TextWrapping="Wrap" FontWeight="SemiBold" />
           <TextBlock Text="Verkäufer" />
           <TextBlock Text="{Binding SellerText}" TextWrapping="Wrap" FontWeight="SemiBold" />
           <TextBlock Text="Käufer" />
@@ -59,6 +61,13 @@
           <TextBlock Text="Zahlbetrag" />
           <TextBlock Text="{Binding PayableText}" FontWeight="SemiBold" />
         </UniformGrid>
+
+        <!-- In der XRechnung Pflicht: Daran ordnet die Behörde die Rechnung zu. -->
+        <StackPanel Margin="0,8,0,0"
+                    Visibility="{Binding ShowsBuyerReference, Converter={StaticResource BoolToVisibility}}">
+          <TextBlock Text="Leitweg-ID oder Referenz" />
+          <TextBlock Text="{Binding BuyerReferenceText}" TextWrapping="Wrap" FontWeight="SemiBold" />
+        </StackPanel>
 
         <!-- Rabatt und Zuschläge verändern die Nettosumme und gehen in die E-Rechnung. -->
         <StackPanel Margin="0,8,0,0"

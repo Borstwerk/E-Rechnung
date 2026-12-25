@@ -64,7 +64,7 @@ public static class ValidationReportWriter
             {
                 datei = Path.GetFileName(request.SourcePdfPath),
                 hinweis = "Die Originaldatei wurde ausschließlich gelesen und nicht verändert.",
-                verarbeitungsweg = DescribeRoute(route),
+                verarbeitungsweg = DescribeRoute(request.Format, route),
             },
             ergebnis = new
             {
@@ -140,7 +140,7 @@ public static class ValidationReportWriter
         text.AppendLine("-------");
         text.Append("Ausgangsdatei:     ").AppendLine(Path.GetFileName(request.SourcePdfPath));
         text.AppendLine("                   (unverändert, nur gelesen)");
-        text.Append("Verarbeitungsweg:  ").AppendLine(DescribeRoute(route));
+        text.Append("Verarbeitungsweg:  ").AppendLine(DescribeRoute(request.Format, route));
         text.Append("Ergebnisdatei:     ").AppendLine(Path.GetFileName(stored.FullPath));
         text.Append("Größe:           ")
             .AppendLine(stored.SizeInBytes.ToString("N0", german) + " Bytes");
@@ -202,8 +202,10 @@ public static class ValidationReportWriter
     /// Datei aus dem Original stammt oder aus einem Abbild davon, sieht man ihr
     /// nicht an.
     /// </summary>
-    private static string DescribeRoute(PdfProcessingRoute route) => route switch
+    private static string DescribeRoute(EInvoiceFormat format, PdfProcessingRoute route) => route switch
     {
+        _ when format == EInvoiceFormat.XRechnung =>
+            "Reine XML-Datei; die PDF ist nicht eingebettet",
         PdfProcessingRoute.RasterFallback =>
             $"Sichtbare PDF/A-Kopie (Raster-Fallback, {RasterFallback.Dpi} dpi)",
         _ => "Direkte Übernahme der Originalseiten",

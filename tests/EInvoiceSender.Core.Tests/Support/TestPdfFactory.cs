@@ -146,6 +146,16 @@ public static class TestPdfFactory
             (595, 842, 0, "Seite mit aktivem Inhalt"));
 
     /// <summary>
+    /// Baut eine PDF mit gesetzter Signaturkennzeichnung. Eine echte Signatur
+    /// braucht der Test nicht: Die Anwendung prüft sie nicht, sie erkennt nur,
+    /// dass das Dokument signiert ist.
+    /// </summary>
+    public static byte[] CreateSignedPdf()
+        => BuildPages(
+            "/AcroForm << /Fields [] /SigFlags 3 >>",
+            (595, 842, 0, "Signierte Seite"));
+
+    /// <summary>
     /// Baut eine eingescannte Rechnung: eine Seite, die ausschließlich aus einem
     /// Bild besteht – und die trotzdem eine Schriftressource führt, die nichts
     /// zeichnet.

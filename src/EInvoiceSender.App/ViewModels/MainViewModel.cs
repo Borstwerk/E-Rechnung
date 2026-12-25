@@ -291,6 +291,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                 }
 
                 await PrefillFromDetectionAsync(cancellationToken).ConfigureAwait(true);
+                InvoiceData.LimitFormats(zugferdAvailable: !PdfSelection.XmlOnlyAccepted);
 
                 if (replacesPdf)
                 {
@@ -381,7 +382,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             invoice,
             InvoiceData.Totals,
             PdfSelection.PreviewImage,
-            PdfSelection.Report?.HasExistingInvoice == true);
+            InvoiceData.Draft.OutputFormat == EInvoiceFormat.Zugferd
+                && PdfSelection.Report?.HasExistingInvoice == true,
+            InvoiceData.Draft.OutputFormat);
 
         // Der aus der PDF gelesene Betrag ist keine rechtliche Wahrheit,
         // sondern ein zweites, unabhängiges Signal. Weicht er ab, sieht der
@@ -411,7 +414,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                 ContentMatchConfirmed: Review.ContentMatchConfirmed,
                 OutputDirectory: Review.OutputDirectory,
                 ExistingInvoiceReplacementConfirmed: Review.ExistingInvoiceReplacementConfirmed,
-                RasterFallbackConfirmed: PdfSelection.RasterFallbackConfirmed);
+                RasterFallbackConfirmed: PdfSelection.RasterFallbackConfirmed,
+                Format: Review.Format);
 
             CreateEInvoiceResult result = await Generation.RunAsync(request).ConfigureAwait(true);
 

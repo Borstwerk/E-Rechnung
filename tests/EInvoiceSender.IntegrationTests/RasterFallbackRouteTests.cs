@@ -297,7 +297,7 @@ public sealed class RasterFallbackRouteTests : IDisposable
         => new(
             PipelineParts.Preflight(_analyzer),
             new En16931RuleValidator(new FixedClock(FixedNow)),
-            _writer,
+            [_writer],
             _reader,
             new PdfAInvoiceComposer(_analyzer, NullLogger<PdfAInvoiceComposer>.Instance),
             PipelineParts.RasterComposer(),

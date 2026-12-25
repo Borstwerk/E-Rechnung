@@ -673,7 +673,7 @@ public sealed class CreateEInvoiceUseCaseTests : IDisposable
         => new(
             PipelineParts.Preflight(_analyzer),
             new En16931RuleValidator(new FixedClock(FixedNow)),
-            writer,
+            [writer],
             _reader,
             new PdfAInvoiceComposer(_analyzer, NullLogger<PdfAInvoiceComposer>.Instance),
             PipelineParts.RasterComposer(),
@@ -704,7 +704,7 @@ public sealed class CreateEInvoiceUseCaseTests : IDisposable
         return new EInvoiceService(
             preflight,
             new En16931RuleValidator(new FixedClock(FixedNow)),
-            _writer,
+            [_writer],
             _reader,
             directComposer,
             rasterComposer,

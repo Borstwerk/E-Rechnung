@@ -66,6 +66,20 @@ public sealed partial class ReviewViewModel : StepViewModel
     public static string DefaultOutputDirectory { get; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "EInvoiceSender");
 
+    /// <summary>Das Format, für das die Angaben geprüft wurden.</summary>
+    public EInvoiceFormat Format { get; private set; }
+
+    /// <summary>Was gleich entsteht.</summary>
+    public string FormatText => Format == EInvoiceFormat.XRechnung
+        ? "XRechnung (XML-Datei ohne PDF)"
+        : "ZUGFeRD-PDF";
+
+    /// <summary>Leitweg-ID oder andere Referenz des Käufers.</summary>
+    public string BuyerReferenceText => Invoice?.BuyerReference ?? string.Empty;
+
+    /// <summary>Gehört die Referenz zu den Pflichtangaben?</summary>
+    public bool ShowsBuyerReference => Format == EInvoiceFormat.XRechnung;
+
     /// <summary>Verkäufer, einzeilig.</summary>
     public string SellerText => Invoice is null
         ? string.Empty
@@ -138,13 +152,22 @@ public sealed partial class ReviewViewModel : StepViewModel
     public bool HasExemptionReason => ExemptionReasonText.Length > 0;
 
     /// <summary>Übernimmt den Stand aus den vorigen Schritten.</summary>
-    public void Show(Invoice invoice, InvoiceTotals totals, ImageSource? preview, bool alreadyHybrid)
+    public void Show(
+        Invoice invoice,
+        InvoiceTotals totals,
+        ImageSource? preview,
+        bool alreadyHybrid,
+        EInvoiceFormat format)
     {
+        Format = format;
         Invoice = invoice;
         Totals = totals;
         PreviewImage = preview;
         SourceAlreadyContainsInvoice = alreadyHybrid;
 
+        OnPropertyChanged(nameof(FormatText));
+        OnPropertyChanged(nameof(BuyerReferenceText));
+        OnPropertyChanged(nameof(ShowsBuyerReference));
         OnPropertyChanged(nameof(SellerText));
         OnPropertyChanged(nameof(BuyerText));
         OnPropertyChanged(nameof(BuyerCountryText));
