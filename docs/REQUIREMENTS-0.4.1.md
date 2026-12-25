@@ -141,12 +141,15 @@ Das Formular wird im Browser nur geöffnet, nicht abgeschickt.
 | REP-01 | `ProblemReportTests`, `ProblemReportWindowTests` |
 | alle drei Erkennungspunkte bis zur Datei | `DetectedInvoiceConformanceTests` |
 
-- 1925 Kerntests und 143 Integrationstests bestanden, dabei kein externer
+- 1949 Kerntests und 143 Integrationstests bestanden, dabei kein externer
   Validator übersprungen. Mustang nimmt die ZUGFeRD-Datei aus dem Durchstich an,
   der KoSIT-Validator die XRechnung.
-- 29 Brechproben. Vier blieben zuerst unbemerkt; für drei davon gibt es jetzt
+- 33 Brechproben. Vier blieben zuerst unbemerkt; für drei davon gibt es jetzt
   eigene Tests. Die vierte entfernt eine zusätzliche Absicherung bei einzeiligen
   Köpfen und ändert kein Ergebnis.
+- Die letzte Durchsicht vor der Freigabe fand einen Fehler: Brach ein Skontosatz
+  hinter der Frist um, wurde die Skontofrist zur Fälligkeit. Behoben, mit eigenen
+  Tests für Umbrüche vor und hinter der Frist.
 - Alle bisherigen Beispielrechnungen neu gemessen: Bei sieben kommt ein
   Zahlungsziel dazu, sonst ist nichts anders.
 - Vier neue PDFs aus Word: Umbruch mit und ohne Trennstrich und zwei Seiten werden

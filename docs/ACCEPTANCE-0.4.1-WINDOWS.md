@@ -22,10 +22,10 @@ Ausgeführt am 25.12.2026 unter Windows 11.
 | Prüfung | Ergebnis |
 |---|---|
 | Version und ProductCode vor der Änderung | beide Tests rot, danach grün |
-| Core-Tests | 1.925 grün, keine übersprungen |
+| Core-Tests | 1.949 grün, keine übersprungen |
 | Integrationstests mit `REQUIRE_EXTERNAL_VALIDATORS=1` | 143 grün, keine übersprungen |
 | Golden Master mit Mustang 2.24.0 | 15 Dateien, keine Abweichung |
-| Brechproben | 29; eine ohne Wirkung, siehe [`REQUIREMENTS-0.4.1.md`](REQUIREMENTS-0.4.1.md) |
+| Brechproben | 33; eine ohne Wirkung, siehe [`REQUIREMENTS-0.4.1.md`](REQUIREMENTS-0.4.1.md) |
 | Messung | bei sieben bisherigen Beispielrechnungen kommt ein Zahlungsziel dazu, sonst unverändert |
 | `dotnet format --verify-no-changes` | ohne Befund |
 | `build/Test-ReleasePackaging.ps1` | 13 grün |
