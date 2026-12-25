@@ -153,6 +153,12 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
             OnPropertyChanged(nameof(IsXRechnung));
             OnPropertyChanged(nameof(OutputFormatHint));
             OnPropertyChanged(nameof(BuyerReferenceLabel));
+            OnPropertyChanged(nameof(SuggestsXRechnung));
+        }
+
+        if (e.PropertyName == nameof(InvoiceDraft.BuyerReference))
+        {
+            OnPropertyChanged(nameof(SuggestsXRechnung));
         }
 
         if (e.PropertyName != nameof(InvoiceDraft.Origins))
@@ -204,6 +210,12 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
         : "Eine reine XML-Datei ohne sichtbare Rechnung, wie viele Behörden sie verlangen. "
           + "Welches Format gilt, sagt Ihnen Ihr Auftraggeber."
           + (ZugferdAvailable ? string.Empty : " ZUGFeRD ist mit der gewählten PDF nicht möglich.");
+
+    /// <summary>
+    /// Spricht eine gültige Leitweg-ID für eine XRechnung? Das ist nur ein
+    /// Hinweis; umgeschaltet wird nie von selbst.
+    /// </summary>
+    public bool SuggestsXRechnung => IsZugferd && LeitwegId.IsValid(Draft.BuyerReference);
 
     /// <summary>Übernimmt aus Schritt 1, welche Formate die PDF zulässt.</summary>
     public void LimitFormats(bool zugferdAvailable)

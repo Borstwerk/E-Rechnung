@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using EInvoiceSender.Core.Models;
 
 namespace EInvoiceSender.Core.Pdf.Detection;
 
@@ -8,6 +9,7 @@ public sealed record DetectedDocument
 {
     public DetectedValue<string>? InvoiceNumber { get; init; }
     public DetectedValue<string>? OrderReference { get; init; }
+    public DetectedValue<string>? BuyerReference { get; init; }
     public DetectedValue<DateOnly>? IssueDate { get; init; }
     public DetectedValue<DateOnly>? DeliveryDate { get; init; }
     public DetectedValue<DateOnly>? BillingPeriodStart { get; init; }
@@ -106,6 +108,7 @@ internal static partial class DocumentFieldDetector
         {
             InvoiceNumber = invoiceNumber,
             OrderReference = DetectOrderReference(lines),
+            BuyerReference = DetectLeitwegId(lines),
             IssueDate = issueDate,
             DeliveryDate = deliveryDate,
             BillingPeriodStart = periodStart,
@@ -250,6 +253,27 @@ internal static partial class DocumentFieldDetector
         ];
 
         return distinct.Length == 1 ? distinct[0] : null;
+    }
+
+    /// <summary>
+    /// Die Leitweg-ID der Behörde. Sie muss hinter ihrer Beschriftung stehen und
+    /// eine richtige Prüfziffer haben. Nennt die Rechnung zwei verschiedene, ist
+    /// offen, welche gilt – auch dann, wenn nur eine davon stimmt.
+    /// </summary>
+    private static DetectedValue<string>? DetectLeitwegId(IReadOnlyList<PdfTextLine> lines)
+    {
+        DetectedValue<string>[] distinct =
+        [
+            .. lines.SelectMany(LabelledTexts)
+                .Select(text => LabelledLeitwegId().Match(text))
+                .Where(match => match.Success)
+                .Select(match => new DetectedValue<string>(
+                    match.Groups["id"].Value, DetectionConfidence.High, match.Value,
+                    "Stand unmittelbar hinter \"Leitweg-ID\", die Prüfziffer stimmt."))
+                .DistinctBy(value => value.Value, StringComparer.OrdinalIgnoreCase),
+        ];
+
+        return distinct.Length == 1 && LeitwegId.IsValid(distinct[0].Value) ? distinct[0] : null;
     }
 
     /// <summary>
@@ -608,6 +632,15 @@ internal static partial class DocumentFieldDetector
         @"^(?:ihre\s+)?(?:kunden-?)?bestell(?:ung|nummer|\s*-?\s*nr\b\.?)(?:\s*-?\s*(?:nr\b\.?|nummer))?[:\s]*(?<nr>[A-Za-z0-9][A-Za-z0-9\-/_.]{0,29})(?:\s+vom\s+\S+)?$",
         RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex OrderNumber();
+
+    /// <summary>
+    /// „Leitweg-ID“ mit direkt folgendem Wert. Den Aufbau prüft danach
+    /// <see cref="LeitwegId"/>; „Unsere Leitweg-ID“ gehört dem Absender.
+    /// </summary>
+    [GeneratedRegex(
+        @"(?<!unsere\s+)\bleitweg\s*-?\s*id\b[\s:)#]{0,6}(?<id>[0-9]{2,12}(?:-[A-Za-z0-9]{1,30})?-[0-9]{2})(?![\w-])",
+        RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    private static partial Regex LabelledLeitwegId();
 
     [GeneratedRegex(
         @"^leistungsmonat\s*:?\s*(?:(?<name>januar|februar|märz|april|mai|juni|juli|august|september|oktober|november|dezember)\s+|(?<m>0?[1-9]|1[0-2])\s*/\s*)(?<y>20\d{2})$",

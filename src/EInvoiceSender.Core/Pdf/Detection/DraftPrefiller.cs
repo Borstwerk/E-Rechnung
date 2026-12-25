@@ -277,6 +277,8 @@ public static class DraftPrefiller
             detection.InvoiceNumber, v => d.InvoiceNumber = v);
         Set(d, log, own, "Bestellnummer", nameof(d.OrderReference),
             detection.OrderReference, v => d.OrderReference = v);
+        Set(d, log, own, "Leitweg-ID", nameof(d.BuyerReference),
+            detection.BuyerReference, v => d.BuyerReference = v);
         Set(d, log, own, "Währung", nameof(d.Currency),
             detection.Currency, v => d.Currency = v);
 

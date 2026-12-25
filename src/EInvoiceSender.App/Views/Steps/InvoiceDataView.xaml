@@ -95,6 +95,10 @@
         <TextBlock Text="{Binding OutputFormatHint}" TextWrapping="Wrap" Margin="0,4,0,0"
                    Style="{StaticResource BorstWerk.Text.Hint}"
                    AutomationProperties.LiveSetting="Polite" />
+        <TextBlock TextWrapping="Wrap" Margin="0,4,0,0" FontWeight="SemiBold"
+                   Text="In dieser Rechnung steht eine Leitweg-ID. Der Empfänger ist vermutlich eine Behörde und verlangt oft eine XRechnung."
+                   Visibility="{Binding SuggestsXRechnung, Converter={StaticResource BoolToVisibility}}"
+                   AutomationProperties.LiveSetting="Polite" />
       </StackPanel>
 
       <!-- Dokument: drei gleich breite Spalten, je Feld eine Einheit. -->
@@ -206,6 +210,9 @@
                    Text="{Binding Draft.BuyerReference, UpdateSourceTrigger=PropertyChanged}"
                    ToolTip="Ein Kennzeichen, das Ihr Kunde in der Rechnung sehen möchte, zum Beispiel eine Kostenstelle. Behörden verlangen hier ihre Leitweg-ID."
                    AutomationProperties.Name="{Binding BuyerReferenceLabel}" />
+          <TextBlock Style="{StaticResource Herkunftshinweis}"
+                     Text="{Binding Draft.Origins, Converter={StaticResource FieldOrigin}, ConverterParameter=BuyerReference}"
+                     Visibility="{Binding Draft.Origins, Converter={StaticResource FieldOriginVisible}, ConverterParameter=BuyerReference}" />
         </StackPanel>
       </Grid>
 

@@ -109,6 +109,11 @@ public static class DetectionOverview
             yield return Entry("Bestellnummer", d.OrderReference, v => v);
         }
 
+        if (d.BuyerReference is not null)
+        {
+            yield return Entry("Leitweg-ID", d.BuyerReference, v => v);
+        }
+
         yield return Entry("Rechnungsdatum", d.IssueDate, Date);
         yield return Entry("Leistungsdatum", d.DeliveryDate, Date);
         yield return Entry("Leistungszeitraum von", d.BillingPeriodStart, Date);

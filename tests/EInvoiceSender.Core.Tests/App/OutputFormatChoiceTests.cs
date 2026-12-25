@@ -78,6 +78,19 @@ public sealed class OutputFormatChoiceTests
             text => text.Attribute("Text")?.Value == "{Binding FormatText}");
     }
 
+    /// <summary>ER-040-DET-01: Eine Leitweg-ID führt zu einem Hinweis, nicht zum Umschalten.</summary>
+    [Fact]
+    public void EineLeitwegIdFührtNurZuEinemHinweis()
+    {
+        Assert.Contains(
+            Load("InvoiceDataView.xaml").Descendants(Presentation + "TextBlock"),
+            text => text.Attribute("Visibility")?.Value.Contains("SuggestsXRechnung", StringComparison.Ordinal) == true
+                    && text.Attribute("Text")?.Value.Contains("Leitweg-ID", StringComparison.Ordinal) == true);
+        Assert.Contains(
+            "SuggestsXRechnung => IsZugferd && LeitwegId.IsValid(Draft.BuyerReference);",
+            Source("InvoiceDataViewModel.cs"), StringComparison.Ordinal);
+    }
+
     [Fact]
     public void NachNeuerRechnungIstZugferdWiederWählbar()
     {
