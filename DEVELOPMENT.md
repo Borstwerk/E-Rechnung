@@ -229,6 +229,7 @@ zusätzlich gegen die Golden Master und die externen Referenzvalidatoren zu prü
 
 | Datei | Inhalt |
 |---|---|
+| [`docs/REQUIREMENTS-0.5.0.md`](docs/REQUIREMENTS-0.5.0.md) | Entwurf der Anforderungen für Version 0.5.0, noch nicht freigegeben |
 | [`docs/REQUIREMENTS-0.4.1.md`](docs/REQUIREMENTS-0.4.1.md) | Veröffentlichte Anforderungen für Version 0.4.1 |
 | [`docs/REQUIREMENTS-0.4.0.md`](docs/REQUIREMENTS-0.4.0.md) | Veröffentlichte Anforderungen für Version 0.4.0 |
 | [`docs/REQUIREMENTS-0.3.5.md`](docs/REQUIREMENTS-0.3.5.md) | Veröffentlichte Anforderungen für Version 0.3.5 |
