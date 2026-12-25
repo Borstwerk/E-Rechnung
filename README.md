@@ -22,27 +22,27 @@ Gedacht ist sie für den Fall, dass die Rechnung schon fertig ist – geschriebe
 LibreOffice, einer Branchenlösung oder sonst einem Programm – und daraus jetzt eine E-Rechnung
 werden soll.
 
-> **Status:** Version 0.3.3 ist veröffentlicht.
+> **Status:** Version 0.3.4 ist veröffentlicht.
 
 ## Download
 
-**Aktuelle Version: 0.3.3**
+**Aktuelle Version: 0.3.4**
 
 Für Windows 10 und Windows 11 (64 Bit):
 
-- **[MSI-Installer herunterladen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.3.3/BorstWerk-E-Rechnung-Setup.msi)** – empfohlen für die normale Installation und Updates
-- **[Portable ZIP herunterladen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.3.3/BorstWerk-E-Rechnung-portable-win-x64.zip)** – ohne Installation verwendbar
-- **[SHA-256-Prüfsummen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.3.3/SHA256SUMS.txt)**
+- **[MSI-Installer herunterladen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.3.4/BorstWerk-E-Rechnung-Setup.msi)** – empfohlen für die normale Installation und Updates
+- **[Portable ZIP herunterladen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.3.4/BorstWerk-E-Rechnung-portable-win-x64.zip)** – ohne Installation verwendbar
+- **[SHA-256-Prüfsummen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.3.4/SHA256SUMS.txt)**
 
-[**Release Notes zu Version 0.3.3**](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.3.3)
+[**Release Notes zu Version 0.3.4**](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.3.4)
 
-## Neu in 0.3.3
+## Neu in 0.3.4
 
-- mehr Rechnungen anderer Programme erkennen: weitere Spaltennamen und lange Positionstexte
-- Positionen von Kleinunternehmern übernehmen, wenn § 19 UStG in der Rechnung steht
-- eine andere PDF füllt das Formular neu aus, statt die Angaben der vorigen stehen zu lassen
+- Rabatt je Position aus der PDF übernehmen oder von Hand eintragen
+- Tabellen mit Gruppen, Zwischensummen und mehreren Seiten lesen
+- Bestellnummer und Kundenreferenz als freiwillige Felder in Schritt 2
 
-Alle Einzelheiten stehen in den [Release Notes zu Version 0.3.3](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.3.3).
+Alle Einzelheiten stehen in den [Release Notes zu Version 0.3.4](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.3.4).
 Der Prüfmodus für vorhandene E-Rechnungen kam mit [Version 0.3.0](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.3.0) hinzu.
 
 ## Vorhandene E-Rechnung technisch prüfen

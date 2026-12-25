@@ -1,7 +1,7 @@
 # BorstWerk E-Rechnung – Anforderungen Version 0.3.4
 
 Anforderungen, Plan und beide Entscheidungen am 24.12.2026 vom Auftraggeber
-freigegeben. Umgesetzt, noch nicht veröffentlicht.
+freigegeben. **Veröffentlicht am 25.12.2026.**
 
 **Ziel:** Rechnungen mit Rabatt, Gruppen und mehreren Seiten übernehmen. Weiter
 gilt: lieber eine Tabelle verwerfen als raten (DEC-009).
