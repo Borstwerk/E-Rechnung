@@ -874,7 +874,7 @@ internal static partial class PositionDetector
         string priceText = Cell(cells, ColumnRole.UnitPrice);
 
         if (name.Length == 0 || quantityText.Length == 0 || priceText.Length == 0
-            || !TryParseMoneyCell(priceText, out decimal unitPrice)
+            || !TryParseMoneyCell(priceText, PriceCell(), out decimal unitPrice)
             || unitPrice < 0m)
         {
             return false;
@@ -1395,8 +1395,11 @@ internal static partial class PositionDetector
     }
 
     private static bool TryParseMoneyCell(string text, out decimal value)
+        => TryParseMoneyCell(text, MoneyCell(), out value);
+
+    private static bool TryParseMoneyCell(string text, Regex pattern, out decimal value)
     {
-        Match match = MoneyCell().Match(text.Trim());
+        Match match = pattern.Match(text.Trim());
 
         if (!match.Success)
         {
@@ -1624,6 +1627,15 @@ internal static partial class PositionDetector
         @"^(?<betrag>(?:\d{1,3}(?:\.\d{3})+|\d+),\d{2})(?:\s*(?:€|EUR))?$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex MoneyCell();
+
+    /// <summary>
+    /// Ein Einzelpreis darf genauer sein als ein Cent. Vier Stellen nimmt auch
+    /// das Formular an; mehr würde dort abgelehnt.
+    /// </summary>
+    [GeneratedRegex(
+        @"^(?<betrag>(?:\d{1,3}(?:\.\d{3})+|\d+),\d{2,4})(?:\s*(?:€|EUR))?$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex PriceCell();
 
     /// <summary>Ein Rabatt mit oder ohne Zeichen; leer oder ein Strich heißt keiner.</summary>
     [GeneratedRegex(

@@ -231,7 +231,7 @@ public static class DraftPrefiller
             Description = line.Description ?? string.Empty,
             Quantity = Number(line.Quantity, QuantityFormat),
             Unit = unit,
-            NetUnitPrice = Number(line.NetUnitPrice, AmountFormat),
+            NetUnitPrice = Number(line.NetUnitPrice, PriceFormat),
             VatCategory = line.VatCategory,
             VatRate = Number(line.VatRate, RateFormat),
         };
@@ -253,6 +253,9 @@ public static class DraftPrefiller
 
     /// <summary>Beträge stehen im Formular immer mit zwei Nachkommastellen.</summary>
     private const string AmountFormat = "0.00";
+
+    /// <summary>Einzelpreise dürfen bis zu vier Nachkommastellen haben.</summary>
+    private const string PriceFormat = "0.00##";
 
     /// <summary>Steuersätze ohne unnötige Nullen: 19, nicht 19,00.</summary>
     private const string RateFormat = "0.##";

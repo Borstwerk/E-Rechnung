@@ -141,10 +141,13 @@ public sealed class MultiPagePositionTests : LayoutDetection
             Page([Header, ["1", "Beratung", "2", "Std.", "130,00", "260,00"], ["2", "Anfahrt", "", "", "inklusive", ""]]),
             Page([Header, Third, .. Totals]))).Lines);
 
-    [Fact]
-    public async Task UnverstandeneZeileMitBetragAmSeitenendeVerwirftDieTabelle()
+    [Theory]
+    [InlineData("Kostenlose Zugabe im Wert von 15,00")]
+    [InlineData("Druckseiten zu je 0,335")]
+    [InlineData("Druckseiten zu je 0,0125")]
+    public async Task UnverstandeneZeileMitBetragAmSeitenendeVerwirftDieTabelle(string text)
         => Assert.Empty((await DetectPages(
-            Page([Header, First, Second, Left("Kostenlose Zugabe im Wert von 15,00")]),
+            Page([Header, First, Second, Left(text)]),
             Page([Header, Third, .. Totals]))).Lines);
 
     // --------------------------------------------------------- Hilfsmittel
