@@ -77,8 +77,10 @@ aussieht.
   kein Absturz und keine Datei neben der Quelle.
 - [ ] Beschädigte Rechnungs-XML prüfen: eigener XML-Befund, nicht fälschlich
   „keine Rechnungsdaten“.
-- [ ] XRechnung und Order-X prüfen: als erkannt, aber nicht unterstützt
-  bezeichnet; ihr Inhalt wird nicht auf Verdacht entpackt.
+- [ ] Einzelne XRechnung (CII) prüfen: Kerndaten und Summen erscheinen. Eine
+  UBL-Datei wird benannt, aber nicht ausgewertet.
+- [ ] PDF mit XRechnung- oder Order-X-Anhang prüfen: als erkannt, aber nicht
+  unterstützt bezeichnet; ihr Inhalt wird nicht auf Verdacht entpackt.
 - [ ] PDF mit mehreren rechnungsartigen Anhängen prüfen: keine willkürliche
   Auswahl und keine angezeigten Rechnungsdetails aus dem ersten Anhang.
 - [ ] Übergroßen beziehungsweise nicht begrenzt entpackbaren Anhang prüfen:

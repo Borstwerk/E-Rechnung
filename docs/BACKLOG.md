@@ -4,7 +4,7 @@ Nur echte, noch nicht erledigte Aufgaben. Abgeschlossenes gehört nicht
 hierher, sondern in die Commit-Historie.
 
 Verbindliche Arbeit für eine konkrete Version steht in der jeweiligen
-Requirements-Datei, zuletzt in [`REQUIREMENTS-0.3.5.md`](REQUIREMENTS-0.3.5.md).
+Requirements-Datei, zuletzt in [`REQUIREMENTS-0.4.0.md`](REQUIREMENTS-0.4.0.md).
 Wiederkehrende manuelle Release- und Windows-Prüfungen stehen getrennt in
 [`RELEASE-CHECKLIST.md`](RELEASE-CHECKLIST.md).
 
@@ -16,6 +16,15 @@ mit Positiv- und ebenso strengen Negativfällen (DEC-009).
 1. **Zweizeilige Tabellenköpfe.** Sie verwerfen die Tabelle weiterhin.
 2. **Kurzformen von Zahlungsbedingungen** wie „14Tg/3%/30“. Skonto und Zahlungsziel
    dürfen dabei nicht verwechselt werden.
+
+## Ausgabeformate
+
+- **Einzelpreis in ZUGFeRD mit bis zu vier Nachkommastellen.** Heute wird er auf
+  zwei gerundet geschrieben, siehe [`KNOWN-LIMITATIONS.md`](KNOWN-LIMITATIONS.md).
+  Die Änderung betrifft jede ZUGFeRD-Datei mit genaueren Preisen und braucht eine
+  eigene Freigabe.
+- **XRechnung 4.0.** Die endgültige Fassung wird im Frühjahr 2027 erwartet. Sie
+  muss ergänzt sein, bevor Version 3.0 ausläuft.
 
 ## Bedienung
 

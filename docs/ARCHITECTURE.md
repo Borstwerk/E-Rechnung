@@ -42,7 +42,7 @@ Die Oberfläche kennt genau eine Schnittstelle:
 public interface IEInvoiceService
 {
     Task<PdfPreflightReport> AnalyzePdfAsync(string pdfPath, CancellationToken ct = default);
-    ValidationReport ValidateInvoice(Invoice invoice);
+    ValidationReport ValidateInvoice(Invoice invoice, EInvoiceFormat format = EInvoiceFormat.Zugferd);
     Task<CreateEInvoiceResult> CreateAsync(CreateEInvoiceRequest request,
                                            IProgress<PipelineProgress>? progress = null,
                                            CancellationToken ct = default);
@@ -66,6 +66,12 @@ das.
 sich als Ablauf: bestätigt, geeignet, gültig, erzeugen, gegenprüfen,
 aufbauen, auslesen, extern prüfen, speichern. Der Zustand eines Laufs steht
 in einem `CreationContext`; er trägt auch die Fortschrittsmeldungen.
+
+Das Ausgabeformat steht im Auftrag (`EInvoiceFormat`). Für XRechnung gibt es
+keinen zweiten Ablauf und keinen zweiten Schreiber: `CiiInvoiceWriter` bekommt das
+Profil im Konstruktor, `XRechnungRules` ergänzt die Pflichtangaben, und
+`CreateAsync` überspringt den PDF-Aufbau. Die fertige XML wird wie eine PDF
+geschrieben, erneut gelesen und verglichen.
 
 ### Der Prüfmodus als eigener Dienst
 
@@ -96,6 +102,10 @@ bliebe unklar, welche Aufrufe eine Datei anfassen.
 
 Wiederverwendet werden dagegen `IPdfAnalyzer`, `CiiInvoiceReader` samt der
 abgesicherten XML-Verarbeitung, `ValidationFinding` und `ValidationReport`.
+
+Seit ER-040-CHK-01 liest derselbe Dienst auch eine einzelne XML-Datei, etwa eine
+XRechnung. Ob PDF oder XML, entscheidet der Inhalt und nicht die Endung.
+`DocumentInfo` bleibt dann leer, weil es keine PDF gibt.
 
 **Die Quelldatei wird ausschließlich gelesen.** Keine Reparatur, keine
 Änderung, keine neue PDF, kein Austausch der eingebetteten XML. Belegt wird
@@ -359,7 +369,7 @@ Drei Eigenschaften sind dabei bindend:
   verpflichtenden Prüfungen bestanden sind.
 - **Das Original bleibt unverändert.** Es wird ausschließlich gelesen.
 
-### Die zwei Wege zur fertigen Datei
+### Die zwei Wege zur fertigen PDF
 
 Die Eingangsprüfung beantwortet drei Fragen, und sie bleiben getrennt:
 
@@ -385,6 +395,10 @@ sähe aus wie „gewollt“.
   neues Dokument und übernimmt nur Seiten und Rechnungs-XML. Für alles andere,
   was an der Vorlage hing, wäre das ein unbemerkter Verlust.
 - **`Rejected`** – alles andere.
+
+Für eine XRechnung zählt keiner dieser Wege. `PdfPreflightReport.AllowsXmlOnly`
+sagt, ob die Datei nur zum Einbetten nicht taugt; dann bietet Schritt 1 die
+XRechnung an.
 
 Es gibt bewusst **keine** Regel der Art „PDFium kann rendern, also ist alles
 erlaubt“. Jedes Hindernis ist einzeln beurteilt; die Begründungen stehen im

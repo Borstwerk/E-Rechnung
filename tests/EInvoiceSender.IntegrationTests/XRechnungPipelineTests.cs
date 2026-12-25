@@ -177,6 +177,23 @@ public sealed class XRechnungPipelineTests(ExternalValidatorFixture fixture) : I
     }
 
     /// <summary>
+    /// Verglichen wird mit der Datei, die wirklich auf der Platte steht, nicht
+    /// mit den Bytes im Speicher.
+    /// </summary>
+    [Fact]
+    public async Task EineBeimSchreibenVeränderteDateiWirdNichtAusgeliefert()
+    {
+        CreateEInvoiceResult result = await CreateAsync(
+            TestPdfFactory.CreateSimplePdf(),
+            Scenario("01-dienstleistung-19"),
+            workspaces: new DamagingWorkspaceFactory());
+
+        Assert.False(result.Succeeded);
+        Assert.Contains(result.Report.Findings, f => f.RuleId == "APP-USE-023");
+        AssertNothingSaved();
+    }
+
+    /// <summary>
     /// Eine schon enthaltene Rechnung bleibt in der PDF, wie sie ist. Ersetzt
     /// wird nichts, also ist auch nichts zu bestätigen.
     /// </summary>
@@ -201,7 +218,8 @@ public sealed class XRechnungPipelineTests(ExternalValidatorFixture fixture) : I
         byte[] pdf,
         Invoice invoice,
         EInvoiceFormat format = EInvoiceFormat.XRechnung,
-        IInvoiceXmlWriter? writer = null)
+        IInvoiceXmlWriter? writer = null,
+        ITemporaryWorkspaceFactory? workspaces = null)
     {
         await File.WriteAllBytesAsync(Source, pdf, TestContext.Current.CancellationToken);
 
@@ -214,7 +232,7 @@ public sealed class XRechnungPipelineTests(ExternalValidatorFixture fixture) : I
             PipelineParts.RasterComposer(),
             _analyzer,
             new FileStorage(NullLogger<FileStorage>.Instance),
-            new TemporaryWorkspaceFactory(),
+            workspaces ?? new TemporaryWorkspaceFactory(),
             new StubClock(new DateTimeOffset(2026, 4, 1, 10, 0, 0, TimeSpan.FromHours(2))),
             [],
             NullLogger<EInvoiceService>.Instance);
@@ -257,4 +275,24 @@ public sealed class XRechnungPipelineTests(ExternalValidatorFixture fixture) : I
             .Select(f => $"{f.RuleId}: {f.Message} [{f.TechnicalDetail}]"));
 
     public void Dispose() => Directory.Delete(_directory, recursive: true);
+
+    /// <summary>Hängt an die geschriebene XML ein Leerzeichen an.</summary>
+    private sealed class DamagingWorkspaceFactory : ITemporaryWorkspaceFactory
+    {
+        public ITemporaryWorkspace Create() => new DamagingWorkspace(new TemporaryWorkspaceFactory().Create());
+    }
+
+    private sealed class DamagingWorkspace(ITemporaryWorkspace inner) : ITemporaryWorkspace
+    {
+        public string Path => inner.Path;
+
+        public Task<string> WriteAsync(
+            string fileName, ReadOnlyMemory<byte> content, CancellationToken cancellationToken = default)
+            => inner.WriteAsync(
+                fileName,
+                fileName.EndsWith(".xml", StringComparison.Ordinal) ? (byte[])[.. content.Span, 32] : content,
+                cancellationToken);
+
+        public void Dispose() => inner.Dispose();
+    }
 }

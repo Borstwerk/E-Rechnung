@@ -1,7 +1,7 @@
 # BorstWerk E-Rechnung – Anforderungen Version 0.4.0
 
-**Freigegeben am 25.12.2026** (Gate 2: alle Punkte). Die Umsetzung läuft; eine
-Veröffentlichung ist noch nicht freigegeben.
+**Freigegeben am 25.12.2026** (Gate 2: alle Punkte). Umgesetzt und geprüft bis auf
+ER-040-REL-01; die Veröffentlichung ist noch nicht freigegeben.
 
 **Ziel:** Aus einer vorhandenen PDF-Rechnung auch eine XRechnung für Behörden
 erzeugen. ZUGFeRD bleibt der Normalfall und ändert sich nicht.
@@ -132,8 +132,35 @@ Abhängigkeit in der Anwendung.
   muss sie ergänzen, bevor 3.0 ausläuft.
 - Die Annahme durch eine echte Behörde können wir nicht testen. Der
   KoSIT-Validator ist der bestmögliche Ersatz.
-- Offen und beim Bau zu belegen: ob die Leitweg-ID auch als elektronische Adresse
-  des Käufers dienen darf, wenn keine E-Mail-Adresse bekannt ist.
+- Beim Bau geklärt: Die Leitweg-ID darf als elektronische Adresse des Käufers
+  dienen (Kennung 0204). Der KoSIT-Validator nimmt solche Dateien an.
+
+## Nachweis
+
+| Anforderung | Belegt durch |
+|---|---|
+| OUT-01 | `OutputFormatChoiceTests`, `XRechnungPipelineTests` |
+| FLD-01 | `LeitwegIdTests`, `XRechnungRuleTests`, `XRechnungFieldTests`, `SellerContactTemplateTests` |
+| XML-01 | `XRechnungWriterTests`, `XRechnungReferenceTests`, unveränderte Golden Master |
+| DET-01 | `LeitwegIdDetectionTests` |
+| MAIL-01 | `EmlDraftServiceTests`, `OutputFormatChoiceTests` |
+| CHK-01 | `EInvoiceCheckServiceTests`, `OutputFormatChoiceTests` |
+
+- Rote Tests vor der Umsetzung und 15 Brechproben zu Ablauf, Regeln, Erkennung,
+  E-Mail und Prüffenster. Eine blieb zuerst unbemerkt, das fehlende erneute
+  Einlesen der XML; dafür gibt es jetzt einen eigenen Test.
+- Der KoSIT-Validator nimmt alle zehn Szenarien, Kleinunternehmer und die
+  Leitweg-ID als Adresse ohne Befund an. Er lehnt zwölf unvollständige Dateien
+  wegen genau der Regel ab, die unsere Meldung nennt.
+- Alle bisherigen Beispielrechnungen neu gemessen: gleiches Ergebnis wie in 0.3.5.
+- In der laufenden Anwendung geprüft: Hinweis nach erkannter Leitweg-ID, Wechsel
+  des Formats, Befund mit „Zum Feld“, fertige Datei (von KoSIT angenommen),
+  Prüffenster, signierte PDF als XRechnung und Rückkehr zu ZUGFeRD.
+- **Nicht geprüft:** Annahme durch eine echte Behörde und das Öffnen des
+  Entwurfs in einem Mailprogramm.
+- **Aufgefallen:** ZUGFeRD-Dateien enthalten den Einzelpreis auf zwei Stellen
+  gerundet. Das war schon immer so und bleibt hier unverändert, siehe
+  [`KNOWN-LIMITATIONS.md`](KNOWN-LIMITATIONS.md).
 
 ## Nicht in 0.4.0
 

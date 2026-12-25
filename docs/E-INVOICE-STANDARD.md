@@ -330,7 +330,7 @@ Diese Punkte sind erkannt und bewusst **nicht** in diesem Slice umgesetzt:
 |---|---|---|---|
 | Mustangproject CLI | 2.24.0 **[V]** (Maven Central) | Apache-2.0 | Schematron- und PDF/A-Gegenprüfung |
 | veraPDF | 1.30.2 (in Mustang enthalten) **[S]** | MPL-2.0 / GPLv3 | PDF/A-Referenzvalidator |
-| KoSIT-Validator | 1.6.2, Konfiguration 2026-01-31 **[S]** | Apache-2.0 | Nur relevant für XRechnung (Ausbaustufe) |
+| KoSIT-Validator | 1.6.3, Konfiguration 2026-08-31 **[V]** | Apache-2.0 | Amtliche Prüfung der XRechnung, nur in Entwicklung und CI |
 
 Diese Werkzeuge sind **nicht** Teil des Kernprozesses. Die Anwendung führt ihre
 eigenen Prüfungen immer durch; externe Validatoren laufen zusätzlich, wenn sie

@@ -43,6 +43,15 @@ die Mustangproject-CLI. Geprüft werden unter anderem Schematron- und
 PDF/A-Ergebnis, Rückextraktion der eingebetteten XML mit Byte-Gleichheit,
 Anhangname `factur-x.xml`, MIME-Typ, `/AFRelationship`, Profilkennung und XMP.
 
+### XRechnung
+
+`XRechnungReferenceTests` und `XRechnungPipelineTests` legen die erzeugten Dateien
+dem amtlichen **KoSIT-Validator** vor. Er muss sie im Szenario für XRechnung
+annehmen; das allgemeine EN-16931-Szenario zählt nicht. Für jede eigene
+Pflichtregel gibt es eine Datei, die er wegen genau der Regel ablehnt, die unsere
+Meldung nennt. Ein eigener Vergleich sichert, dass ZUGFeRD-Dateien bytegleich
+bleiben.
+
 ### Quelltextregeln der Oberfläche
 
 `Core.Tests/App/` prüft die WPF-Anwendung als **Text**. Das klingt ungewöhnlich
@@ -231,7 +240,8 @@ früh und verständlich; die Freigabe erteilen Schematron und veraPDF.
 
 ## REQUIRE_EXTERNAL_VALIDATORS
 
-Fehlt die Mustang-JAR unter `tools/mustang/`:
+Fehlt die Mustang-JAR unter `tools/mustang/` oder der KoSIT-Validator unter
+`tools/kosit/`:
 
 - **Örtlich:** Die betroffenen Tests werden übersprungen, damit ein frisch
   geklontes Repository nicht sofort rot ist.
