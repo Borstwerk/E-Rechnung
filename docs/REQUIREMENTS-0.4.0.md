@@ -1,6 +1,7 @@
 # BorstWerk E-Rechnung – Anforderungen Version 0.4.0
 
-**Entwurf vom 25.12.2026, noch nicht freigegeben.** Es gibt noch keinen Code dazu.
+**Freigegeben am 25.12.2026** (Gate 2: alle Punkte). Die Umsetzung läuft; eine
+Veröffentlichung ist noch nicht freigegeben.
 
 **Ziel:** Aus einer vorhandenen PDF-Rechnung auch eine XRechnung für Behörden
 erzeugen. ZUGFeRD bleibt der Normalfall und ändert sich nicht.
@@ -143,12 +144,12 @@ Abhängigkeit in der Anwendung.
 - Gutschriften, Lastschrift und Kartenzahlung als neue Funktionen
 - zweizeilige Tabellenköpfe und Kurzformen von Zahlungsbedingungen
 
-## Zu entscheiden
+## Entschieden am 25.12.2026
 
 1. **Nur reine XML oder zusätzlich eine PDF im Profil XRECHNUNG?**
-   Vorschlag: nur XML. Die PDF-Variante nimmt der Bund nicht an.
-2. **CHK-01 schon in 0.4.0?** Vorschlag: ja, sonst bleibt die fertige XML für den
+   Nur XML. Die PDF-Variante nimmt der Bund nicht an.
+2. **CHK-01 schon in 0.4.0?** Ja, sonst bleibt die fertige XML für den
    Nutzer unsichtbar.
-3. **KoSIT-Validator für unsere Tests herunterladen?** Vorschlag: ja, mit fester
+3. **KoSIT-Validator für unsere Tests herunterladen?** Ja, mit fester
    Version und Prüfsumme, nur für Entwicklung und CI. Er kommt nicht in die
    Anwendung und nicht in den Installer.
