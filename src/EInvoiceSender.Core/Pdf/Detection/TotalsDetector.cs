@@ -80,15 +80,31 @@ internal static partial class TotalsDetector
         };
     }
 
-    private static void CollectAmount(
-        PdfTextLine line, List<TotalCandidate> candidates)
+    /// <summary>
+    /// Nennt die Zeile die Steuer, den Gesamtbetrag oder den Zahlbetrag? Damit
+    /// endet der Teil der Rechnung, der den Nettobetrag bestimmt.
+    /// </summary>
+    public static bool IsTaxOrGrossLine(string text)
+        => DetectionParsers.TryParseLastAmount(text, out _)
+           && (FindLabel(text) is { Kind: not TotalKind.Net }
+               || MatchesFallback(TotalKind.Tax, text)
+               || MatchesFallback(TotalKind.Gross, text));
+
+    private static TotalLabel? FindLabel(string text)
     {
-        string lower = line.Text.ToLowerInvariant();
-        TotalLabel? label = Labels
+        string lower = text.ToLowerInvariant();
+
+        return Labels
             .Where(candidate => lower.Contains(candidate.Text, StringComparison.Ordinal))
             .OrderByDescending(candidate => candidate.Strength)
             .ThenByDescending(candidate => candidate.Text.Length)
             .FirstOrDefault();
+    }
+
+    private static void CollectAmount(
+        PdfTextLine line, List<TotalCandidate> candidates)
+    {
+        TotalLabel? label = FindLabel(line.Text);
 
         if (label is null
             || !DetectionParsers.TryParseLastAmount(line.Text, out decimal amount)

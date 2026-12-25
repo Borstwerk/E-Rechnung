@@ -136,6 +136,12 @@ public sealed record InvoiceDetectionResult
     /// </summary>
     internal IReadOnlyList<DetectedInvoiceLine> Lines { get; init; } = [];
 
+    /// <summary>
+    /// Rabatt und Zuschläge auf die ganze Rechnung. Nur zusammen mit
+    /// <see cref="Lines"/> gefüllt, denn erst die Positionen bestätigen sie.
+    /// </summary>
+    internal IReadOnlyList<DetectedAllowanceCharge> AllowancesAndCharges { get; init; } = [];
+
     /// <summary>Ein Ergebnis für eine Datei ohne auswertbaren Text.</summary>
     public static InvoiceDetectionResult WithoutText { get; } = new() { HasUsableText = false };
 

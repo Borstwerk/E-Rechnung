@@ -51,6 +51,7 @@ public static class PrefillNotice
             .. Fields(summary),
             .. TakenLines(summary),
             .. SkippedLines(summary),
+            .. AllowancesAndCharges(summary),
         ];
 
         if (parts.Length == 0)
@@ -107,6 +108,27 @@ public static class PrefillNotice
             + Plural.Word(summary.SkippedExistingLines, "Rechnungsposition", "Rechnungspositionen")
             + $" {Plural.Word(summary.SkippedExistingLines, "wurde", "wurden")} nicht übernommen, "
             + "weil bereits Positionen erfasst sind.";
+    }
+
+    /// <summary>
+    /// Rabatt und Zuschläge ändern die ganze Rechnung und stehen in einer
+    /// eigenen Tabelle, die sonst nicht da ist.
+    /// </summary>
+    private static IEnumerable<string> AllowancesAndCharges(PrefillSummary summary)
+    {
+        if (summary.FilledAllowancesAndCharges is > 0 and int filled)
+        {
+            yield return Plural.Count(filled, "Rabatt oder Zuschlag", "Rabatte und Zuschläge")
+                + $" auf die ganze Rechnung {Plural.Word(filled, "wurde", "wurden")} übernommen.";
+        }
+
+        if (summary.SkippedAllowancesAndCharges is > 0 and int skipped)
+        {
+            yield return $"{skipped} "
+                + Plural.Word(skipped, "erkannter Rabatt oder Zuschlag", "erkannte Rabatte und Zuschläge")
+                + $" {Plural.Word(skipped, "wurde", "wurden")} nicht übernommen, "
+                + "weil bereits einer erfasst ist.";
+        }
     }
 
     /// <summary>

@@ -112,8 +112,9 @@ public sealed partial class InvoiceDataDetector(
             OwnCompanyProposal = parties.OwnCompanyProposal,
             Iban = payment.Iban,
             Bic = payment.Bic,
-            Totals = totals,
+            Totals = positions.Totals ?? totals,
             Lines = positions.Lines,
+            AllowancesAndCharges = positions.AllowancesAndCharges,
         };
 
     [LoggerMessage(

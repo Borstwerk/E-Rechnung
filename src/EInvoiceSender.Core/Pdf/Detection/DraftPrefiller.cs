@@ -32,6 +32,12 @@ namespace EInvoiceSender.Core.Pdf.Detection;
 /// Wurden die Positionen wegen des Hinweises auf § 19 UStG steuerbefreit
 /// übernommen?
 /// </param>
+/// <param name="FilledAllowancesAndCharges">
+/// Anzahl übernommener Rabatte und Zuschläge auf die ganze Rechnung.
+/// </param>
+/// <param name="SkippedAllowancesAndCharges">
+/// Anzahl erkannter, aber nicht übernommener, weil schon einer erfasst war.
+/// </param>
 public sealed record PrefillSummary(
     int FilledFields,
     IReadOnlyList<string> UncertainFields,
@@ -40,7 +46,9 @@ public sealed record PrefillSummary(
     int FilledLines = 0,
     int SkippedExistingLines = 0,
     int LinesMissingUnit = 0,
-    bool SmallBusinessExemption = false);
+    bool SmallBusinessExemption = false,
+    int FilledAllowancesAndCharges = 0,
+    int SkippedAllowancesAndCharges = 0);
 
 /// <summary>
 /// Trägt ein Erkennungsergebnis in das Eingabeformular ein.
@@ -142,6 +150,38 @@ public static class DraftPrefiller
         log.FilledLines(
             converted.Count,
             converted.Count(item => item.Unit.Length == 0));
+
+        ApplyAllowancesAndCharges(draft, detection, log);
+    }
+
+    /// <summary>
+    /// Übernimmt Rabatt und Zuschläge auf die ganze Rechnung, aber nur
+    /// zusammen mit den Positionen, mit denen sie nachgerechnet sind. Schon
+    /// erfasste Zeilen sind Benutzerarbeit und bleiben allein stehen.
+    /// </summary>
+    private static void ApplyAllowancesAndCharges(
+        InvoiceDraft draft, InvoiceDetectionResult detection, PrefillLog log)
+    {
+        if (draft.AllowancesAndCharges.Count > 0)
+        {
+            log.SkippedAllowancesAndCharges(detection.AllowancesAndCharges.Count);
+
+            return;
+        }
+
+        foreach (DetectedAllowanceCharge item in detection.AllowancesAndCharges)
+        {
+            draft.AllowancesAndCharges.Add(new AllowanceChargeDraft
+            {
+                IsCharge = item.IsCharge,
+                Amount = Number(item.Amount, AmountFormat),
+                Reason = item.Reason,
+                VatCategory = item.VatCategory,
+                VatRate = Number(item.VatRate, RateFormat),
+            });
+        }
+
+        log.FilledAllowancesAndCharges(detection.AllowancesAndCharges.Count);
     }
 
     /// <summary>
@@ -372,6 +412,8 @@ public static class DraftPrefiller
         private int _skippedExistingLines;
         private int _linesMissingUnit;
         private bool _smallBusinessExemption;
+        private int _filledAllowancesAndCharges;
+        private int _skippedAllowancesAndCharges;
 
         public void Filled(string label, FieldOrigin origin)
         {
@@ -397,9 +439,14 @@ public static class DraftPrefiller
 
         public void SmallBusinessExemption() => _smallBusinessExemption = true;
 
+        public void FilledAllowancesAndCharges(int count) => _filledAllowancesAndCharges = count;
+
+        public void SkippedAllowancesAndCharges(int count) => _skippedAllowancesAndCharges = count;
+
         public PrefillSummary ToSummary() => new(
             _filled, _uncertain, _skipped, _protectedFields,
             _filledLines, _skippedExistingLines, _linesMissingUnit,
-            _smallBusinessExemption);
+            _smallBusinessExemption,
+            _filledAllowancesAndCharges, _skippedAllowancesAndCharges);
     }
 }

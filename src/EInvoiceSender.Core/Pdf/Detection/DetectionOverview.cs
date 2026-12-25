@@ -134,6 +134,14 @@ public static class DetectionOverview
         yield return Entry("Gesamtbetrag", d.Totals.Gross, Money);
         yield return Entry("Zahlbetrag", d.Totals.Payable, Money);
         yield return VatRateEntry(d.Totals.VatRates);
+
+        // Freiwillig: Die meisten Rechnungen haben beides nicht.
+        foreach (DetectedAllowanceCharge item in d.AllowancesAndCharges)
+        {
+            yield return Found(
+                item.IsCharge ? "Zuschlag auf die ganze Rechnung" : "Rabatt auf die ganze Rechnung",
+                Money(item.Amount));
+        }
     }
 
     private static IEnumerable<DetectionEntry> PaymentEntries(InvoiceDetectionResult d)
