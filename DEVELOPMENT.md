@@ -230,7 +230,7 @@ zusätzlich gegen die Golden Master und die externen Referenzvalidatoren zu prü
 | Datei | Inhalt |
 |---|---|
 | [`docs/REQUIREMENTS-0.3.3.md`](docs/REQUIREMENTS-0.3.3.md) | Veröffentlichte Anforderungen für Version 0.3.3 |
-| [`docs/REQUIREMENTS-0.3.4.md`](docs/REQUIREMENTS-0.3.4.md) | Anforderungen, Plan und Nachweis für Version 0.3.4 |
+| [`docs/REQUIREMENTS-0.3.4.md`](docs/REQUIREMENTS-0.3.4.md) | Veröffentlichte Anforderungen für Version 0.3.4 |
 | [`docs/REQUIREMENTS-0.3.2.md`](docs/REQUIREMENTS-0.3.2.md) | Veröffentlichte Anforderungen für Version 0.3.2 |
 | [`docs/REQUIREMENTS-0.3.1.md`](docs/REQUIREMENTS-0.3.1.md) | Veröffentlichte Anforderungen für Version 0.3.1 |
 | [`docs/REQUIREMENTS-0.3.0.md`](docs/REQUIREMENTS-0.3.0.md) | Verbindliche Anforderungen und Planungsstand für Version 0.3.0 |
@@ -241,8 +241,8 @@ zusätzlich gegen die Golden Master und die externen Referenzvalidatoren zu prü
 | [`docs/E-INVOICE-STANDARD.md`](docs/E-INVOICE-STANDARD.md) | Norm, Profil und verwendete Fassungen |
 | [`docs/TESTING.md`](docs/TESTING.md) | Testebenen und Referenzvalidatoren |
 | [`docs/RELEASE-CHECKLIST.md`](docs/RELEASE-CHECKLIST.md) | Wiederkehrende manuelle Windows- und Release-Abnahme |
-| [`docs/ACCEPTANCE-0.3.4-WINDOWS.md`](docs/ACCEPTANCE-0.3.4-WINDOWS.md) | Vorprüfungen und offene Windows- und Release-Abnahme für Version 0.3.4 |
-| [`docs/RELEASE-NOTES-0.3.4.md`](docs/RELEASE-NOTES-0.3.4.md) | Entwurf der Release Notes für Version 0.3.4 |
+| [`docs/ACCEPTANCE-0.3.4-WINDOWS.md`](docs/ACCEPTANCE-0.3.4-WINDOWS.md) | Protokoll der Windows- und Release-Abnahme für Version 0.3.4 |
+| [`docs/RELEASE-NOTES-0.3.4.md`](docs/RELEASE-NOTES-0.3.4.md) | Release Notes für Version 0.3.4 |
 | [`docs/ACCEPTANCE-0.3.3-WINDOWS.md`](docs/ACCEPTANCE-0.3.3-WINDOWS.md) | Protokoll der Windows- und Release-Abnahme für Version 0.3.3 |
 | [`docs/RELEASE-NOTES-0.3.3.md`](docs/RELEASE-NOTES-0.3.3.md) | Release Notes für Version 0.3.3 |
 | [`docs/ACCEPTANCE-0.3.2-WINDOWS.md`](docs/ACCEPTANCE-0.3.2-WINDOWS.md) | Protokoll der Windows- und Release-Abnahme für Version 0.3.2 |
