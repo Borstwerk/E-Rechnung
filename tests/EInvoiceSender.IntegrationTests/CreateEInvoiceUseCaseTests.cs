@@ -827,6 +827,8 @@ internal sealed class StubClock(DateTimeOffset now) : IClock
 internal sealed class SellerIdentifierTamperingWriter(
     IInvoiceXmlWriter inner, string? identifier) : IInvoiceXmlWriter
 {
+    public EInvoiceFormat Format => inner.Format;
+
     public string ProfileId => inner.ProfileId;
 
     public string FormatDescription => inner.FormatDescription;

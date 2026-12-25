@@ -8,8 +8,9 @@ using EInvoiceSender.Core.Services;
 namespace EInvoiceSender.Core.Zugferd;
 
 /// <summary>
-/// Erzeugt eine Rechnungs-XML im Format UN/CEFACT Cross Industry Invoice,
-/// Profil EN 16931.
+/// Erzeugt eine Rechnungs-XML im Format UN/CEFACT Cross Industry Invoice, für
+/// ZUGFeRD im Profil EN 16931 oder als XRechnung. Beide unterscheiden sich nur in
+/// den Kennungen am Dateianfang.
 ///
 /// Die Reihenfolge der Elemente ist durch das XSD fest vorgegeben und darf
 /// nicht verändert werden – jede Abweichung führt zu einer ungültigen Datei.
@@ -21,13 +22,20 @@ namespace EInvoiceSender.Core.Zugferd;
 /// bereits geprüften Summen – so kann die Datei nicht von dem abweichen,
 /// was der Benutzer in der Kontrollansicht bestätigt hat.
 /// </summary>
-public sealed class CiiInvoiceWriter : IInvoiceXmlWriter
+public sealed class CiiInvoiceWriter(EInvoiceFormat format = EInvoiceFormat.Zugferd) : IInvoiceXmlWriter
 {
     /// <inheritdoc />
-    public string ProfileId => CiiConstants.ProfileEn16931;
+    public EInvoiceFormat Format { get; } = format;
 
     /// <inheritdoc />
-    public string FormatDescription => CiiConstants.FormatDescription;
+    public string ProfileId => Format == EInvoiceFormat.XRechnung
+        ? CiiConstants.ProfileXRechnung
+        : CiiConstants.ProfileEn16931;
+
+    /// <inheritdoc />
+    public string FormatDescription => Format == EInvoiceFormat.XRechnung
+        ? CiiConstants.XRechnungDescription
+        : CiiConstants.FormatDescription;
 
     /// <inheritdoc />
     public InvoiceAttachmentDescriptor Attachment { get; } = new(
@@ -51,7 +59,7 @@ public sealed class CiiInvoiceWriter : IInvoiceXmlWriter
         return stream.ToArray();
     }
 
-    private static void WriteDocument(XmlWriter w, Invoice invoice, InvoiceTotals totals)
+    private void WriteDocument(XmlWriter w, Invoice invoice, InvoiceTotals totals)
     {
         w.WriteStartDocument();
         w.WriteStartElement(CiiConstants.PrefixRsm, CiiConstants.RootElement, CiiConstants.NsRsm);
@@ -78,11 +86,19 @@ public sealed class CiiInvoiceWriter : IInvoiceXmlWriter
         w.WriteEndDocument();
     }
 
-    private static void WriteExchangedDocumentContext(XmlWriter w)
+    private void WriteExchangedDocumentContext(XmlWriter w)
     {
         w.WriteStartElement(CiiConstants.PrefixRsm, "ExchangedDocumentContext", CiiConstants.NsRsm);
+
+        // Reihenfolge: BusinessProcess, Guideline
+        if (Format == EInvoiceFormat.XRechnung)
+        {
+            Ram(w, "BusinessProcessSpecifiedDocumentContextParameter", () =>
+                RamText(w, "ID", CiiConstants.BusinessProcessBilling));
+        }
+
         Ram(w, "GuidelineSpecifiedDocumentContextParameter", () =>
-            RamText(w, "ID", CiiConstants.ProfileEn16931));
+            RamText(w, "ID", ProfileId));
         w.WriteEndElement();
     }
 
@@ -103,7 +119,7 @@ public sealed class CiiInvoiceWriter : IInvoiceXmlWriter
         w.WriteEndElement();
     }
 
-    private static void WriteLine(XmlWriter w, InvoiceLine line, decimal lineNetAmount)
+    private void WriteLine(XmlWriter w, InvoiceLine line, decimal lineNetAmount)
     {
         Ram(w, "IncludedSupplyChainTradeLineItem", () =>
         {
@@ -124,7 +140,12 @@ public sealed class CiiInvoiceWriter : IInvoiceXmlWriter
                 Ram(w, "NetPriceProductTradePrice", () =>
                 {
                     // Reihenfolge: ChargeAmount, BasisQuantity
-                    RamText(w, "ChargeAmount", Amounts.ToXmlString(line.NetUnitPrice));
+                    //
+                    // ZUGFeRD kürzt den Preis bisher auf zwei Stellen. Das bleibt
+                    // hier unverändert, weil 0.4.0 ZUGFeRD-Dateien bytegleich lässt.
+                    RamText(w, "ChargeAmount", Format == EInvoiceFormat.XRechnung
+                        ? Amounts.PriceToXmlString(line.NetUnitPrice)
+                        : Amounts.ToXmlString(line.NetUnitPrice));
                     if (line.PriceBaseQuantity != 1m && line.PriceBaseQuantity > 0m)
                     {
                         WriteQuantity(w, "BasisQuantity", line.PriceBaseQuantity, line.Unit);

@@ -44,6 +44,25 @@ public static class CiiConstants
     /// </summary>
     public const string ProfileEn16931 = "urn:cen.eu:en16931:2017";
 
+    /// <summary>
+    /// Fassung der XRechnung, die diese Anwendung erzeugt. Gültig mindestens bis
+    /// 31.07.2027; eine neue Fassung ändert Version und Kennung nur hier.
+    /// </summary>
+    public const string XRechnungVersion = "3.0";
+
+    /// <summary>Profilkennung der XRechnung (BT-24).</summary>
+    public const string ProfileXRechnung =
+        ProfileEn16931 + "#compliant#urn:xeinkauf.de:kosit:xrechnung_" + XRechnungVersion;
+
+    /// <summary>
+    /// Geschäftsprozess (BT-23). In der XRechnung Pflicht; dies ist der Wert für
+    /// eine gewöhnliche Rechnung.
+    /// </summary>
+    public const string BusinessProcessBilling = "urn:fdc:peppol.eu:2017:poacc:billing:01:1.0";
+
+    /// <summary>Formatbezeichnung einer XRechnung für den Prüfbericht.</summary>
+    public const string XRechnungDescription = "XRechnung " + XRechnungVersion + " (CII), reine XML-Datei";
+
     /// <summary>Datumsformat 102 nach UNTDID 2379: <c>JJJJMMTT</c>.</summary>
     public const string DateFormatCode = "102";
 
@@ -87,8 +106,8 @@ public static class CiiConstants
 
     /// <summary>
     /// Bekannte Profilkennungen zur Erkennung eingehender Dateien.
-    /// Wird nur gelesen, nie geschrieben – erzeugt wird ausschließlich
-    /// <see cref="ProfileEn16931"/>.
+    /// Wird nur gelesen, nie geschrieben – erzeugt werden ausschließlich
+    /// <see cref="ProfileEn16931"/> und <see cref="ProfileXRechnung"/>.
     /// </summary>
     public static IReadOnlyDictionary<string, string> KnownProfiles { get; } =
         new Dictionary<string, string>(StringComparer.Ordinal)
@@ -102,7 +121,7 @@ public static class CiiConstants
             ["urn:cen.eu:en16931:2017"] = "EN 16931 (COMFORT)",
             ["urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended"] = "EXTENDED",
             ["urn:cen.eu:en16931:2017#conformant#urn:zugferd.de:2p0:extended"] = "EXTENDED",
-            ["urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0"] = "XRECHNUNG 3.0",
+            [ProfileXRechnung] = "XRECHNUNG " + XRechnungVersion,
             ["urn:cen.eu:en16931:2017#compliant#urn:xoev-de:kosit:standard:xrechnung_3.0"] = "XRECHNUNG 3.0",
             ["urn:cen.eu:en16931:2017#compliant#urn:xoev-de:kosit:standard:xrechnung_2.3"] = "XRECHNUNG 2.3",
             ["urn:cen.eu:en16931:2017#compliant#urn:xoev-de:kosit:standard:xrechnung_2.2"] = "XRECHNUNG 2.2",

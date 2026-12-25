@@ -9,6 +9,9 @@ namespace EInvoiceSender.Core.Services;
 /// </summary>
 public interface IInvoiceXmlWriter
 {
+    /// <summary>Welches Ausgabeformat dieser Schreiber erzeugt.</summary>
+    EInvoiceFormat Format { get; }
+
     /// <summary>Kennung des erzeugten Profils, z. B. <c>urn:cen.eu:en16931:2017</c>.</summary>
     string ProfileId { get; }
 
