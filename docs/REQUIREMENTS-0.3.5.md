@@ -1,8 +1,7 @@
 # BorstWerk E-Rechnung – Anforderungen Version 0.3.5
 
 Anforderungen, Plan und beide Entscheidungen am 25.12.2026 vom Auftraggeber
-freigegeben. UPD-01, TOT-01 und DET-01 sind umgesetzt und geprüft. **Noch nicht
-veröffentlicht;** REL-01 ist offen.
+freigegeben. **Veröffentlicht am 25.12.2026.**
 
 **Ziel:** Rabatt und Versandkosten auf die ganze Rechnung übernehmen und neue
 Versionen leichter finden. Weiter gilt: lieber nichts übernehmen als raten
@@ -127,8 +126,9 @@ Sie wird nur um eindeutig gelesene Beträge ergänzt und nicht gelockert.
   Zeile hinzufügen und entfernen, kleinste Fensterbreite, fertige Datei und die
   Adresse im Über-Fenster.
 - **Nicht geprüft:** Rechnungen aus echten Programmen mit Rabatt oder Versand;
-  solche Dateien liegen nicht vor. Der Knopf „Nach neuer Version sehen“ wurde in
-  der laufenden Anwendung nicht gedrückt.
+  solche Dateien liegen nicht vor.
+- Der Knopf „Nach neuer Version sehen“ wurde im endgültigen Paket gedrückt und
+  öffnete die Downloadseite im Browser.
 
 ## Nicht in 0.3.5
 
