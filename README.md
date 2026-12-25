@@ -22,28 +22,29 @@ Gedacht ist sie für den Fall, dass die Rechnung schon fertig ist – geschriebe
 LibreOffice, einer Branchenlösung oder sonst einem Programm – und daraus jetzt eine E-Rechnung
 werden soll.
 
-> **Status:** Version 0.4.0 ist veröffentlicht.
+> **Status:** Version 0.4.1 ist veröffentlicht.
 
 ## Download
 
-**Aktuelle Version: 0.4.0**
+**Aktuelle Version: 0.4.1**
 
 Für Windows 10 und Windows 11 (64 Bit):
 
-- **[MSI-Installer herunterladen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.4.0/BorstWerk-E-Rechnung-Setup.msi)** – empfohlen für die normale Installation und Updates
-- **[Portable ZIP herunterladen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.4.0/BorstWerk-E-Rechnung-portable-win-x64.zip)** – ohne Installation verwendbar
-- **[SHA-256-Prüfsummen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.4.0/SHA256SUMS.txt)**
+- **[MSI-Installer herunterladen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.4.1/BorstWerk-E-Rechnung-Setup.msi)** – empfohlen für die normale Installation und Updates
+- **[Portable ZIP herunterladen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.4.1/BorstWerk-E-Rechnung-portable-win-x64.zip)** – ohne Installation verwendbar
+- **[SHA-256-Prüfsummen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.4.1/SHA256SUMS.txt)**
 
-[**Release Notes zu Version 0.4.0**](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.4.0)
+[**Release Notes zu Version 0.4.1**](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.4.1)
 
-## Neu in 0.4.0
+## Neu in 0.4.1
 
-- XRechnung (reine XML-Datei) für Behörden als zweites Ausgabeformat
-- Leitweg-ID aus der PDF erkennen, Ansprechpartner und Telefon erfassen
-- einzelne XML-Rechnungen im Prüffenster öffnen
-- Einzelpreise stehen mit bis zu vier Nachkommastellen in der Datei
+- Einzelpreise mit drei und vier Nachkommastellen aus der PDF lesen
+- Tabellenköpfe über zwei Zeilen verstehen
+- Fälligkeitsdatum aus einem Zahlungsziel in Tagen berechnen
+- „Problem melden“: fertiger Text ohne Rechnungsdaten für eine Meldung auf GitHub
 
-Alle Einzelheiten stehen in den [Release Notes zu Version 0.4.0](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.4.0).
+Alle Einzelheiten stehen in den [Release Notes zu Version 0.4.1](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.4.1).
+XRechnungen für Behörden gibt es seit [Version 0.4.0](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.4.0).
 Der Prüfmodus für vorhandene E-Rechnungen kam mit [Version 0.3.0](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.3.0) hinzu.
 
 ## Vorhandene E-Rechnung technisch prüfen
@@ -170,6 +171,10 @@ ebenfalls übernommen.
 Ab Version 0.3.5 werden eindeutig benannte Rabatte und Versandkosten auf die ganze Rechnung
 übernommen, wenn die Rechnung damit auf den Cent aufgeht. Bei mehreren Steuersätzen tragen Sie sie je
 Satz von Hand ein.
+
+Ab Version 0.4.1 werden auch Einzelpreise mit drei oder vier Nachkommastellen und Tabellenköpfe über
+zwei Zeilen gelesen. Aus einem Zahlungsziel wie „14 Tage 3 % Skonto, 30 Tage netto“ entsteht das
+Fälligkeitsdatum ohne Skonto. Bitte prüfen Sie es.
 
 Bei der **Mengeneinheit** kommt es darauf an, was in der Rechnung steht:
 

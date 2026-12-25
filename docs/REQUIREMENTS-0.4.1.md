@@ -1,7 +1,7 @@
 # BorstWerk E-Rechnung – Anforderungen Version 0.4.1
 
 **Freigegeben am 25.12.2026.** DET-01 bis REP-01 sind umgesetzt und geprüft.
-**Noch nicht veröffentlicht;** die Veröffentlichung ist beauftragt.
+**Veröffentlicht am 25.12.2026.**
 
 **Ziel:** Mehr Rechnungen vollständig aus der PDF übernehmen. Und wer eine
 Rechnung hat, die nicht erkannt wird, soll das mit wenig Aufwand melden können.
@@ -158,8 +158,8 @@ Das Formular wird im Browser nur geöffnet, nicht abgeschickt.
   Meldetext aus Schritt 2 und „Über …“, Grund einer verworfenen Tabelle, Kopieren
   und das Angebot nach einer absichtlich ausgelösten Störung. Dabei fiel auf, dass
   Kopieren bei kurz gesperrter Zwischenablage scheiterte; es wird jetzt wiederholt.
-- **Nicht geprüft:** das ausgefüllte Formular auf GitHub. Das neue Feld und die
-  neue Vorlage gibt es dort erst, wenn dieser Stand auf `main` ist.
+- GitHub zeigt das neue Feld und die neue Vorlage seit dem Merge richtig an.
+- **Nicht geprüft:** eine tatsächlich abgeschickte Meldung.
 
 ## Risiken
 
