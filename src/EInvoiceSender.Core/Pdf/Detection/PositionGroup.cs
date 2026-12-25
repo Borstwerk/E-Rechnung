@@ -100,7 +100,7 @@ internal sealed partial class PositionGroup
 
     private static string Normalize(string text) => text.Trim().TrimEnd(':').TrimEnd().ToLowerInvariant();
 
-    [GeneratedRegex(@"\d,\d{2}(?!\d)", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"\d,\d{2}", RegexOptions.CultureInvariant)]
     private static partial Regex Amount();
 
     [GeneratedRegex(

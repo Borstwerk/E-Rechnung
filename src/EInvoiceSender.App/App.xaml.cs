@@ -163,6 +163,7 @@ public partial class App : Application
         services.AddSingleton<SettingsViewModel>();
         services.AddTransient<EInvoiceCheckViewModel>();
         services.AddTransient<AboutWindow>();
+        services.AddTransient<ProblemReportWindow>();
         services.AddTransient<EInvoiceCheckWindow>();
         services.AddSingleton<MainWindow>();
     }
@@ -174,14 +175,24 @@ public partial class App : Application
             LogUnhandledDispatcherException(_logger, e.Exception);
         }
 
-        MessageBox.Show(
+        MessageBoxResult answer = MessageBox.Show(
             "Es ist eine unerwartete Störung aufgetreten. Die bisher erzeugten Dateien "
-            + "bleiben erhalten.\n\nTechnische Angabe:\n" + e.Exception.Message,
+            + "bleiben erhalten.\n\nTechnische Angabe:\n" + e.Exception.Message
+            + "\n\nMöchten Sie das Problem melden? Es wird nichts automatisch gesendet.",
             "BorstWerk E-Rechnung",
-            MessageBoxButton.OK,
-            MessageBoxImage.Error);
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Error,
+            MessageBoxResult.No);
 
         e.Handled = true;
+
+        if (answer == MessageBoxResult.Yes)
+        {
+            // Erst nach dieser Behandlung: Während einer Störung in der Anzeige
+            // lässt WPF kein weiteres Fenster zu.
+            Exception error = e.Exception;
+            Dispatcher.BeginInvoke(() => ProblemReportWindow.Open(MainWindow, error));
+        }
     }
 
     private void OnUnhandledDomainException(object sender, UnhandledExceptionEventArgs e)

@@ -21,12 +21,12 @@ public sealed class VersioningTests
     ];
 
     [Fact]
-    public void DieFreigegebeneProduktversionIst040()
+    public void DieFreigegebeneProduktversionIst041()
     {
         XDocument buildProps = XDocument.Load(
             Path.Combine(TestPaths.RepositoryRoot, "Directory.Build.props"));
 
-        Assert.Equal("0.4.0", Assert.Single(buildProps.Descendants("VersionPrefix")).Value);
+        Assert.Equal("0.4.1", Assert.Single(buildProps.Descendants("VersionPrefix")).Value);
     }
 
     [Fact]
@@ -88,15 +88,15 @@ public sealed class VersioningTests
     [Fact]
     public void ÜberAnzeigeLiestDieInformationsversionOhneBuildmetadaten()
     {
-        string path = Path.Combine(
-            TestPaths.RepositoryRoot, "src", "EInvoiceSender.App", "Views", "Dialogs",
-            "AboutWindow.xaml.cs");
-        string source = File.ReadAllText(path);
+        string app = Path.Combine(TestPaths.RepositoryRoot, "src", "EInvoiceSender.App");
+        string source = File.ReadAllText(Path.Combine(app, "Services", "ProgramVersion.cs"));
+        string about = File.ReadAllText(Path.Combine(app, "Views", "Dialogs", "AboutWindow.xaml.cs"));
 
+        Assert.Contains("ProgramVersion.Text", about, StringComparison.Ordinal);
         Assert.Contains("AssemblyInformationalVersionAttribute", source, StringComparison.Ordinal);
         Assert.Contains("IndexOf('+', StringComparison.Ordinal)", source, StringComparison.Ordinal);
         Assert.False(
-            Regex.IsMatch(source, @"\b\d+\.\d+\.\d+\b", RegexOptions.CultureInvariant),
+            Regex.IsMatch(source + about, @"\b\d+\.\d+\.\d+\b", RegexOptions.CultureInvariant),
             "Die Über-Anzeige darf keine Produktversion fest eintragen.");
     }
 }

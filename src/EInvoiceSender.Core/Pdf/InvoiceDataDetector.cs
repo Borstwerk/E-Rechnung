@@ -107,6 +107,7 @@ public sealed partial class InvoiceDataDetector(
             BillingPeriodStart = document.BillingPeriodStart,
             BillingPeriodEnd = document.BillingPeriodEnd,
             DueDate = document.DueDate,
+            PaymentTerm = PaymentTermDetector.Detect(text.Lines),
             Currency = document.Currency,
             Seller = parties.Seller,
             Buyer = parties.Buyer,
@@ -115,6 +116,7 @@ public sealed partial class InvoiceDataDetector(
             Bic = payment.Bic,
             Totals = positions.Totals ?? totals,
             Lines = positions.Lines,
+            PositionRejection = positions.Rejection,
             AllowancesAndCharges = positions.AllowancesAndCharges,
         };
 

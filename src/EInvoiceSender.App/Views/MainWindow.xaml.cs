@@ -128,6 +128,8 @@ public partial class MainWindow : Window
         dialog.ShowDialog();
     }
 
+    private void OnReportProblemClicked(object sender, RoutedEventArgs e) => ProblemReportWindow.Open(this);
+
     /// <summary>
     /// Öffnet den getrennten read-only Prüfmodus. Das modale Fenster besitzt
     /// einen eigenen flüchtigen Zustand; der laufende Erzeugungsvorgang bleibt

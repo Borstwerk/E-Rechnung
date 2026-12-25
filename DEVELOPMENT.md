@@ -9,7 +9,7 @@ Dieses Projekt folgt dem zentralen [BorstWerk-Entwicklungsprozess](https://githu
 
 Vor größeren Änderungen sind zuerst die für die Arbeit relevanten Unterlagen zu lesen:
 
-- die Anforderungen der Zielversion, aktuell [`docs/REQUIREMENTS-0.4.0.md`](docs/REQUIREMENTS-0.4.0.md),
+- die Anforderungen der Zielversion, aktuell [`docs/REQUIREMENTS-0.4.1.md`](docs/REQUIREMENTS-0.4.1.md),
 - [`docs/DECISIONS.md`](docs/DECISIONS.md),
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md),
 - [`docs/TESTING.md`](docs/TESTING.md).
@@ -229,6 +229,7 @@ zusätzlich gegen die Golden Master und die externen Referenzvalidatoren zu prü
 
 | Datei | Inhalt |
 |---|---|
+| [`docs/REQUIREMENTS-0.4.1.md`](docs/REQUIREMENTS-0.4.1.md) | Freigegebene Anforderungen für Version 0.4.1, umgesetzt und noch nicht veröffentlicht |
 | [`docs/REQUIREMENTS-0.4.0.md`](docs/REQUIREMENTS-0.4.0.md) | Veröffentlichte Anforderungen für Version 0.4.0 |
 | [`docs/REQUIREMENTS-0.3.5.md`](docs/REQUIREMENTS-0.3.5.md) | Veröffentlichte Anforderungen für Version 0.3.5 |
 | [`docs/REQUIREMENTS-0.3.3.md`](docs/REQUIREMENTS-0.3.3.md) | Veröffentlichte Anforderungen für Version 0.3.3 |
@@ -245,6 +246,8 @@ zusätzlich gegen die Golden Master und die externen Referenzvalidatoren zu prü
 | [`docs/RELEASE-CHECKLIST.md`](docs/RELEASE-CHECKLIST.md) | Wiederkehrende manuelle Windows- und Release-Abnahme |
 | [`docs/ACCEPTANCE-0.3.5-WINDOWS.md`](docs/ACCEPTANCE-0.3.5-WINDOWS.md) | Protokoll der Windows- und Release-Abnahme für Version 0.3.5 |
 | [`docs/RELEASE-NOTES-0.3.5.md`](docs/RELEASE-NOTES-0.3.5.md) | Release Notes für Version 0.3.5 |
+| [`docs/ACCEPTANCE-0.4.1-WINDOWS.md`](docs/ACCEPTANCE-0.4.1-WINDOWS.md) | Vorprüfungen und offene Windows- und Release-Abnahme für Version 0.4.1 |
+| [`docs/RELEASE-NOTES-0.4.1.md`](docs/RELEASE-NOTES-0.4.1.md) | Entwurf der Release Notes für Version 0.4.1 |
 | [`docs/ACCEPTANCE-0.4.0-WINDOWS.md`](docs/ACCEPTANCE-0.4.0-WINDOWS.md) | Protokoll der Windows- und Release-Abnahme für Version 0.4.0 |
 | [`docs/RELEASE-NOTES-0.4.0.md`](docs/RELEASE-NOTES-0.4.0.md) | Release Notes für Version 0.4.0 |
 | [`docs/ACCEPTANCE-0.3.4-WINDOWS.md`](docs/ACCEPTANCE-0.3.4-WINDOWS.md) | Protokoll der Windows- und Release-Abnahme für Version 0.3.4 |

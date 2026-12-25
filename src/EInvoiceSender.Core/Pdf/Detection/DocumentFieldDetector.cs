@@ -350,8 +350,9 @@ internal static partial class DocumentFieldDetector
             }
 
             // „Das Rechnungsdatum entspricht dem Leistungsdatum“ ist ein Satz
-            // und keine Beschriftung für das Datum darunter.
-            if (DateComparison().IsMatch(line.Text))
+            // und keine Beschriftung für das Datum darunter. „Zahlungsziel: 14
+            // Tage“ hat seinen Wert schon.
+            if (DateComparison().IsMatch(line.Text) || PaymentTermDetector.NamesDays(line.Text))
             {
                 continue;
             }

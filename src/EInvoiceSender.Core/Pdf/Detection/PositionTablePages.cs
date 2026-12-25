@@ -75,7 +75,7 @@ internal static partial class PositionTablePages
            && first.Tokens.Zip(second.Tokens).All(pair =>
                Math.Abs(pair.First.Left - pair.Second.Left) <= PlaceToleranceInPoints);
 
-    [GeneratedRegex(@"\d,\d{2}(?!\d)", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"\d,\d{2}", RegexOptions.CultureInvariant)]
     private static partial Regex Amount();
 
     [GeneratedRegex(@"\d+", RegexOptions.CultureInvariant)]

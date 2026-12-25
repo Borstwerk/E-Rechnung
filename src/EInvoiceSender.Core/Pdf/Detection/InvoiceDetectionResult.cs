@@ -105,6 +105,9 @@ public sealed record InvoiceDetectionResult
     public DetectedValue<DateOnly>? BillingPeriodStart { get; init; }
     public DetectedValue<DateOnly>? BillingPeriodEnd { get; init; }
     public DetectedValue<DateOnly>? DueDate { get; init; }
+
+    /// <summary>Ein Zahlungsziel in Tagen. Ein gedrucktes Datum hat Vorrang.</summary>
+    public DetectedValue<DetectedPaymentTerm>? PaymentTerm { get; init; }
     public DetectedValue<string>? Currency { get; init; }
 
     // --- Parteien ----------------------------------------------------------
@@ -138,6 +141,9 @@ public sealed record InvoiceDetectionResult
     /// Erkennungs- und Gate-Evidenz, die nach außen niemanden angeht.
     /// </summary>
     internal IReadOnlyList<DetectedInvoiceLine> Lines { get; init; } = [];
+
+    /// <summary>Warum <see cref="Lines"/> leer ist.</summary>
+    internal PositionRejection PositionRejection { get; init; }
 
     /// <summary>
     /// Rabatt und Zuschläge auf die ganze Rechnung. Nur zusammen mit

@@ -42,6 +42,13 @@ body:
       required: true
 
   - type: textarea
+    id: program_info
+    attributes:
+      label: Angaben aus dem Programm
+      description: Ab Version 0.4.1 öffnest du sie unter „Über …“ mit „Problem melden“. Text kopieren und hier einfügen. Er enthält keine Werte aus der Rechnung.
+      render: text
+
+  - type: textarea
     id: description
     attributes:
       label: Was ist passiert?

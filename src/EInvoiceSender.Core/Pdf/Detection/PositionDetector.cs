@@ -44,6 +44,11 @@ internal sealed record PositionDetectionResult
 {
     public static PositionDetectionResult Empty { get; } = new();
 
+    public static PositionDetectionResult Rejected(PositionRejection reason) => new() { Rejection = reason };
+
+    /// <summary>Warum es keine Positionen gibt. Leer, wenn welche da sind.</summary>
+    public PositionRejection Rejection { get; init; }
+
     public IReadOnlyList<DetectedInvoiceLine> Lines { get; init; } = [];
     public int? PageNumber { get; init; }
     public string? HeaderText { get; init; }
@@ -71,6 +76,7 @@ internal static partial class PositionDetector
     private const decimal DocumentTotalTolerance = 0.02m;
     private const double MaximumDescriptionContinuationDistanceInPoints = 24d;
     private const double MaximumCurrencyRowDistanceInPoints = 24d;
+    private const double MaximumHeaderRowDistanceInPoints = 24d;
 
     /// <summary>
     /// Größter Abstand zwischen zwei Wörtern desselben Textes. Was
@@ -299,6 +305,8 @@ internal static partial class PositionDetector
             return PositionDetectionResult.Empty;
         }
 
+        lines = JoinTwoLineHeaders(lines);
+
         HeaderLayout[] headers =
         [
             .. lines.Select(TryBuildHeader)
@@ -310,7 +318,8 @@ internal static partial class PositionDetector
 
         if (!PositionTablePages.FormOneTable(headerLines))
         {
-            return PositionDetectionResult.Empty;
+            return PositionDetectionResult.Rejected(
+                headers.Length == 0 ? PositionRejection.NoHeader : PositionRejection.SeveralTables);
         }
 
         // Zuerst ohne Rabatt und Zuschläge. Geht die Rechnung so auf, sind
@@ -323,6 +332,53 @@ internal static partial class PositionDetector
             ? plain
             : DetectTable(
                 lines, headers, headerLines, WithDerivedNet(section.Totals), section, smallBusiness);
+    }
+
+    /// <summary>
+    /// Ersetzt zwei Kopfzeilen durch eine, wenn sie zusammen einen bekannten
+    /// Tabellenkopf ergeben. Alle anderen Zeilen bleiben, wie sie sind.
+    /// </summary>
+    private static List<PdfTextLine> JoinTwoLineHeaders(IReadOnlyList<PdfTextLine> lines)
+    {
+        var joined = new List<PdfTextLine>(lines.Count);
+
+        for (int index = 0; index < lines.Count; index++)
+        {
+            if (index + 1 < lines.Count && TryJoinHeader(lines[index], lines[index + 1]) is { } header)
+            {
+                joined.Add(header);
+                index++;
+                continue;
+            }
+
+            joined.Add(lines[index]);
+        }
+
+        return joined;
+    }
+
+    private static PdfTextLine? TryJoinHeader(PdfTextLine upper, PdfTextLine lower)
+    {
+        double distance = lower.Top - upper.Top;
+
+        // Ist schon die untere Zeile allein ein Kopf, gehört die obere nicht dazu.
+        if (upper.PageNumber != lower.PageNumber
+            || distance is <= 0d or > MaximumHeaderRowDistanceInPoints
+            || TryBuildHeader(lower) is not null)
+        {
+            return null;
+        }
+
+        // Eine reine Währungszeile liest die Tabelle selbst, und zwar nur einmal.
+        if (TryBuildHeader(upper) is { } single && IsCurrencyRow(lower, single, upper.Top))
+        {
+            return null;
+        }
+
+        return TwoLineHeader.Join(upper, lower, MaximumWordGapInPoints) is { } joined
+               && TryBuildHeader(joined) is not null
+            ? joined
+            : null;
     }
 
     /// <summary>
@@ -356,7 +412,7 @@ internal static partial class PositionDetector
 
         if (!header.Has(ColumnRole.Vat) && documentVatRate is null)
         {
-            return PositionDetectionResult.Empty;
+            return PositionDetectionResult.Rejected(PositionRejection.VatRateUnclear);
         }
 
         PdfTextLine[] following = PositionTablePages.Body(lines, headerLines);
@@ -379,7 +435,7 @@ internal static partial class PositionDetector
                 if (LinesAbove(line).Any(above => PositionGroup.IsCarry(above.Text)
                                                   && !group.IsRunningTotal(above.Text)))
                 {
-                    return PositionDetectionResult.Empty;
+                    return PositionDetectionResult.Rejected(PositionRejection.CarryMismatch);
                 }
 
                 currentHeader = line;
@@ -425,7 +481,7 @@ internal static partial class PositionDetector
                 if (!numbers.Add(item.Number)
                     || (startsPage && detected.Count > 0 && item.Number != NextNumber(detected)))
                 {
-                    return PositionDetectionResult.Empty;
+                    return PositionDetectionResult.Rejected(PositionRejection.NumberingBroken);
                 }
 
                 startsPage = false;
@@ -440,7 +496,7 @@ internal static partial class PositionDetector
             {
                 if (!group.IsRunningTotal(line.Text))
                 {
-                    return PositionDetectionResult.Empty;
+                    return PositionDetectionResult.Rejected(PositionRejection.CarryMismatch);
                 }
 
                 if (TableContinuesAfter(index))
@@ -498,19 +554,19 @@ internal static partial class PositionDetector
             // Zwischen Kopf und Summengrenze wird keine inhaltliche Zeile
             // übersprungen. Was weder Position noch Fortsetzung ist, macht
             // die scheinbar vollständige Tabelle unzuverlässig.
-            return PositionDetectionResult.Empty;
+            return PositionDetectionResult.Rejected(PositionRejection.LineNotUnderstood);
         }
 
         if (detected.Count == 0 || boundaryIndex < 0 || group.IsOpen)
         {
-            return PositionDetectionResult.Empty;
+            return PositionDetectionResult.Rejected(PositionRejection.EndNotFound);
         }
 
         // Eine Zwischensumme darf keine späteren Positionen verstecken. Auch
         // ein zweiter Tabellenkörper wird so verworfen, mit und ohne Kopf.
         if (TableContinuesAfter(boundaryIndex))
         {
-            return PositionDetectionResult.Empty;
+            return PositionDetectionResult.Rejected(PositionRejection.PositionsAfterEnd);
         }
 
         // Andere Seiten dürfen Begleittext enthalten, aber keinen zweiten
@@ -520,7 +576,7 @@ internal static partial class PositionDetector
         if (HasPrimaryLine(lines.Where(line => headerLines.All(h => h.PageNumber != line.PageNumber)))
             || headerLines.Skip(1).Any(repeated => HasPrimaryLine(LinesAbove(repeated))))
         {
-            return PositionDetectionResult.Empty;
+            return PositionDetectionResult.Rejected(PositionRejection.PositionsAfterEnd);
         }
 
         IReadOnlyList<DetectedAllowanceCharge>? allowancesAndCharges = section is null
@@ -528,12 +584,16 @@ internal static partial class PositionDetector
             : section.Reconcile(
                 following[boundaryIndex], endsWithSubtotal, detected, detected.Sum(NetAmount));
 
-        if (allowancesAndCharges is null
-            || !PassesDocumentTotalsGate(
+        if (allowancesAndCharges is null)
+        {
+            return PositionDetectionResult.Rejected(PositionRejection.AllowanceMismatch);
+        }
+
+        if (!PassesDocumentTotalsGate(
                 detected, allowancesAndCharges, totals, smallBusiness,
                 section is null ? DocumentTotalTolerance : 0m))
         {
-            return PositionDetectionResult.Empty;
+            return PositionDetectionResult.Rejected(PositionRejection.TotalsMismatch);
         }
 
         return new PositionDetectionResult
@@ -874,7 +934,7 @@ internal static partial class PositionDetector
         string priceText = Cell(cells, ColumnRole.UnitPrice);
 
         if (name.Length == 0 || quantityText.Length == 0 || priceText.Length == 0
-            || !TryParseMoneyCell(priceText, out decimal unitPrice)
+            || !TryParseMoneyCell(priceText, PriceCell(), out decimal unitPrice)
             || unitPrice < 0m)
         {
             return false;
@@ -1395,8 +1455,11 @@ internal static partial class PositionDetector
     }
 
     private static bool TryParseMoneyCell(string text, out decimal value)
+        => TryParseMoneyCell(text, MoneyCell(), out value);
+
+    private static bool TryParseMoneyCell(string text, Regex pattern, out decimal value)
     {
-        Match match = MoneyCell().Match(text.Trim());
+        Match match = pattern.Match(text.Trim());
 
         if (!match.Success)
         {
@@ -1624,6 +1687,15 @@ internal static partial class PositionDetector
         @"^(?<betrag>(?:\d{1,3}(?:\.\d{3})+|\d+),\d{2})(?:\s*(?:€|EUR))?$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex MoneyCell();
+
+    /// <summary>
+    /// Ein Einzelpreis darf genauer sein als ein Cent. Vier Stellen nimmt auch
+    /// das Formular an; mehr würde dort abgelehnt.
+    /// </summary>
+    [GeneratedRegex(
+        @"^(?<betrag>(?:\d{1,3}(?:\.\d{3})+|\d+),\d{2,4})(?:\s*(?:€|EUR))?$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex PriceCell();
 
     /// <summary>Ein Rabatt mit oder ohne Zeichen; leer oder ein Strich heißt keiner.</summary>
     [GeneratedRegex(

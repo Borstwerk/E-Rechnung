@@ -83,7 +83,13 @@
       </Border>
 
       <!-- Was entstehen soll. Ein Wechsel ändert keine andere Eingabe. -->
-      <TextBlock Style="{StaticResource Abschnitt}" Text="Ausgabeformat" Margin="0,0,0,4" />
+      <DockPanel Margin="0,0,0,4">
+        <Button DockPanel.Dock="Right" Content="Pr_oblem melden" Click="OnReportProblemClicked" TabIndex="9"
+                Style="{StaticResource BorstWerk.Button.Secondary}" Margin="8,0,0,0"
+                ToolTip="Stimmt etwas mit der Erkennung nicht? Hier entsteht ein Text für eine Fehlermeldung." />
+        <TextBlock Style="{StaticResource Abschnitt}" Text="Ausgabeformat" Margin="0"
+                   VerticalAlignment="Center" />
+      </DockPanel>
       <StackPanel Margin="0,0,0,12">
         <StackPanel Orientation="Horizontal">
           <RadioButton Content="ZUGFeRD-PDF" GroupName="Ausgabeformat" TabIndex="7"
@@ -172,6 +178,9 @@
           <TextBox Style="{StaticResource Feld}" TabIndex="15"
                    Text="{Binding Draft.PaymentTerms, UpdateSourceTrigger=PropertyChanged}"
                    AutomationProperties.Name="Zahlungsbedingungen" />
+          <TextBlock Style="{StaticResource Herkunftshinweis}"
+                     Text="{Binding Draft.Origins, Converter={StaticResource FieldOrigin}, ConverterParameter=PaymentTerms}"
+                     Visibility="{Binding Draft.Origins, Converter={StaticResource FieldOriginVisible}, ConverterParameter=PaymentTerms}" />
         </StackPanel>
 
         <StackPanel Grid.Row="2" Grid.Column="0" Style="{StaticResource Rasterzelle}">
