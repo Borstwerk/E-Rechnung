@@ -236,6 +236,17 @@ public sealed class DocumentAllowanceDetectionTests : LayoutDetection
         ]));
 
     /// <summary>
+    /// Ohne Steuer trennt nur die Reihenfolge: Was unter dem Rechnungsbetrag
+    /// abgezogen wird, gehört nicht mehr zu ihm.
+    /// </summary>
+    [Fact]
+    public async Task EinAbzugNachDemRechnungsbetragIstKeinRabatt()
+        => AssertNothing(await DetectTable(
+            Columns(null), Rows(null, null),
+            [("Rechnungsbetrag", "200,00 EUR"), ("Rabatt", "-10,00 EUR"), ("Zahlbetrag", "190,00 EUR")],
+            ["Gemäß § 19 UStG wird keine Umsatzsteuer berechnet."]));
+
+    /// <summary>
     /// Nur die Zwischensumme ist lesbar. Die Positionen allein zu übernehmen
     /// hieße, den Rabatt stillschweigend wegzulassen.
     /// </summary>
@@ -245,14 +256,17 @@ public sealed class DocumentAllowanceDetectionTests : LayoutDetection
             Columns("USt"), Rows("19 %", "19 %"),
             [("Zwischensumme", "200,00 EUR"), ("Rabatt", "-10,00 EUR"), ("Endpreis", "190,00 EUR")]));
 
-    /// <summary>Auf 7 und 19 Prozent lässt sich ein Rabatt nicht sicher verteilen.</summary>
+    /// <summary>
+    /// Auf 7 und 19 Prozent lässt sich ein Rabatt nicht sicher verteilen. Hier
+    /// ginge er bei 19 Prozent sogar auf; das kann Zufall sein.
+    /// </summary>
     [Fact]
     public async Task VerschiedeneSteuersätzeVerwerfenAlles()
         => AssertNothing(await DetectTable(
             Columns("USt"), Rows("19 %", "7 %"),
             [
                 ("Rabatt", "-10,00 EUR"), ("Nettobetrag", "190,00 EUR"),
-                ("Umsatzsteuer", "28,10 EUR"), ("Gesamtbetrag", "218,10 EUR"),
+                ("Umsatzsteuer", "28,90 EUR"), ("Gesamtbetrag", "218,90 EUR"),
             ]));
 
     [Fact]
