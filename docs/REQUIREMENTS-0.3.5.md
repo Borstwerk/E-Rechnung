@@ -78,10 +78,14 @@ geht die Rechenprobe nicht auf, und auch die Positionen werden verworfen.
 
 ## ER-035-REL-01 – Version 0.3.5 veröffentlichen
 
-Es gelten die Regeln von ER-034-REL-01: eine Versionsquelle, ein neuer fester
-ProductCode, Paket aus dem gemergten Stand von `main`, Abnahme und
-Veröffentlichung mit demselben Dateisatz. Die Veröffentlichung braucht eine
-eigene Freigabe.
+Veröffentlichung am 25.12.2026 vom Auftraggeber beauftragt. Es gelten die Regeln
+von ER-034-REL-01: eine Versionsquelle, ein neuer fester ProductCode, Paket aus
+dem gemergten Stand von `main`, Abnahme und Veröffentlichung mit demselben
+Dateisatz.
+
+**Nachweis:** `VersioningTests`, `InstallerScopeTests`,
+[`ACCEPTANCE-0.3.5-WINDOWS.md`](ACCEPTANCE-0.3.5-WINDOWS.md) und
+[`RELEASE-NOTES-0.3.5.md`](RELEASE-NOTES-0.3.5.md).
 
 ## Plan (Gate 2)
 

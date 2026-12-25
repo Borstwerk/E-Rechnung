@@ -514,6 +514,12 @@ ER-034-REL-01 verwendet dieselben Prüfungen mit
 `DieFreigegebeneProduktversionIst034` und sieben festen Zuordnungen. Ergebnisse
 stehen in [`ACCEPTANCE-0.3.4-WINDOWS.md`](ACCEPTANCE-0.3.4-WINDOWS.md).
 
+### Versions- und Releasevorbereitung 0.3.5
+
+ER-035-REL-01 verwendet dieselben Prüfungen mit
+`DieFreigegebeneProduktversionIst035` und acht festen Zuordnungen. Ergebnisse
+stehen in [`ACCEPTANCE-0.3.5-WINDOWS.md`](ACCEPTANCE-0.3.5-WINDOWS.md).
+
 ## Drittanbieterhinweise
 
 `ThirdPartyNoticeTests` sichert die dokumentarische Seite auch auf Linux ab:
