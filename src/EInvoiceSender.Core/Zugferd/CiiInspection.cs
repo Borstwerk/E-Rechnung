@@ -42,10 +42,16 @@ public enum CiiStructureStatus
 
     /// <summary>
     /// Wohlgeformte XML, aber keine Cross-Industry-Invoice, die diese
-    /// Anwendung auswerten kann. Etwa UBL oder ein CII-Dokument ohne
-    /// verwertbare Dokumentangaben.
+    /// Anwendung auswerten kann. Etwa ein CII-Dokument ohne verwertbare
+    /// Dokumentangaben.
     /// </summary>
     NotCii,
+
+    /// <summary>
+    /// Eine Rechnung oder Gutschrift in UBL, der zweiten Sprache der
+    /// XRechnung. Erkannt, aber nicht ausgewertet.
+    /// </summary>
+    Ubl,
 }
 
 /// <summary>

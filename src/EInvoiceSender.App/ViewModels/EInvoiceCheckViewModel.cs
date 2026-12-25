@@ -76,7 +76,7 @@ public sealed partial class EInvoiceCheckViewModel(
     /// <summary>Zusammenfassung ohne Aussage über Normkonformität.</summary>
     [ObservableProperty]
     private string _summaryText =
-        "Wählen Sie eine fertige PDF-Hybridrechnung für die technische Bestandsaufnahme aus.";
+        "Wählen Sie eine fertige ZUGFeRD-PDF oder XRechnung (XML) für die technische Bestandsaufnahme aus.";
 
     /// <summary>
     /// Prüft eine Datei. Jede Auswahl beginnt mit einem leeren Anzeigestand,

@@ -107,6 +107,15 @@ public sealed class OutputFormatChoiceTests
         Assert.Contains("selbst", hint.Attribute("Text")!.Value, StringComparison.Ordinal);
     }
 
+    /// <summary>ER-040-CHK-01: Das Prüffenster öffnet auch einzelne XML-Dateien.</summary>
+    [Fact]
+    public void DasPrüffensterBietetPdfUndXmlAn()
+    {
+        Assert.Contains(
+            "*.pdf;*.xml", Source("EInvoiceCheckWindow.xaml.cs"), StringComparison.Ordinal);
+        Assert.Contains("XRechnung", Source("EInvoiceCheckViewModel.cs"), StringComparison.Ordinal);
+    }
+
     [Fact]
     public void NachNeuerRechnungIstZugferdWiederWählbar()
     {

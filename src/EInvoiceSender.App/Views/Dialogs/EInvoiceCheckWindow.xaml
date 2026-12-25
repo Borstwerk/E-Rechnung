@@ -46,7 +46,7 @@
       </Grid.ColumnDefinitions>
       <Button Grid.Column="0" Content="E-Rechnung _auswählen ..." Click="OnSelectClicked" TabIndex="1"
               IsEnabled="{Binding IsIdle}"
-              AutomationProperties.HelpText="Öffnet eine vorhandene PDF-Hybridrechnung ausschließlich zum Lesen." />
+              AutomationProperties.HelpText="Öffnet eine vorhandene ZUGFeRD-PDF oder XRechnung ausschließlich zum Lesen." />
       <TextBlock Grid.Column="1" Text="{Binding SelectedFileName}" FontWeight="SemiBold"
                  TextTrimming="CharacterEllipsis" Margin="12,0" VerticalAlignment="Center" />
       <ProgressBar Grid.Column="2" Width="100" Height="6" Margin="16,0,0,0"
