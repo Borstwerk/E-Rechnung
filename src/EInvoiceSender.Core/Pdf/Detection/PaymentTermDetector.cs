@@ -27,7 +27,8 @@ internal static partial class PaymentTermDetector
         Reading[] net = [.. readings.Where(reading => !reading.IsDiscount)];
 
         // Dieselbe Frist darf mehrfach dastehen, zwei verschiedene nicht.
-        if (net.Select(reading => reading.Days).Distinct().Count() != 1)
+        if (net.Any(reading => reading.IsRestricted)
+            || net.Select(reading => reading.Days).Distinct().Count() != 1)
         {
             return null;
         }
@@ -61,17 +62,57 @@ internal static partial class PaymentTermDetector
             .. segments.Zip(segments.Skip(1)).Select(pair => $"{pair.First.Text} {pair.Second.Text}"),
         ];
 
+        Reading? reading = candidates
+            .Select(candidate => Read(candidate.Trim()))
+            .FirstOrDefault(candidate => candidate is not null);
+        int last = index;
+
         // Ein Satz, der mitten in der Frist umbricht.
-        if (index + 1 < lines.Count
-            && lines[index + 1].PageNumber == line.PageNumber
-            && lines[index + 1].Top - line.Top <= MaximumLineDistanceInPoints
-            && BreaksInsideTerm().IsMatch(line.Text))
+        if (reading is null && LineBelow(lines, index) is { } below && BreaksInsideTerm().IsMatch(line.Text))
         {
-            candidates = candidates.Append($"{line.Text} {lines[index + 1].Text}");
+            reading = Read($"{line.Text} {below.Text}".Trim());
+            last = index + 1;
         }
 
-        return candidates.Select(candidate => Read(candidate.Trim())).FirstOrDefault(reading => reading is not null);
+        if (reading is not { IsDiscount: false })
+        {
+            return reading;
+        }
+
+        bool restricted = Conditional().IsMatch(reading.Text) && !reading.Text.Contains('%')
+            || LineBelow(lines, last) is { } next && IsRestrictedBy(reading.Text, next)
+            || index > 0 && LineBelow(lines, index - 1) == line && BelongsToDiscountAbove(reading.Text, lines[index - 1].Text);
+
+        return reading with { IsRestricted = restricted };
     }
+
+    private static PdfTextLine? LineBelow(IReadOnlyList<PdfTextLine> lines, int index)
+        => index + 1 < lines.Count
+           && lines[index + 1].PageNumber == lines[index].PageNumber
+           && lines[index + 1].Top - lines[index].Top <= MaximumLineDistanceInPoints
+            ? lines[index + 1]
+            : null;
+
+    /// <summary>
+    /// Bricht der Satz hinter der Frist um, kann die nächste Zeile alles
+    /// ändern: „Bei Zahlung innerhalb von 10 Tagen gewähren wir“ und darunter
+    /// „2 % Skonto“, oder „nach Erhalt der Rechnung“.
+    /// </summary>
+    private static bool IsRestrictedBy(string text, PdfTextLine next)
+        => !SentenceEnd().IsMatch(text)
+           && next.Segments
+               .Select(segment => segment.Text.Trim())
+               .Where(part => Continuation().IsMatch(part) || OpenEnd().IsMatch(text))
+               .Select(part => Sentences().Split(part)[0])
+               .Any(part => OtherDeadline().IsMatch(part)
+                            || (Discount().IsMatch(part) && !WithoutDeduction().IsMatch(text)));
+
+    /// <summary>„2 % Skonto“ und darunter „zahlbar innerhalb von 10 Tagen“.</summary>
+    private static bool BelongsToDiscountAbove(string text, string above)
+        => char.IsLower(text[0])
+           && !SentenceEnd().IsMatch(above)
+           && above.Contains("skonto", StringComparison.OrdinalIgnoreCase)
+           && !NamesDays(above);
 
     private static Reading? Read(string text)
     {
@@ -136,7 +177,7 @@ internal static partial class PaymentTermDetector
     private static int Number(Match match, string group)
         => int.Parse(match.Groups[group].Value, NumberStyles.None, CultureInfo.InvariantCulture);
 
-    private sealed record Reading(int Days, string Text, bool IsDiscount);
+    private sealed record Reading(int Days, string Text, bool IsDiscount, bool IsRestricted = false);
 
     [GeneratedRegex(@"(?<![\d.,])(?<tage>\d{1,3})\s*(?:tagen|tage|tg)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Days();
@@ -179,6 +220,31 @@ internal static partial class PaymentTermDetector
         @"\b(?:innerhalb|innert|binnen|in|von|nächsten)(?:\s+\d{1,3})?$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex BreaksInsideTerm();
+
+    /// <summary>
+    /// Die Frist gilt nur für einen Nachlass. Mit Prozentsatz entscheidet
+    /// <see cref="ReadWithDiscount"/>.
+    /// </summary>
+    [GeneratedRegex(
+        @"\bbei\s+(?:\p{L}+\s+)?(?:zahlung|bezahlung|überweisung|begleichung|zahlungseingang)\b|skonto|nachlass|rabatt|abzüglich|abzgl",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex Conditional();
+
+    /// <summary>So beginnt eine Zeile, die den Satz darüber fortsetzt.</summary>
+    [GeneratedRegex(@"^(?:\p{Ll}|\d{1,2}(?:,\d{1,2})?\s*%)", RegexOptions.CultureInvariant)]
+    private static partial Regex Continuation();
+
+    /// <summary>So endet eine Zeile, deren Satz noch weitergeht.</summary>
+    [GeneratedRegex(
+        @"\b(?:nach|ab|seit|mit|unter|abzüglich|wir|ihnen|sie|von)$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex OpenEnd();
+
+    [GeneratedRegex(@"[.;!]$", RegexOptions.CultureInvariant)]
+    private static partial Regex SentenceEnd();
+
+    [GeneratedRegex(@"%|skonto", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex Discount();
 
     [GeneratedRegex(@"(?<=[\p{L}\d][.;!])\s+", RegexOptions.CultureInvariant)]
     private static partial Regex Sentences();

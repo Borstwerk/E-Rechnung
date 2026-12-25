@@ -60,6 +60,9 @@ public sealed class PaymentTermDetectionTests : LayoutDetection
     [InlineData("Zahlbar innerhalb von 10 Tagen abzüglich 2 % Skonto.")]
     [InlineData("Bei Zahlung innerhalb von 10 Tagen 2 % Skonto")]
     [InlineData("14 Tage 3 % Skonto, 30 Tage")]
+    [InlineData("Zahlbar innerhalb von 10 Tagen mit Skonto")]
+    [InlineData("Bei Zahlung innerhalb von 10 Tagen 5,00 EUR Nachlass")]
+    [InlineData("Zahlbar innerhalb von 10 Tagen abzgl. 5,00 EUR")]
     [InlineData("30Tg/3%/14")]
     [InlineData("14Tg/3%")]
     [InlineData("Zahlbar innerhalb von 14 bis 30 Tagen")]
@@ -75,6 +78,45 @@ public sealed class PaymentTermDetectionTests : LayoutDetection
         Assert.Null(draft.DueDate);
         Assert.Empty(draft.PaymentTerms);
     }
+
+    /// <summary>
+    /// Bricht der Satz hinter der Frist um, steht das Entscheidende erst in der
+    /// nächsten Zeile. Eine Skontofrist würde sonst zur Fälligkeit.
+    /// </summary>
+    [Theory]
+    [InlineData("Bei Zahlung innerhalb von 10 Tagen gewähren wir", "2 % Skonto auf den Rechnungsbetrag.")]
+    [InlineData("Bei Zahlung innerhalb von 10 Tagen gewähren wir Ihnen", "Skonto in Höhe von 2 %.")]
+    [InlineData("Bei Zahlung innerhalb von 10 Tagen", "2 % Skonto, sonst 30 Tage netto")]
+    [InlineData("Bei Überweisung innerhalb von 10 Tagen dürfen Sie", "Skonto abziehen.")]
+    [InlineData("Zahlbar innerhalb von 10 Tagen abzüglich", "2 % Skonto.")]
+    [InlineData("Zahlbar innerhalb von 10 Tagen mit", "Skonto von 2 %.")]
+    [InlineData("Zahlbar in 10 Tagen", "2 % Skonto")]
+    [InlineData("Zahlbar innerhalb von 14 Tagen", "nach Erhalt der Rechnung.")]
+    [InlineData("Zahlbar innerhalb von 14 Tagen nach", "Erhalt der Rechnung.")]
+    [InlineData("30 Tage netto", "nach Rechnungserhalt")]
+    [InlineData("Bitte überweisen Sie den Betrag innerhalb von 14", "Tagen nach", "Erhalt der Rechnung.")]
+    [InlineData("Wir gewähren 2 % Skonto", "bei Zahlung innerhalb von 10 Tagen.")]
+    [InlineData("Abzüglich 2 % Skonto", "zahlbar innerhalb von 10 Tagen.")]
+    [InlineData("Bei Zahlung innerhalb von 10 Tagen mit Skonto", "30 Tage netto")]
+    public async Task UmbruchHinterDerFristVerdecktKeineEinschränkung(params string[] lines)
+    {
+        InvoiceDraft draft = Prefilled(await Notes(lines));
+
+        Assert.Null(draft.DueDate);
+        Assert.Empty(draft.PaymentTerms);
+    }
+
+    /// <summary>Eine neue Angabe in der Zeile darunter schränkt die Frist nicht ein.</summary>
+    [Theory]
+    [InlineData("Zahlungsziel: 30 Tage", "Lieferung per Spedition")]
+    [InlineData("Zahlbar innerhalb von 30 Tagen.", "nach Erhalt bitte prüfen")]
+    [InlineData("Zahlbar innerhalb von 30 Tagen ohne Abzug,", "innerhalb von 10 Tagen 2 % Skonto")]
+    [InlineData("30 Tage netto", "14 Tage 3 % Skonto")]
+    [InlineData("14 Tage 3 % Skonto", "zahlbar innerhalb von 30 Tagen")]
+    [InlineData("Alle Preise zzgl. 19 % USt", "zahlbar innerhalb von 30 Tagen")]
+    [InlineData("Zahlbar innerhalb von 30 Tagen", "ab Rechnungsdatum.")]
+    public async Task EigeneAngabeInDerNächstenZeileStörtNicht(params string[] lines)
+        => Assert.Equal(new DateOnly(2027, 1, 14), Prefilled(await Notes(lines)).DueDate);
 
     [Fact]
     public async Task UmbruchImSatzWirdGelesen()
