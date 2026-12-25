@@ -57,6 +57,7 @@ public sealed class En16931RuleValidator : IBusinessRuleValidator
         DocumentAllowanceChargeRules.Validate(invoice, totals, report);
         VatRules.Validate(invoice, totals, report);
         TotalsRules.Validate(invoice, totals, report);
+        PrepaymentRules.Validate(invoice, totals, report);
         PaymentRules.Validate(invoice, totals, report);
 
         if (format == EInvoiceFormat.XRechnung)

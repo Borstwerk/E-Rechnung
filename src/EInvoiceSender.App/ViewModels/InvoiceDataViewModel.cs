@@ -39,6 +39,7 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
         // Mehr Ereignisse braucht es dafür nicht.
         Draft.Lines.CollectionChanged += OnLinesChanged;
         Draft.AllowancesAndCharges.CollectionChanged += OnAllowancesAndChargesChanged;
+        Draft.Prepayments.CollectionChanged += OnPrepaymentsChanged;
         Draft.PropertyChanged += OnDraftPropertyChanged;
     }
 
@@ -127,6 +128,46 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
         RecalculateTotals();
     }
 
+    /// <summary>Dasselbe für die Anzahlungen.</summary>
+    private void OnPrepaymentsChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        foreach (PrepaymentDraft item in e.OldItems?.OfType<PrepaymentDraft>() ?? [])
+        {
+            item.PropertyChanged -= OnPrepaymentChanged;
+        }
+
+        foreach (PrepaymentDraft item in Draft.Prepayments)
+        {
+            item.PropertyChanged -= OnPrepaymentChanged;
+            item.PropertyChanged += OnPrepaymentChanged;
+        }
+
+        OnPropertyChanged(nameof(HasPrepayments));
+        UpdatePrepaymentText();
+        RecalculateTotals();
+    }
+
+    private void OnPrepaymentChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        UpdatePrepaymentText();
+        RecalculateTotals();
+    }
+
+    private void UpdatePrepaymentText()
+    {
+        OnPropertyChanged(nameof(PrepaymentText));
+        OnPropertyChanged(nameof(HasPrepaymentText));
+    }
+
+    /// <summary>Setzt diese Rechnung Anzahlungen ab?</summary>
+    public bool HasPrepayments => Draft.Prepayments.Count > 0;
+
+    /// <summary>Der Text zu den Anzahlungen, wie er in der E-Rechnung stehen wird.</summary>
+    public string PrepaymentText => Draft.PrepaymentText;
+
+    /// <summary>Sind die Angaben vollständig genug für den Text?</summary>
+    public bool HasPrepaymentText => PrepaymentText.Length > 0;
+
     /// <summary>Gibt es Rabatt oder Zuschläge auf die ganze Rechnung?</summary>
     public bool HasAllowancesAndCharges => Draft.AllowancesAndCharges.Count > 0;
 
@@ -164,6 +205,11 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
             OnPropertyChanged(nameof(PrecedingInvoiceNumberLabel));
             OnPropertyChanged(nameof(KindHint));
             OnPropertyChanged(nameof(AsksForAdditionalPayment));
+        }
+
+        if (e.PropertyName == nameof(InvoiceDraft.Currency))
+        {
+            UpdatePrepaymentText();
         }
 
         if (e.PropertyName == nameof(InvoiceDraft.BuyerReference))
@@ -357,6 +403,10 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
     [NotifyCanExecuteChangedFor(nameof(RemoveAllowanceChargeCommand))]
     private AllowanceChargeDraft? _selectedAllowanceCharge;
 
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(RemovePrepaymentCommand))]
+    private PrepaymentDraft? _selectedPrepayment;
+
     /// <summary>Auswahlliste der Währungen.</summary>
     public static IReadOnlyList<CodeChoice> Currencies { get; } =
         [.. CurrencyCodeList.All.Select(e => new CodeChoice(e.Code, e.Name))];
@@ -431,6 +481,25 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
 
     private bool CanRemoveAllowanceCharge() => SelectedAllowanceCharge is not null;
 
+    /// <summary>Fügt eine erhaltene Anzahlung hinzu.</summary>
+    [RelayCommand]
+    public void AddPrepayment() => SelectedPrepayment = Draft.AddPrepayment();
+
+    /// <summary>Entfernt die gewählte Anzahlung.</summary>
+    [RelayCommand(CanExecute = nameof(CanRemovePrepayment))]
+    public void RemovePrepayment()
+    {
+        if (SelectedPrepayment is null)
+        {
+            return;
+        }
+
+        Draft.Prepayments.Remove(SelectedPrepayment);
+        SelectedPrepayment = Draft.Prepayments.LastOrDefault();
+    }
+
+    private bool CanRemovePrepayment() => SelectedPrepayment is not null;
+
     /// <summary>
     /// Berechnet die Summen aus dem aktuellen Formularstand neu.
     ///
@@ -490,6 +559,7 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
         Prefill = null;
         SelectedLine = null;
         SelectedAllowanceCharge = null;
+        SelectedPrepayment = null;
         Totals = null;
         ChangedTemplate = null;
         _pendingCompanyTemplateSave = null;

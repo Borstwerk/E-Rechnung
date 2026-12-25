@@ -75,7 +75,7 @@ public partial class InvoiceDataView : UserControl
     }
 
     /// <summary>
-    /// Schließt eine offene Zellenbearbeitung in beiden Tabellen ab, bevor eine
+    /// Schließt eine offene Zellenbearbeitung in allen Tabellen ab, bevor eine
     /// Schaltfläche darunter ihre Arbeit tut.
     ///
     /// **Der Fall aus dem manuellen Test:** Der Anwender tippt den Steuersatz
@@ -97,5 +97,6 @@ public partial class InvoiceDataView : UserControl
     {
         Positionen.CommitEdit(DataGridEditingUnit.Row, exitEditingMode: true);
         RabattUndVersand.CommitEdit(DataGridEditingUnit.Row, exitEditingMode: true);
+        Anzahlungen.CommitEdit(DataGridEditingUnit.Row, exitEditingMode: true);
     }
 }

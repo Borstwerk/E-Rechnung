@@ -38,6 +38,24 @@ public sealed class ValidationReportKindTests
         Assert.DoesNotContain("bezug", Json(invoice), StringComparison.Ordinal);
     }
 
+    /// <summary>ER-050-PAY-01: Der Bericht nennt dieselben Zeilen wie die E-Rechnung.</summary>
+    [Fact]
+    public void AnzahlungenStehenMitAufteilungImBericht()
+    {
+        Invoice invoice = InvoiceWordingTests.Create(InvoiceKind.Invoice, 1) with
+        {
+            PaidAmount = 59.50m,
+            Prepayments = [new Prepayment(50m, 19m, 9.50m, "AR-1")],
+        };
+
+        const string Line = "Rechnung AR-1: netto 50,00 EUR, 19 % USt. 9,50 EUR, brutto 59,50 EUR";
+        Assert.Contains(Line, Text(invoice), StringComparison.Ordinal);
+        Assert.Contains(Line, Json(invoice), StringComparison.Ordinal);
+        Assert.Contains("Der Kunde zahlt 59,50 EUR.", Text(invoice), StringComparison.Ordinal);
+        Assert.DoesNotContain(
+            "anzahlungen", Json(InvoiceWordingTests.Create(InvoiceKind.Invoice, 1)), StringComparison.Ordinal);
+    }
+
     private static string Text(Invoice invoice)
         => Encoding.UTF8.GetString(ValidationReportWriter.ToText(
             Request(invoice), Stored, "abc", Empty, DateTimeOffset.UnixEpoch, "EN 16931", "profil", []));

@@ -159,6 +159,14 @@ public sealed partial class ReviewViewModel : StepViewModel
     /// <summary>Enthält die Rechnung Rabatt oder Zuschläge auf den Gesamtbetrag?</summary>
     public bool HasAllowanceCharge => AllowanceChargeText.Length > 0;
 
+    /// <summary>Die abgesetzten Anzahlungen, wörtlich wie in der E-Rechnung.</summary>
+    public string PrepaymentText => Invoice is null
+        ? string.Empty
+        : InvoiceWording.PrepaymentText(Invoice.Prepayments, Invoice.Currency.Value) ?? string.Empty;
+
+    /// <summary>Setzt die Rechnung Anzahlungen ab?</summary>
+    public bool HasPrepayments => PrepaymentText.Length > 0;
+
     /// <summary>Begründungen der Steuerbefreiung, je Kategorie eine Zeile.</summary>
     public string ExemptionReasonText => string.Join(
         Environment.NewLine,
@@ -202,6 +210,8 @@ public sealed partial class ReviewViewModel : StepViewModel
         OnPropertyChanged(nameof(PayableText));
         OnPropertyChanged(nameof(AllowanceChargeText));
         OnPropertyChanged(nameof(HasAllowanceCharge));
+        OnPropertyChanged(nameof(PrepaymentText));
+        OnPropertyChanged(nameof(HasPrepayments));
         OnPropertyChanged(nameof(ExemptionReasonText));
         OnPropertyChanged(nameof(HasExemptionReason));
     }

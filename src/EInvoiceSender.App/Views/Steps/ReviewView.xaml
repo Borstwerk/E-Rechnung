@@ -81,6 +81,12 @@
           <TextBlock Text="{Binding BuyerReferenceText}" TextWrapping="Wrap" FontWeight="SemiBold" />
         </StackPanel>
 
+        <StackPanel Margin="0,8,0,0"
+                    Visibility="{Binding HasPrepayments, Converter={StaticResource BoolToVisibility}}">
+          <TextBlock Text="Anzahlungen in der E-Rechnung" />
+          <TextBlock Text="{Binding PrepaymentText}" TextWrapping="Wrap" FontWeight="SemiBold" />
+        </StackPanel>
+
         <!-- Rabatt und Zuschläge verändern die Nettosumme und gehen in die E-Rechnung. -->
         <StackPanel Margin="0,8,0,0"
                     Visibility="{Binding HasAllowanceCharge, Converter={StaticResource BoolToVisibility}}">

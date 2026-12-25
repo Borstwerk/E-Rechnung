@@ -50,20 +50,21 @@ internal static class TotalsRules
             }
         }
 
-        if (invoice.PaidAmount < 0m)
+        // Wird eine Rechnung mit Anzahlung storniert, sind beide Beträge negativ.
+        if (invoice.PaidAmount < 0m && totals.GrandTotal >= 0m)
         {
             report.Error(
                 "APP-SUM-007",
                 "Der bereits gezahlte Betrag darf nicht negativ sein.",
                 "PaidAmount");
         }
-        else if (invoice.PaidAmount > 0m
-                 && invoice.PaidAmount > totals.GrandTotal + SharedRules.ToleranceInCurrency)
+        else if (invoice.PaidAmount != 0m
+                 && Math.Abs(invoice.PaidAmount) > Math.Abs(totals.GrandTotal) + SharedRules.ToleranceInCurrency)
         {
             report.Warning(
                 "APP-SUM-008",
                 "Der bereits gezahlte Betrag ist größer als die Bruttosumme. "
-                + "Der offene Zahlbetrag wird dadurch negativ.",
+                + "Bitte prüfen Sie, ob der Zahlbetrag stimmt.",
                 "PaidAmount",
                 $"Gezahlt {SharedRules.Format(invoice.PaidAmount)}, Brutto {SharedRules.Format(totals.GrandTotal)}");
         }

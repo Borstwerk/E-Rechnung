@@ -57,6 +57,10 @@ public static class ValidationReportWriter
             {
                 art = request.Invoice.Kind.ToDisplayText(),
                 bezug = InvoiceWording.ReferenceText(request.Invoice),
+                zahlung = InvoiceWording.PaymentDirection(
+                    request.Invoice, InvoiceCalculator.Calculate(request.Invoice)),
+                anzahlungen = InvoiceWording.PrepaymentText(
+                    request.Invoice.Prepayments, request.Invoice.Currency.Value)?.Split('\n'),
                 nummer = request.Invoice.InvoiceNumber,
                 datum = request.Invoice.IssueDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
                 währung = request.Invoice.Currency.Value,
@@ -142,6 +146,12 @@ public static class ValidationReportWriter
         if (InvoiceWording.ReferenceText(request.Invoice) is { } reference)
         {
             text.Append("Bezug:             ").AppendLine(reference);
+        }
+
+        if (InvoiceWording.PrepaymentText(
+                request.Invoice.Prepayments, request.Invoice.Currency.Value) is { } prepayments)
+        {
+            text.AppendLine(prepayments.ReplaceLineEndings());
         }
 
         text.Append("Zahlung:           ").AppendLine(

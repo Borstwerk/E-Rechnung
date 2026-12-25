@@ -173,8 +173,35 @@ public sealed record Invoice
     public decimal PaidAmount { get; init; }
 
     /// <summary>
+    /// Die Anzahlungen, aus denen sich <see cref="PaidAmount"/> zusammensetzt.
+    /// Die Norm hat dafür kein Feld; sie stehen als Text in BT-22.
+    /// </summary>
+    public IReadOnlyList<Prepayment> Prepayments { get; init; } = [];
+
+    /// <summary>
     /// Rundungsbetrag (BT-114). Bewusst manuell, weil er eine fachliche
     /// Entscheidung des Rechnungsstellers ist und nicht abgeleitet werden darf.
     /// </summary>
     public decimal RoundingAmount { get; init; }
+}
+
+/// <summary>
+/// Eine vor der Schlussrechnung erhaltene Zahlung, für die eine Rechnung mit
+/// Umsatzsteuer gestellt wurde. Mehrere Zahlungen mit demselben Satz dürfen
+/// zusammengefasst sein.
+/// </summary>
+/// <param name="NetAmount">Nettobetrag.</param>
+/// <param name="VatRate">Steuersatz in Prozent.</param>
+/// <param name="TaxAmount">Steuerbetrag, wie er in der Anzahlungsrechnung steht.</param>
+/// <param name="InvoiceNumber">Nummer der Anzahlungsrechnung.</param>
+/// <param name="Date">Datum der Anzahlungsrechnung.</param>
+public sealed record Prepayment(
+    decimal NetAmount,
+    decimal VatRate,
+    decimal TaxAmount,
+    string? InvoiceNumber = null,
+    DateOnly? Date = null)
+{
+    /// <summary>Bruttobetrag.</summary>
+    public decimal GrossAmount => NetAmount + TaxAmount;
 }

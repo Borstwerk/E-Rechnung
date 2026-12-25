@@ -10,17 +10,22 @@ namespace EInvoiceSender.Core.Models;
 /// </summary>
 public static class InvoiceWording
 {
-    private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-DE");
+    internal static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-DE");
 
     /// <summary>
-    /// Die Freitexte der E-Rechnung (BT-22): die eigene Bemerkung und der
-    /// Verweis auf die ursprüngliche Rechnung.
+    /// Die Freitexte der E-Rechnung (BT-22): die eigene Bemerkung, der Verweis
+    /// auf die ursprüngliche Rechnung und die abgesetzten Anzahlungen.
     /// </summary>
     public static IReadOnlyList<string> Notes(Invoice invoice)
     {
         ArgumentNullException.ThrowIfNull(invoice);
 
-        string?[] notes = [invoice.Note, ReferenceText(invoice)];
+        string?[] notes =
+        [
+            invoice.Note,
+            ReferenceText(invoice),
+            PrepaymentText(invoice.Prepayments, invoice.Currency.Value),
+        ];
 
         return [.. notes.OfType<string>().Where(note => !string.IsNullOrWhiteSpace(note))];
     }
@@ -45,6 +50,51 @@ public static class InvoiceWording
             InvoiceKind.CreditNote => $"Gutschrift zu {name}",
             _ => $"Korrektur zu {name}",
         };
+    }
+
+    /// <summary>
+    /// Die Anzahlungen mit Netto, Steuer und Brutto je Zeile, oder
+    /// <c>null</c> ohne Anzahlung. Diese Aufteilung verlangt § 14 Abs. 5
+    /// Satz 2 UStG; die Norm hat dafür kein eigenes Feld.
+    /// </summary>
+    public static string? PrepaymentText(IReadOnlyList<Prepayment> prepayments, string currency)
+    {
+        ArgumentNullException.ThrowIfNull(prepayments);
+
+        if (prepayments.Count == 0)
+        {
+            return null;
+        }
+
+        string Money(decimal value) => $"{value.ToString("N2", German)} {currency}";
+
+        var lines = new List<string>
+        {
+            prepayments.All(p => p.NetAmount < 0m)
+                ? "Zurückgenommene Anzahlungen:"
+                : "Abzüglich erhaltener Anzahlungen:",
+        };
+
+        foreach (Prepayment p in prepayments)
+        {
+            string name = string.IsNullOrWhiteSpace(p.InvoiceNumber) ? "Anzahlung" : $"Rechnung {p.InvoiceNumber}";
+            string date = p.Date is { } d ? $" vom {d.ToString("dd.MM.yyyy", German)}" : string.Empty;
+
+            lines.Add(
+                $"{name}{date}: netto {Money(p.NetAmount)}, "
+                + $"{p.VatRate.ToString("0.##", German)} % USt. {Money(p.TaxAmount)}, "
+                + $"brutto {Money(p.GrossAmount)}");
+        }
+
+        if (prepayments.Count > 1)
+        {
+            lines.Add(
+                $"Summe: netto {Money(prepayments.Sum(p => p.NetAmount))}, "
+                + $"USt. {Money(prepayments.Sum(p => p.TaxAmount))}, "
+                + $"brutto {Money(prepayments.Sum(p => p.GrossAmount))}");
+        }
+
+        return string.Join("\n", lines);
     }
 
     /// <summary>Betreff des E-Mail-Entwurfs.</summary>

@@ -826,6 +826,7 @@
               <RowDefinition Height="Auto" />
               <RowDefinition Height="Auto" />
               <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
             <TextBlock Grid.Row="0" Grid.Column="0" Style="{StaticResource Betragsbeschriftung}" Text="Netto" />
@@ -845,13 +846,66 @@
                        Text="{Binding Totals.GrandTotal, StringFormat=N2}" FontWeight="SemiBold" />
 
             <TextBlock Grid.Row="4" Grid.Column="0" Style="{StaticResource Betragsbeschriftung}"
-                       Text="Zahlbetrag" FontWeight="Bold" FontSize="14" />
+                       Text="abzüglich Anzahlungen"
+                       Visibility="{Binding HasPrepayments, Converter={StaticResource BoolToVisibility}}" />
             <TextBlock Grid.Row="4" Grid.Column="1" Style="{StaticResource Betrag}"
+                       Text="{Binding Totals.PaidAmount, StringFormat=N2}"
+                       Visibility="{Binding HasPrepayments, Converter={StaticResource BoolToVisibility}}" />
+
+            <TextBlock Grid.Row="5" Grid.Column="0" Style="{StaticResource Betragsbeschriftung}"
+                       Text="Zahlbetrag" FontWeight="Bold" FontSize="14" />
+            <TextBlock Grid.Row="5" Grid.Column="1" Style="{StaticResource Betrag}"
                        Text="{Binding Totals.DuePayableAmount, StringFormat=N2}"
                        FontWeight="Bold" FontSize="14" />
           </Grid>
         </StackPanel>
       </Grid>
+
+      <!--
+        Anzahlungen einer Schlussrechnung. Die Norm kennt nur die Summe; die
+        Aufteilung nach Steuersätzen geht als Text in die E-Rechnung und steht
+        deshalb wörtlich darunter.
+      -->
+      <TextBlock Style="{StaticResource BorstWerk.Text.CardTitle}" Margin="0,14,0,4"
+                 Text="Bereits erhaltene Anzahlungen" />
+      <TextBlock Style="{StaticResource BorstWerk.Text.Hint}" Margin="0,0,0,6" TextWrapping="Wrap"
+                 Text="Für eine Schlussrechnung: Tragen Sie Zahlungen ein, die Sie schon erhalten und mit Umsatzsteuer abgerechnet haben. Mehrere Zahlungen mit demselben Steuersatz dürfen Sie zusammenfassen." />
+      <DataGrid x:Name="Anzahlungen" Margin="0,0,0,8"
+                ItemsSource="{Binding Draft.Prepayments}" SelectedItem="{Binding SelectedPrepayment}"
+                Visibility="{Binding HasPrepayments, Converter={StaticResource BoolToVisibility}}"
+                AutoGenerateColumns="False" CanUserAddRows="False" HeadersVisibility="Column"
+                MaxHeight="180" TabIndex="58"
+                AutomationProperties.Name="Bereits erhaltene Anzahlungen">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="Rechnungsnummer (freiwillig)" Binding="{Binding InvoiceNumber}"
+                              Width="*" MinWidth="120" />
+          <DataGridTemplateColumn Header="Datum (freiwillig)" Width="140">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate>
+                <DatePicker SelectedDate="{Binding Date, Converter={StaticResource DateOnly}, UpdateSourceTrigger=PropertyChanged}"
+                            AutomationProperties.Name="Datum der Anzahlungsrechnung" />
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTextColumn Header="Netto €" Binding="{Binding NetAmount}" Width="100" />
+          <DataGridTextColumn Header="Steuersatz %" Binding="{Binding VatRate}" Width="100" />
+          <DataGridTextColumn Header="Steuer €" Binding="{Binding TaxAmount}" Width="100" />
+          <DataGridTextColumn Header="Brutto €" Binding="{Binding GrossAmount, Mode=OneWay}"
+                              IsReadOnly="True" Width="100" />
+        </DataGrid.Columns>
+      </DataGrid>
+      <StackPanel Orientation="Horizontal">
+        <Button Content="Anzahlung hinzufü_gen" Command="{Binding AddPrepaymentCommand}" TabIndex="58"
+                Click="OnLineActionClicked" />
+        <Button Content="Anzahlung ent_fernen" Command="{Binding RemovePrepaymentCommand}" TabIndex="58"
+                Click="OnLineActionClicked" />
+      </StackPanel>
+      <StackPanel Margin="0,8,0,0"
+                  Visibility="{Binding HasPrepaymentText, Converter={StaticResource BoolToVisibility}}">
+        <TextBlock Style="{StaticResource BorstWerk.Text.Hint}" Text="Dieser Text steht in der E-Rechnung:" />
+        <TextBlock Text="{Binding PrepaymentText}" TextWrapping="Wrap"
+                   AutomationProperties.LiveSetting="Polite" />
+      </StackPanel>
 
       <!--
         Begründung der Steuerbefreiung (BT-120), je verwendeter Kategorie ein
