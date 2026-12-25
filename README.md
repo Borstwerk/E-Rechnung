@@ -22,28 +22,28 @@ Gedacht ist sie für den Fall, dass die Rechnung schon fertig ist – geschriebe
 LibreOffice, einer Branchenlösung oder sonst einem Programm – und daraus jetzt eine E-Rechnung
 werden soll.
 
-> **Status:** Version 0.4.1 ist veröffentlicht.
+> **Status:** Version 0.5.0 ist veröffentlicht.
 
 ## Download
 
-**Aktuelle Version: 0.4.1**
+**Aktuelle Version: 0.5.0**
 
 Für Windows 10 und Windows 11 (64 Bit):
 
-- **[MSI-Installer herunterladen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.4.1/BorstWerk-E-Rechnung-Setup.msi)** – empfohlen für die normale Installation und Updates
-- **[Portable ZIP herunterladen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.4.1/BorstWerk-E-Rechnung-portable-win-x64.zip)** – ohne Installation verwendbar
-- **[SHA-256-Prüfsummen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.4.1/SHA256SUMS.txt)**
+- **[MSI-Installer herunterladen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.5.0/BorstWerk-E-Rechnung-Setup.msi)** – empfohlen für die normale Installation und Updates
+- **[Portable ZIP herunterladen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.5.0/BorstWerk-E-Rechnung-portable-win-x64.zip)** – ohne Installation verwendbar
+- **[SHA-256-Prüfsummen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.5.0/SHA256SUMS.txt)**
 
-[**Release Notes zu Version 0.4.1**](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.4.1)
+[**Release Notes zu Version 0.5.0**](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.5.0)
 
-## Neu in 0.4.1
+## Neu in 0.5.0
 
-- Einzelpreise mit drei und vier Nachkommastellen aus der PDF lesen
-- Tabellenköpfe über zwei Zeilen verstehen
-- Fälligkeitsdatum aus einem Zahlungsziel in Tagen berechnen
-- „Problem melden“: fertiger Text ohne Rechnungsdaten für eine Meldung auf GitHub
+- Storno, Teilkorrektur, korrigierte Rechnung und Gutschrift als E-Rechnung ausgeben
+- erhaltene Anzahlungen in der Schlussrechnung abziehen
+- beides aus der PDF erkennen, auch Minusbeträge und die Nummer der alten Rechnung
+- Deutschland als Land des Käufers mit einem Klick eintragen
 
-Alle Einzelheiten stehen in den [Release Notes zu Version 0.4.1](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.4.1).
+Alle Einzelheiten stehen in den [Release Notes zu Version 0.5.0](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.5.0).
 XRechnungen für Behörden gibt es seit [Version 0.4.0](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.4.0).
 Der Prüfmodus für vorhandene E-Rechnungen kam mit [Version 0.3.0](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.3.0) hinzu.
 
@@ -71,6 +71,7 @@ werden erkannt, aber nicht fachlich ausgewertet.
 - eine ZUGFeRD-/Factur-X-Rechnung im Profil EN 16931 erzeugen
 - die strukturierten Rechnungsdaten als XML in eine PDF/A-3-Datei einbetten
 - wahlweise eine XRechnung 3.0 als reine XML-Datei für Behörden erzeugen
+- Rechnungen, Stornos, Korrekturen, Gutschriften und Schlussrechnungen mit Anzahlung ausgeben
 - das Ergebnis erneut öffnen und gegenprüfen
 - einen Prüfbericht mit SHA-256-Prüfsumme schreiben
 - einen E-Mail-Entwurf als `.eml`-Datei für das vorhandene Mailprogramm vorbereiten
@@ -175,6 +176,10 @@ Satz von Hand ein.
 Ab Version 0.4.1 werden auch Einzelpreise mit drei oder vier Nachkommastellen und Tabellenköpfe über
 zwei Zeilen gelesen. Aus einem Zahlungsziel wie „14 Tage 3 % Skonto, 30 Tage netto“ entsteht das
 Fälligkeitsdatum ohne Skonto. Bitte prüfen Sie es.
+
+Ab Version 0.5.0 werden Storno, Gutschrift und Anzahlungen erkannt. Passen Überschrift und Beträge nicht
+zusammen, wählen Sie die Art der Rechnung selbst. Schritt 3 sagt in Worten, ob der Kunde zahlt oder Geld
+zurückbekommt.
 
 Bei der **Mengeneinheit** kommt es darauf an, was in der Rechnung steht:
 
