@@ -109,6 +109,41 @@ public static class DraftPrefiller
     }
 
     /// <summary>
+    /// Ersetzt die Positionen durch die einer zugeordneten Tabelle
+    /// (ER-060-TAB-01). Die Rückfrage dazu stellt die Oberfläche vorher.
+    ///
+    /// Alle anderen Felder bleiben. Nur Rabatt und Zuschläge, mit denen die
+    /// Tabelle nachgerechnet ist, kommen dazu, solange noch keine erfasst sind.
+    /// </summary>
+    public static PrefillSummary ReplaceLines(InvoiceDraft draft, TableReading reading)
+    {
+        ArgumentNullException.ThrowIfNull(draft);
+        ArgumentNullException.ThrowIfNull(reading);
+
+        var log = new PrefillLog();
+
+        if (reading is { IsAccepted: true, Detection: { } detection } && TryConvertAll(detection) is { } lines)
+        {
+            draft.Prefill(d =>
+            {
+                // Erst dazu, dann weg: Sonst verschwände ein schon
+                // eingetragener Befreiungsgrund mit der letzten alten Position.
+                InvoiceLineDraft[] previous = [.. d.Lines];
+                AddLines(d, lines, detection, log);
+
+                foreach (InvoiceLineDraft line in previous)
+                {
+                    d.Lines.Remove(line);
+                }
+
+                d.UpdateExemptionReasons();
+            });
+        }
+
+        return log.ToSummary();
+    }
+
+    /// <summary>
     /// Übernimmt die erkannte Positionstabelle – geschlossen oder gar nicht.
     ///
     /// **Zwei Regeln, beide unverhandelbar:**
@@ -142,18 +177,33 @@ public static class DraftPrefiller
             return;
         }
 
+        if (TryConvertAll(detection) is { } converted)
+        {
+            AddLines(draft, converted, detection, log);
+        }
+    }
+
+    /// <summary>Wandelt alle Positionen um oder keine.</summary>
+    private static List<InvoiceLineDraft>? TryConvertAll(InvoiceDetectionResult detection)
+    {
         var converted = new List<InvoiceLineDraft>(detection.Lines.Count);
 
         foreach (DetectedInvoiceLine line in detection.Lines)
         {
             if (!TryConvert(line, out InvoiceLineDraft item))
             {
-                return;
+                return null;
             }
 
             converted.Add(item);
         }
 
+        return converted;
+    }
+
+    private static void AddLines(
+        InvoiceDraft draft, List<InvoiceLineDraft> converted, InvoiceDetectionResult detection, PrefillLog log)
+    {
         foreach (InvoiceLineDraft item in converted)
         {
             draft.Lines.Add(item);
@@ -164,9 +214,15 @@ public static class DraftPrefiller
         if (converted.Any(item => item.VatCategory == VatCategory.Exempt))
         {
             draft.UpdateExemptionReasons();
-            draft.ExemptionReasons
-                .Single(reason => reason.Category == VatCategory.Exempt)
-                .Reason = ExemptionReasonDraft.SmallBusinessReason;
+            ExemptionReasonDraft reason = draft.ExemptionReasons
+                .Single(item => item.Category == VatCategory.Exempt);
+
+            // Beim Ersetzen kann hier schon ein eigener Text stehen.
+            if (string.IsNullOrWhiteSpace(reason.Reason))
+            {
+                reason.Reason = ExemptionReasonDraft.SmallBusinessReason;
+            }
+
             log.SmallBusinessExemption();
         }
 

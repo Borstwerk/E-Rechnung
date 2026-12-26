@@ -19,4 +19,7 @@ public enum PositionRejection
     PositionsAfterEnd = 8,
     AllowanceMismatch = 9,
     TotalsMismatch = 10,
+
+    /// <summary>Mehrere gemerkte Aufbauten passen. Dann wird keiner verwendet.</summary>
+    SeveralLayouts = 11,
 }

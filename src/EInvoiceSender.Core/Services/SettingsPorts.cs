@@ -1,3 +1,5 @@
+using EInvoiceSender.Core.Pdf.Detection;
+
 namespace EInvoiceSender.Core.Services;
 
 /// <summary>
@@ -118,6 +120,16 @@ public interface ISettingsStore
 
     /// <summary>Speichert die Anwendungseinstellungen.</summary>
     Task SaveSettingsAsync(ApplicationSettings settings, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Liest die gemerkten Tabellenaufbauten. Fehlt die Datei oder ist sie
+    /// beschädigt, gibt es keine.
+    /// </summary>
+    Task<IReadOnlyList<TableLayout>> LoadTableLayoutsAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Speichert die gemerkten Tabellenaufbauten, und zwar immer alle.</summary>
+    Task SaveTableLayoutsAsync(
+        IReadOnlyList<TableLayout> layouts, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Gibt an, ob sensible Werte auf diesem System tatsächlich geschützt

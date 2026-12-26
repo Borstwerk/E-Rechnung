@@ -74,6 +74,7 @@ public static partial class ProblemReport
             PositionRejection.PositionsAfterEnd => "weitere Positionen nach dem Ende der Tabelle",
             PositionRejection.AllowanceMismatch => "Rabatt oder Zuschlag geht nicht auf",
             PositionRejection.TotalsMismatch => "Summen passen nicht zu den Positionen",
+            PositionRejection.SeveralLayouts => "mehrere gemerkte Aufbauten passen",
             _ => "Grund unbekannt",
         };
 
@@ -99,9 +100,12 @@ public static partial class ProblemReport
                 yield return line;
             }
 
-            yield return detection.Lines.Count > 0
+            string positions = detection.Lines.Count > 0
                 ? "Positionen: erkannt"
                 : $"Positionen: Tabelle nicht übernommen, {Describe(detection.PositionRejection)}";
+
+            // Nur ob, nie womit: Die Überschriften gehören dem Anwender.
+            yield return detection.UsesRememberedLayout ? $"{positions}, mit gemerktem Aufbau" : positions;
         }
 
         string[] messages = [.. facts.MessageIds.Where(id => MessageId().IsMatch(id)).Distinct()];
