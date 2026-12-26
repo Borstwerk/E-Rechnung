@@ -28,7 +28,11 @@ public sealed record HeadingSelection(IReadOnlyList<AssignedHeading> Headings, s
 /// <summary>Eine gelesene Position in der Vorschau, fertig formatiert.</summary>
 public sealed record TablePosition(
     int Number, string Name, string Quantity, string Unit, string UnitPrice, string Allowance,
-    string VatRate, string Total);
+    string VatRate, string Total)
+{
+    /// <summary>So nennen Vorleseprogramme die Zeile der Vorschau.</summary>
+    public override string ToString() => $"{Number}. {Name}";
+}
 
 /// <summary>Was „Prüfen“ ergeben hat.</summary>
 /// <param name="IsAccepted">Gehen alle Zeilen und die Rechnungssumme auf?</param>

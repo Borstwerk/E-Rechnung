@@ -284,10 +284,18 @@ public sealed partial class TableAssignmentViewModel : ObservableObject
 }
 
 /// <summary>Eine Auswahl „Die Überschriften gehen über … Zeilen“.</summary>
-public sealed record HeadingRowChoice(int Count, string Text);
+public sealed record HeadingRowChoice(int Count, string Text)
+{
+    /// <inheritdoc cref="VatCategoryChoice.ToString" />
+    public override string ToString() => Text;
+}
 
 /// <summary>Ein Eintrag der Auswahl, was unter einer Überschrift steht.</summary>
-public sealed record ColumnRoleChoice(ColumnRole Role, string Text);
+public sealed record ColumnRoleChoice(ColumnRole Role, string Text)
+{
+    /// <inheritdoc cref="VatCategoryChoice.ToString" />
+    public override string ToString() => Text;
+}
 
 /// <summary>Eine Überschrift mit ihrer Zuordnung.</summary>
 public sealed partial class HeadingViewModel(AssignedHeading heading, bool isLast, Action changed) : ObservableObject
@@ -313,4 +321,7 @@ public sealed partial class HeadingViewModel(AssignedHeading heading, bool isLas
     partial void OnRoleChanged(ColumnRole? value) => changed();
 
     public AssignedHeading ToHeading() => heading with { Role = Role };
+
+    /// <inheritdoc cref="VatCategoryChoice.ToString" />
+    public override string ToString() => Text;
 }
