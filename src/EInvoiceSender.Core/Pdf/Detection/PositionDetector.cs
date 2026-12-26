@@ -71,25 +71,6 @@ internal static class PositionDetector
 {
     private const decimal DocumentTotalTolerance = 0.02m;
 
-    private static readonly string[] EndMarkers =
-    [
-        "gesamt netto",
-        "summe netto",
-        "nettosumme",
-        "nettobetrag",
-        "zwischensumme",
-        "umsatzsteuer",
-        "mehrwertsteuer",
-        "gesamt brutto",
-        "gesamtbetrag",
-        "rechnungsbetrag",
-        "gesamtsumme",
-        "zahlbetrag",
-        "zu zahlen",
-        "bruttobetrag",
-        "endsumme",
-    ];
-
     /// <param name="lines">Alle Textzeilen des Dokuments.</param>
     /// <param name="totals">Die unabhängig erkannten Dokumentsummen.</param>
     /// <param name="smallBusiness">
@@ -136,18 +117,18 @@ internal static class PositionDetector
         // Zuerst ohne Rabatt und Zuschläge. Geht die Rechnung so auf, sind
         // solche Zeilen nur ein Hinweis – es sei denn, unter ihnen steht keine
         // sichere Summe mehr, die das bestätigt.
-        PositionDetectionResult plain = DetectTable(lines, headers, headerLines, totals, null, smallBusiness);
+        PositionDetectionResult plain = DetectTable(lines, headers, totals, null, smallBusiness);
         DocumentAllowanceSection? section = DocumentAllowanceSection.Find(lines, headerLines[0], totals);
 
         return section is null || (plain.HasPositions && HasHighTotal(section.Totals))
             ? plain
-            : DetectTable(
-                lines, headers, headerLines, WithDerivedNet(section.Totals), section, smallBusiness);
+            : DetectTable(lines, headers, WithDerivedNet(section.Totals), section, smallBusiness);
     }
 
     /// <summary>Der erste Kopf einer Positionstabelle, falls es einen gibt.</summary>
     public static PdfTextLine? FindHeader(IReadOnlyList<PdfTextLine> lines)
-        => PositionTableHeader.JoinTwoLineHeaders(lines).Find(line => PositionTableHeader.TryBuildHeader(line) is not null);
+        => PositionTableHeader.JoinTwoLineHeaders(lines)
+            .Find(line => PositionTableHeader.TryBuildHeader(line) is not null);
 
     /// <summary>
     /// Manche Rechnungen nennen nach Rabatt oder Versand gleich die Steuer.
@@ -170,7 +151,6 @@ internal static class PositionDetector
     private static PositionDetectionResult DetectTable(
         IReadOnlyList<PdfTextLine> lines,
         HeaderLayout[] headers,
-        PdfTextLine[] headerLines,
         DetectedTotals totals,
         DocumentAllowanceSection? section,
         bool smallBusiness)
@@ -183,174 +163,17 @@ internal static class PositionDetector
             return PositionDetectionResult.Rejected(PositionRejection.VatRateUnclear);
         }
 
-        PdfTextLine[] following = PositionTablePages.Body(lines, headerLines);
-        var detected = new List<DetectedInvoiceLine>();
-        var numbers = new HashSet<int>();
-        var group = new PositionGroup();
-        int boundaryIndex = -1;
-        bool endsWithSubtotal = false;
-        double lastConsumedTop = header.Line.Top;
-        PdfTextLine currentHeader = header.Line;
-        bool startsPage = false;
+        var body = new PositionTableBody(lines, headers, documentVatRate, section, smallBusiness);
+        PositionRejection rejection = body.Read();
 
-        for (int index = 0; index < following.Length; index++)
+        if (rejection != PositionRejection.None)
         {
-            PdfTextLine line = following[index];
-
-            if (headerLines.Contains(line))
-            {
-                // Ein Übertrag kann auch über dem wiederholten Kopf stehen.
-                if (LinesAbove(line).Any(above => PositionGroup.IsCarry(above.Text)
-                                                  && !group.IsRunningTotal(above.Text)))
-                {
-                    return PositionDetectionResult.Rejected(PositionRejection.CarryMismatch);
-                }
-
-                currentHeader = line;
-                lastConsumedTop = line.Top;
-                startsPage = true;
-                continue;
-            }
-
-            // Nur unmittelbar unter dem Kopf und nur einmal: Die Währungszeile
-            // gehört zur Beschriftung, nicht zum Tabellenkörper.
-            if ((index == 0 || following[index - 1] == currentHeader)
-                && PositionRowReader.IsCurrencyRow(line, header, currentHeader.Top))
-            {
-                continue;
-            }
-
-            bool isBoundary = IsEndBoundary(line.Text, header.IsSigned)
-                || (section?.StartsWith(line, detected.Sum(NetAmount)) == true && !TableContinuesAfter(index));
-            bool isSubtotal = group.TryClose(line.Text) || group.IsRunningTotal(line.Text);
-
-            // „Zwischensumme“ beendet eine Gruppe oder die ganze Tabelle. Den
-            // Unterschied macht, ob die Tabelle danach noch weitergeht.
-            if (isSubtotal
-                && (!isBoundary || TableContinuesAfter(index))
-                && !PositionGroup.IsCarry(line.Text))
-            {
-                continue;
-            }
-
-            if (isBoundary)
-            {
-                boundaryIndex = index;
-                endsWithSubtotal = isSubtotal;
-                break;
-            }
-
-            if (PositionRowReader.TryReadPrimaryLine(
-                    line, header, documentVatRate, detected.Count + 1,
-                    out DetectedInvoiceLine item))
-            {
-                // Auf der neuen Seite muss die Zählung weitergehen. Eine Lücke
-                // hieße, dass am Seitenende eine Position fehlt.
-                if (!numbers.Add(item.Number)
-                    || (startsPage && detected.Count > 0 && item.Number != NextNumber(detected)))
-                {
-                    return PositionDetectionResult.Rejected(PositionRejection.NumberingBroken);
-                }
-
-                startsPage = false;
-
-                detected.Add(item);
-                group.Add(NetAmount(item));
-                lastConsumedTop = line.Top;
-                continue;
-            }
-
-            if (PositionGroup.IsCarry(line.Text))
-            {
-                if (!group.IsRunningTotal(line.Text))
-                {
-                    return PositionDetectionResult.Rejected(PositionRejection.CarryMismatch);
-                }
-
-                if (TableContinuesAfter(index))
-                {
-                    continue;
-                }
-
-                // Alle Positionen sind gelesen, nur die Summen stehen auf der
-                // nächsten Seite.
-                boundaryIndex = index;
-                break;
-            }
-
-            if (startsPage && group.RepeatsHeading(line.Text))
-            {
-                continue;
-            }
-
-            if (HasPrimaryLine(following.Skip(index + 1).Take(1)) && group.TryOpen(line.Text))
-            {
-                continue;
-            }
-
-            if (group.HasPositions
-                && !(smallBusiness && SmallBusinessNoteDetector.IsNote(line.Text))
-                && PositionRowReader.TryReadDescriptionContinuation(
-                    line, header, lastConsumedTop, out string continuation))
-            {
-                DetectedInvoiceLine previous = detected[^1];
-                string description = string.IsNullOrWhiteSpace(previous.Description)
-                    ? continuation
-                    : previous.Description + " " + continuation;
-
-                detected[^1] = previous with
-                {
-                    Description = description,
-                    Evidence = [.. previous.Evidence, line.Text],
-                };
-                lastConsumedTop = line.Top;
-                continue;
-            }
-
-            // Unter dem Tabellenteil einer Seite dürfen Hinweise stehen, wenn
-            // die Tabelle weitergeht und keine der Zeilen einen Betrag nennt.
-            int nextHeader = Array.FindIndex(following, index, headerLines.Contains);
-
-            if (detected.Count > 0
-                && nextHeader >= 0
-                && !following[index..nextHeader].Any(PositionTablePages.HasAmount))
-            {
-                index = nextHeader - 1;
-                continue;
-            }
-
-            // Zwischen Kopf und Summengrenze wird keine inhaltliche Zeile
-            // übersprungen. Was weder Position noch Fortsetzung ist, macht
-            // die scheinbar vollständige Tabelle unzuverlässig.
-            return PositionDetectionResult.Rejected(PositionRejection.LineNotUnderstood);
-        }
-
-        if (detected.Count == 0 || boundaryIndex < 0 || group.IsOpen)
-        {
-            return PositionDetectionResult.Rejected(PositionRejection.EndNotFound);
-        }
-
-        // Eine Zwischensumme darf keine späteren Positionen verstecken. Auch
-        // ein zweiter Tabellenkörper wird so verworfen, mit und ohne Kopf.
-        if (TableContinuesAfter(boundaryIndex))
-        {
-            return PositionDetectionResult.Rejected(PositionRejection.PositionsAfterEnd);
-        }
-
-        // Andere Seiten dürfen Begleittext enthalten, aber keinen zweiten
-        // Tabellenkörper ohne eigenen Kopf. Geprüft wird ausschließlich mit
-        // derselben Spaltengeometrie und derselben vollständigen Zeilenlogik;
-        // ein beliebiger Text in der Beschreibungsspalte ist kein Verdacht.
-        if (HasPrimaryLine(lines.Where(line => headerLines.All(h => h.PageNumber != line.PageNumber)))
-            || headerLines.Skip(1).Any(repeated => HasPrimaryLine(LinesAbove(repeated))))
-        {
-            return PositionDetectionResult.Rejected(PositionRejection.PositionsAfterEnd);
+            return PositionDetectionResult.Rejected(rejection);
         }
 
         IReadOnlyList<DetectedAllowanceCharge>? allowancesAndCharges = section is null
             ? []
-            : section.Reconcile(
-                following[boundaryIndex], endsWithSubtotal, detected, detected.Sum(NetAmount));
+            : section.Reconcile(body.EndLine, body.EndsWithSubtotal, body.Positions, body.NetTotal);
 
         if (allowancesAndCharges is null)
         {
@@ -358,7 +181,7 @@ internal static class PositionDetector
         }
 
         if (!PassesDocumentTotalsGate(
-                detected, allowancesAndCharges, totals, smallBusiness,
+                body.Positions, allowancesAndCharges, totals, smallBusiness,
                 section is null ? DocumentTotalTolerance : 0m))
         {
             return PositionDetectionResult.Rejected(PositionRejection.TotalsMismatch);
@@ -366,31 +189,13 @@ internal static class PositionDetector
 
         return new PositionDetectionResult
         {
-            Lines = detected,
+            Lines = body.Positions,
             PageNumber = header.Line.PageNumber,
             HeaderText = header.Line.Text,
             AllowancesAndCharges = allowancesAndCharges,
             Totals = section?.Totals,
         };
-
-        bool HasPrimaryLine(IEnumerable<PdfTextLine> candidates)
-            => candidates.Any(line => PositionRowReader.TryReadPrimaryLine(
-                line, header, documentVatRate, detected.Count + 1, out _));
-
-        bool TableContinuesAfter(int index)
-            => following.Skip(index + 1).Any(headerLines.Contains)
-               || HasPrimaryLine(following.Skip(index + 1));
-
-        IEnumerable<PdfTextLine> LinesAbove(PdfTextLine repeated)
-            => lines.Where(line => line.PageNumber == repeated.PageNumber && line.Top < repeated.Top);
     }
-
-    /// <summary>Die nächste Nummer in derselben Schrittweite, etwa 3 nach 1, 2 oder 30 nach 10, 20.</summary>
-    private static int NextNumber(List<DetectedInvoiceLine> detected)
-        => (2 * detected[^1].Number) - (detected.Count > 1 ? detected[^2].Number : 0);
-
-    private static decimal NetAmount(DetectedInvoiceLine line)
-        => Amounts.Round((line.Quantity * line.NetUnitPrice) - line.AllowanceAmount);
 
     /// <summary>
     /// Der Steuersatz für Tabellen ohne eigene Steuerspalte.
@@ -470,7 +275,7 @@ internal static class PositionDetector
     /// genügt einer davon als Maßstab; passen müssen immer alle erkannten.
     /// </summary>
     private static bool PassesDocumentTotalsGate(
-        List<DetectedInvoiceLine> detected,
+        IReadOnlyList<DetectedInvoiceLine> detected,
         IReadOnlyList<DetectedAllowanceCharge> allowancesAndCharges,
         DetectedTotals document,
         bool smallBusiness,
@@ -526,12 +331,4 @@ internal static class PositionDetector
     private static bool MatchesIfHigh(
         DetectedValue<decimal>? value, decimal calculated, decimal tolerance)
         => !IsHigh(value) || Math.Abs(value!.Value - calculated) <= tolerance;
-
-    private static bool IsEndBoundary(string text, bool signed)
-    {
-        string lower = text.ToLowerInvariant();
-
-        return EndMarkers.Any(marker => lower.Contains(marker, StringComparison.Ordinal))
-               || TotalsDetector.IsPlainSumLine(text, signed);
-    }
 }
