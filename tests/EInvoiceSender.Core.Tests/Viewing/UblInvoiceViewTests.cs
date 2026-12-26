@@ -45,8 +45,8 @@ public sealed class UblInvoiceViewTests
         InvoicePage page = PageText.Read(Minimal($"<cbc:ID>NR-1</cbc:ID><cbc:Note>{note}</cbc:Note>"));
 
         Assert.Equal(
-            [new PageEntry(label, text)],
-            page.ClosingSections.Single(section => section.Title == "Bemerkungen").Entries);
+            [$"{label}: {text}"],
+            page.ClosingSections.Single(section => section.Title == "Bemerkungen").Entries.Select(entry => entry.ToString()));
     }
 
     /// <summary>Unterpositionen gehören zur Erweiterung der XRechnung und nicht zur Norm. Sie werden genannt.</summary>
@@ -58,7 +58,7 @@ public sealed class UblInvoiceViewTests
             + "</cac:SubInvoiceLine></cac:InvoiceLine>"));
 
         Assert.Single(page.Lines);
-        Assert.Equal([new PageEntry("InvoiceLine/SubInvoiceLine/ID", "1.1")], page.NotShown);
+        Assert.Equal(["InvoiceLine/SubInvoiceLine/ID: 1.1"], page.NotShown.Select(entry => entry.ToString()));
     }
 
     [Fact]

@@ -13,7 +13,11 @@ public sealed record EmbeddedFileInfo(
     string FileName,
     string? Relationship,
     string? MimeType,
-    long SizeInBytes);
+    long SizeInBytes)
+{
+    /// <summary>So nennen Vorleseprogramme den Eintrag.</summary>
+    public override string ToString() => FileName;
+}
 
 /// <summary>
 /// Grund, warum ein PDF nicht zu PDF/A-3 aufgewertet werden kann.

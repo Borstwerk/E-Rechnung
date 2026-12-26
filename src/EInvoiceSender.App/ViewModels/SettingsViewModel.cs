@@ -312,12 +312,19 @@ public sealed partial class SettingsViewModel(ISettingsStore store) : Observable
     private static string? Blank(string value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 }
 
-/// <summary>Ein gemerkter Käufer in den Einstellungen.</summary>
-public sealed record RememberedBuyerRow(RememberedBuyer Buyer)
+/// <summary>
+/// Ein gemerkter Käufer in den Einstellungen. Kein Record, aus demselben Grund
+/// wie bei <see cref="BatchRow"/>.
+/// </summary>
+public sealed class RememberedBuyerRow(RememberedBuyer buyer)
 {
+    public RememberedBuyer Buyer { get; } = buyer;
+
     public string Place => $"{Buyer.PostalCode} {Buyer.City}".TrimEnd();
 
     public string DeleteText => $"Käufer {Buyer.Name}, {Place} löschen";
+
+    public override string ToString() => $"{Buyer.Name}, {Place}";
 }
 
 /// <summary>

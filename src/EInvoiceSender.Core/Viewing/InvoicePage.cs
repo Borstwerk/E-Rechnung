@@ -2,15 +2,52 @@ using EInvoiceSender.Core.Zugferd;
 
 namespace EInvoiceSender.Core.Viewing;
 
-/// <summary>Eine beschriftete Angabe auf der Rechnungsseite.</summary>
-public sealed record PageEntry(string Label, string Text);
+/// <summary>
+/// Eine beschriftete Angabe auf der Rechnungsseite.
+///
+/// Wie <see cref="PageSection"/> und <see cref="PageLine"/> bewusst kein Record
+/// und mit eigenem Text (ER-070-FIX-02): WPF merkt sich Zeilen für
+/// Vorleseprogramme je gleichem Wert und nennt sie so, wie sie sich als Text
+/// ausgeben.
+/// </summary>
+public sealed class PageEntry(string label, string text)
+{
+    public string Label { get; } = label;
+
+    public string Text { get; } = text;
+
+    public override string ToString() => $"{Label}: {Text}";
+}
 
 /// <summary>Ein Abschnitt der Rechnungsseite, etwa „Empfänger“.</summary>
-public sealed record PageSection(string Title, IReadOnlyList<PageEntry> Entries);
+public sealed class PageSection(string title, IReadOnlyList<PageEntry> entries)
+{
+    public string Title { get; } = title;
+
+    public IReadOnlyList<PageEntry> Entries { get; } = entries;
+
+    public override string ToString() => Title;
+}
 
 /// <summary>Eine Zeile der Positionstabelle.</summary>
-public sealed record PageLine(
-    string Number, string Description, string Quantity, string Price, string Vat, string Amount);
+public sealed class PageLine(
+    string number, string description, string quantity, string price, string vat, string amount)
+{
+    public string Number { get; } = number;
+
+    public string Description { get; } = description;
+
+    public string Quantity { get; } = quantity;
+
+    public string Price { get; } = price;
+
+    public string Vat { get; } = vat;
+
+    public string Amount { get; } = amount;
+
+    /// <summary>Nummer und Name; der Rest der Bezeichnung steht in der Zelle.</summary>
+    public override string ToString() => $"{Number}. {Description.Split('\n')[0]}";
+}
 
 /// <summary>
 /// Die Rechnung, wie man sie kennt (ER-070-LES-01): Aus den gelesenen Angaben

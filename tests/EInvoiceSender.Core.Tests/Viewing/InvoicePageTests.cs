@@ -208,10 +208,10 @@ public sealed partial class InvoicePageTests
 
         Assert.Equal(
             [
-                new PageEntry("SupplyChainTradeTransaction/ApplicableHeaderTradeSettlement/InvoicerTradeParty/Name", "Abrechnungsstelle"),
-                new PageEntry("SupplyChainTradeTransaction/ApplicableHeaderTradeSettlement/SpecifiedLogisticsServiceCharge/Description", "Fracht (insgesamt 2-mal)"),
+                "SupplyChainTradeTransaction/ApplicableHeaderTradeSettlement/InvoicerTradeParty/Name: Abrechnungsstelle",
+                "SupplyChainTradeTransaction/ApplicableHeaderTradeSettlement/SpecifiedLogisticsServiceCharge/Description: Fracht (insgesamt 2-mal)",
             ],
-            page.NotShown);
+            page.NotShown.Select(entry => entry.ToString()));
     }
 
     [Fact]
@@ -219,7 +219,7 @@ public sealed partial class InvoicePageTests
     {
         InvoicePage page = PageText.Read(Minimal("<ram:ID schemeName=\"Intern\">NR-1</ram:ID>", ""));
 
-        Assert.Equal([new PageEntry("ExchangedDocument/ID/@schemeName", "Intern")], page.NotShown);
+        Assert.Equal(["ExchangedDocument/ID/@schemeName: Intern"], page.NotShown.Select(entry => entry.ToString()));
     }
 
     /// <summary>
@@ -234,7 +234,7 @@ public sealed partial class InvoicePageTests
             Document = new ViewedGroup([new ViewedValue("BT-1", "NR-1"), new ViewedValue("BT-999", "Neu")]),
         });
 
-        Assert.Equal([new PageEntry("BT-999", "Neu")], page.NotShown);
+        Assert.Equal(["BT-999: Neu"], page.NotShown.Select(entry => entry.ToString()));
     }
 
     [Fact]
@@ -245,7 +245,7 @@ public sealed partial class InvoicePageTests
         InvoicePage page = PageText.Read(Minimal("", many));
 
         Assert.Equal(201, page.NotShown.Count);
-        Assert.Equal(new PageEntry("Weitere", "50 Stellen"), page.NotShown[^1]);
+        Assert.Equal("Weitere: 50 Stellen", page.NotShown[^1].ToString());
     }
 
     // --------------------------------------------- Profile und Umfang
