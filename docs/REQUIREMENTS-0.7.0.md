@@ -12,7 +12,11 @@ Vorschlag und gelten mit dem Auftrag, ihn umzusetzen. Den Auftrag gab es am selb
 | 3 | ER-070-TAX-01 – Innergemeinschaftliche Lieferung | mittel | mittel | umgesetzt, Abnahme offen |
 | 4 | ER-070-LES-01 – E-Rechnungen lesbar anzeigen | hoch | groß | umgesetzt, Abnahme offen |
 | 5 | ER-070-LES-02 – Auch UBL lesen | hoch | mittel | umgesetzt, Abnahme offen |
-| 6 | ER-070-REL-01 – Version 0.7.0 veröffentlichen | Abschluss | klein | offen |
+| 6 | ER-070-FIX-01 – Warnungen vor dem Erzeugen zeigen | hoch | klein | umgesetzt |
+| 7 | ER-070-FIX-02 – Neue Listen für Vorleseprogramme | mittel | klein | umgesetzt |
+| 8 | ER-070-FIX-03 – „E-Rechnung ansehen“ ohne Maus und mit Mausrad | hoch | klein | umgesetzt |
+| 9 | ER-070-FIX-04 – Grund sofort nennen, Angaben ausrichten | niedrig | klein | umgesetzt |
+| 10 | ER-070-REL-01 – Version 0.7.0 veröffentlichen | Abschluss | klein | offen |
 
 Gearbeitet wird schon vorher, nach `main` kommt Code aber erst, wenn 0.6.0 veröffentlicht ist.
 KAE-01 und TAX-01 ändern beide das Formular in Schritt 2 und laufen deshalb nacheinander. LES-02
@@ -190,6 +194,42 @@ Beispiele aller Profile. Fehlende, doppelte und unbekannte Angaben. Am Windows-R
 Lizenz und Inhalt zu prüfen; sonst werden die Paare selbst gebaut und mit dem KoSIT-Prüfwerkzeug
 bestätigt.
 
+## ER-070-FIX-01 – Warnungen vor dem Erzeugen zeigen
+
+Die Punkte FIX-01 bis FIX-04 wurden am 26.12.2026 am Windows-Rechner gefunden, als alle fünf
+Entwürfe zusammen getestet wurden.
+
+**Befund:** Bei einer innergemeinschaftlichen Lieferung mit Lieferland Deutschland meldete Schritt 3
+„vollständig und in sich stimmig“. Die Warnung stand erst in Schritt 5 neben der fertigen Datei.
+Das galt für jede Warnung, auch schon in 0.6.0.
+
+1. Schritt 3 zeigt alle Warnungen aus Schritt 2, ohne zu rollen. Sie halten nichts auf.
+2. Mit Warnung sagt die Statuszeile nicht mehr, alles sei stimmig, sondern nennt ihre Zahl.
+3. Nach einer Korrektur verschwinden sie.
+
+## ER-070-FIX-02 – Neue Listen für Vorleseprogramme
+
+**Befund:** wie ER-060-FIX-02, jetzt bei den gemerkten Käufern, in „E-Rechnung ansehen“ und bei den
+Befunden. Nach dem Löschen eines Käufers war der Knopf des nächsten für Vorleseprogramme weg.
+
+1. Jede Zeile nennt den Text, der zu sehen ist.
+2. Jeder sichtbare Knopf bleibt nach jeder Änderung der Liste erreichbar.
+
+## ER-070-FIX-03 – „E-Rechnung ansehen“ ohne Maus und mit Mausrad
+
+**Befund:** Mit der Tastatur kam man nicht bis zu Steuer und Summen. Am Ende von 1.000 Positionen
+blieb das Mausrad stehen.
+
+1. Tab geht vom Reiter auf die ganze Seite, dann in die Tabelle. Bild auf und ab, Strg+Pos1 und
+   Strg+Ende rollen die Seite. Beides gilt auch für die technischen Angaben.
+2. Strg+Tab verlässt die Tabelle.
+3. Am Anfang und am Ende der Tabelle bewegt das Mausrad die ganze Seite.
+
+## ER-070-FIX-04 – Grund sofort nennen, Angaben ausrichten
+
+1. Lässt sich eine Datei nicht als E-Rechnung lesen, steht der Grund direkt unter dem Dateinamen.
+2. Beschriftung und Wert beginnen auf derselben Höhe, kein Wort bricht mittendrin um.
+
 ## ER-070-REL-01 – Version 0.7.0 veröffentlichen
 
 Wie ER-060-REL-01, nur am Windows-Rechner und nur mit ausdrücklicher Freigabe. Update von 0.6.0;
@@ -321,3 +361,24 @@ Alle Tests stehen in `MarginColumnTests`.
 - 2.573 Kerntests und 163 Integrationstests grün, 9 von 11 Brechproben rot, Gegenprobe grün. Die
   zwei grünen ändern nichts am Verhalten: Jede Stelle wird nur einmal gelesen.
 - **Offen:** das Fenster am Windows-Rechner, siehe `RELEASE-CHECKLIST.md`.
+
+### ER-070-FIX-01 bis FIX-04
+
+Jeder Punkt hatte vor der Behebung mindestens einen roten Test. Danach lief er im echten Fenster.
+
+| Punkt | Tests | Im Fenster |
+|---|---|---|
+| FIX-01 | `ReviewWarningTests` | Lieferland Deutschland: beide Warnungen in Schritt 3 sichtbar; nach der Korrektur weg |
+| FIX-02 | `ScreenReaderListTests` | über die Schnittstelle der Vorleseprogramme: kein technischer Name bei sechs Dateien; zwei Käufer nacheinander gelöscht |
+| FIX-03 | `EInvoiceCheckUiTests` | mit echten Tasten bis zu den Summen und zurück; Mausrad bei 1.000 Positionen in beide Richtungen |
+| FIX-04 | `EInvoiceCheckDisplayFormattingTests` | gewöhnliche PDF, fremde XML und beschädigte Datei nennen den Grund oben |
+
+- Der erste Stand von FIX-03 war im Test grün und im Fenster wirkungslos: Ein Rollbereich ist in WPF
+  von sich aus kein Tab-Halt. Der Test prüft das jetzt mit.
+- 2.595 Kerntests und 163 Integrationstests mit Mustang und KoSIT grün, Formatprüfung sauber.
+- Beim Test davor schon in Ordnung: Kontaktspalte rechts und links, Merken mit dem echten Schutz durch
+  DPAPI, alle Käufer löschen mit „Ja“ und „Nein“, Lieferung nach Österreich als ZUGFeRD und als
+  XRechnung, 150 % und 200 % Skalierung.
+
+**Nicht geprüft:** laufende Sprachausgabe, Installer, echte Rechnungen, mehrere PDFs nacheinander an
+verschiedene Käufer.

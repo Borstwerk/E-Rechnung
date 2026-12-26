@@ -72,6 +72,8 @@ aussieht.
   Tabelle bewegt das Mausrad die ganze Seite weiter.
 - [ ] Nur mit der Tastatur: zwischen beiden Seiten wechseln, durch die Rechnung rollen, die
   Positionen erreichen und wieder verlassen. Das Vorleseprogramm nennt Beschriftung und Wert.
+- [ ] Eine gewöhnliche PDF öffnen (ER-070-FIX-04): Unter dem Dateinamen steht sofort, dass sie keine
+  E-Rechnung ist.
 - [ ] Die folgenden technischen Angaben stehen auf der zweiten Seite.
 - [ ] Eine normale Factur-X-/ZUGFeRD-Hybridrechnung auswählen: Dateiname,
   Größe, SHA-256, PDF-Angaben, Rechnungsanhang, Profil, Kerndaten, Summen und
@@ -145,6 +147,7 @@ aussieht.
 - [ ] Steuerkategorie K an einer Position wählen (ER-070-TAX-01): „Lieferung nach“ erscheint mit dem
   Land des Käufers, bei XRechnung auch Postleitzahl und Ort. „Zum Feld“ führt zu Lieferland und
   Begründung. Bei einer anderen Kategorie verschwindet der Bereich.
+- [ ] Dabei als Lieferland Deutschland wählen (ER-070-FIX-01): Schritt 3 zeigt die Warnung ganz oben.
 - [ ] „Angaben zu diesem Käufer merken“ ankreuzen (ER-070-KAE-01) und die E-Rechnung erzeugen. Bei
   der nächsten Rechnung an denselben Käufer sind die leeren Felder gefüllt und mit „gemerkt“
   gekennzeichnet. Eine andere Postleitzahl leert sie wieder, auch die Auswahl beim Land.

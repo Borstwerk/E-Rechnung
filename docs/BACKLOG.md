@@ -15,6 +15,10 @@ Wiederkehrende manuelle Release- und Windows-Prüfungen stehen getrennt in
 
 ## Bedienung
 
+- **Positionen bei 0 % Steuer erkennen.** Die Tabelle wird dann nicht gelesen, auch nicht bei
+  innergemeinschaftlichen Lieferungen. Gefunden beim Test von 0.7.0, in 0.6.0 ebenso.
+- **Tab aus der Tabelle der Positionen in Schritt 2** springt an den Anfang des Formulars statt zum
+  nächsten Knopf. Strg+Tab geht richtig. In 0.6.0 ebenso.
 - **Ältere Listen für Vorleseprogramme.** Die Erkennungsübersicht in Schritt 1 und die Tabelle der
   Positionen in Schritt 2 nennen für jede Zeile technische Namen wie `DetectionNote { … }`. Gefunden
   bei der Abnahme von 0.6.0, Ursache und Lösung wie bei ER-060-FIX-02.
