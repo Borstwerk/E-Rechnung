@@ -31,6 +31,9 @@ allein.
     nachzusehen; das lässt sich abschalten
   - die Anwendung geht dafür nicht ins Internet
 
+- **Kleine Bildschirme**
+  - auf Laptops mit vergrößerter Anzeige ragen die Fenster nicht mehr über den Bildschirm hinaus
+
 - **Unter der Haube**
   - mehrere Programmbibliotheken sind aktualisiert
   - die Prüfsummen lassen sich auch unter Linux mit `sha256sum -c` prüfen

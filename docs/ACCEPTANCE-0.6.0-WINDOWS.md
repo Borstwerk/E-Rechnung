@@ -1,6 +1,6 @@
 # Windows- und Release-Abnahme 0.6.0
 
-**Status: vorbereitet, am Windows-Rechner noch nicht abgenommen und nicht veröffentlicht**
+**Status: Probebau abgenommen, zwei Mängel behoben, endgültiges Paket offen, nicht veröffentlicht**
 
 Bezug: ER-060-REL-01. Der Auftraggeber hat die Veröffentlichung am 26.12.2026 beauftragt.
 
@@ -43,6 +43,35 @@ Nach ER-060-DET-02 liefen Core- und Integrationstests, Formatprüfung und Bau er
 Zeilen stammen vom Stand davor; DET-02 ändert nur die Erkennung.
 
 Nicht geprüft: alles, was ein laufendes Fenster oder den Installer braucht.
+
+## Probebau am Windows-Rechner
+
+Gebaut am 26.12.2026 mit `build/Build-Release.ps1` aus `eaafa6a`, geprüft unter Windows 11 Pro
+(10.0.26300) vom KI-Agenten im Auftrag des Auftraggebers. Die Installerfälle liefen als stiller
+Aufruf, die Oberfläche über die Windows-Automatisierungsschnittstelle, Hereinziehen und Tastatur
+mit echten Eingaben. Alle Rechnungen sind erfunden. Dieses Paket wird **nicht** veröffentlicht.
+
+| Fall | Ergebnis |
+|---|---|
+| Automatische Tests unter Windows | 2.391 Kerntests, 157 Integrationstests mit externen Prüfwerkzeugen, 20 Golden Master, 14 Paketierungstests, 4 Buildwächter: alle grün |
+| Update von 0.5.0, 0.5.0 über 0.6.0 | bestanden; ein Eintrag, Benutzerdateien bytegleich, ältere Version abgelehnt (1603) |
+| Reparatur, Deinstallation, Neuinstallation | bestanden; `firmenvorlage.json` und `tabellenaufbau.json` bytegleich |
+| Portable Fassung | startet, „Über“ zeigt 0.6.0; 319 Dateien bytegleich mit der Installation |
+| Spalten zuordnen mit der Maus, merken, nächste Rechnung | bestanden; falsche Zuordnung abgelehnt |
+| Vorhandene Positionen, „Nein“; Aufbau löschen | bestanden |
+| Mittige Überschriften aus Word; Briefpapier | bestanden |
+| Fünf PDFs, davon eine kaputt und eine übersprungen | bestanden; das Wiederaufrufen im zweiten Lauf mit drei PDFs |
+| „Neue Rechnung“ bei offenen PDFs, „Nein“ und „Ja“ | bestanden |
+| Nach Schritt 3 andere PDF hereingezogen | bestanden; Datei enthält Seite und Daten der ersten |
+| Hinweis auf neue Versionen | bestanden; statt der vorgestellten Uhr eine Testfassung mit Datum 01.09.2026 |
+| ZUGFeRD und XRechnung extern geprüft | gültig: vier ZUGFeRD-Dateien und eine XRechnung mit Mustang 2.24.0, die XRechnung auch mit KoSIT |
+| Original-PDFs | bytegleich |
+| Tastatur und Vorleseprogramm | **Mangel**, behoben mit ER-060-FIX-02 |
+| Skalierung | 150 % in Ordnung; bei wenig Bildschirmhöhe **Mangel**, behoben mit ER-060-FIX-03 |
+
+Mit den Korrekturen erneut geprüft: „Spalten zuordnen“ vollständig ohne Maus samt „Trennen“ und
+„Verbinden“, die Rechnungsliste über die Schnittstelle für Vorleseprogramme und die Fenstergrößen
+bei 150 % und 200 %. Die Sprachausgabe selbst lief nicht.
 
 ## Endgültiges Paket
 
