@@ -14,8 +14,8 @@ Vorschlag und gelten mit dem Auftrag, ihn umzusetzen. Umgesetzt ist noch nichts.
 | 5 | ER-070-LES-02 – Auch UBL lesen | hoch | mittel | offen |
 | 6 | ER-070-REL-01 – Version 0.7.0 veröffentlichen | Abschluss | klein | offen |
 
-Begonnen wird erst, wenn 0.6.0 veröffentlicht ist. KAE-01 und TAX-01 ändern beide das Formular
-in Schritt 2 und laufen deshalb nacheinander. LES-02 braucht LES-01. DET-01 und LES-01 sind
+Gearbeitet wird schon vorher, nach `main` kommt Code aber erst, wenn 0.6.0 veröffentlicht ist.
+KAE-01 und TAX-01 ändern beide das Formular in Schritt 2 und laufen deshalb nacheinander. LES-02 braucht LES-01. DET-01 und LES-01 sind
 unabhängig.
 
 Für Freigabe, Branches, Pull Requests und Nachweise gelten die Regeln aus
