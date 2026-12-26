@@ -209,7 +209,8 @@ Ohne andere Ansage gilt die Empfehlung.
 ## Risiken
 
 - **Angabe beim falschen Käufer:** der schwerste Fehler in KAE-01. Dagegen stehen der genaue
-  Vergleich, das Zurücknehmen nach Regel 4 und Schritt 3.
+  Vergleich, das Zurücknehmen nach Regel 4 und Schritt 3, der seitdem auch Lieferantennummer und
+  Referenz zeigt.
 - **Weggelassene Spalte war doch Teil der Tabelle:** Dagegen stehen die Bedingungen in DET-01. Eine
   Spalte ohne Betrag fiele in der Summenprüfung nicht auf.
 - **Anzeige verschweigt etwas:** Dagegen steht LES-01, Regel 3.
@@ -263,3 +264,13 @@ Alle Tests stehen in `MarginColumnTests`.
 - **Dauer:** Eine künstliche Datei mit 100 dicht beschriebenen Seiten braucht 8 statt 7 Sekunden.
 
 **Nicht geprüft:** die Rechnung aus Issue 21 und andere echte Rechnungen auf Briefpapier.
+
+### ER-070-KAE-01
+
+- `BuyerMemoryTests`, `RememberedBuyerStoreTests` und `BuyerMemoryViewTests`: jede Regel, der
+  gespeicherte Inhalt vollständig, 19 Brechproben rot, Gegenprobe grün.
+- 2.478 Kerntests und 157 Integrationstests mit Mustang und KoSIT grün.
+- Durchlauf mit den echten ViewModels und vier PDFs: Die Rechnung an Käufer Y enthält nichts von
+  Käufer X, die nächste an X enthält das Gemerkte. Der Schutz war dabei ein Ersatz für DPAPI.
+- **Offen:** Fenster, Tastatur, Sprachausgabe und der echte Schutz mit DPAPI am Windows-Rechner,
+  siehe `RELEASE-CHECKLIST.md`.
