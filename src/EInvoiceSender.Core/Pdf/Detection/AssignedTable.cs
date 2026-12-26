@@ -16,7 +16,7 @@ internal static class AssignedTable
     {
         (IReadOnlyList<PdfTextLine> lines, HeaderLayout[] headers) = Find(source.Lines, layout);
 
-        return PositionDetector.DetectBelow(lines, headers, source.Totals, source.SmallBusiness, source.IsSigned);
+        return PositionDetector.DetectBelow(lines, headers, source.Totals, source.Exemption, source.IsSigned);
     }
 
     /// <summary>

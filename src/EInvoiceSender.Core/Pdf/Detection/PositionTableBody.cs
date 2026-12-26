@@ -33,9 +33,8 @@ internal sealed class PositionTableBody
     private readonly IReadOnlyList<PdfTextLine> _document;
     private readonly PdfTextLine[] _headerLines;
     private readonly HeaderLayout _header;
-    private readonly decimal? _documentVatRate;
+    private readonly PositionVatBasis _vat;
     private readonly DocumentAllowanceSection? _section;
-    private readonly bool _smallBusiness;
 
     /// <summary>Die Zeilen unter den Köpfen; wiederholte Köpfe markieren den Seitenwechsel.</summary>
     private readonly PdfTextLine[] _rows;
@@ -52,26 +51,21 @@ internal sealed class PositionTableBody
 
     /// <param name="document">Alle Textzeilen des Dokuments.</param>
     /// <param name="headers">Der Kopf der Tabelle und seine Wiederholungen auf den Folgeseiten.</param>
-    /// <param name="documentVatRate">
-    /// Der Steuersatz, wenn die Tabelle keine eigene Spalte dafür hat.
-    /// </param>
+    /// <param name="vat">Woher Steuersatz und Steuerkategorie der Positionen kommen.</param>
     /// <param name="section">
     /// Rabatt und Zuschläge auf die ganze Rechnung, falls sie mitgerechnet werden.
     /// </param>
-    /// <param name="smallBusiness">Beruft sich das Dokument auf § 19 UStG?</param>
     public PositionTableBody(
         IReadOnlyList<PdfTextLine> document,
         HeaderLayout[] headers,
-        decimal? documentVatRate,
-        DocumentAllowanceSection? section,
-        bool smallBusiness)
+        PositionVatBasis vat,
+        DocumentAllowanceSection? section)
     {
         _document = document;
         _header = headers[0];
         _headerLines = [.. headers.Select(header => header.Line)];
-        _documentVatRate = documentVatRate;
+        _vat = vat;
         _section = section;
-        _smallBusiness = smallBusiness;
         _rows = PositionTablePages.Body(document, _headerLines);
         _currentHeader = _header.Line;
         _lastConsumedTop = _header.Line.Top;
@@ -206,7 +200,7 @@ internal sealed class PositionTableBody
         PdfTextLine line = _rows[index];
 
         if (!PositionRowReader.TryReadPrimaryLine(
-                line, _header, _documentVatRate, _positions.Count + 1, out DetectedInvoiceLine item))
+                line, _header, _vat, _positions.Count + 1, out DetectedInvoiceLine item))
         {
             return false;
         }
@@ -261,7 +255,7 @@ internal sealed class PositionTableBody
         PdfTextLine line = _rows[index];
 
         if (!_group.HasPositions
-            || (_smallBusiness && SmallBusinessNoteDetector.IsNote(line.Text))
+            || (_positions[^1].VatRate == 0m && ExemptionNoteDetector.IsNote(line.Text))
             || !PositionRowReader.TryReadDescriptionContinuation(
                 line, _header, _lastConsumedTop, out string continuation))
         {
@@ -335,7 +329,7 @@ internal sealed class PositionTableBody
 
     private bool HasPrimaryLine(IEnumerable<PdfTextLine> candidates)
         => candidates.Any(line => PositionRowReader.TryReadPrimaryLine(
-            line, _header, _documentVatRate, _positions.Count + 1, out _));
+            line, _header, _vat, _positions.Count + 1, out _));
 
     private bool TableContinuesAfter(int index)
         => _rows.Skip(index + 1).Any(_headerLines.Contains)

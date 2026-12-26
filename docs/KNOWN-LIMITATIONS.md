@@ -204,16 +204,25 @@ Quelle der Wahrheit.
 - **Rechnungspositionen werden nur aus klar aufgebauten Tabellen erkannt.**
   Angenommen wird eine Tabelle nur, wenn sie einen
   eindeutigen Kopf mit Beschreibung, Menge und Einzelpreis hat, nur die
-  Steuersätze 7 % oder 19 % verwendet und ihre Summe die im Dokument gefundene
+  Steuersätze 7 %, 19 % oder (ab Version 0.7.1) 0 % verwendet und ihre Summe die im Dokument gefundene
   Summe trifft. Fehlt eine dieser Bedingungen, entsteht **keine einzige**
   Position, und die Tabelle ist wie bisher von Hand zu erfassen. Eine teilweise
   übernommene Tabelle gibt es nicht: Sie sähe vollständig aus und würde den
   Rechnungsbetrag verändern.
 - **Ab Version 0.3.3 gibt es eine Ausnahme vom Steuersatz: § 19 UStG.** Nennt
   eine Zeile § 19 zusammen mit „UStG“ oder „Umsatzsteuergesetz“ und weist die
-  Rechnung keine Umsatzsteuer aus, gelten alle Positionen als steuerbefreit. Ein
-  fehlender Steuersatz, „0 %“ oder „umsatzsteuerfrei“ allein genügt nie. Ob die
+  Rechnung keine Umsatzsteuer aus, gelten alle Positionen als steuerbefreit. Ob die
   Regelung zutrifft, prüft die Anwendung nicht.
+- **Ab Version 0.7.1 werden auch andere Positionen mit 0 % Steuer gelesen.** Die 0 muss
+  ausdrücklich dastehen. Ohne Steuerspalte und ohne Steuersatz genügt auch ein genannter Grund.
+  Als Grund erkennt die Anwendung die innergemeinschaftliche Lieferung (§ 4 Nr. 1b, § 6a UStG),
+  die Steuerschuldnerschaft des Leistungsempfängers (Reverse Charge, § 13b UStG) und die
+  Ausfuhrlieferung (§ 4 Nr. 1a, § 6 UStG). Fremdsprachige Hinweise außer „Reverse Charge“, der
+  Nullsatz und andere Befreiungen zählen nicht.
+- **Steht kein Grund oder stehen mehrere da, wählen Sie die Steuerkategorie selbst.** Vorher
+  entsteht keine E-Rechnung. Ihre erste Auswahl gilt für alle erkannten Positionen mit 0 %, die
+  noch offen sind. Haben die Positionen verschiedene Gründe, ändern Sie die übrigen danach
+  einzeln.
 - **Ein Tabellenkopf darf ab Version 0.4.1 zwei Zeilen haben**, etwa „Einzel-“ über
   „preis“, ab Version 0.6.0 auch drei. Überschriften dürfen dann senkrecht mittig neben
   zweizeiligen stehen. Vier Zeilen verwerfen die Tabelle weiterhin. Gruppen werden ab

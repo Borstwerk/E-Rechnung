@@ -230,7 +230,19 @@ public sealed class PositionDetectorTests : IDisposable
         fixture.AddRow(1, "Leistung", "1", "Std", "100,00", "100,00", "0 %");
         fixture.AddTotals("100,00", "0,00", "100,00");
 
-        await AssertEmpty(fixture, Totals(100m, 0m, 100m));
+        DetectedInvoiceLine line = Assert.Single((await Detect(fixture, Totals(100m, 0m, 100m))).Lines);
+        Assert.Equal((VatCategory.StandardRate, 0m), (line.VatCategory, line.VatRate));
+    }
+
+    /// <summary>Auch ein unsicher gelesener Steuerbetrag widerspricht einer Tabelle mit nur 0 %.</summary>
+    [Fact]
+    public async Task UnsichereSteuerWidersprichtNullzeilen()
+    {
+        var fixture = new TableFixture();
+        fixture.AddRow(1, "Leistung", "1", "Std", "100,00", "100,00", "0 %");
+        fixture.AddTotals("100,00", "19,00", "100,00");
+
+        await AssertEmpty(fixture, Totals(100m, 19m, 100m) with { Tax = new(19m, DetectionConfidence.Medium, "Steuer") });
     }
 
     [Fact]

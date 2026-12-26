@@ -538,6 +538,15 @@ Musterrechnungen liegen nicht im Repository.
   der KoSIT-Validator jede fehlende Angabe mit derselben Regel ablehnt.
 - Die Soll-Datei `16-innergemeinschaftlich.xml` ist neu, die übrigen sind unverändert.
 
+### Positionen mit 0 % Steuer und Tab-Reihenfolge 0.7.1
+
+- `ZeroRatePositionTests` (ER-071-DET-01) prüft Schreibweisen und Ausschlüsse je Grund, die
+  ausdrückliche 0, die Summenprobe und die einmalige Auswahl der Steuerkategorie.
+  `DetectedInvoiceConformanceTests` führt dieselben Rechnungen bis zur Datei, geprüft mit Mustang
+  und KoSIT.
+- `InvoiceDataTabOrderTests` (ER-071-UI-01) prüft nur die Einstellung an den drei Tabellen. Ob Tab
+  wirklich hindurchgeht, zeigt erst ein Durchlauf mit echten Tasten.
+
 ### Käufer merken 0.7.0
 
 - `BuyerMemoryTests` (ER-070-KAE-01) prüft Ausfüllen, Vorrang der PDF, Zurücknehmen und Merken am

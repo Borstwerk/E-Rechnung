@@ -106,9 +106,9 @@ public sealed partial class InvoiceDataDetector(
         // korrigiert auch keine Dokumentsumme aus Positionswerten – sonst
         // würde sich die Tabelle ihr eigenes Prüfmaß schreiben.
         var source = new PositionSource(
-            lines, totals, SmallBusinessNoteDetector.Applies(lines, totals), kind, prepayments);
+            lines, totals, ExemptionNoteDetector.Find(lines, totals), kind, prepayments);
         PositionDetectionResult positions = PositionDetector.Detect(
-            source.Lines, source.Totals, source.SmallBusiness, source.IsSigned);
+            source.Lines, source.Totals, source.Exemption, source.IsSigned);
 
         InvoiceDetectionResult result = source.Complete(Combine(text, document, parties, payment), positions);
 

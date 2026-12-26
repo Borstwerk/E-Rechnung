@@ -8,8 +8,8 @@ in 0.6.0.
 
 | Reihenfolge | Anforderung | Nutzen | Aufwand | Stand |
 |---|---|---|---|---|
-| 1 | ER-071-DET-01 – Positionen mit 0 % Steuer lesen | hoch | mittel | freigegeben |
-| 2 | ER-071-UI-01 – Mit Tab durch die Tabellen in Schritt 2 | mittel | klein | freigegeben |
+| 1 | ER-071-DET-01 – Positionen mit 0 % Steuer lesen | hoch | mittel | umgesetzt, Fenstertest offen |
+| 2 | ER-071-UI-01 – Mit Tab durch die Tabellen in Schritt 2 | mittel | klein | umgesetzt, Fenstertest offen |
 | 3 | ER-071-REL-01 – Version 0.7.1 veröffentlichen | Abschluss | klein | offen |
 
 DET-01 und UI-01 sind unabhängig voneinander. Für Freigabe, Branches und Nachweise gelten die Regeln
@@ -84,6 +84,21 @@ nachgebaute PDF bis zur fertigen Datei, geprüft mit Mustang und als XRechnung m
 und neu mit den vorhandenen Testseiten. Brechproben: Grund raten, leere Zelle zulassen, Summenprüfung
 weglassen. Am Windows-Rechner: die Probe-Rechnung nach Österreich und eine ohne genannten Grund.
 
+**Stand 26.12.2026:**
+
+- 63 neue Testfälle, 43 davon vor der Umsetzung rot. Die übrigen sind Gegenfälle und spätere
+  Ergänzungen. Vier ältere Erwartungen sind bewusst geändert: 0 % ohne Grund und
+  „§ 13b UStG“ neben „§ 19 BGB“ ließen die Tabelle bisher leer.
+- Mustang und KoSIT nehmen K, AE und G an, dazu eine Rechnung ohne Grund nach der Auswahl von Hand.
+- Vergleich mit 0.7.0 über 1.192 PDFs, die meisten aus unseren Tests: 1.129 Ergebnisse sind gleich,
+  63 Rechnungen mit 0 % werden neu gelesen. Keine bisher gelesene Rechnung ändert sich.
+- Neun Brechproben, darunter die drei geplanten, lassen je mindestens einen Test scheitern.
+- Offen: der Durchlauf im Fenster.
+- Ergänzt gegenüber dem Plan: Ein erkannter Rabatt oder Zuschlag auf die ganze Rechnung folgt der
+  Auswahl aus Regel 5 ebenfalls. Sonst bliebe er als einzige Zeile offen und sperrte die Ausgabe.
+  § 19 UStG geht einem zweiten Grund vor, damit bisher gelesene Rechnungen gleich bleiben.
+- Die README nennt die Neuerung erst mit der Veröffentlichung.
+
 ## ER-071-UI-01 – Mit Tab durch die Tabellen in Schritt 2
 
 **Problem:** Tab aus der letzten Zelle der Positionen springt an den Anfang des Formulars. Von oben
@@ -105,6 +120,9 @@ Reihenfolge über Strg+Tab und bei leerer Tabelle geprüft.
 
 **Nachweis:** Test, der die Einstellung an allen drei Tabellen verlangt. Dazu ein Durchlauf mit echten
 Tasten im Fenster: der Test allein genügt nicht, siehe ER-070-FIX-03.
+
+**Stand 26.12.2026:** Einstellung an allen drei Tabellen gesetzt, Test zuerst rot. Offen ist der
+Durchlauf mit echten Tasten.
 
 ## ER-071-REL-01 – Version 0.7.1 veröffentlichen
 
