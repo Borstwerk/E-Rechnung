@@ -33,7 +33,7 @@ Skills sind Hilfsmittel. Bei Widerspruch haben Requirements, gültige Decisions 
 
 ## E-Rechnung-spezifisch
 
-- BorstWerk E-Rechnung ist **kein Rechnungsprogramm**: Es vergibt keine Rechnungsnummer, führt keine Buchhaltung und verwaltet keine Kunden.
+- BorstWerk E-Rechnung ist **kein Rechnungsprogramm**: Es vergibt keine Rechnungsnummer, führt keine Buchhaltung und verwaltet keine Kunden. Einzige Lockerung: Auf Wunsch des Anwenders dürfen wenige Angaben zum Käufer örtlich gemerkt werden (DEC-011).
 - Die Anwendung verarbeitet eine bereits vorhandene PDF und erzeugt daraus ZUGFeRD/Factur-X EN 16931.
 - Die Original-PDF wird gelesen und nicht verändert.
 - Ein optionaler `.eml`-Entwurf ist kein automatischer Versand; versendet wird außerhalb der Anwendung durch den Nutzer.

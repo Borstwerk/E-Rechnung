@@ -267,7 +267,7 @@ Die Ursachen unten sind an nachgebauten Rechnungen belegt; ob eine davon dort zu
 über der Anschrift ohne Ort, Überschrift ohne Nummer und ohne Absenderzeile.
 
 **Nicht enthalten:** eine waagerechte Spalte mit Kontaktdaten neben der Tabelle. Sie verwirft die
-Tabelle weiterhin, siehe `BACKLOG.md`.
+Tabelle weiterhin, siehe ER-070-DET-01.
 
 ## ER-060-UPD-01 – An neue Versionen erinnern
 
