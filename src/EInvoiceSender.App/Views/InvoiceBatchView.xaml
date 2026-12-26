@@ -1,0 +1,63 @@
+<UserControl x:Class="EInvoiceSender.App.Views.InvoiceBatchView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:EInvoiceSender.App.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:MainViewModel}">
+
+  <!--
+    Die Liste bei mehreren PDFs (ER-060-BAT-01). Mit einer einzelnen PDF ist
+    sie ausgeblendet. Zuklappen lässt sie sich, damit in Schritt 2 mehr Platz
+    für das Formular bleibt.
+  -->
+  <Border Style="{StaticResource BorstWerk.Card.Muted}" Padding="12,8">
+    <DockPanel>
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top"
+                  Margin="12,0,0,0">
+        <Button Content="Überspr_ingen" Command="{Binding SkipInvoiceCommand}" TabIndex="86" Margin="0"
+                AutomationProperties.HelpText="Verwirft die Eingaben zu dieser Rechnung und geht zur nächsten offenen. Die übersprungene lässt sich in der Liste wieder aufrufen." />
+        <!-- In Schritt 5 steht „Nächste Rechnung“ unten als Primäraktion. -->
+        <Button Content="_Nächste Rechnung" Command="{Binding NextInvoiceCommand}" TabIndex="87"
+                Margin="8,0,0,0"
+                Visibility="{Binding OffersNextAtStart, Converter={StaticResource BoolToVisibility}}"
+                AutomationProperties.HelpText="Geht zur nächsten offenen PDF der Liste." />
+      </StackPanel>
+
+      <Expander IsExpanded="True" TabIndex="85" AutomationProperties.Name="Liste der Rechnungen">
+        <Expander.Header>
+          <TextBlock TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite">
+            <Run Text="{Binding BatchPosition, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=" – " /><Run
+              Text="{Binding BatchSummary, Mode=OneWay}" />
+          </TextBlock>
+        </Expander.Header>
+
+        <StackPanel Margin="0,6,0,0">
+          <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="130">
+            <ItemsControl ItemsSource="{Binding BatchRows}" AutomationProperties.Name="Rechnungen">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <DockPanel Margin="0,2,8,2">
+                    <Button DockPanel.Dock="Right" Content="Aufrufen" MinWidth="0" Padding="10,2" Margin="8,0,0,0"
+                            Command="{Binding DataContext.OpenListedCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            CommandParameter="{Binding}"
+                            Visibility="{Binding CanOpen, Converter={StaticResource BoolToVisibility}}"
+                            AutomationProperties.Name="{Binding OpenText}"
+                            AutomationProperties.HelpText="Öffnet diese PDF. Eingaben zur aktuellen Rechnung werden verworfen." />
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding StateText}" VerticalAlignment="Center"
+                               Margin="12,0,0,0" />
+                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                  </DockPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+
+          <TextBlock TextWrapping="Wrap" Margin="0,6,0,0" Style="{StaticResource BorstWerk.Text.Hint}"
+                     Text="Die Liste wird nicht gespeichert. Nach dem Schließen des Programms ist sie weg; Ihre PDFs und die erzeugten Dateien bleiben." />
+        </StackPanel>
+      </Expander>
+    </DockPanel>
+  </Border>
+</UserControl>

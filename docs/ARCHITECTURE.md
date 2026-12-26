@@ -25,6 +25,7 @@ automatisiert prüfen – auch auf einem Build-Agenten ohne Bildschirm.
 | `Validation/Rules` | die EN-16931-Regeln, nach Dokument, Parteien, Positionen, Umsatzsteuer, Summen und Zahlung gruppiert |
 | `Zugferd` | CII-XML erzeugen und zurücklesen |
 | `Checking` | Prüfmodus: read-only Bestandsaufnahme einer fertigen E-Rechnung |
+| `Batch` | Liste mehrerer PDFs, die nacheinander bearbeitet werden, und das Sortieren der ausgewählten Dateien |
 | `Pdf` | PDF-Analyse, Eingangsprüfung, PDF/A-3-Aufwertung, sichtbare Kopie (Rasterweg), XMP, ICC-Profil, Einbettung |
 | `Pdf/Detection` | örtliche Datenerkennung, je Aufgabe ein Detektor: Dokument, Parteien, Zahlung, Summen; dazu Vertrauensstufen, Vorbefüllung und Summenabgleich |
 | `Reports` | Validierungsbericht als JSON und als Text |
@@ -226,6 +227,7 @@ Abhängigkeiten. Keine Steuer-, PDF/A-, XML- oder Rechnungslogik.
 App.xaml(.cs)              Composition Root: eine ServiceCollection, kein Generic Host
 Views/MainWindow           Rahmen, Schrittanzeige, Statuszeile, Navigation, Störungsanzeige
 Views/Steps/               die fünf Schritte als eigene UserControls
+Views/InvoiceBatchView     Liste bei mehreren PDFs; ihr Stand liegt im Kern (Batch/InvoiceBatch)
 Views/Dialogs/             Einstellungen, read-only Prüfmodus
 ViewModels/                je Schritt ein ViewModel plus MainViewModel
 Services/                  PDF-Vorschau, Windows-Shell, Systemuhr

@@ -2,6 +2,8 @@ using System.Windows;
 using System.Windows.Controls;
 using EInvoiceSender.App.ViewModels;
 using EInvoiceSender.App.Views.Dialogs;
+using EInvoiceSender.Core.Batch;
+using EInvoiceSender.Core.Text;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace EInvoiceSender.App.Views;
@@ -27,6 +29,7 @@ public partial class MainWindow : Window
 
         DataContext = viewModel;
         Versionshinweis.DataContext = updateReminder;
+        viewModel.ConfirmDiscardingBatch = ConfirmDiscardingBatch;
         viewModel.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is nameof(MainViewModel.CurrentStep))
@@ -74,29 +77,24 @@ public partial class MainWindow : Window
 
     private void OnDragOver(object sender, DragEventArgs e)
     {
-        e.Effects = IsSinglePdf(e, out _) ? DragDropEffects.Copy : DragDropEffects.None;
+        e.Effects = PdfDrop.MayContainPdf(DroppedFiles(e)) ? DragDropEffects.Copy : DragDropEffects.None;
         e.Handled = true;
     }
 
     /// <summary>
-    /// Eine hereingezogene PDF prüfen. <c>async void</c> ist auch hier durch
+    /// Hereingezogene PDFs annehmen. <c>async void</c> ist auch hier durch
     /// das WPF-Ereignis vorgegeben.
     /// </summary>
     private async void OnFileDropped(object sender, DragEventArgs e)
     {
-        if (!IsSinglePdf(e, out string? path) || path is null)
+        if (DroppedFiles(e) is not { } files || !PdfDrop.MayContainPdf(files))
         {
             return;
         }
 
-        await InspectAsync(path).ConfigureAwait(true);
-    }
-
-    private async Task InspectAsync(string path)
-    {
         try
         {
-            await _viewModel.PdfSelection.InspectAsync(path).ConfigureAwait(true);
+            await _viewModel.TakeFilesAsync(files).ConfigureAwait(true);
         }
         catch (Exception exception)
         {
@@ -105,24 +103,19 @@ public partial class MainWindow : Window
         }
     }
 
-    private static bool IsSinglePdf(DragEventArgs e, out string? path)
-    {
-        path = null;
+    private static string[]? DroppedFiles(DragEventArgs e) => e.Data.GetData(DataFormats.FileDrop) as string[];
 
-        if (e.Data.GetData(DataFormats.FileDrop) is not string[] { Length: 1 } files)
-        {
-            return false;
-        }
-
-        if (!files[0].EndsWith(".pdf", StringComparison.OrdinalIgnoreCase))
-        {
-            return false;
-        }
-
-        path = files[0];
-
-        return true;
-    }
+    private bool ConfirmDiscardingBatch(int openPdfs)
+        => MessageBox.Show(
+            this,
+            $"In der Liste {Plural.Word(openPdfs, "ist", "sind")} noch "
+            + $"{Plural.Count(openPdfs, "Rechnung", "Rechnungen")} offen. „Neue Rechnung“ verwirft die "
+            + "Liste und die Eingaben zur aktuellen Rechnung. Ihre PDFs und die bereits erzeugten "
+            + "Dateien bleiben.\n\nTrotzdem neu beginnen?",
+            "BorstWerk E-Rechnung",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question,
+            MessageBoxResult.No) == MessageBoxResult.Yes;
 
     /// <summary>Öffnet den Info-Bereich.</summary>
     private void OnAboutClicked(object sender, RoutedEventArgs e)

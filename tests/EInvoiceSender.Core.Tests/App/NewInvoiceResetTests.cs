@@ -24,7 +24,7 @@ public sealed class NewInvoiceResetTests
     [Fact]
     public void NeueRechnungSetztJedenSchrittZurück()
     {
-        string body = MethodBody("MainViewModel.cs", "StartOverAsync")
+        string body = MethodBody("MainViewModel.cs", "LeaveInvoiceAsync")
                       + MethodBody("MainViewModel.cs", "BeginInvoiceAsync");
 
         string[] vergessen = [.. StepProperties().Where(step => !body.Contains($"{step}.Reset()", StringComparison.Ordinal))];
@@ -58,7 +58,9 @@ public sealed class NewInvoiceResetTests
     public void NeueRechnungLädtDieGespeichertenVorgabenWieder()
     {
         Assert.Contains(
-            "BeginInvoiceAsync(", MethodBody("MainViewModel.cs", "StartOverAsync"), StringComparison.Ordinal);
+            "LeaveInvoiceAsync(", MethodBody("MainViewModel.cs", "StartOverAsync"), StringComparison.Ordinal);
+        Assert.Contains(
+            "BeginInvoiceAsync(", MethodBody("MainViewModel.cs", "LeaveInvoiceAsync"), StringComparison.Ordinal);
 
         string body = MethodBody("MainViewModel.cs", "BeginInvoiceAsync");
 

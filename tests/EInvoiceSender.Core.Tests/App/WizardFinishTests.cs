@@ -101,7 +101,9 @@ public sealed class WizardFinishTests
     /// <summary>
     /// Im letzten Schritt ist „Neue Rechnung“ die Primäraktion; davor ist es
     /// eine Nebenhandlung, die den Stand verwirft. Deshalb zwei
-    /// Schaltflächen, von denen immer genau eine sichtbar ist.
+    /// Schaltflächen, von denen immer genau eine sichtbar ist. Wartet in der
+    /// Liste noch eine PDF, bleibt es auch in Schritt 5 die Nebenhandlung
+    /// (ER-060-BAT-01).
     /// </summary>
     [Fact]
     public void NeueRechnungIstImLetztenSchrittDiePrimäraktion()
@@ -125,7 +127,7 @@ public sealed class WizardFinishTests
         XElement währenddessen = Assert.Single(
             neueRechnung,
             b => (b.Attribute("Visibility")?.Value ?? string.Empty)
-                .Contains("ShowsForwardButton", StringComparison.Ordinal));
+                .Contains("OffersStartOverAside", StringComparison.Ordinal));
 
         Assert.Null(währenddessen.Attribute("Style"));
 

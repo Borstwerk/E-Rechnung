@@ -2,11 +2,13 @@ using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EInvoiceSender.App.Services;
+using EInvoiceSender.Core.Batch;
 using EInvoiceSender.Core.Calculation;
 using EInvoiceSender.Core.Diagnostics;
 using EInvoiceSender.Core.Models;
 using EInvoiceSender.Core.Pdf.Detection;
 using EInvoiceSender.Core.Services;
+using EInvoiceSender.Core.Text;
 
 namespace EInvoiceSender.App.ViewModels;
 
@@ -24,6 +26,7 @@ namespace EInvoiceSender.App.ViewModels;
 public sealed partial class MainViewModel : ObservableObject, IDisposable
 {
     private readonly ISettingsStore _settingsStore;
+    private readonly InvoiceBatch _batch = new();
     private Invoice? _confirmedInvoice;
     private bool _hasPrefilled;
 
@@ -64,7 +67,12 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         Result = result;
         _settingsStore = settingsStore;
 
-        PdfSelection.PropertyChanged += (_, _) => GoForwardCommand.NotifyCanExecuteChanged();
+        PdfSelection.PropertyChanged += (_, _) =>
+        {
+            GoForwardCommand.NotifyCanExecuteChanged();
+            NotifyBatchCommands();
+        };
+        _batch.Changed += (_, _) => ShowBatch();
         Review.PropertyChanged += (_, _) => GoForwardCommand.NotifyCanExecuteChanged();
         InvoiceData.CompanyTemplateSaved += OnCompanyTemplateSaved;
     }
@@ -94,6 +102,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(StepTitle))]
     [NotifyPropertyChangedFor(nameof(IsFinished))]
     [NotifyPropertyChangedFor(nameof(ShowsForwardButton))]
+    [NotifyPropertyChangedFor(nameof(IsFinishedWithoutNext))]
+    [NotifyPropertyChangedFor(nameof(OffersStartOverAside))]
+    [NotifyPropertyChangedFor(nameof(OffersNextAtFinish))]
+    [NotifyPropertyChangedFor(nameof(OffersNextAtStart))]
     [NotifyCanExecuteChangedFor(nameof(GoBackCommand))]
     [NotifyCanExecuteChangedFor(nameof(GoForwardCommand))]
     private WizardStep _currentStep = WizardStep.SelectPdf;
@@ -116,6 +128,42 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public bool ShowsForwardButton => !IsFinished;
 
     /// <summary>
+    /// Ist „Neue Rechnung“ die naheliegende nächste Handlung? Warten in der
+    /// Liste noch offene PDFs, ist es stattdessen „Nächste Rechnung“.
+    /// </summary>
+    public bool IsFinishedWithoutNext => IsFinished && !_batch.CanMoveOn;
+
+    /// <summary>Steht „Neue Rechnung“ als Nebenhandlung da?</summary>
+    public bool OffersStartOverAside => !IsFinishedWithoutNext;
+
+    /// <summary>Führt Schritt 5 zur nächsten offenen PDF?</summary>
+    public bool OffersNextAtFinish => IsFinished && _batch.CanMoveOn;
+
+    /// <summary>
+    /// Geht es schon in Schritt 1 weiter? Das ist der Fall, wenn die aktuelle
+    /// PDF nicht geeignet ist. Sie hält die übrigen nicht auf.
+    /// </summary>
+    public bool OffersNextAtStart => CurrentStep == WizardStep.SelectPdf && _batch.CanMoveOn;
+
+    /// <summary>Gibt es mehrere PDFs? Mit einer einzelnen bleibt die Liste ausgeblendet.</summary>
+    public bool ShowsBatch => _batch.HasSeveral;
+
+    /// <summary>Etwa „Rechnung 2 von 5“.</summary>
+    public string BatchPosition => _batch.PositionText;
+
+    /// <summary>Etwa „3 offen, 1 fertig“.</summary>
+    public string BatchSummary => _batch.SummaryText;
+
+    /// <summary>Die Zeilen der Liste.</summary>
+    public IReadOnlyList<BatchRow> BatchRows => BatchRow.From(_batch);
+
+    /// <summary>
+    /// Fragt nach, ob die Liste mit so vielen offenen PDFs verworfen werden
+    /// darf. Setzt das Fenster, denn ein Dialog braucht WPF.
+    /// </summary>
+    public Func<int, bool>? ConfirmDiscardingBatch { get; set; }
+
+    /// <summary>
     /// Läuft gerade eine längere Arbeit?
     ///
     /// Alle Befehle unten lesen diesen Wert in ihrer Freigabeprüfung, also
@@ -127,6 +175,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [NotifyCanExecuteChangedFor(nameof(GoBackCommand))]
     [NotifyCanExecuteChangedFor(nameof(GoForwardCommand))]
     [NotifyCanExecuteChangedFor(nameof(StartOverCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SkipInvoiceCommand))]
+    [NotifyCanExecuteChangedFor(nameof(NextInvoiceCommand))]
+    [NotifyCanExecuteChangedFor(nameof(OpenListedCommand))]
     private bool _isBusy;
 
     /// <summary>Statuszeile für den Anwender.</summary>
@@ -441,6 +492,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             if (result.Succeeded)
             {
                 Result.Show(result, invoice);
+                MarkCurrent(BatchPdfState.Done);
                 CurrentStep = WizardStep.Finish;
                 StatusMessage = "Die E-Rechnung wurde erzeugt und geprüft.";
 
@@ -489,9 +541,32 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     /// eingetragen: eigene Firma, Bankverbindung, Standardwährung,
     /// Zahlungsbedingungen, Ausgabeordner und E-Mail-Vorgaben. Sie kommen
     /// frisch aus der gespeicherten Vorlage, nicht aus dem alten Formular.
+    ///
+    /// Eine Liste mehrerer PDFs wird dabei verworfen. Sind darin noch welche
+    /// offen, wird vorher gefragt.
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanStartOver))]
     public async Task StartOverAsync(CancellationToken cancellationToken = default)
+    {
+        if (_batch is { HasSeveral: true, OpenCount: > 0 }
+            && ConfirmDiscardingBatch?.Invoke(_batch.OpenCount) == false)
+        {
+            return;
+        }
+
+        _batch.Clear();
+
+        await LeaveInvoiceAsync(cancellationToken).ConfigureAwait(true);
+
+        StatusMessage = "Wählen Sie die nächste PDF-Rechnung aus.";
+    }
+
+    /// <summary>
+    /// Geht zurück in Schritt 1 und verwirft alles zur bisherigen Rechnung,
+    /// auch die PDF und die Zustimmungen dazu. Gilt für „Neue Rechnung“ und
+    /// für jeden Wechsel innerhalb der Liste.
+    /// </summary>
+    private async Task LeaveInvoiceAsync(CancellationToken cancellationToken)
     {
         PdfSelection.Reset();
         _shownPdf = null;
@@ -499,7 +574,6 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
         CurrentStep = WizardStep.SelectPdf;
         ErrorMessage = string.Empty;
-        StatusMessage = "Wählen Sie die nächste PDF-Rechnung aus.";
 
         await BeginInvoiceAsync(cancellationToken).ConfigureAwait(true);
     }
@@ -521,6 +595,175 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     }
 
     private bool CanStartOver() => !IsBusy;
+
+    /// <summary>
+    /// Nimmt ausgewählte oder hereingezogene Dateien an.
+    ///
+    /// Eine einzelne PDF läuft genau wie vor der Liste. Mehrere bilden eine
+    /// neue Liste, solange noch Schritt 1 offen ist. Sonst werden sie
+    /// angehängt, und die Rechnung in Arbeit bleibt unberührt.
+    /// </summary>
+    public async Task TakeFilesAsync(IEnumerable<string> paths, CancellationToken cancellationToken = default)
+    {
+        PdfDrop drop = PdfDrop.From(paths);
+
+        if (drop.Pdfs.Count == 1 && !_batch.HasSeveral)
+        {
+            _batch.Start(drop.Pdfs);
+
+            if (drop.LeftOutText.Length > 0)
+            {
+                StatusMessage = drop.LeftOutText;
+            }
+
+            await InspectCurrentAsync(cancellationToken).ConfigureAwait(true);
+
+            return;
+        }
+
+        if (drop.Pdfs.Count == 0)
+        {
+            StatusMessage = drop.LeftOutText;
+
+            return;
+        }
+
+        if (CurrentStep == WizardStep.SelectPdf && !_batch.HasSeveral && !IsBusy && !PdfSelection.IsChecking)
+        {
+            _batch.Start(drop.Pdfs);
+
+            await ShowCurrentAsync(cancellationToken).ConfigureAwait(true);
+        }
+        else
+        {
+            int added = _batch.Add(drop.Pdfs);
+            StatusMessage = added == 0
+                ? "Diese PDFs stehen schon in der Liste."
+                : $"{Plural.Count(added, "PDF", "PDFs")} zur Liste hinzugefügt.";
+        }
+
+        StatusMessage = $"{StatusMessage} {drop.LeftOutText}".TrimEnd();
+    }
+
+    /// <summary>Überspringt die aktuelle PDF und geht zur nächsten offenen.</summary>
+    [RelayCommand(CanExecute = nameof(CanSkipInvoice))]
+    public async Task SkipInvoiceAsync(CancellationToken cancellationToken = default)
+    {
+        MarkCurrent(BatchPdfState.Skipped);
+
+        await NextInvoiceAsync(cancellationToken).ConfigureAwait(true);
+    }
+
+    private bool CanSkipInvoice() => _batch.CanSkip && !IsBusy && !PdfSelection.IsChecking;
+
+    /// <summary>Geht zur nächsten offenen PDF der Liste.</summary>
+    [RelayCommand(CanExecute = nameof(CanGoToNextInvoice))]
+    public async Task NextInvoiceAsync(CancellationToken cancellationToken = default)
+    {
+        if (_batch.FindNextOpen() is { } next)
+        {
+            _batch.Open(next);
+
+            await ShowCurrentAsync(cancellationToken).ConfigureAwait(true);
+
+            return;
+        }
+
+        _batch.LeaveCurrent();
+
+        await LeaveInvoiceAsync(cancellationToken).ConfigureAwait(true);
+
+        StatusMessage = "In der Liste ist keine Rechnung mehr offen. "
+            + "Übersprungene können Sie dort noch einmal aufrufen.";
+    }
+
+    private bool CanGoToNextInvoice() => _batch.CanMoveOn && !IsBusy && !PdfSelection.IsChecking;
+
+    /// <summary>Ruft eine bestimmte PDF der Liste auf, etwa eine übersprungene.</summary>
+    [RelayCommand(CanExecute = nameof(CanOpenListed))]
+    public async Task OpenListedAsync(BatchRow? row, CancellationToken cancellationToken = default)
+    {
+        if (row is null || !_batch.CanOpen(row.Pdf))
+        {
+            return;
+        }
+
+        _batch.Open(row.Pdf);
+
+        await ShowCurrentAsync(cancellationToken).ConfigureAwait(true);
+    }
+
+    private bool CanOpenListed() => !IsBusy && !PdfSelection.IsChecking;
+
+    /// <summary>
+    /// Beginnt die aktuelle PDF der Liste von vorn. Eine Datei, die sich nicht
+    /// prüfen lässt, hält die übrigen nicht auf.
+    /// </summary>
+    private async Task ShowCurrentAsync(CancellationToken cancellationToken)
+    {
+        IsBusy = true;
+
+        try
+        {
+            await LeaveInvoiceAsync(cancellationToken).ConfigureAwait(true);
+
+            StatusMessage = $"{_batch.PositionText} ist geöffnet.";
+
+            await InspectCurrentAsync(cancellationToken).ConfigureAwait(true);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            MarkCurrent(BatchPdfState.Unsuitable);
+            ErrorMessage = $"Die Datei konnte nicht geprüft werden. Technische Angabe: {exception.Message}";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private async Task InspectCurrentAsync(CancellationToken cancellationToken)
+    {
+        if (_batch.Current is not { } pdf)
+        {
+            return;
+        }
+
+        await PdfSelection.InspectAsync(pdf.Path, cancellationToken).ConfigureAwait(true);
+
+        if (PdfSelection.Report is { CanProceed: false, AllowsXmlOnly: false })
+        {
+            _batch.Mark(pdf, BatchPdfState.Unsuitable);
+        }
+    }
+
+    private void MarkCurrent(BatchPdfState state)
+    {
+        if (_batch.Current is { } pdf)
+        {
+            _batch.Mark(pdf, state);
+        }
+    }
+
+    private void ShowBatch()
+    {
+        OnPropertyChanged(nameof(ShowsBatch));
+        OnPropertyChanged(nameof(BatchPosition));
+        OnPropertyChanged(nameof(BatchSummary));
+        OnPropertyChanged(nameof(BatchRows));
+        OnPropertyChanged(nameof(IsFinishedWithoutNext));
+        OnPropertyChanged(nameof(OffersStartOverAside));
+        OnPropertyChanged(nameof(OffersNextAtFinish));
+        OnPropertyChanged(nameof(OffersNextAtStart));
+        NotifyBatchCommands();
+    }
+
+    private void NotifyBatchCommands()
+    {
+        SkipInvoiceCommand.NotifyCanExecuteChanged();
+        NextInvoiceCommand.NotifyCanExecuteChanged();
+        OpenListedCommand.NotifyCanExecuteChanged();
+    }
 
     /// <summary>Gibt Ereignisverbindungen und die Abbruchquelle der Erzeugung frei.</summary>
     public void Dispose()
