@@ -1,0 +1,304 @@
+# BorstWerk E-Rechnung – Anforderungen Version 0.6.0
+
+**Entwurf vom 26.12.2026. Noch nichts umgesetzt.**
+
+**Ziel:** Wird eine Rechnung nicht erkannt, zeigt der Anwender der Anwendung einmal, welche
+Spalte was ist. Danach klappt es bei jeder weiteren Rechnung mit diesem Aufbau.
+
+| Reihenfolge | Anforderung | Nutzen | Aufwand | Stand |
+|---|---|---|---|---|
+| 1 | ER-060-QUA-01 – Tabellenerkennung aufräumen | Grundlage für 2 | mittel | offen |
+| 2 | ER-060-TAB-01 – Tabellenaufbau zeigen und merken | hoch | groß | offen |
+| 3 | ER-060-BAT-01 – Mehrere PDFs nacheinander | hoch | mittel | offen |
+| 4 | ER-060-UPD-01 – An neue Versionen erinnern | mittel | klein | offen |
+| 5 | ER-060-DEP-01 – Pakete und Prüfsummen pflegen | Wartung | klein | offen |
+| 6 | ER-060-REL-01 – Version 0.6.0 veröffentlichen | Abschluss | klein | offen |
+
+TAB-01 braucht QUA-01. TAB-01 und BAT-01 ändern beide `MainViewModel` und laufen deshalb
+nacheinander. UPD-01 und DEP-01 sind unabhängig und jederzeit möglich.
+
+## So wird damit gearbeitet
+
+- **Freigabe:** Ein ausdrücklicher Auftrag des Auftraggebers wie „Setz ER-060-QUA-01 um“ gibt
+  genau diesen Punkt frei, einschließlich der Empfehlungen unter „Entscheidungen“, sofern er
+  nichts anderes sagt. Andere Punkte sind damit nicht freigegeben.
+- **Ein Punkt je Sitzung und je Branch**, Name zum Beispiel `feature/er-060-qua-01`. Abgezweigt
+  wird vom aktuellen `main`. Ist ein vorausgesetzter Punkt dort noch nicht enthalten, wird
+  nicht begonnen, sondern nachgefragt.
+- **Am Ende steht ein Pull Request.** Zusammengeführt, veröffentlicht oder gelöscht wird nur
+  auf ausdrücklichen Auftrag.
+- Commits beginnen mit der Kennung der Anforderung, zum Beispiel
+  `ER-060-QUA-01 Kopfzeile in eigene Klasse ziehen`.
+- Im selben Pull Request wird die Spalte „Stand“ oben gepflegt und am Ende dieser Datei
+  eingetragen, wodurch jedes Akzeptanzkriterium belegt ist. Was nicht geprüft wurde, steht dort
+  als nicht geprüft.
+- Fällt bei der Arbeit etwas anderes auf, kommt es nach [`BACKLOG.md`](BACKLOG.md) und nicht in
+  denselben Pull Request.
+
+**Einrichtung in der Cloud** und was dort nicht prüfbar ist, steht in
+[`DEVELOPMENT.md`](../DEVELOPMENT.md#arbeiten-in-einer-cloud-sitzung).
+
+**Fertige Aufträge zum Kopieren:**
+
+```text
+Lies AGENTS.md und docs/REQUIREMENTS-0.6.0.md. Setz ER-060-QUA-01 um und öffne einen Pull Request.
+```
+
+```text
+Lies AGENTS.md und docs/REQUIREMENTS-0.6.0.md. Setz ER-060-TAB-01 um und öffne einen Pull Request.
+```
+
+Für die anderen Punkte nur die Kennung austauschen. ER-060-REL-01 braucht den Windows-Rechner.
+
+## Warum gerade das
+
+- **Größte Lücke:** Kennt die Anwendung einen Tabellenkopf nicht, verwirft sie die ganze
+  Tabelle. Der Anwender tippt dann alle Positionen ab, und bei der nächsten Rechnung wieder.
+  Neue Beschriftungen kamen bisher nur mit einer neuen Version dazu.
+- **Mehrere Rechnungen:** Wer am Monatsende zehn Rechnungen hat, wählt heute zehnmal eine Datei.
+- **Alte Versionen:** Die meisten Downloads entfallen auf 0.3.0. Die Anwendung weist nirgends
+  von sich aus darauf hin, dass es etwas Neueres geben könnte.
+- **Code, gemessen am 26.12.2026:** Die 2.211 Kerntests sind grün und durchlaufen rund 77 % der
+  Zeilen im Kern. Es gibt keine gemeldeten Sicherheitslücken und keine unterdrückten Warnungen.
+  Alle 81 Suchmuster blieben mit absichtlich ungünstigem Text unter 15 Millisekunden; ein
+  Zeitlimit dafür ist nicht nötig. Auffällig ist `PositionDetector.cs`: 1.749 Zeilen, seit
+  August 2026 19-mal geändert, eine Methode mit rund 220 Zeilen.
+
+## ER-060-QUA-01 – Tabellenerkennung aufräumen
+
+**Zweck:** TAB-01 soll einen Tabellenkopf von außen vorgeben können. Heute stecken Kopf, Zeilen
+und Ablauf in einer Klasse. Das ist der konkrete Nutzen, den `BACKLOG.md` für einen Umbau
+verlangt.
+
+1. `PositionDetector.cs` wird in klar benannte Teile unter
+   `src/EInvoiceSender.Core/Pdf/Detection/` zerlegt. Vorschlag:
+
+   | Datei | Inhalt | Kommt aus |
+   |---|---|---|
+   | `PositionTableHeader.cs` | Spaltenrollen, Aufbau, Beschriftungen, Lesen des Kopfs | `TryBuildHeader`, `FindHeaderMatches`, `HasSupportedOrder`, `ColumnRole`, `HeaderLayout` |
+   | `PositionRowReader.cs` | eine Zeile lesen und nachrechnen | `TryReadPrimaryLine`, `TryAssignCells`, `TryReadAllowance`, `PassesLineEvidence` |
+   | `PositionUnits.cs` | Einheiten und ihre Schreibweisen | `UnitMappings`, `TryMapUnit` |
+   | `PositionDetector.cs` | Ablauf und Abgleich mit den Rechnungssummen | `Detect`, `DetectTable`, `PassesDocumentTotalsGate` |
+
+2. `DetectTable` und `TryBuildHeader` werden in benannte Schritte geteilt.
+3. **Das Verhalten bleibt gleich.** Kein erwartetes Ergebnis in einem bestehenden Test ändert
+   sich, auch kein Ablehnungsgrund und keine Nummer in `PositionRejection`.
+4. Der Aufruf `PositionDetector.Detect(...)` bleibt für die Tests und `InvoiceDataDetector`
+   gleich. `FindHeader` wird auch von `InvoiceKindDetector` benutzt.
+5. Kommentare, die eine Regel begründen, wandern mit der Regel mit.
+
+**Vorgehen:** Erst verschieben, dann teilen, jeder Schritt ein eigener Commit mit grünen Tests.
+Verschoben wird vollständig und nicht mit Suchen und Ersetzen; ein früherer Versuch an
+`InvoiceDraft` ist genau daran gescheitert (siehe `BACKLOG.md`).
+
+**Nachweis:** alle Kern- und Integrationstests, Formatprüfung, dazu mindestens fünf Brechproben:
+je eine Regel in Kopf, Zeile, Einheit, Übertrag und Summenabgleich kurz absichtlich falsch
+machen, und jedes Mal muss ein Test rot werden.
+
+**Nicht enthalten:** `PartyDetector`, `InvoiceDraft`, `PdfAnalyzer` und andere große Klassen.
+
+## ER-060-TAB-01 – Tabellenaufbau zeigen und merken
+
+### Ablauf für den Anwender
+
+1. Hat die Anwendung keinen bekannten Tabellenkopf gefunden (`PositionRejection.NoHeader`),
+   steht in Schritt 2 bei den Positionen: „Die Tabelle wurde nicht erkannt.“ mit dem Knopf
+   „Spalten zuordnen“.
+2. Ein Fenster zeigt die Textzeilen der PDF. Der Anwender wählt die Zeile mit den
+   Überschriften, bei mehrzeiligen Köpfen bis zu drei direkt aufeinanderfolgende Zeilen.
+3. Zu jeder Überschrift wählt er aus einer Liste, was darunter steht: Positionsnummer,
+   Artikelnummer, Bezeichnung, Menge, Einheit, Lieferdatum, Einzelpreis, Rabatt, Gesamtpreis,
+   Steuersatz, Steuerbetrag, Bruttobetrag oder „Nicht verwenden“. Bekannte Überschriften sind
+   vorausgewählt. Eng stehende Wörter gelten als eine Überschrift und lassen sich trennen.
+4. „Prüfen“ liest die Tabelle mit dieser Zuordnung und zeigt die gefundenen Positionen, oder in
+   einem Satz, warum es nicht aufgeht.
+5. Geht es auf, übernimmt der Anwender die Positionen. Das Kästchen „Diesen Aufbau merken“ ist
+   dabei **nicht** vorausgewählt.
+6. Bei der nächsten Rechnung mit denselben Überschriften werden die Positionen gleich in
+   Schritt 1 gelesen. Die Übersicht nennt: „Positionen: mit Ihrem gemerkten Aufbau gelesen“.
+7. In den Einstellungen stehen die gemerkten Aufbauten mit ihren Überschriften und lassen sich
+   einzeln löschen.
+
+### Regeln
+
+1. **Die Rechenprüfung bleibt so streng wie jetzt.** Jede Zeile und die Rechnungssumme müssen
+   aufgehen (`PassesLineEvidence`, `PassesDocumentTotalsGate`). Eine Zuordnung kann keine
+   Prüfung abschalten. Sonst wird nichts übernommen und nichts gemerkt, auch nicht in Teilen.
+2. Die eingebaute Erkennung hat Vorrang. Ein gemerkter Aufbau kommt nur zum Zug, wenn sie mit
+   `NoHeader` endet. Was heute erkannt wird, ändert sich also nicht.
+3. Pflicht sind Bezeichnung, Menge und Einzelpreis. Jede Rolle außer „Nicht verwenden“ gibt es
+   höchstens einmal.
+4. Verglichen werden die normalisierten Überschriften, in derselben Reihenfolge und
+   vollständig. Ähnlich genügt nicht. Die Lage der Spalten kommt immer aus der aktuellen PDF.
+5. Passen zwei gemerkte Aufbauten, wird keiner verwendet. Dieselben Überschriften mit anderer
+   Zuordnung ersetzen den alten Eintrag nach Rückfrage.
+6. Steht unter einer Spalte „Nicht verwenden“ ein Betrag, weist das Fenster darauf hin. Ein
+   übergangener Zuschlag darf nicht unbemerkt fehlen.
+7. Schon eingetragene Positionen werden nur nach Rückfrage ersetzt. Alle anderen Felder des
+   Formulars bleiben, wie sie sind.
+8. **Gespeichert werden nur** die Überschriften, ihre Zuordnung und das Datum, in
+   `%LOCALAPPDATA%\EInvoiceSender\tabellenaufbau.json`. Keine Beträge, Namen, Dateinamen oder
+   Pfade. Zeilen mit einem Betrag lassen sich nicht als Überschrift wählen. Höchstens 20
+   Einträge.
+9. Eine fehlende oder beschädigte Datei verhindert nichts. Dann gibt es eben keine gemerkten
+   Aufbauten. `firmenvorlage.json` wird dafür nicht angefasst.
+10. Die Fehlermeldung für GitHub nennt nur, **ob** ein gemerkter Aufbau benutzt wurde, nie die
+    Überschriften.
+11. Alles ist mit der Tastatur und mit einem Vorleseprogramm bedienbar.
+
+### Hinweise zur Umsetzung
+
+- Die Logik gehört in den Kern: Aufbau, Vergleich, Lesen mit vorgegebenem Kopf. Das Fenster
+  zeigt nur an, dann ist fast alles unter Linux testbar.
+- Ansatzpunkte: `InvoiceDataDetector.Detect`, `PositionDetector.Detect`, `JsonSettingsStore`
+  (atomares Schreiben), `ISettingsStore`, `DetectionOverview`, `ProblemReport`,
+  `InvoiceDataViewModel.ApplyDetection`.
+- `HasSupportedOrder` lässt nur bestimmte Spaltenfolgen zu, etwa Rabatt zwischen Einzelpreis und
+  Gesamtpreis. Beim zugeordneten Kopf bleibt die Regel zunächst bestehen. Gelockert wird sie nur
+  mit einem Test, der zeigt, dass eine falsche Zuordnung trotzdem auffällt.
+- Neue Ablehnungsgründe kommen in `PositionRejection` hinten dazu, ab Nummer 11.
+- Die Entscheidung, warum gemerkt und nicht geraten wird, kommt als DEC-010 in
+  [`DECISIONS.md`](DECISIONS.md).
+
+### Nachweis
+
+- unbekannter Kopf: vorher `NoHeader`, mit Zuordnung alle Positionen, danach mit gemerktem
+  Aufbau ohne Zutun
+- Kopf über drei Zeilen und mehrseitige Tabelle mit wiederholtem Kopf
+- Menge und Einzelpreis vertauscht, Netto und Brutto vertauscht, Zuschlagspalte übergangen:
+  jeweils keine Übernahme, oder ein begründeter Hinweis, wo die Rechnung rechnerisch gleich
+  bleibt. Menge mal Preis ist auch vertauscht gleich; dagegen hilft nur die Vorschau.
+- eine Überschrift anders: gemerkter Aufbau greift nicht
+- alle bisherigen Erkennungstests unverändert grün
+- beschädigte Datei, zwei passende Einträge, Löschen, Obergrenze
+- die gespeicherte Datei enthält keinen Wert aus der Rechnung
+- am Windows-Rechner: Fenster mit Maus, Tastatur und bei 150 % Skalierung
+
+**Grenze:** Hilft nur bei unbekannten Überschriften. Rechnungen ohne Text, ohne Überschriften,
+mit mehreren verschiedenen Tabellen oder ohne sicher erkannte Rechnungssumme bleiben Handarbeit.
+
+## ER-060-BAT-01 – Mehrere PDFs nacheinander
+
+1. „PDF auswählen“ und das Hereinziehen nehmen mehrere PDFs an. Mit einer einzelnen PDF bleibt
+   alles genau wie bisher.
+2. Die Anwendung zeigt „Rechnung 2 von 5“ und eine Liste mit dem Stand: offen, fertig,
+   übersprungen, nicht geeignet.
+3. In Schritt 5 führt „Nächste Rechnung“ zur nächsten offenen PDF. Überspringen geht jederzeit.
+   Übersprungene lassen sich noch einmal aufrufen.
+4. Eine ungeeignete PDF hält die übrigen nicht auf.
+5. **Jede Rechnung wird einzeln geprüft und bestätigt.** Es gibt kein „Alle erzeugen“. Auch die
+   Zustimmung zur sichtbaren Kopie und zur XRechnung ohne PDF beginnt jedes Mal bei „nein“.
+6. Aus der vorigen Rechnung bleibt nichts stehen. Dafür gilt derselbe Weg wie bei „Neue
+   Rechnung“ (`BeginInvoiceAsync`).
+7. Dieselbe Datei zählt nur einmal. Andere Dateitypen und Ordner werden mit einem Hinweis
+   ausgelassen.
+8. „Neue Rechnung“ fragt nach, wenn noch PDFs offen sind.
+9. Die Liste wird nicht gespeichert. Das steht sichtbar daneben.
+
+**Hinweise zur Umsetzung:** Die Liste mit ihren Zuständen gehört als eigene Klasse in den Kern,
+damit sie ohne Oberfläche prüfbar ist. Ansatzpunkte: `MainWindow.xaml.cs` (`IsSinglePdf`,
+`OnFileDropped`), `MainViewModel` (`StartOverAsync`, `BeginInvoiceAsync`), `ResultView.xaml`.
+
+**Nachweis:** Tests für alle Zustandswechsel, doppelte Dateien und ungeeignete PDFs; ein Test, der
+für jedes Feld belegt, dass nichts aus der vorigen Rechnung übrig bleibt; am Windows-Rechner ein
+Durchlauf mit fünf PDFs, davon eine ungeeignet und eine übersprungen.
+
+## ER-060-UPD-01 – An neue Versionen erinnern
+
+**Empfehlung: ohne Internet.** Seit ER-035-UPD-01 baut die Anwendung selbst keine Verbindung
+auf, und ein Test wacht darüber. Das ist ein Versprechen an die Anwender und soll bleiben.
+
+1. Ist die installierte Version älter als 90 Tage, steht beim Start ein Hinweis: „Diese Version
+   ist vom 26.12.2026. Vielleicht gibt es inzwischen eine neuere.“
+2. „Nachsehen“ öffnet die Downloadseite im Browser, dieselbe Adresse wie im Fenster „Über …“.
+   „Später“ blendet den Hinweis für 30 Tage aus.
+3. Der Hinweis behauptet nie, dass es eine neue Version gibt. Er sperrt nichts, verdeckt nichts
+   und lässt sich in den Einstellungen abschalten.
+4. Das Datum der Veröffentlichung steht als fester Wert neben `VersionPrefix` in
+   `Directory.Build.props`. Liegt die Uhr des Rechners davor, erscheint kein Hinweis.
+5. `UpdateLinkTests.DasProgrammEnthältKeineNetzwerkfunktion` bleibt unverändert grün.
+
+**Nachweis:** Tests mit fester Uhr für 89, 90 und 91 Tage, „Später“, abgeschaltet und falsche Uhr.
+
+**Grenze:** Wer schon 0.3.0 benutzt, sieht davon nichts. Das hilft erst ab 0.6.0.
+
+## ER-060-DEP-01 – Pakete und Prüfsummen pflegen
+
+Stand 26.12.2026. Jedes Paket ist ein eigener Commit mit allen Tests.
+
+| Paket | jetzt | innerhalb der Hauptversion | neueste |
+|---|---|---|---|
+| PDFtoImage | 5.3.0 | 5.4.0 | 6.1.0 |
+| PdfSharp | 6.2.4 | 6.5.1 | 6.5.1 |
+| PdfPig | 0.1.15 | 0.1.16 | 0.1.16 |
+| MimeKit | 4.17.0 | 4.18.2 | 5.2.0 |
+| Microsoft.Extensions.*, ProtectedData | 10.0.10 | 10.0.16 | 11.0.1 |
+| Microsoft.NET.Test.Sdk | 18.8.1 | 18.13.0 | 18.13.0 |
+| xunit.v3 | 3.2.2 | – | 4.0.4 |
+| xunit.runner.visualstudio | 3.1.5 | – | 4.0.2 |
+
+1. Zuerst die mittlere Spalte. Eine neue Hauptversion nur, wenn ihre Änderungsliste gelesen ist
+   und der Umstieg klein bleibt; sonst bleibt sie mit Begründung liegen.
+2. `Microsoft.Extensions.*` bleibt bei 10, passend zu .NET 10.
+3. PdfSharp, PdfPig und PDFtoImage verändern Lesen oder Schreiben von PDFs. Hier zählen auch die
+   externen Prüfwerkzeuge und die Erkennungstests, nicht nur der grüne Bau.
+4. Lizenzen prüfen und die Hinweise in `docs/THIRD-PARTY-NOTICES.md` und
+   `installer/Drittanbieterhinweise` anpassen.
+5. `.github/dependabot.yml` meldet einmal im Monat neue Paket- und Action-Versionen als Pull
+   Request, gebündelt. Hauptversionen von `Microsoft.Extensions.*` sind ausgenommen. Automatisch
+   zusammengeführt wird nichts.
+6. `SHA256SUMS.txt` bekommt Unix-Zeilenenden, damit `sha256sum -c` auch unter Linux geht. Stelle:
+   `WriteAllLines` in `build/Release-Packaging.psm1`. Dazu ein Test in
+   `build/Test-ReleasePackaging.ps1`, der ein Wagenrücklaufzeichen ablehnt.
+
+**Nachweis:** alle Tests, Golden Master ohne ungewollte Änderung, externe Prüfwerkzeuge in der CI
+grün, Paketierungstests.
+
+## ER-060-REL-01 – Version 0.6.0 veröffentlichen
+
+Nur am Windows-Rechner und nur mit ausdrücklicher Freigabe, nach
+[`RELEASE-CHECKLIST.md`](RELEASE-CHECKLIST.md):
+
+1. Version, fester ProductCode, Veröffentlichungsdatum, README, bekannte Grenzen, Release Notes
+   und Abnahmeprotokoll.
+2. Update von 0.5.0, Sperre gegen ältere Versionen, Reparatur, Deinstallation und
+   Neuinstallation. `firmenvorlage.json` und `tabellenaufbau.json` bleiben dabei erhalten.
+3. Die neuen Fenster mit Maus und Tastatur durchgehen, je eine ZUGFeRD-Datei und eine
+   XRechnung erzeugen und extern prüfen.
+
+## Entscheidungen
+
+Ohne andere Ansage gilt die Empfehlung.
+
+| Frage | Empfehlung | Alternative |
+|---|---|---|
+| Hinweis auf neue Versionen | nach Alter, ohne Internet, abschaltbar | Abfrage bei GitHub, nur nach Einschalten. Bricht mit ER-035-UPD-01 und braucht eine eigene Entscheidung in `DECISIONS.md`. |
+| Aufbau merken | erst nach Ankreuzen | immer merken |
+| Mehrere PDFs | jede einzeln bestätigen | alle auf einmal erzeugen; widerspricht der Regel, dass der Anwender jede Rechnung vergleicht |
+
+## Risiken
+
+- **Falsche Zuordnung:** Der schwerste Fehler wären übernommene, aber falsche Positionen. Dagegen
+  stehen Rechenprüfung, Vorschau und Schritt 3.
+- **Umbau verändert unbemerkt die Erkennung:** Dagegen stehen die bestehenden Tests und die
+  Brechproben. Echte Rechnungen vieler Programme liegen nicht vor.
+- **Oberfläche in der Cloud nicht sichtbar:** Fenster aus TAB-01, BAT-01 und UPD-01 gelten erst
+  nach dem Durchgang am Windows-Rechner als geprüft.
+
+## Nicht in 0.6.0
+
+- XRechnung 4.0; die endgültige Fassung wird im Frühjahr 2027 erwartet
+- Kundenverwaltung, Rechnungsnummern, Buchhaltung, Versand
+- Anzeige empfangener Rechnungen über das vorhandene Prüffenster hinaus
+- Texterkennung für eingescannte Rechnungen, KI-Erkennung, Word- und Excel-Dateien
+- Gemerkte Aufbauten austauschen oder hochladen
+- Umbau von `InvoiceDraft`, gemeinsames `PartyDraft`
+
+**Macht der Auftraggeber selbst:** ein Antrag auf kostenlose Signatur für Open-Source-Programme,
+etwa bei der [SignPath Foundation](https://signpath.org/). Damit entfiele der Hinweis auf den
+unbekannten Herausgeber. Ob das Projekt angenommen wird, ist offen. Eine Zusage bekäme eine
+eigene Anforderung.
+
+## Nachweise
+
+Noch keine. Hier trägt jede Umsetzung ihre Akzeptanzkriterien und Belege ein.

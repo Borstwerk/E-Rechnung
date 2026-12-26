@@ -9,7 +9,7 @@ Dieses Projekt folgt dem zentralen [BorstWerk-Entwicklungsprozess](https://githu
 
 Vor größeren Änderungen sind zuerst die für die Arbeit relevanten Unterlagen zu lesen:
 
-- die Anforderungen der Zielversion, aktuell [`docs/REQUIREMENTS-0.5.0.md`](docs/REQUIREMENTS-0.5.0.md),
+- die Anforderungen der Zielversion, aktuell [`docs/REQUIREMENTS-0.6.0.md`](docs/REQUIREMENTS-0.6.0.md),
 - [`docs/DECISIONS.md`](docs/DECISIONS.md),
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md),
 - [`docs/TESTING.md`](docs/TESTING.md).
@@ -58,6 +58,34 @@ braucht kein Java.
 
 In Visual Studio: Projektmappe öffnen, `EInvoiceSender.App` als Startprojekt setzen, **F5**. Die
 Prüfungen erscheinen im Test-Explorer.
+
+### Arbeiten in einer Cloud-Sitzung
+
+Claude Code in der Cloud läuft auf Ubuntu 24.04. Das .NET SDK ist dort nicht vorinstalliert.
+Zuerst also:
+
+```bash
+command -v dotnet || (sudo apt-get update && sudo apt-get install -y dotnet-sdk-10.0)
+dotnet restore EInvoiceSender.sln
+```
+
+Das übliche `dotnet-install.sh` lädt von `builds.dotnet.microsoft.com`. Diese Adresse ist in der
+Cloud nicht von vornherein erlaubt (Stand 26.12.2026). Wer oft so arbeitet, trägt die
+Installationszeile in den Einstellungen der Cloud-Umgebung als Setup-Skript ein.
+
+| Dort möglich | Nur am Windows-Rechner |
+|---|---|
+| Kern und Oberfläche bauen | Anwendung starten und ansehen |
+| Kern- und Integrationstests, Formatprüfung | MSI bauen, installieren, aktualisieren |
+| Quelltextprüfungen für die Oberfläche | Abnahme und Veröffentlichung |
+
+- Die externen Prüfwerkzeuge holt `build/fetch-validators.sh`. Klappt das nicht, überspringen sich
+  die betroffenen Tests. Maßgeblich ist dann der Lauf der CI, die bei jedem Push startet und auch
+  das MSI baut.
+- Was nicht gelaufen ist, steht im Pull Request als nicht geprüft.
+
+Der Paketinhalt und die erlaubten Adressen sind nachgelesen, ein ganzer Durchlauf in der Cloud
+steht noch aus.
 
 ## Bauen und testen
 
@@ -229,7 +257,7 @@ zusätzlich gegen die Golden Master und die externen Referenzvalidatoren zu prü
 
 | Datei | Inhalt |
 |---|---|
-| [`docs/REQUIREMENTS-0.5.0.md`](docs/REQUIREMENTS-0.5.0.md) | Entwurf der Anforderungen für Version 0.5.0 mit Rechtsprüfung |
+| [`docs/REQUIREMENTS-0.6.0.md`](docs/REQUIREMENTS-0.6.0.md) | Entwurf der Anforderungen für Version 0.6.0 mit fertigen Aufträgen |
 | [`docs/REQUIREMENTS-0.5.0.md`](docs/REQUIREMENTS-0.5.0.md) | Veröffentlichte Anforderungen für Version 0.5.0 |
 | [`docs/REQUIREMENTS-0.4.1.md`](docs/REQUIREMENTS-0.4.1.md) | Veröffentlichte Anforderungen für Version 0.4.1 |
 | [`docs/REQUIREMENTS-0.4.0.md`](docs/REQUIREMENTS-0.4.0.md) | Veröffentlichte Anforderungen für Version 0.4.0 |
