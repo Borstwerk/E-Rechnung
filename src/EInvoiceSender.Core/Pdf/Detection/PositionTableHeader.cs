@@ -1,0 +1,592 @@
+using System.Globalization;
+
+namespace EInvoiceSender.Core.Pdf.Detection;
+
+/// <summary>Was in einer Spalte der Positionstabelle steht.</summary>
+internal enum ColumnRole
+{
+    Position,
+    ArticleNumber,
+    Description,
+    Quantity,
+    Unit,
+
+    /// <summary>
+    /// Bekannt, aber fachlich unbeteiligt: Das Lieferdatum je Position
+    /// wird gelesen, damit die Spalte zugeordnet werden kann, und danach
+    /// verworfen. Es erzeugt kein Rechnungsfeld.
+    /// </summary>
+    DeliveryDate,
+
+    UnitPrice,
+
+    /// <summary>Der Rabatt der Position, in Prozent oder Euro.</summary>
+    Allowance,
+
+    /// <summary>
+    /// Der Nettogesamtpreis der Position. Er wird gegen Menge mal
+    /// Einzelpreis abzüglich Rabatt geprüft und nicht als eigener Wert weitergetragen.
+    /// </summary>
+    LineTotal,
+
+    Vat,
+
+    /// <summary>
+    /// Der ausgeschriebene Steuerbetrag der Position – reine Evidenz.
+    /// Stimmt er nicht, ist die Tabelle nicht verstanden.
+    /// </summary>
+    LineVatAmount,
+
+    /// <summary>
+    /// Der ausgeschriebene Bruttobetrag der Position – ebenfalls reine
+    /// Evidenz.
+    /// </summary>
+    LineGrossTotal,
+}
+
+/// <param name="TextLimit">
+/// Bis hierhin darf ein fortlaufender Bezeichnungstext reichen: bis zur
+/// Beschriftung der nächsten Spalte.
+/// </param>
+internal sealed record HeaderColumn(
+    ColumnRole Role, double Minimum, double Maximum, double TextLimit);
+
+/// <param name="QuantityUnitCode">
+/// Die Einheit, die bereits in der Mengenbeschriftung steht („Stunden“).
+/// </param>
+internal sealed record HeaderLayout(
+    PdfTextLine Line, IReadOnlyList<HeaderColumn> Columns, string? QuantityUnitCode)
+{
+    /// <summary>Zählt ein Minus vor Mengen und Beträgen?</summary>
+    public bool IsSigned { get; init; }
+
+    /// <summary>„%“ oder „€“ aus der Beschriftung der Rabattspalte, sonst leer.</summary>
+    public string AllowanceSign { get; init; } = string.Empty;
+
+    public bool Has(ColumnRole role) => Columns.Any(column => column.Role == role);
+}
+
+/// <summary>Liest den Tabellenkopf: bekannte Beschriftungen, ihre Reihenfolge und die Spaltengrenzen.</summary>
+internal static class PositionTableHeader
+{
+    private const double MaximumHeaderRowDistanceInPoints = 24d;
+
+    /// <summary>
+    /// Größter Abstand zwischen zwei Wörtern desselben Textes. Was
+    /// weiter auseinandersteht, gehört zu verschiedenen Spalten.
+    /// </summary>
+    public const double MaximumWordGapInPoints = 6d;
+
+    private const string HourColumnLabel = "stunden";
+    private const string HourUnitCode = "HUR";
+
+    private static readonly HeaderAlias[] BaseHeaderAliases =
+    [
+        Alias(ColumnRole.Position, "pos"),
+        Alias(ColumnRole.Position, "position"),
+        Alias(ColumnRole.Position, "nr"),
+        Alias(ColumnRole.ArticleNumber, "artnr"),
+        Alias(ColumnRole.ArticleNumber, "artikelnummer"),
+        Alias(ColumnRole.ArticleNumber, "artikelnr"),
+        Alias(ColumnRole.ArticleNumber, "artikel", "nr"),
+        Alias(ColumnRole.Description, "beschreibung"),
+        Alias(ColumnRole.Description, "bezeichnung"),
+        Alias(ColumnRole.Description, "leistung"),
+        Alias(ColumnRole.Description, "artikelbeschreibung"),
+        Alias(ColumnRole.Description, "namebeschreibung"),
+        Alias(ColumnRole.Description, "text"),
+        Alias(ColumnRole.Description, "artikel"),
+        Alias(ColumnRole.Description, "artikelbezeichnung"),
+        Alias(ColumnRole.Description, "leistungsbeschreibung"),
+        Alias(ColumnRole.Description, "beschreibungleistung"),
+        CloseAlias(ColumnRole.Description, "beschreibung", "/", "leistung"),
+        Alias(ColumnRole.Quantity, "menge"),
+        Alias(ColumnRole.Quantity, "anzahl"),
+        Alias(ColumnRole.Quantity, HourColumnLabel),
+        Alias(ColumnRole.Unit, "einheit"),
+        Alias(ColumnRole.Unit, "einh"),
+        Alias(ColumnRole.Unit, "me"),
+
+        // Lieferscheinnahe Rechnungen führen ein Lieferdatum je Position. Die
+        // Spalte erzeugt kein Rechnungsfeld – sie muss nur benannt sein, damit
+        // die Spaltengrenzen eindeutig bleiben. Das ist ausdrücklich keine
+        // allgemeine Nachsicht gegenüber unbekannten Spalten: Jede andere
+        // unbekannte Beschriftung verwirft die Tabelle weiterhin.
+        Alias(ColumnRole.DeliveryDate, "lieferdatum"),
+
+        Alias(ColumnRole.UnitPrice, "einzelpreis"),
+        Alias(ColumnRole.UnitPrice, "ep"),
+        Alias(ColumnRole.UnitPrice, "epreis"),
+        Alias(ColumnRole.UnitPrice, "nettoeinzelpreis"),
+        Alias(ColumnRole.UnitPrice, "netto", "einzelpreis"),
+        Alias(ColumnRole.UnitPrice, "preis"),
+        Alias(ColumnRole.UnitPrice, "preis", "in", "€"),
+        Alias(ColumnRole.UnitPrice, "stundensatz"),
+        CloseAlias(ColumnRole.UnitPrice, "einzelpreis", "netto"),
+        Alias(ColumnRole.Allowance, "rabatt"),
+        CloseAlias(ColumnRole.Allowance, "rabatt", "%"),
+        CloseAlias(ColumnRole.Allowance, "rabatt", "in", "%"),
+        Alias(ColumnRole.Allowance, "rab"),
+        CloseAlias(ColumnRole.Allowance, "rab", "%"),
+        Alias(ColumnRole.Allowance, "nachlass"),
+        CloseAlias(ColumnRole.Allowance, "nachlass", "%"),
+        CloseAlias(ColumnRole.Allowance, "nachlass", "in", "%"),
+        Alias(ColumnRole.LineTotal, "gesamt"),
+        Alias(ColumnRole.LineTotal, "gesamtpreis"),
+        Alias(ColumnRole.LineTotal, "gesamt", "preis"),
+        Alias(ColumnRole.LineTotal, "betrag"),
+        Alias(ColumnRole.LineTotal, "netto"),
+        Alias(ColumnRole.LineTotal, "summe"),
+        Alias(ColumnRole.LineTotal, "gpreis"),
+        CloseAlias(ColumnRole.LineTotal, "gesamt", "netto"),
+        CloseAlias(ColumnRole.LineTotal, "gesamtpreis", "netto"),
+        Alias(ColumnRole.Vat, "mwst"),
+        Alias(ColumnRole.Vat, "mwst", "%"),
+        Alias(ColumnRole.Vat, "ust"),
+        Alias(ColumnRole.Vat, "ust", "%"),
+        Alias(ColumnRole.Vat, "ust", "in", "%"),
+        Alias(ColumnRole.Vat, "mwst", "in", "%"),
+        Alias(ColumnRole.Vat, "steuersatz"),
+        Alias(ColumnRole.Vat, "steuersatz", "%"),
+        Alias(ColumnRole.Vat, "%"),
+
+        // Kontrollbeträge je Position. Sie erzeugen kein Rechnungsfeld – sie
+        // müssen stimmen, sonst ist die Tabelle nicht verstanden.
+        Alias(ColumnRole.LineVatAmount, "ust", "in", "€"),
+        Alias(ColumnRole.LineVatAmount, "mwst", "in", "€"),
+        Alias(ColumnRole.LineGrossTotal, "brutto"),
+    ];
+
+    /// <summary>
+    /// Der Euro als Zusatz einer Betragsspalte, etwa „Einzelpreis (EUR)“.
+    /// Eine andere Währung steht hier absichtlich nicht: Sie bleibt ein
+    /// unbekanntes Wort und verwirft die Tabelle.
+    /// </summary>
+    private static readonly string[][] CurrencySuffixes =
+    [
+        ["€"],
+        ["eur"],
+        ["in", "€"],
+        ["in", "eur"],
+        ["/", "€"],
+        ["/", "eur"],
+    ];
+
+    private static readonly HeaderAlias[] HeaderAliases =
+    [
+        .. BaseHeaderAliases,
+        .. BaseHeaderAliases
+            .Where(alias => alias.Role is ColumnRole.UnitPrice or ColumnRole.LineTotal
+                            || (alias.Role == ColumnRole.Allowance && !alias.Tokens.Contains("%")))
+            .SelectMany(alias => CurrencySuffixes.Select(suffix => alias with
+            {
+                Tokens = [.. alias.Tokens, .. suffix],
+                CloseFrom = Math.Min(alias.CloseFrom, alias.Tokens.Length),
+            })),
+    ];
+
+    private static readonly string[][] UnsupportedHeaderAliases =
+    [
+        ["zuschlag"],
+        ["preisbasismenge"],
+    ];
+
+    /// <summary>
+    /// Ersetzt zwei Kopfzeilen durch eine, wenn sie zusammen einen bekannten
+    /// Tabellenkopf ergeben. Alle anderen Zeilen bleiben, wie sie sind.
+    /// </summary>
+    public static List<PdfTextLine> JoinTwoLineHeaders(IReadOnlyList<PdfTextLine> lines)
+    {
+        var joined = new List<PdfTextLine>(lines.Count);
+
+        for (int index = 0; index < lines.Count; index++)
+        {
+            if (index + 1 < lines.Count && TryJoinHeader(lines[index], lines[index + 1]) is { } header)
+            {
+                joined.Add(header);
+                index++;
+                continue;
+            }
+
+            joined.Add(lines[index]);
+        }
+
+        return joined;
+    }
+
+    private static PdfTextLine? TryJoinHeader(PdfTextLine upper, PdfTextLine lower)
+    {
+        double distance = lower.Top - upper.Top;
+
+        // Ist schon die untere Zeile allein ein Kopf, gehört die obere nicht dazu.
+        if (upper.PageNumber != lower.PageNumber
+            || distance is <= 0d or > MaximumHeaderRowDistanceInPoints
+            || TryBuildHeader(lower) is not null)
+        {
+            return null;
+        }
+
+        // Eine reine Währungszeile liest die Tabelle selbst, und zwar nur einmal.
+        if (TryBuildHeader(upper) is { } single && PositionDetector.IsCurrencyRow(lower, single, upper.Top))
+        {
+            return null;
+        }
+
+        return TwoLineHeader.Join(upper, lower, MaximumWordGapInPoints) is { } joined
+               && TryBuildHeader(joined) is not null
+            ? joined
+            : null;
+    }
+
+    public static HeaderLayout? TryBuildHeader(PdfTextLine line)
+    {
+        PdfTextToken[] tokens = [.. line.Tokens.OrderBy(token => token.Left)];
+
+        if (tokens.Length == 0
+            || tokens.Any(token => token.Right <= token.Left))
+        {
+            return null;
+        }
+
+        string[] normalized = [.. tokens.Select(token => NormalizeHeaderToken(token.Text))];
+
+        if (UnsupportedHeaderAliases.Any(alias => ContainsSequence(normalized, alias)))
+        {
+            return null;
+        }
+
+        HeaderSpan[] candidates =
+        [
+            .. Enum.GetValues<ColumnRole>()
+                .SelectMany(role => FindHeaderMatches(role, tokens, normalized)),
+        ];
+
+        var selected = new List<HeaderSpan>();
+
+        foreach (ColumnRole role in Enum.GetValues<ColumnRole>())
+        {
+            HeaderSpan[] matches =
+            [
+                .. candidates.Where(match => match.Role == role && !IsShadowed(match, candidates)),
+            ];
+
+            if (matches.Length == 0)
+            {
+                continue;
+            }
+
+            int longest = matches.Max(match => match.EndIndex - match.StartIndex);
+            HeaderSpan[] longestMatches =
+            [
+                .. matches.Where(match => match.EndIndex - match.StartIndex == longest)
+                    .DistinctBy(match => (match.StartIndex, match.EndIndex)),
+            ];
+
+            if (longestMatches.Length != 1)
+            {
+                return null;
+            }
+
+            selected.Add(longestMatches[0]);
+        }
+
+        // Die Einheitsspalte ist ausdrücklich **nicht** dabei. Sehr viele
+        // Rechnungen führen keine; die Menge steht dort ohne Einheit. Das ist
+        // eine Lücke im Dokument und kein unsicherer Aufbau – die Tabelle
+        // deswegen zu verwerfen hieß, eine sichere Aussage wegzuwerfen.
+        ColumnRole[] mandatory =
+        [ColumnRole.Description, ColumnRole.Quantity, ColumnRole.UnitPrice];
+
+        if (mandatory.Any(role => selected.Count(span => span.Role == role) != 1))
+        {
+            return null;
+        }
+
+        if (selected.SelectMany(span => Enumerable.Range(
+                span.StartIndex, span.EndIndex - span.StartIndex + 1))
+            .GroupBy(index => index)
+            .Any(group => group.Count() != 1))
+        {
+            return null;
+        }
+
+        var covered = selected.SelectMany(span => Enumerable.Range(
+            span.StartIndex, span.EndIndex - span.StartIndex + 1)).ToHashSet();
+
+        if (covered.Count != tokens.Length)
+        {
+            return null;
+        }
+
+        HeaderSpan[] ordered = [.. selected.OrderBy(span => span.Left)];
+
+        if (ordered.Zip(ordered.Skip(1)).Any(pair => pair.First.Right >= pair.Second.Left)
+            || !HasSupportedOrder(ordered))
+        {
+            return null;
+        }
+
+        bool countsHours = ordered.Any(span => span.Role == ColumnRole.Quantity
+                                               && span.NormalizedText == HourColumnLabel);
+
+        // „Stunden“ nennt die Einheit bereits. Eine zweite Angabe daneben
+        // wäre ein Widerspruch, den hier niemand auflösen kann.
+        if (countsHours && ordered.Any(span => span.Role == ColumnRole.Unit))
+        {
+            return null;
+        }
+
+        HeaderSpan unitPrice = ordered.Single(span => span.Role == ColumnRole.UnitPrice);
+
+        if (unitPrice.NormalizedText == "preis"
+            && ordered.All(span => span.Role != ColumnRole.LineTotal))
+        {
+            return null;
+        }
+
+        var columns = new List<HeaderColumn>(ordered.Length);
+
+        for (int index = 0; index < ordered.Length; index++)
+        {
+            double minimum = index == 0
+                ? double.NegativeInfinity
+                : Midpoint(ordered[index - 1].Right, ordered[index].Left);
+            double maximum = index == ordered.Length - 1
+                ? double.PositiveInfinity
+                : Midpoint(ordered[index].Right, ordered[index + 1].Left);
+
+            double textLimit = index == ordered.Length - 1
+                ? double.PositiveInfinity
+                : ordered[index + 1].Left;
+
+            columns.Add(new HeaderColumn(ordered[index].Role, minimum, maximum, textLimit));
+        }
+
+        string allowance = ordered.Where(span => span.Role == ColumnRole.Allowance)
+            .Select(span => string.Concat(normalized[span.StartIndex..(span.EndIndex + 1)]))
+            .FirstOrDefault(string.Empty);
+
+        return new HeaderLayout(line, columns, countsHours ? HourUnitCode : null)
+        {
+            AllowanceSign = allowance.EndsWith('%') ? "%"
+                : allowance.EndsWith('€') || allowance.EndsWith("eur", StringComparison.Ordinal) ? "€"
+                : string.Empty,
+        };
+    }
+
+    /// <summary>
+    /// Die längere, genauere Beschriftung schlägt die kürzere.
+    ///
+    /// **Warum das nötig ist:** Mehrere Familien teilen sich ein Wort.
+    /// <c>Netto Einzelpreis</c> enthält <c>Netto</c>, <c>USt in €</c> enthält
+    /// <c>USt</c>. Ohne diese Regel meldeten zwei Rollen einen Anspruch auf
+    /// dieselben Tokens, und der Kopf gälte als mehrdeutig – obwohl er für
+    /// einen Menschen völlig eindeutig ist.
+    ///
+    /// Verdrängt wird nur, was **vollständig** in einer echt längeren
+    /// Beschriftung einer **anderen** Rolle steckt. Zwei gleich lange
+    /// Ansprüche bleiben beide stehen und führen weiterhin dazu, dass der Kopf
+    /// verworfen wird. Das ist die Absicht: Echte Mehrdeutigkeit soll auffallen.
+    /// </summary>
+    private static bool IsShadowed(HeaderSpan span, IReadOnlyList<HeaderSpan> candidates)
+        => candidates.Any(other
+            => other.Role != span.Role
+               && other.StartIndex <= span.StartIndex
+               && other.EndIndex >= span.EndIndex
+               && other.EndIndex - other.StartIndex > span.EndIndex - span.StartIndex);
+
+    private static HeaderSpan[] FindHeaderMatches(
+        ColumnRole role,
+        PdfTextToken[] tokens,
+        string[] normalized)
+    {
+        var matches = new List<HeaderSpan>();
+
+        foreach (HeaderAlias alias in HeaderAliases.Where(alias => alias.Role == role))
+        {
+            for (int start = 0; start <= normalized.Length - alias.Tokens.Length; start++)
+            {
+                if (!alias.Tokens.Select((value, offset) => normalized[start + offset] == value).All(v => v))
+                {
+                    continue;
+                }
+
+                int end = start + alias.Tokens.Length - 1;
+
+                if (Enumerable.Range(start + 1, end - start)
+                    .Any(index => index - start >= alias.CloseFrom
+                                  && tokens[index].Left - tokens[index - 1].Right > MaximumWordGapInPoints))
+                {
+                    continue;
+                }
+
+                matches.Add(new HeaderSpan(
+                    role, start, end, tokens[start].Left, tokens[end].Right, alias.Label));
+            }
+        }
+
+        // Bei „MwSt %“ ist das Prozentzeichen nur Teil derselben Beschriftung,
+        // kein zweiter plausibler VAT-Bereich.
+        if (role == ColumnRole.Vat
+            && matches.Any(match => match.NormalizedText != "%"))
+        {
+            matches.RemoveAll(match => match.NormalizedText == "%");
+        }
+
+        // In „EP ... Gesamt Preis“ bezeichnet das zweite Wort nicht noch
+        // einmal den Einzelpreis. Ein vorhandener spezifischer Preisheader
+        // schlägt deshalb den bloßen Resttoken „Preis“.
+        if (role == ColumnRole.UnitPrice
+            && matches.Any(match => match.NormalizedText != "preis"))
+        {
+            matches.RemoveAll(match => match.NormalizedText == "preis");
+        }
+
+        return [.. matches];
+    }
+
+    private static bool HasSupportedOrder(IReadOnlyList<HeaderSpan> columns)
+    {
+        int description = IndexOf(columns, ColumnRole.Description);
+        int quantity = IndexOf(columns, ColumnRole.Quantity);
+        int price = IndexOf(columns, ColumnRole.UnitPrice);
+
+        // Beschreibung und Menge stehen links vom Preis – in dieser oder, wie
+        // bei „Pos | Menge | Text“, in umgekehrter Reihenfolge.
+        if (description > price || quantity > price)
+        {
+            return false;
+        }
+
+        bool quantityFirst = quantity < description;
+
+        // Wenn es eine Einheitsspalte gibt, folgt sie auf die Menge und steht
+        // noch vor der nächsten Pflichtspalte. Fehlt sie, entfällt die
+        // Bedingung – nicht die Prüfung.
+        if (columns.Any(column => column.Role == ColumnRole.Unit))
+        {
+            int unit = IndexOf(columns, ColumnRole.Unit);
+
+            if (!(quantity < unit && unit < (quantityFirst ? description : price)))
+            {
+                return false;
+            }
+        }
+
+        if (columns.Any(column => column.Role == ColumnRole.Position)
+            && IndexOf(columns, ColumnRole.Position) > Math.Min(description, quantity))
+        {
+            return false;
+        }
+
+        if (columns.Any(column => column.Role == ColumnRole.ArticleNumber))
+        {
+            int article = IndexOf(columns, ColumnRole.ArticleNumber);
+
+            // Vor allem anderen – oder unmittelbar vor der Bezeichnung, wenn
+            // Menge und Einheit bereits davor stehen.
+            if (article > Math.Min(description, quantity)
+                && !(quantityFirst && article == description - 1))
+            {
+                return false;
+            }
+        }
+
+        // Der Rabatt steht zwischen Einzelpreis und Gesamtpreis. Dahinter wäre
+        // offen, ob er schon abgezogen ist.
+        if (columns.Any(column => column.Role == ColumnRole.Allowance)
+            && (IndexOf(columns, ColumnRole.Allowance) < price
+                || (columns.Any(column => column.Role == ColumnRole.LineTotal)
+                    && IndexOf(columns, ColumnRole.Allowance) > IndexOf(columns, ColumnRole.LineTotal))))
+        {
+            return false;
+        }
+
+        // Alle Ergebnisspalten stehen rechts vom Einzelpreis. Eine Summe
+        // links davon wäre kein bekannter Rechnungsaufbau.
+        return columns
+            .Where(column => column.Role is ColumnRole.LineTotal or ColumnRole.Vat
+                             or ColumnRole.LineVatAmount or ColumnRole.LineGrossTotal)
+            .All(column => IndexOf(columns, column.Role) > price);
+    }
+
+    /// <summary>
+    /// Reduziert einen Kopf-Token auf seinen vergleichbaren Kern.
+    ///
+    /// Prozent- und Eurozeichen bleiben erhalten. Sie gehören zu
+    /// Beschriftungen wie <c>USt in %</c> oder <c>Preis in €</c> und sind dort
+    /// bedeutungstragend. Sie allgemein wegzuwerfen wäre bequem und falsch:
+    /// Ein weggeworfenes Zeichen macht einen unbekannten Kopf unauffällig, und
+    /// unauffällige unbekannte Köpfe sind genau das, was diese Erkennung
+    /// verhindern soll.
+    ///
+    /// Aus demselben Grund bleibt das Zeichen einer fremden Währung stehen:
+    /// „Einzelpreis/$“ ist keine Eurospalte.
+    /// </summary>
+    private static string NormalizeHeaderToken(string text)
+    {
+        string trimmed = text.Trim().ToLowerInvariant();
+
+        if (trimmed is "%" or "€" or "/")
+        {
+            return trimmed;
+        }
+
+        if (trimmed is "(€)" or "[€]")
+        {
+            return "€";
+        }
+
+        if (trimmed is "(%)" or "[%]")
+        {
+            return "%";
+        }
+
+        return string.Concat(trimmed.Where(character
+            => char.IsLetterOrDigit(character)
+               || (character != '€'
+                   && char.GetUnicodeCategory(character) == UnicodeCategory.CurrencySymbol)));
+    }
+
+    private static bool ContainsSequence(string[] values, string[] expected)
+    {
+        for (int start = 0; start <= values.Length - expected.Length; start++)
+        {
+            if (expected.Select((value, offset) => values[start + offset] == value).All(v => v))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static int IndexOf(IReadOnlyList<HeaderSpan> columns, ColumnRole role)
+        => Enumerable.Range(0, columns.Count).Single(index => columns[index].Role == role);
+
+    private static double Midpoint(double left, double right) => left + ((right - left) / 2d);
+
+    private static HeaderAlias Alias(ColumnRole role, params string[] tokens)
+        => new(role, tokens, tokens.Length, string.Join("", tokens));
+
+    /// <summary>
+    /// Eine Beschriftung, deren Wörter dicht beieinanderstehen müssen, weil
+    /// sie sonst zwei Spalten benennen könnten.
+    /// </summary>
+    private static HeaderAlias CloseAlias(ColumnRole role, params string[] tokens)
+        => new(role, tokens, 1, string.Join("", tokens));
+
+    /// <param name="CloseFrom">
+    /// Ab diesem Wort gilt <see cref="MaximumWordGapInPoints"/>.
+    /// </param>
+    /// <param name="Label">Die Beschriftung ohne Währungszusatz.</param>
+    private sealed record HeaderAlias(ColumnRole Role, string[] Tokens, int CloseFrom, string Label);
+
+    private sealed record HeaderSpan(
+        ColumnRole Role,
+        int StartIndex,
+        int EndIndex,
+        double Left,
+        double Right,
+        string NormalizedText);
+}
