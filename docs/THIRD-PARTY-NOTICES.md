@@ -29,12 +29,12 @@ werden.
 | Paket-ID | Art | Fassung | Lizenz/Zuordnung | deps.json |
 |---|---|---:|---|---|
 | `CommunityToolkit.Mvvm` | direkt | 8.4.2 | MIT | ja |
-| `Microsoft.Extensions.DependencyInjection` | direkt | 10.0.10 | MIT | ja |
-| `Microsoft.Extensions.DependencyInjection.Abstractions` | transitiv | 10.0.10 | MIT | ja |
-| `Microsoft.Extensions.Logging` | direkt | 10.0.10 | MIT | ja |
-| `Microsoft.Extensions.Logging.Abstractions` | direkt und transitiv | 10.0.10 | MIT | ja |
-| `Microsoft.Extensions.Options` | transitiv | 10.0.10 | MIT | ja |
-| `Microsoft.Extensions.Primitives` | transitiv | 10.0.10 | MIT | ja |
+| `Microsoft.Extensions.DependencyInjection` | direkt | 10.0.16 | MIT | ja |
+| `Microsoft.Extensions.DependencyInjection.Abstractions` | transitiv | 10.0.16 | MIT | ja |
+| `Microsoft.Extensions.Logging` | direkt | 10.0.16 | MIT | ja |
+| `Microsoft.Extensions.Logging.Abstractions` | direkt und transitiv | 10.0.16 | MIT | ja |
+| `Microsoft.Extensions.Options` | transitiv | 10.0.16 | MIT | ja |
+| `Microsoft.Extensions.Primitives` | transitiv | 10.0.16 | MIT | ja |
 | `PdfSharp` | direkt | 6.2.4 | MIT | ja |
 | `PdfPig` | direkt | 0.1.15 | Apache-2.0 | ja |
 | `PDFtoImage` | direkt | 5.3.0 | MIT | ja |
@@ -43,7 +43,7 @@ werden.
 | `bblanchon.PDFium.Win32` | transitiv über PDFtoImage | 152.0.7961 | NuGet-Metadaten: Apache-2.0; Release-LICENSE: MIT | ja |
 | `SkiaSharp` | transitiv über PDFtoImage | 4.150.1 | MIT | ja |
 | `SkiaSharp.NativeAssets.Win32` | transitiv über PDFtoImage | 4.150.1 | MIT und eigene Third-Party-Notices | ja |
-| `System.Security.Cryptography.ProtectedData` | direkt; im Publish vom Runtimepack bereitgestellt | 10.0.10 | MIT | nein |
+| `System.Security.Cryptography.ProtectedData` | direkt; im Publish vom Runtimepack bereitgestellt | 10.0.16 | MIT | nein |
 <!-- runtime-packages:end -->
 
 Die Assembly von `System.Security.Cryptography.ProtectedData` wird
@@ -109,7 +109,7 @@ ausführlichen ICU-Hinweise auf und nennt bei AMD die Jahre 2008-2022 statt
 | Komponente | geprüfte Primärquelle | mitgelieferte Datei |
 |---|---|---|
 | CommunityToolkit.Mvvm 8.4.2 | `License.md` und `ThirdPartyNotices.txt` aus dem NuGet-Paket | `CommunityToolkit.Mvvm-8.4.2-*` |
-| Microsoft.Extensions.* 10.0.10 | NuGet-Lizenzmetadaten und paketbeiliegende `THIRD-PARTY-NOTICES.TXT` | .NET-Runtime-Lizenz/Notice |
+| Microsoft.Extensions.* 10.0.16 | NuGet-Lizenzmetadaten und paketbeiliegende `THIRD-PARTY-NOTICES.TXT` | .NET-Runtime-Lizenz/Notice |
 | .NETCore Runtime win-x64 10.0.16 | `LICENSE.TXT` und `THIRD-PARTY-NOTICES.TXT` aus dem Runtimepack 10.0.16 (Repository-Commit `70751fcf866e05a69b085a8d9e233b5da81aef80`) | `Microsoft.NETCore.App.Runtime.win-x64-10.0.16-*` |
 | WindowsDesktop Runtime win-x64 10.0.16 | `LICENSE` aus dem Runtimepack 10.0.16 (Repository-Commit `70751fcf866e05a69b085a8d9e233b5da81aef80`) | `Microsoft.WindowsDesktop.App.Runtime.win-x64-10.0.16-LICENSE.txt` |
 | Windows-.NET-Distribution | Microsoft .NET Library License aus der installierten .NET-Distribution und der offiziellen Lizenzseite | `Microsoft-.NET-Library-License.txt` |
