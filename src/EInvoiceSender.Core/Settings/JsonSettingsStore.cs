@@ -13,13 +13,13 @@ namespace EInvoiceSender.Core.Settings;
 /// des Benutzers.
 ///
 /// **Schutz sensibler Werte:** Die IBAN ist die einzige wirklich schutzwürdige
-/// Angabe in der Vorlage. Sie wird unter Windows mit DPAPI im Geltungsbereich
-/// des angemeldeten Benutzers verschlüsselt abgelegt, sodass ein anderes
-/// Benutzerkonto auf demselben Rechner sie nicht lesen kann.
+/// Angabe in der Vorlage. Sie und die gemerkten Käufer werden unter Windows mit
+/// DPAPI im Geltungsbereich des angemeldeten Benutzers verschlüsselt abgelegt,
+/// sodass ein anderes Benutzerkonto auf demselben Rechner sie nicht lesen kann.
 ///
 /// Auf Plattformen ohne DPAPI (Linux, macOS – im Produkt nicht vorgesehen, aber
-/// in der Entwicklung und in Tests relevant) wird die IBAN **nicht** gespeichert.
-/// Sie still im Klartext abzulegen wäre die schlechtere Wahl:
+/// in der Entwicklung und in Tests relevant) wird beides **nicht** gespeichert.
+/// Es still im Klartext abzulegen wäre die schlechtere Wahl:
 /// <see cref="SupportsProtectedStorage"/> meldet den Zustand, und die
 /// Oberfläche weist darauf hin.
 ///
@@ -40,10 +40,19 @@ public sealed partial class JsonSettingsStore : ISettingsStore
 
     private readonly ILogger<JsonSettingsStore> _logger;
     private readonly string _directory;
+    private readonly IValueProtection _protection;
 
     public JsonSettingsStore(ILogger<JsonSettingsStore> logger, string? directory = null)
+        : this(logger, directory, new WindowsValueProtection())
+    {
+    }
+
+    /// <summary>Für Tests, die ohne Windows auskommen müssen.</summary>
+    internal JsonSettingsStore(
+        ILogger<JsonSettingsStore> logger, string? directory, IValueProtection protection)
     {
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        _protection = protection;
 
         _directory = directory ?? Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -51,11 +60,13 @@ public sealed partial class JsonSettingsStore : ISettingsStore
     }
 
     /// <inheritdoc />
-    public bool SupportsProtectedStorage => OperatingSystem.IsWindows();
+    public bool SupportsProtectedStorage => _protection.IsAvailable;
 
     private string TemplatePath => Path.Combine(_directory, "firmenvorlage.json");
 
     private string SettingsPath => Path.Combine(_directory, "einstellungen.json");
+
+    private string BuyersPath => Path.Combine(_directory, "kaeufer.json");
 
     private string TableLayoutsPath => Path.Combine(_directory, "tabellenaufbau.json");
 
@@ -113,6 +124,60 @@ public sealed partial class JsonSettingsStore : ISettingsStore
         return WriteAsync(TableLayoutsPath, layouts, cancellationToken);
     }
 
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<RememberedBuyer>> LoadBuyersAsync(
+        CancellationToken cancellationToken = default)
+    {
+        if (!File.Exists(BuyersPath))
+        {
+            return [];
+        }
+
+        // Anders als bei den übrigen Dateien darf ein Lesefehler hier nicht
+        // „leer“ bedeuten: Danach wird die ganze Liste neu geschrieben.
+        string content = await File.ReadAllTextAsync(BuyersPath, cancellationToken).ConfigureAwait(false);
+
+        try
+        {
+            // Nur Geschütztes zählt. Im Klartext hat die Anwendung nie einen
+            // Käufer gespeichert.
+            return JsonSerializer.Deserialize<ProtectedFile>(content, Options)?.Protected is { } value
+                   && value.StartsWith(ProtectedPrefix, StringComparison.Ordinal)
+                   && Unprotect(value) is { } json
+                ? RememberedBuyers.Usable(JsonSerializer.Deserialize<List<RememberedBuyer?>>(json, Options))
+                : [];
+        }
+        catch (JsonException exception)
+        {
+            LogReadFailed(_logger, SettingsArea(BuyersPath), exception.GetType().Name);
+
+            return [];
+        }
+    }
+
+    /// <inheritdoc />
+    public Task SaveBuyersAsync(
+        IReadOnlyList<RememberedBuyer> buyers, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(buyers);
+
+        if (buyers.Count == 0)
+        {
+            if (File.Exists(BuyersPath))
+            {
+                File.Delete(BuyersPath);
+            }
+
+            return Task.CompletedTask;
+        }
+
+        // Alles zusammen geschützt: So verrät die Datei nicht einmal, wie
+        // viele Käufer es sind.
+        return Protect(JsonSerializer.Serialize(buyers, Options)) is { } value
+            ? WriteAsync(BuyersPath, new ProtectedFile(value), cancellationToken)
+            : throw new IOException("Geschützte Ablage ist auf diesem System nicht verfügbar.");
+    }
+
     private async Task<T?> ReadAsync<T>(string path, CancellationToken cancellationToken)
         where T : class
     {
@@ -168,7 +233,7 @@ public sealed partial class JsonSettingsStore : ISettingsStore
             return null;
         }
 
-        if (!OperatingSystem.IsWindows())
+        if (!_protection.IsAvailable)
         {
             LogProtectionUnavailable(_logger);
 
@@ -177,10 +242,7 @@ public sealed partial class JsonSettingsStore : ISettingsStore
 
         try
         {
-            byte[] encrypted = ProtectedData.Protect(
-                Encoding.UTF8.GetBytes(value), optionalEntropy: null, DataProtectionScope.CurrentUser);
-
-            return ProtectedPrefix + Convert.ToBase64String(encrypted);
+            return ProtectedPrefix + Convert.ToBase64String(_protection.Protect(Encoding.UTF8.GetBytes(value)));
         }
         catch (CryptographicException)
         {
@@ -206,19 +268,15 @@ public sealed partial class JsonSettingsStore : ISettingsStore
             return value;
         }
 
-        if (!OperatingSystem.IsWindows())
+        if (!_protection.IsAvailable)
         {
             return null;
         }
 
         try
         {
-            byte[] decrypted = ProtectedData.Unprotect(
-                Convert.FromBase64String(value[ProtectedPrefix.Length..]),
-                optionalEntropy: null,
-                DataProtectionScope.CurrentUser);
-
-            return Encoding.UTF8.GetString(decrypted);
+            return Encoding.UTF8.GetString(
+                _protection.Unprotect(Convert.FromBase64String(value[ProtectedPrefix.Length..])));
         }
         catch (Exception ex) when (ex is CryptographicException or FormatException)
         {
@@ -236,7 +294,7 @@ public sealed partial class JsonSettingsStore : ISettingsStore
 
     [LoggerMessage(
         EventId = 8002, Level = LogLevel.Warning,
-        Message = "Geschützte Ablage ist auf diesem System nicht verfügbar. Die Bankverbindung wird nicht gespeichert.")]
+        Message = "Geschützte Ablage ist auf diesem System nicht verfügbar. Bankverbindung und Käufer werden nicht gespeichert.")]
     private static partial void LogProtectionUnavailable(ILogger logger);
 
     [LoggerMessage(
@@ -249,5 +307,10 @@ public sealed partial class JsonSettingsStore : ISettingsStore
             ? "Firmenvorlage"
             : string.Equals(path, TableLayoutsPath, StringComparison.Ordinal)
                 ? "Gemerkte Tabellenaufbauten"
-                : "Anwendungseinstellungen";
+                : string.Equals(path, BuyersPath, StringComparison.Ordinal)
+                    ? "Gemerkte Käufer"
+                    : "Anwendungseinstellungen";
+
+    /// <summary>Der Inhalt der Datei mit den gemerkten Käufern.</summary>
+    private sealed record ProtectedFile(string? Protected);
 }

@@ -31,7 +31,7 @@ automatisiert prüfen – auch auf einem Build-Agenten ohne Bildschirm.
 | `Reports` | Validierungsbericht als JSON und als Text |
 | `Storage` | atomare Dateiausgabe, sichere Dateinamen, temporäre Arbeitsverzeichnisse |
 | `Security` | sichere XML-Verarbeitung, Prozessausführung mit Zeitlimit |
-| `Settings` | Firmenvorlage, Einstellungen und gemerkte Tabellenaufbauten als JSON, IBAN unter Windows per DPAPI geschützt |
+| `Settings` | Firmenvorlage, Einstellungen, gemerkte Tabellenaufbauten und Käufer als JSON; IBAN und Käufer unter Windows per DPAPI geschützt |
 | `Mail` | `.eml`-Entwurf und `mailto:`-Rückfallweg |
 | `Services` | der zentrale Dienst und die Anbindung der externen Validatoren |
 

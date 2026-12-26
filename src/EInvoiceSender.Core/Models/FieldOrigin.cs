@@ -29,13 +29,19 @@ public enum FieldOrigin
     TemplateDefault = 1,
 
     /// <summary>
+    /// Bei einer früheren Rechnung an denselben Käufer gemerkt. Steht unter der
+    /// PDF-Erkennung: Was auf der Rechnung steht, gilt.
+    /// </summary>
+    Remembered = 2,
+
+    /// <summary>
     /// Aus dem PDF-Text gelesen, Zuordnung aber nicht eindeutig.
     /// Wird sichtbar zur Prüfung gekennzeichnet.
     /// </summary>
-    DetectedUncertain = 2,
+    DetectedUncertain = 3,
 
     /// <summary>Aus dem PDF-Text gelesen, Zuordnung eindeutig.</summary>
-    DetectedReliably = 3,
+    DetectedReliably = 4,
 
     /// <summary>
     /// Aus der gespeicherten Firmenvorlage.
@@ -46,7 +52,7 @@ public enum FieldOrigin
     /// wahrscheinlicher als eine Korrektur – und die eigenen Stammdaten
     /// stillschweigend zu ändern wäre überraschend.
     /// </summary>
-    Template = 4,
+    Template = 5,
 
     /// <summary>
     /// Vom Anwender eingegeben oder geändert.
@@ -54,7 +60,7 @@ public enum FieldOrigin
     /// Wird **nie** automatisch ersetzt. Was durch die Hand des Menschen
     /// gegangen ist, bleibt so stehen.
     /// </summary>
-    Manual = 5,
+    Manual = 6,
 }
 
 /// <summary>

@@ -522,6 +522,14 @@ Musterrechnungen liegen nicht im Repository.
   Absender über der Anschrift und die Überschrift ohne Nummer. Gegenfälle sichern, dass im
   Zweifel ein Feld leer bleibt.
 
+### Käufer merken 0.7.0
+
+- `BuyerMemoryTests` (ER-070-KAE-01) prüft Ausfüllen, Vorrang der PDF, Zurücknehmen und Merken am
+  echten Formular. `RememberedBuyerStoreTests` vergleicht den gespeicherten Inhalt vollständig;
+  kommt je ein Feld dazu, schlägt er fehl. Statt DPAPI steht dort ein Ersatz, denn die Tests laufen
+  auch ohne Windows.
+- `BuyerMemoryViewTests` prüft Kästchen, Einstellungen und Ablauf im Quelltext.
+
 ### Kontaktspalte neben der Tabelle 0.7.0
 
 - `MarginColumnTests` (ER-070-DET-01) prüft Kontaktdaten rechts und links der Tabelle. Zu jeder

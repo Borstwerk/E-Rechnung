@@ -334,9 +334,12 @@ mit Absicht:
   Einstellungen und wird aus der gespeicherten Firmenvorlage vorbelegt.
 - Die **Lieferanten- oder Kreditorennummer** gehört nicht dazu. Sie ist die
   Nummer, unter der ein bestimmter Kunde Sie führt; beim nächsten Kunden ist
-  es eine andere. Sie wird deshalb je Rechnung eingetragen und **nicht**
-  dauerhaft gespeichert – global hinterlegt stünde sie sonst unbemerkt auf der
-  Rechnung an jemand anderen.
+  es eine andere. Sie steht deshalb nicht in den Einstellungen. Ab Version 0.7.0
+  merkt die Anwendung sie auf Wunsch zusammen mit diesem einen Käufer.
+
+**Gemerkte Käufer werden nur genau wiedererkannt**, über Name und Postleitzahl.
+„Muster GmbH“ und „Muster GmbH & Co. KG“ sind zwei Käufer. Nach dem Wechsel auf
+einen anderen Rechner oder ein anderes Windows-Konto ist die Liste leer.
 
 **Keine der beiden wird aus der PDF erkannt.** Sie stehen auf Rechnungen an
 wechselnden Stellen, oft ohne Beschriftung, und sind von Kunden-, Auftrags-

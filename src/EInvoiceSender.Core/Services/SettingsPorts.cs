@@ -1,4 +1,5 @@
 using EInvoiceSender.Core.Pdf.Detection;
+using EInvoiceSender.Core.Settings;
 
 namespace EInvoiceSender.Core.Services;
 
@@ -130,6 +131,23 @@ public interface ISettingsStore
     /// <summary>Speichert die gemerkten Tabellenaufbauten, und zwar immer alle.</summary>
     Task SaveTableLayoutsAsync(
         IReadOnlyList<TableLayout> layouts, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Liest die gemerkten Käufer. Fehlt die Datei, ist sie beschädigt oder
+    /// gehört sie zu einem anderen Benutzerkonto, gibt es keine.
+    /// </summary>
+    /// <exception cref="IOException">
+    /// Die Datei ist da, aber gerade nicht lesbar. Wer danach trotzdem
+    /// speichert, löscht die vorhandenen Einträge.
+    /// </exception>
+    Task<IReadOnlyList<RememberedBuyer>> LoadBuyersAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Speichert die gemerkten Käufer geschützt, und zwar immer alle. Eine
+    /// leere Liste löscht die Datei.
+    /// </summary>
+    /// <exception cref="IOException">Geschützt speichern ist nicht möglich. Dann wird nichts gespeichert.</exception>
+    Task SaveBuyersAsync(IReadOnlyList<RememberedBuyer> buyers, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Gibt an, ob sensible Werte auf diesem System tatsächlich geschützt

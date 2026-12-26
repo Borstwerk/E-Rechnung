@@ -47,6 +47,9 @@ public sealed partial class InvoiceDraft : ObservableObject
         _origins.DuringPrefill(() => fill(this));
     }
 
+    /// <summary>Läuft gerade eine Vorbefüllung? Eine zweite darin ist nicht möglich.</summary>
+    internal bool IsPrefilling => _origins.IsPrefilling;
+
     /// <summary>Vermerkt, woher ein Feld stammt.</summary>
     public void MarkOrigin(string propertyName, FieldOrigin origin)
     {

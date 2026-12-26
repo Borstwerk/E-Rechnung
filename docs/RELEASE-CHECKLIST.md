@@ -130,6 +130,15 @@ aussieht.
   Nichts ist abgeschnitten, jedes Auswahlfeld nennt seine Überschrift.
 - [ ] Den gemerkten Aufbau in den Einstellungen löschen: Er ist sofort weg, die Firmenangaben
   bleiben.
+- [ ] „Angaben zu diesem Käufer merken“ ankreuzen (ER-070-KAE-01) und die E-Rechnung erzeugen. Bei
+  der nächsten Rechnung an denselben Käufer sind die leeren Felder gefüllt und mit „gemerkt“
+  gekennzeichnet. Eine andere Postleitzahl leert sie wieder, auch die Auswahl beim Land.
+- [ ] Dieselbe Rechnung vor dem Erzeugen abbrechen: Der Käufer ist nicht gemerkt.
+- [ ] `%LOCALAPPDATA%\EInvoiceSender\kaeufer.json` im Editor öffnen: Kein Name ist lesbar.
+- [ ] Gemerkte Käufer in den Einstellungen einzeln und alle löschen, auch nur mit der Tastatur. Bei
+  „Alle Käufer löschen“ erscheint die Rückfrage, „Nein“ ändert nichts.
+- [ ] Das Kästchen und die Liste bei 150 % Skalierung und mit der Sprachausgabe: Jeder Knopf nennt
+  seinen Käufer.
 - [ ] Einstellungen ändern und schließen: neue Vorgaben gelten ohne Neustart für den nächsten Vorgang.
 - [ ] Ein bereits ausgefülltes Formular bleibt durch bloßes Speichern der Einstellungen unberührt.
 - [ ] Ist Schritt 2 bereits offen, erscheint die vorgesehene Rückfrage; „Für diese Rechnung übernehmen“ aktualisiert ausschließlich Verkäufer- und Bankangaben.

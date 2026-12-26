@@ -103,8 +103,9 @@ USt-IdNr. oder Steuernummer, Registerkennung, E-Mail-Adresse und Bankverbindung.
 ausweisen. Dafür genügt eine dieser drei Angaben – USt-IdNr., Registerkennung (etwa die
 Handelsregisternummer) oder die Lieferanten- beziehungsweise Kreditorennummer, die Ihr Kunde
 Ihnen mitgeteilt hat. Eine Steuernummer allein reicht dafür nicht aus; sie ist eine zulässige
-zusätzliche Angabe, aber keine Ersatzkennung. Die Lieferantennummer tragen Sie je Rechnung im
-Formular ein, weil sie bei jedem Kunden eine andere ist.
+zusätzliche Angabe, aber keine Ersatzkennung. Die Lieferantennummer tragen Sie im
+Formular ein, weil sie bei jedem Kunden eine andere ist. Auf Wunsch merkt sich die Anwendung sie
+für diesen Kunden, zusammen mit Land, USt-IdNr., E-Mail-Adresse und Leitweg-ID.
 
 Diese Angaben dienen nicht nur als Vorlage für wiederkehrende Felder. Sie helfen der Anwendung
 auch dabei, in einer PDF zuverlässig zu unterscheiden, **wer Rechnungsteller und wer

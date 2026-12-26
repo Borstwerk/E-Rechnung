@@ -74,6 +74,13 @@
           <TextBlock Text="{Binding ReferenceText}" TextWrapping="Wrap" FontWeight="SemiBold" />
         </StackPanel>
 
+        <!-- Eine Nummer, die ein anderer Käufer vergeben hat, wäre hier falsch. -->
+        <StackPanel Margin="0,8,0,0"
+                    Visibility="{Binding HasSupplierNumber, Converter={StaticResource BoolToVisibility}}">
+          <TextBlock Text="Ihre Lieferantennummer bei diesem Käufer" />
+          <TextBlock Text="{Binding SupplierNumberText}" TextWrapping="Wrap" FontWeight="SemiBold" />
+        </StackPanel>
+
         <!-- In der XRechnung Pflicht: Daran ordnet die Behörde die Rechnung zu. -->
         <StackPanel Margin="0,8,0,0"
                     Visibility="{Binding ShowsBuyerReference, Converter={StaticResource BoolToVisibility}}">

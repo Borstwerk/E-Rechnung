@@ -33,6 +33,7 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
     {
         _service = service;
         _settingsStore = settingsStore;
+        BuyerMemory = new BuyerMemory(Draft, settingsStore);
 
         // Die Summen sollen von selbst stimmen. Eine Positionsänderung meldet
         // sich, sobald die Zelle bestätigt ist – nicht bei jedem Tastendruck.
@@ -63,6 +64,9 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
 
     /// <summary>Das Eingabeformular.</summary>
     public InvoiceDraft Draft { get; } = new();
+
+    /// <summary>Die gemerkten Angaben zum Käufer (ER-070-KAE-01).</summary>
+    public BuyerMemory BuyerMemory { get; }
 
     /// <summary>
     /// Hält die Summen aktuell, wenn Positionen hinzukommen oder wegfallen,
@@ -409,6 +413,7 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
         TableDetection = detection.CanAssignColumns ? detection : null;
         TableMessage = TableAssignment.Describe(detection);
         SetOwnCompanyProposal(detection.OwnCompanyProposal);
+        BuyerMemory.Refresh();
         RecalculateTotals();
     }
 
@@ -608,6 +613,7 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
     public void Reset()
     {
         Draft.Reset();
+        BuyerMemory.Reset();
         ZugferdAvailable = true;
         Prefill = null;
         TableDetection = null;

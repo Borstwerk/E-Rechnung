@@ -301,6 +301,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             return;
         }
 
+        // Ein dort gelöschter Käufer füllt auch die laufende Rechnung nicht mehr.
+        await InvoiceData.BuyerMemory.LoadAsync(cancellationToken).ConfigureAwait(true);
+
         CompanyTemplate? template = await TryLoadTemplateAsync(cancellationToken).ConfigureAwait(true);
 
         if (template is not null && SellerDataChanged(template))
@@ -361,6 +364,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                 }
 
                 await PrefillFromDetectionAsync(cancellationToken).ConfigureAwait(true);
+                await InvoiceData.BuyerMemory.LoadAsync(cancellationToken).ConfigureAwait(true);
                 InvoiceData.LimitFormats(zugferdAvailable: !PdfSelection.XmlOnlyAccepted);
 
                 if (replacesPdf)
@@ -500,6 +504,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                 StatusMessage = "Die E-Rechnung wurde erzeugt und geprüft.";
 
                 await RememberOutputDirectoryAsync(cancellationToken).ConfigureAwait(true);
+
+                // Erst jetzt: Eine abgebrochene Rechnung hinterlässt nichts.
+                string problem = await InvoiceData.BuyerMemory.SaveAsync(cancellationToken).ConfigureAwait(true);
+                StatusMessage = $"{StatusMessage} {problem}".TrimEnd();
             }
             else
             {

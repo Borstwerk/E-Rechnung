@@ -135,8 +135,37 @@
           </ItemsControl.ItemTemplate>
         </ItemsControl>
 
+        <TextBlock Style="{StaticResource Abschnitt}" Text="Gemerkte Käufer" />
+        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" Style="{StaticResource BorstWerk.Text.Hint}"
+                   Text="Käufer, bei denen Sie in Schritt 2 „Angaben zu diesem Käufer merken“ angekreuzt haben. Gespeichert sind Name, Postleitzahl, Ort, Land, USt-IdNr., E-Mail, Lieferantennummer und Leitweg-ID, geschützt mit Ihrem Windows-Konto. Löschen wirkt sofort." />
+        <TextBlock Text="Es ist kein Käufer gemerkt."
+                   Visibility="{Binding HasNoBuyers, Converter={StaticResource BoolToVisibility}}" />
+        <StackPanel Visibility="{Binding HasBuyers, Converter={StaticResource BoolToVisibility}}"
+                    KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="22">
+          <ItemsControl ItemsSource="{Binding BuyerRows}" Focusable="False"
+                        AutomationProperties.Name="Gemerkte Käufer">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <DockPanel Margin="0,3">
+                  <Button DockPanel.Dock="Right" Content="Löschen" MinWidth="0" Padding="10,2" Margin="12,0,0,0"
+                          VerticalAlignment="Top"
+                          Command="{Binding DataContext.DeleteBuyerCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                          CommandParameter="{Binding}"
+                          AutomationProperties.Name="{Binding DeleteText}" />
+                  <StackPanel>
+                    <TextBlock Text="{Binding Buyer.Name}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Place}" Style="{StaticResource BorstWerk.Text.Hint}" />
+                  </StackPanel>
+                </DockPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Button Content="Alle Käufer löschen" HorizontalAlignment="Left" Margin="0,6,0,0"
+                  Command="{Binding DeleteAllBuyersCommand}" />
+        </StackPanel>
+
         <TextBlock Style="{StaticResource Abschnitt}" Text="Neue Versionen" />
-        <CheckBox IsChecked="{Binding RemindOfNewVersions}" TabIndex="22"
+        <CheckBox IsChecked="{Binding RemindOfNewVersions}" TabIndex="23"
                   AutomationProperties.Name="An neue Versionen erinnern">
           <TextBlock TextWrapping="Wrap"
                      Text="Daran erinnern, wenn diese Version älter als 90 Tage ist. Dafür wird keine Verbindung ins Internet aufgebaut." />
@@ -148,11 +177,11 @@
                AutomationProperties.LiveSetting="Polite" />
 
     <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
-      <Button Content="_Zurücksetzen" Command="{Binding ResetCommand}" TabIndex="23" />
+      <Button Content="_Zurücksetzen" Command="{Binding ResetCommand}" TabIndex="24" />
       <!-- Die Primäraktion dieses Dialogs. -->
-      <Button Content="_Speichern" Command="{Binding SaveCommand}" TabIndex="24" IsDefault="True"
+      <Button Content="_Speichern" Command="{Binding SaveCommand}" TabIndex="25" IsDefault="True"
               Style="{StaticResource BorstWerk.Button.Primary}" />
-      <Button Content="Schließen" Click="OnCloseClicked" TabIndex="25" IsCancel="True" />
+      <Button Content="Schließen" Click="OnCloseClicked" TabIndex="26" IsCancel="True" />
     </StackPanel>
   </Grid>
 </Window>

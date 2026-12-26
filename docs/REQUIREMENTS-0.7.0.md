@@ -8,7 +8,7 @@ Vorschlag und gelten mit dem Auftrag, ihn umzusetzen. Den Auftrag gab es am selb
 | Reihenfolge | Anforderung | Nutzen | Aufwand | Stand |
 |---|---|---|---|---|
 | 1 | ER-070-DET-01 – Kontaktspalte neben der Tabelle, echte Rechnungen | hoch | mittel | umgesetzt, echte Rechnung offen |
-| 2 | ER-070-KAE-01 – Angaben zum Käufer merken | hoch | mittel | offen |
+| 2 | ER-070-KAE-01 – Angaben zum Käufer merken | hoch | mittel | umgesetzt, Abnahme offen |
 | 3 | ER-070-TAX-01 – Innergemeinschaftliche Lieferung | mittel | mittel | offen |
 | 4 | ER-070-LES-01 – E-Rechnungen lesbar anzeigen | hoch | groß | offen |
 | 5 | ER-070-LES-02 – Auch UBL lesen | hoch | mittel | offen |

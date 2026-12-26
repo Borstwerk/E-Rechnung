@@ -608,6 +608,17 @@
                          Text="{Binding Draft.Origins, Converter={StaticResource FieldOrigin}, ConverterParameter=BuyerEmail}"
                          Visibility="{Binding Draft.Origins, Converter={StaticResource FieldOriginVisible}, ConverterParameter=BuyerEmail}" />
             </Grid>
+
+            <TextBlock Text="{Binding BuyerMemory.Differences}" TextWrapping="Wrap" Margin="0,8,0,0"
+                       Visibility="{Binding BuyerMemory.HasDifferences, Converter={StaticResource BoolToVisibility}}"
+                       AutomationProperties.LiveSetting="Polite" />
+            <CheckBox IsChecked="{Binding BuyerMemory.IsRequested}" TabIndex="38" Margin="0,10,0,0"
+                      IsEnabled="{Binding BuyerMemory.CanRemember}"
+                      Content="Angaben zu diesem Käufer merken"
+                      AutomationProperties.Name="Angaben zu diesem Käufer merken"
+                      AutomationProperties.HelpText="{Binding BuyerMemory.Hint}" />
+            <TextBlock Text="{Binding BuyerMemory.Hint}" TextWrapping="Wrap" Margin="0,4,0,0"
+                       Style="{StaticResource BorstWerk.Text.Hint}" />
           </StackPanel>
         </Border>
       </Grid>

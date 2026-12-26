@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EInvoiceSender.Core.Pdf.Detection;
 using EInvoiceSender.Core.Services;
+using EInvoiceSender.Core.Settings;
 using EInvoiceSender.Core.Validation;
 
 namespace EInvoiceSender.App.ViewModels;
@@ -63,6 +64,19 @@ public sealed partial class SettingsViewModel(ISettingsStore store) : Observable
 
     public bool HasNoTableLayouts => !HasTableLayouts;
 
+    /// <summary>Die gemerkten Käufer (ER-070-KAE-01).</summary>
+    public ObservableCollection<RememberedBuyerRow> BuyerRows { get; } = [];
+
+    public bool HasBuyers => BuyerRows.Count > 0;
+
+    public bool HasNoBuyers => !HasBuyers;
+
+    /// <summary>
+    /// Fragt nach, ob wirklich alle Käufer gelöscht werden sollen. Setzt das
+    /// Fenster, denn ein Dialog braucht WPF.
+    /// </summary>
+    public Func<int, bool>? ConfirmDeletingBuyers { get; set; }
+
     [ObservableProperty]
     private string _statusMessage = string.Empty;
 
@@ -102,6 +116,7 @@ public sealed partial class SettingsViewModel(ISettingsStore store) : Observable
             Apply(template);
             Show(layouts);
             RemindOfNewVersions = settings.RemindOfNewVersions;
+            Show(await _store.LoadBuyersAsync(cancellationToken).ConfigureAwait(true));
             StatusMessage = string.Empty;
         }
         catch (IOException exception)
@@ -178,6 +193,65 @@ public sealed partial class SettingsViewModel(ISettingsStore store) : Observable
         OnPropertyChanged(nameof(HasNoTableLayouts));
     }
 
+    /// <summary>Löscht einen gemerkten Käufer sofort.</summary>
+    [RelayCommand]
+    public async Task DeleteBuyerAsync(RememberedBuyerRow row, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+
+        await KeepBuyersAsync(
+            buyers => RememberedBuyers.Remove(buyers, row.Buyer),
+            "Der gemerkte Käufer wurde gelöscht.",
+            cancellationToken).ConfigureAwait(true);
+    }
+
+    /// <summary>Löscht alle gemerkten Käufer sofort, nach einer Rückfrage.</summary>
+    [RelayCommand]
+    public async Task DeleteAllBuyersAsync(CancellationToken cancellationToken = default)
+    {
+        if (ConfirmDeletingBuyers?.Invoke(BuyerRows.Count) != true)
+        {
+            return;
+        }
+
+        await KeepBuyersAsync(_ => [], "Alle gemerkten Käufer wurden gelöscht.", cancellationToken)
+            .ConfigureAwait(true);
+    }
+
+    private async Task KeepBuyersAsync(
+        Func<IReadOnlyList<RememberedBuyer>, IReadOnlyList<RememberedBuyer>> keep,
+        string message,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            IReadOnlyList<RememberedBuyer> remaining = keep(
+                await _store.LoadBuyersAsync(cancellationToken).ConfigureAwait(true));
+
+            await _store.SaveBuyersAsync(remaining, cancellationToken).ConfigureAwait(true);
+            Show(remaining);
+            StatusMessage = message;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            StatusMessage = "Die gemerkten Käufer konnten nicht gelöscht werden. "
+                            + $"Technische Angabe: {exception.Message}";
+        }
+    }
+
+    private void Show(IReadOnlyList<RememberedBuyer> buyers)
+    {
+        BuyerRows.Clear();
+
+        foreach (RememberedBuyer buyer in buyers.OrderBy(buyer => buyer.Name, StringComparer.CurrentCultureIgnoreCase))
+        {
+            BuyerRows.Add(new RememberedBuyerRow(buyer));
+        }
+
+        OnPropertyChanged(nameof(HasBuyers));
+        OnPropertyChanged(nameof(HasNoBuyers));
+    }
+
     /// <summary>Setzt alle Felder auf den Auslieferungszustand zurück.</summary>
     [RelayCommand]
     public void Reset()
@@ -236,6 +310,14 @@ public sealed partial class SettingsViewModel(ISettingsStore store) : Observable
     };
 
     private static string? Blank(string value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+}
+
+/// <summary>Ein gemerkter Käufer in den Einstellungen.</summary>
+public sealed record RememberedBuyerRow(RememberedBuyer Buyer)
+{
+    public string Place => $"{Buyer.PostalCode} {Buyer.City}".TrimEnd();
+
+    public string DeleteText => $"Käufer {Buyer.Name}, {Place} löschen";
 }
 
 /// <summary>Ein gemerkter Tabellenaufbau in den Einstellungen.</summary>

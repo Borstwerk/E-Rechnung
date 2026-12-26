@@ -77,8 +77,18 @@ public sealed partial class ReviewViewModel : StepViewModel
     /// <summary>Leitweg-ID oder andere Referenz des Käufers.</summary>
     public string BuyerReferenceText => Invoice?.BuyerReference ?? string.Empty;
 
-    /// <summary>Gehört die Referenz zu den Pflichtangaben?</summary>
-    public bool ShowsBuyerReference => Format == EInvoiceFormat.XRechnung;
+    /// <summary>In einer XRechnung ist die Referenz Pflicht und steht deshalb immer da.</summary>
+    public bool ShowsBuyerReference => Format == EInvoiceFormat.XRechnung || BuyerReferenceText.Length > 0;
+
+    /// <summary>
+    /// Die Lieferanten- oder Kreditorennummer (BT-29). Sie gilt nur gegenüber
+    /// diesem Käufer und kann gemerkt sein; deshalb wird sie hier noch einmal
+    /// gezeigt.
+    /// </summary>
+    public string SupplierNumberText => Invoice?.Seller.SellerIdentifier ?? string.Empty;
+
+    /// <summary>Steht eine Lieferantennummer auf der Rechnung?</summary>
+    public bool HasSupplierNumber => SupplierNumberText.Length > 0;
 
     /// <summary>Die Art der Rechnung.</summary>
     public string KindText => Invoice?.Kind.ToDisplayText() ?? string.Empty;
@@ -196,6 +206,8 @@ public sealed partial class ReviewViewModel : StepViewModel
         OnPropertyChanged(nameof(PaymentDirectionText));
         OnPropertyChanged(nameof(BuyerReferenceText));
         OnPropertyChanged(nameof(ShowsBuyerReference));
+        OnPropertyChanged(nameof(SupplierNumberText));
+        OnPropertyChanged(nameof(HasSupplierNumber));
         OnPropertyChanged(nameof(SellerText));
         OnPropertyChanged(nameof(BuyerText));
         OnPropertyChanged(nameof(BuyerCountryText));
