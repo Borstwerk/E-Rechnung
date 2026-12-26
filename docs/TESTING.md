@@ -103,7 +103,9 @@ Ausdrücklich abgedeckte Fehlzuordnungen:
 
 ### Rechnungspositionen
 
-Die Erkennung selbst prüft `PositionDetectorTests` isoliert. Der produktive Weg
+Die Erkennung selbst prüft `PositionDetectorTests` isoliert.
+`PositionRejectionTests` belegt zu jedem Ablehnungsgrund mindestens einen Fall,
+denn die Kennung steht in Meldungen von Anwendern. Der produktive Weg
 – von der PDF bis in die CII-Datei – ist getrennt davon belegt:
 
 - `PositionTransportTests` – die gegatete Tabelle erreicht das
