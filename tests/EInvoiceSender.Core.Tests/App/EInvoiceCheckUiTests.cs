@@ -136,6 +136,39 @@ public sealed class EInvoiceCheckUiTests
         Assert.NotNull(lines.Attribute("MaxHeight"));
     }
 
+    /// <summary>
+    /// ER-070-FIX-03: Beide Seiten lassen sich ohne Maus rollen. Ein Rollbereich
+    /// ist von sich aus kein Tab-Halt, und ohne eigene Gruppe gilt der TabIndex der
+    /// Karten nicht.
+    /// </summary>
+    [Fact]
+    public void BeideSeitenSindMitDerTastaturErreichbar()
+    {
+        XDocument window = XDocument.Load(AppPath("Views", "Dialogs", "EInvoiceCheckWindow.xaml"));
+        XElement tabs = Assert.Single(window.Descendants(Presentation + "TabControl"));
+        int table = (int)Assert.Single(window.Descendants(Presentation + "DataGrid")).Attribute("TabIndex")!;
+
+        Assert.Equal("Local", tabs.Attribute("KeyboardNavigation.TabNavigation")?.Value);
+        Assert.All(tabs.Elements(Presentation + "TabItem").Select(page => page.Element(Presentation + "ScrollViewer")!), page =>
+        {
+            Assert.Equal("True", page.Attribute("Focusable")?.Value);
+            Assert.Equal("True", page.Attribute("IsTabStop")?.Value);
+            Assert.NotNull(page.Attribute("AutomationProperties.Name"));
+            Assert.InRange((int)page.Attribute("TabIndex")!, 1, table - 1);
+        });
+    }
+
+    /// <summary>
+    /// ER-070-FIX-03: Bei 1.000 Positionen endet die Tabelle rechnerisch einen Bruchteil
+    /// vor ihrem Ende. Ohne Spielraum bliebe das Mausrad dort stehen.
+    /// </summary>
+    [Fact]
+    public void DasTabellenendeHatSpielraumFürRundung()
+        => Assert.Contains(
+            "viewer.VerticalOffset >= viewer.ScrollableHeight - 1",
+            ReadApp("Views", "Dialogs", "EInvoiceCheckWindow.xaml.cs"),
+            StringComparison.Ordinal);
+
     /// <summary>Was in fremden Rechnungen steht, gehört nicht ins Protokoll.</summary>
     [Fact]
     public void RechnungsinhalteGelangenNichtInsProtokoll()

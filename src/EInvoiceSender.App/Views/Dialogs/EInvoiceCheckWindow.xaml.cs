@@ -32,7 +32,10 @@ public partial class EInvoiceCheckWindow : Window
             return;
         }
 
-        bool atEdge = e.Delta > 0 ? viewer.VerticalOffset <= 0 : viewer.VerticalOffset >= viewer.ScrollableHeight;
+        // Bei langen Tabellen fehlt am Ende durch Rundung ein Bruchteil, daher der Spielraum.
+        bool atEdge = e.Delta > 0
+            ? viewer.VerticalOffset <= 0
+            : viewer.VerticalOffset >= viewer.ScrollableHeight - 1;
 
         if (atEdge)
         {
