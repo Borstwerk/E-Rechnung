@@ -224,8 +224,12 @@ Quelle der Wahrheit.
   Positionen das der Fall ist. Vor der Ausgabe muss die Einheit ergänzt
   werden – ohne sie entsteht keine Rechnung. Ein stilles „Stück“ wäre bei einer
   Stundenrechnung nicht aufgefallen und hätte eine falsche E-Rechnung ergeben.
-- **Waagerechter Text neben der Tabelle verwirft sie**, etwa Kontaktdaten in einer Spalte am Rand
-  des Briefpapiers. Senkrechter Text stört ab Version 0.6.0 nicht mehr.
+- **Waagerechter Text neben der Tabelle kann sie verwerfen.** Ab Version 0.7.0 stört eine Spalte
+  mit Kontaktdaten am Rand meist nicht mehr. Steht neben jeder Position Text aus dieser Spalte, was
+  bei ein oder zwei Positionen leicht vorkommt, wird weiter verworfen. Senkrechter Text stört ab
+  Version 0.6.0 nicht mehr.
+- **Kontaktdaten links neben der Tabelle können in eine Beschreibung geraten**, wenn sie erst unter
+  dem Tabellenkopf beginnen. Schritt 2 zeigt die Beschreibung vor der Ausgabe.
 - **Jede Spalte der Tabelle muss benannt und verstanden sein.** Eine
   unbekannte Zusatzspalte verwirft die Tabelle. Die einzige Ausnahme ist eine
   Lieferdatumsspalte; sie wird erkannt, damit die Spaltengrenzen stimmen, und

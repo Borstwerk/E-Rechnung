@@ -522,6 +522,11 @@ Musterrechnungen liegen nicht im Repository.
   Absender über der Anschrift und die Überschrift ohne Nummer. Gegenfälle sichern, dass im
   Zweifel ein Feld leer bleibt.
 
+### Kontaktspalte neben der Tabelle 0.7.0
+
+- `MarginColumnTests` (ER-070-DET-01) prüft Kontaktdaten rechts und links der Tabelle. Zu jeder
+  Bedingung gibt es einen Gegenfall, in dem die Tabelle verworfen bleibt.
+
 ### Mehrere PDFs nacheinander 0.6.0
 
 - `InvoiceBatchTests` und `PdfDropTests` (ER-060-BAT-01) prüfen die Liste im

@@ -45,7 +45,10 @@ internal static partial class PositionTablePages
     }
 
     /// <summary>Nennt die Zeile einen Betrag? Dann darf sie nicht unbemerkt wegfallen.</summary>
-    public static bool HasAmount(PdfTextLine line) => Amount().IsMatch(line.Text);
+    public static bool HasAmount(PdfTextLine line) => HasAmount(line.Text);
+
+    /// <summary>Nennt der Text einen Betrag?</summary>
+    public static bool HasAmount(string text) => Amount().IsMatch(text);
 
     private static List<PdfTextLine> PageLines(IReadOnlyList<PdfTextLine> lines, int page)
         => [.. lines.Where(line => line.PageNumber == page).OrderBy(line => line.Top)];

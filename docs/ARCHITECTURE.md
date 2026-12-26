@@ -275,7 +275,7 @@ Drei Eigenschaften machen das ungefährlich:
    der Anwender es anfasst, gilt es als von Hand erfasst und die Kennzeichnung
    verschwindet.
 
-Eine Tabelle mit bekanntem Kopf lesen fünf Klassen unter `Pdf/Detection`:
+Eine Tabelle mit bekanntem Kopf lesen sechs Klassen unter `Pdf/Detection`:
 
 | Klasse | Aufgabe |
 |---|---|
@@ -284,6 +284,7 @@ Eine Tabelle mit bekanntem Kopf lesen fünf Klassen unter `Pdf/Detection`:
 | `PositionTableBody` | alle Zeilen zwischen Kopf und Summen, auch über mehrere Seiten |
 | `PositionRowReader` | eine einzelne Zeile lesen und nachrechnen |
 | `PositionUnits` | Einheiten und ihre Schreibweisen |
+| `MarginColumn` | zweiter Versuch ohne Kontaktspalte am Seitenrand, nur wenn der erste nichts ergab |
 
 **Einen unbekannten Tabellenkopf ordnet der Anwender zu** (ER-060-TAB-01, DEC-010). Nur wenn
 `PositionDetector` keinen Kopf findet, behält das Ergebnis eine `PositionSource`: die Textzeilen

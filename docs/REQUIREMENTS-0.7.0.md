@@ -1,13 +1,13 @@
 # BorstWerk E-Rechnung – Anforderungen Version 0.7.0
 
 **Vom 26.12.2026. Der Umfang ist mit dem Auftraggeber abgestimmt. Die Einzelheiten je Punkt sind ein
-Vorschlag und gelten mit dem Auftrag, ihn umzusetzen. Umgesetzt ist noch nichts.**
+Vorschlag und gelten mit dem Auftrag, ihn umzusetzen. Den Auftrag gab es am selben Tag.**
 
 **Ziel:** Weniger tippen beim Ausstellen, und empfangene E-Rechnungen lesen können.
 
 | Reihenfolge | Anforderung | Nutzen | Aufwand | Stand |
 |---|---|---|---|---|
-| 1 | ER-070-DET-01 – Kontaktspalte neben der Tabelle, echte Rechnungen | hoch | mittel | offen |
+| 1 | ER-070-DET-01 – Kontaktspalte neben der Tabelle, echte Rechnungen | hoch | mittel | umgesetzt, echte Rechnung offen |
 | 2 | ER-070-KAE-01 – Angaben zum Käufer merken | hoch | mittel | offen |
 | 3 | ER-070-TAX-01 – Innergemeinschaftliche Lieferung | mittel | mittel | offen |
 | 4 | ER-070-LES-01 – E-Rechnungen lesbar anzeigen | hoch | groß | offen |
@@ -15,8 +15,8 @@ Vorschlag und gelten mit dem Auftrag, ihn umzusetzen. Umgesetzt ist noch nichts.
 | 6 | ER-070-REL-01 – Version 0.7.0 veröffentlichen | Abschluss | klein | offen |
 
 Gearbeitet wird schon vorher, nach `main` kommt Code aber erst, wenn 0.6.0 veröffentlicht ist.
-KAE-01 und TAX-01 ändern beide das Formular in Schritt 2 und laufen deshalb nacheinander. LES-02 braucht LES-01. DET-01 und LES-01 sind
-unabhängig.
+KAE-01 und TAX-01 ändern beide das Formular in Schritt 2 und laufen deshalb nacheinander. LES-02
+braucht LES-01. DET-01 und LES-01 sind unabhängig.
 
 Für Freigabe, Branches, Pull Requests und Nachweise gelten die Regeln aus
 [`REQUIREMENTS-0.6.0.md`](REQUIREMENTS-0.6.0.md#so-wird-damit-gearbeitet), mit `er-070` im
@@ -230,3 +230,31 @@ Signatur verlangt, ist noch zu klären.
 ## Nachweise
 
 Hier trägt jede Umsetzung ihre Akzeptanzkriterien und Belege ein.
+
+### ER-070-DET-01
+
+Alle Tests stehen in `MarginColumnTests`.
+
+| Kriterium | Beleg |
+|---|---|
+| rechts und links | `KontaktspalteRechtsStörtNicht` an sieben Höhen, `KontaktspalteLinksStörtNicht`, `KontaktspalteAufBeidenSeitenDerRechnung` |
+| nichts ragt hinein | `TextDichtAmLetztenBetrag…`, `TextZwischenDenSpalten…`, `LangesWortDerLinkenSpalte…`, `LangesWortNebenDenSummen…` |
+| reicht über die Tabelle hinaus | `EsGenügtWennDieSpalteNachEinerSeiteHinausreicht`, Gegenfall `SpalteNurNebenDerTabelle…` |
+| kein Betrag, keine bekannte Überschrift | `SpalteMitBetrag…` mit vier Schreibweisen, `BekannteÜberschriftInDerSpalte…`, `BekannteÜberschriftKnappÜberDemKopf…` |
+| eine Position ohne Text daneben | `UnbekannteSpalteMitWertInJederZeile…`, `TextNebenJederPosition…` |
+| zuerst wie bisher, Prüfungen unverändert | Vergleich alt und neu, `RechenprobeGiltAuchOhneDieSpalte` |
+
+- **Strenger als gefordert:** Betrag, „%“ und Währung zählen auf der ganzen Seite, nicht nur neben
+  der Tabelle. Außerdem braucht die Spalte neben der Tabelle mindestens eine eigene Zeile.
+- **Vergleich alt und neu:** 8.000 zufällige Tabellen ohne Kontaktspalte ergeben dasselbe. Mit
+  Kontaktspalte kamen von 547 Tabellen, die der alte Stand deswegen verwarf, 307 dazu. Alle 307
+  stimmen mit derselben Rechnung ohne Spalte überein.
+- **Grenze bei kurzen Tabellen:** Steht zufällig neben jeder Position Kontakttext, bleibt es beim
+  Verwerfen. Mit einer einzigen Position wurden 52 von 103 Tabellen gelesen. Verglichen mit einer
+  Fassung, die auch die Höhe der Wörter auswertet, sind das 31 weniger. Diese Fassung weicht von
+  der letzten Bedingung ab und ist deshalb nicht eingebaut.
+- **Schon vorher so und nicht geändert:** Beginnt eine linke Spalte erst unter dem Tabellenkopf,
+  kann ein Wort daraus in Beschreibung oder Bezeichnung landen. Regel 2 lässt das unberührt.
+- **Dauer:** Eine künstliche Datei mit 100 dicht beschriebenen Seiten braucht 8 statt 7 Sekunden.
+
+**Nicht geprüft:** die Rechnung aus Issue 21 und andere echte Rechnungen auf Briefpapier.
