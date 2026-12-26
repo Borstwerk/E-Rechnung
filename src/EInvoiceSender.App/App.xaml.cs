@@ -170,6 +170,8 @@ public partial class App : Application
         services.AddTransient<AboutWindow>();
         services.AddTransient<ProblemReportWindow>();
         services.AddTransient<EInvoiceCheckWindow>();
+        services.AddTransient<TableAssignmentViewModel>();
+        services.AddTransient<TableAssignmentWindow>();
         services.AddSingleton<MainWindow>();
     }
 

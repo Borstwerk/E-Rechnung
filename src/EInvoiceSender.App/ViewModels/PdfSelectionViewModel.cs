@@ -279,7 +279,18 @@ public sealed partial class PdfSelectionViewModel(
     {
         CompanyTemplate template = await LoadTemplateSafelyAsync(cancellationToken).ConfigureAwait(true);
 
-        Detection = await _detector.DetectAsync(path, template, cancellationToken).ConfigureAwait(true);
+        InvoiceDetectionResult detection = await _detector.DetectAsync(path, template, cancellationToken)
+            .ConfigureAwait(true);
+
+        // Nur wenn die eingebaute Erkennung den Tabellenkopf nicht kennt.
+        if (detection.CanAssignColumns)
+        {
+            IReadOnlyList<TableLayout> layouts = await _settingsStore.LoadTableLayoutsAsync(cancellationToken)
+                .ConfigureAwait(true);
+            detection = _detector.ApplyLayouts(detection, layouts);
+        }
+
+        Detection = detection;
 
         DetectionNotes.Clear();
 

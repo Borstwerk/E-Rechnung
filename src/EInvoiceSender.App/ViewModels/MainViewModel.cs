@@ -459,7 +459,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         // Der aus der PDF gelesene Betrag ist keine rechtliche Wahrheit,
         // sondern ein zweites, unabhängiges Signal. Weicht er ab, sieht der
         // Anwender das genau dort, wo er ohnehin vergleichen soll.
-        Review.ShowTotalsComparison(PdfSelection.Detection is { HasUsableText: true } detection
+        //
+        // Eine zugeordnete Tabelle bringt ihre eigenen Summen mit, etwa die
+        // unter einem Rabatt auf die ganze Rechnung.
+        Review.ShowTotalsComparison((InvoiceData.TableDetection ?? PdfSelection.Detection) is { HasUsableText: true } detection
             ? TotalsCrossCheck.Compare(detection.Totals, InvoiceData.Totals)
             : TotalsComparison.NotPossible);
 

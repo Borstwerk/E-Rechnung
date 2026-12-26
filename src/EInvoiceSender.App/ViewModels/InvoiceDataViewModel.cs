@@ -406,7 +406,45 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
         }
 
         Prefill = DraftPrefiller.Apply(Draft, detection, ownCompany);
+        TableDetection = detection.CanAssignColumns ? detection : null;
+        TableMessage = TableAssignment.Describe(detection);
         SetOwnCompanyProposal(detection.OwnCompanyProposal);
+        RecalculateTotals();
+    }
+
+    /// <summary>
+    /// Das Ergebnis, dessen Tabelle sich von Hand zuordnen lässt. Leer, wenn
+    /// die eingebaute Erkennung den Tabellenkopf kennt.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(OffersTableAssignment))]
+    private InvoiceDetectionResult? _tableDetection;
+
+    /// <summary>Was mit der Tabelle ist, neben dem Knopf „Spalten zuordnen“.</summary>
+    [ObservableProperty]
+    private string _tableMessage = string.Empty;
+
+    /// <summary>Gibt es eine Tabelle, deren Spalten sich zuordnen lassen (ER-060-TAB-01)?</summary>
+    public bool OffersTableAssignment => TableDetection is not null;
+
+    /// <summary>
+    /// Übernimmt die Positionen aus dem Fenster „Spalten zuordnen“. Dort ist
+    /// auch schon gefragt, ob vorhandene Positionen ersetzt werden sollen.
+    /// </summary>
+    public void TakeTable(TableReading reading)
+    {
+        ArgumentNullException.ThrowIfNull(reading);
+
+        PrefillSummary summary = DraftPrefiller.ReplaceLines(Draft, reading);
+
+        if (summary.FilledLines == 0)
+        {
+            return;
+        }
+
+        SelectedLine = null;
+        TableDetection = reading.Detection;
+        TableMessage = PrefillNotice.Describe(summary);
         RecalculateTotals();
     }
 
@@ -572,6 +610,8 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
         Draft.Reset();
         ZugferdAvailable = true;
         Prefill = null;
+        TableDetection = null;
+        TableMessage = string.Empty;
         SelectedLine = null;
         SelectedAllowanceCharge = null;
         SelectedPrepayment = null;
