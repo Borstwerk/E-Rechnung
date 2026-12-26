@@ -264,7 +264,7 @@ Alle Tests stehen in `MarginColumnTests`.
 
 **Nicht geprüft:** die Rechnung aus Issue 21 und andere echte Rechnungen auf Briefpapier.
 
-**ER-070-KAE-01:**
+### ER-070-KAE-01
 
 - `BuyerMemoryTests`, `RememberedBuyerStoreTests` und `BuyerMemoryViewTests`: jede Regel, der
   gespeicherte Inhalt vollständig, 19 Brechproben rot, Gegenprobe grün.
