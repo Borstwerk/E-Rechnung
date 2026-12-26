@@ -14,7 +14,7 @@ ausgelieferten Fassungen gehörenden Paketen oder Primärquellen übernommen.
 | `Microsoft.WindowsDesktop.App.Runtime.win-x64-10.0.16-LICENSE.txt` | `LICENSE` aus dem Runtimepack `Microsoft.WindowsDesktop.App.Runtime.win-x64` 10.0.16; NuGet-Paketmetadaten: Repository-Commit `70751fcf866e05a69b085a8d9e233b5da81aef80` |
 | `MimeKit-4.17.0-LICENSE.txt` | <https://github.com/jstedfast/MimeKit/blob/4.17.0/LICENSE> |
 | `PDFsharp-6.2.4-LICENSE.txt` | <https://github.com/empira/PDFsharp/blob/v6.2.4/LICENSE> |
-| `PDFtoImage-5.3.0-LICENSE.txt` | <https://github.com/sungaila/PDFtoImage/blob/v5.3.0/LICENSE> |
+| `PDFtoImage-5.4.0-LICENSE.txt` | <https://github.com/sungaila/PDFtoImage/blob/v5.4.0/LICENSE> |
 | `SkiaSharp-4.150.1-*` | `LICENSE.txt` und `THIRD-PARTY-NOTICES.txt` aus dem NuGet-Paket `SkiaSharp.NativeAssets.Win32` 4.150.1 |
 | `PDFium-152.0.7961/**` | unveränderliches Release <https://github.com/bblanchon/pdfium-binaries/releases/tag/chromium%2F7961> |
 

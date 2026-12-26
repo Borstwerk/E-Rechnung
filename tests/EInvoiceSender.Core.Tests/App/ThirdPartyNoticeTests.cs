@@ -175,7 +175,7 @@ public sealed class ThirdPartyNoticeTests
             .. runtimeLicenseNames,
             "MimeKit-4.17.0-LICENSE.txt",
             "PDFsharp-6.2.4-LICENSE.txt",
-            "PDFtoImage-5.3.0-LICENSE.txt",
+            "PDFtoImage-5.4.0-LICENSE.txt",
             "SkiaSharp-4.150.1-LICENSE.txt",
             "SkiaSharp-4.150.1-THIRD-PARTY-NOTICES.txt",
             Path.Combine("PDFium-152.0.7961", "LICENSE"),
