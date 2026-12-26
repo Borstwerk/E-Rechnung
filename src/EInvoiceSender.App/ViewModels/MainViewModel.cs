@@ -459,6 +459,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             InvoiceData.Draft.OutputFormat == EInvoiceFormat.Zugferd
                 && PdfSelection.Report?.HasExistingInvoice == true,
             InvoiceData.Draft.OutputFormat);
+        Review.ShowWarnings(InvoiceData.Findings);
 
         // Der aus der PDF gelesene Betrag ist keine rechtliche Wahrheit,
         // sondern ein zweites, unabhängiges Signal. Weicht er ab, sieht der

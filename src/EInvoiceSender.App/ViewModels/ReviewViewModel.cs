@@ -253,6 +253,14 @@ public sealed partial class ReviewViewModel : StepViewModel
         OnPropertyChanged(nameof(HasExemptionReason));
     }
 
+    /// <summary>
+    /// Zeigt die Warnungen aus Schritt 2 (ER-070-FIX-01). Sie halten nichts auf,
+    /// gehören aber vor die Bestätigung und nicht erst neben die fertige Datei.
+    /// </summary>
+    public void ShowWarnings(IEnumerable<FindingViewModel> findings)
+        => ShowFindings(new ValidationReport(
+            findings.Select(item => item.Finding).Where(finding => finding.Severity == FindingSeverity.Warning)));
+
     /// <summary>Das Ergebnis des Abgleichs mit dem PDF-Betrag.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasTotalsComparison))]

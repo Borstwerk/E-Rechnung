@@ -601,12 +601,9 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
         Totals = InvoiceCalculator.Calculate(invoice);
 
         ValidationReport ruleReport = _service.ValidateInvoice(invoice, Draft.OutputFormat);
-        ShowFindings(buildReport.Concat(ruleReport));
-
-        statusMessage = ruleReport.HasErrors
-            ? $"{Plural.Count(ruleReport.ErrorCount, "Angabe", "Angaben")} "
-              + $"{Plural.Word(ruleReport.ErrorCount, "muss", "müssen")} noch korrigiert werden."
-            : "Die Angaben sind vollständig und in sich stimmig.";
+        ValidationReport report = buildReport.Concat(ruleReport);
+        ShowFindings(report);
+        statusMessage = FormStatusText.For(report);
 
         return ruleReport.HasErrors ? null : invoice;
     }

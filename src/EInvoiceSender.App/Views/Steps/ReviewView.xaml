@@ -32,6 +32,10 @@
 
     <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
       <StackPanel>
+        <!-- Ganz oben, damit niemand erst nach dem Erzeugen davon erfährt. -->
+        <ItemsControl ItemsSource="{Binding Findings}" IsTabStop="False"
+                      AutomationProperties.Name="Warnungen zu den Angaben" />
+
         <TextBlock Style="{StaticResource Abschnitt}" Text="Erfasste Kerndaten" />
         <UniformGrid Columns="2">
           <TextBlock Text="Ausgabeformat" />
@@ -153,8 +157,6 @@
                      Text="Diese PDF enthält bereits strukturierte Rechnungsdaten. Ich möchte sie durch die hier erfassten ersetzen." />
         </CheckBox>
 
-        <ItemsControl ItemsSource="{Binding Findings}" Margin="0,12,0,0"
-                      AutomationProperties.Name="Hinweise zur Kontrollansicht" />
       </StackPanel>
     </ScrollViewer>
   </Grid>
