@@ -127,7 +127,7 @@ Diese Pakete werden nicht mit BorstWerk E-Rechnung ausgeliefert.
 
 | Paket | Fassung | Lizenz |
 |---|---:|---|
-| Microsoft.NET.Test.Sdk | 18.8.1 | MIT |
+| Microsoft.NET.Test.Sdk | 18.13.0 | MIT |
 | xunit.v3 | 3.2.2 | Apache-2.0 |
 | xunit.runner.visualstudio | 3.1.5 | Apache-2.0 |
 
