@@ -1,4 +1,3 @@
-using System.Collections.Frozen;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using EInvoiceSender.Core.Calculation;
@@ -86,50 +85,6 @@ internal static partial class PositionDetector
 
     private const string HourColumnLabel = "stunden";
     private const string HourUnitCode = "HUR";
-
-    private static readonly FrozenDictionary<string, string> UnitMappings =
-        new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-        {
-            ["c62"] = "C62",
-            ["stk"] = "C62",
-            ["stueck"] = "C62",
-            ["stück"] = "C62",
-            ["hur"] = "HUR",
-            ["h"] = "HUR",
-            ["std"] = "HUR",
-            ["stunde"] = "HUR",
-            ["stunden"] = "HUR",
-            ["kgm"] = "KGM",
-            ["kg"] = "KGM",
-            ["kilogramm"] = "KGM",
-            ["mtr"] = "MTR",
-            ["m"] = "MTR",
-            ["meter"] = "MTR",
-            ["min"] = "MIN",
-            ["minute"] = "MIN",
-            ["minuten"] = "MIN",
-            ["tag"] = "DAY",
-            ["tage"] = "DAY",
-            ["woche"] = "WEE",
-            ["wochen"] = "WEE",
-            ["monat"] = "MON",
-            ["monate"] = "MON",
-            ["km"] = "KMT",
-            ["kilometer"] = "KMT",
-            ["m2"] = "MTK",
-            ["qm"] = "MTK",
-            ["m3"] = "MTQ",
-            ["cbm"] = "MTQ",
-            ["l"] = "LTR",
-            ["liter"] = "LTR",
-            ["t"] = "TNE",
-            ["tonne"] = "TNE",
-            ["tonnen"] = "TNE",
-            ["psch"] = "LS",
-            ["pausch"] = "LS",
-            ["pauschal"] = "LS",
-            ["pauschale"] = "LS",
-        }.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
 
     private static readonly HeaderAlias[] BaseHeaderAliases =
     [
@@ -1197,7 +1152,7 @@ internal static partial class PositionDetector
         {
             string unitText = Cell(cells, ColumnRole.Unit);
 
-            if (unitText.Length == 0 || !TryMapUnit(unitText, out string mapped))
+            if (unitText.Length == 0 || !PositionUnits.TryMapUnit(unitText, out string mapped))
             {
                 return false;
             }
@@ -1227,7 +1182,7 @@ internal static partial class PositionDetector
 
         // Hier steht eine Einheit. Verstehen wir sie nicht, ist das kein
         // Grund, sie für nicht vorhanden zu erklären – die Tabelle fällt.
-        if (!TryMapUnit(combined.Groups["einheit"].Value, out string suffix))
+        if (!PositionUnits.TryMapUnit(combined.Groups["einheit"].Value, out string suffix))
         {
             return false;
         }
@@ -1456,22 +1411,6 @@ internal static partial class PositionDetector
         DetectedValue<decimal>? value, decimal calculated, decimal tolerance)
         => !IsHigh(value) || Math.Abs(value!.Value - calculated) <= tolerance;
 
-    private static bool TryMapUnit(string text, out string code)
-    {
-        string normalized = NormalizeUnit(text);
-
-        if (UnitMappings.TryGetValue(normalized, out string? mapped)
-            && mapped is not null
-            && UnitCodeList.IsSupported(mapped))
-        {
-            code = mapped;
-            return true;
-        }
-
-        code = string.Empty;
-        return false;
-    }
-
     private static bool TryParseQuantity(string text, out decimal value)
     {
         value = 0m;
@@ -1564,25 +1503,6 @@ internal static partial class PositionDetector
             => char.IsLetterOrDigit(character)
                || (character != '€'
                    && char.GetUnicodeCategory(character) == UnicodeCategory.CurrencySymbol)));
-    }
-
-    /// <summary>
-    /// Bringt eine Einheit auf die Schreibweise von <see cref="UnitMappings"/>.
-    ///
-    /// Entfernt wird nur ein Punkt am Ende. Jedes andere Zeichen bleibt stehen
-    /// und führt damit zur Ablehnung: Weggelassen machte es aus „m²“ einmal
-    /// „m“, also aus Quadratmetern Meter.
-    /// </summary>
-    private static string NormalizeUnit(string text)
-    {
-        string unit = text.Trim().ToLowerInvariant();
-
-        if (unit.EndsWith('.'))
-        {
-            unit = unit[..^1];
-        }
-
-        return unit.Replace('²', '2').Replace('³', '3');
     }
 
     private static bool ContainsSequence(string[] values, string[] expected)
@@ -1708,8 +1628,8 @@ internal static partial class PositionDetector
     /// einzigen Zeile.
     ///
     /// Dieses Muster entscheidet **nur über die Form**. Ob es die Einheit
-    /// überhaupt gibt, entscheidet unverändert <see cref="TryMapUnit"/> gegen
-    /// <see cref="UnitMappings"/> und <see cref="UnitCodeList"/>. Ein
+    /// überhaupt gibt, entscheidet unverändert <see cref="PositionUnits.TryMapUnit"/> gegen
+    /// die bekannten Schreibweisen und <see cref="UnitCodeList"/>. Ein
     /// alphanumerischer Token wird also bis zu dieser Allowlist durchgereicht
     /// und dort abgelehnt, wenn er nicht dazugehört – die Form wird
     /// durchlässiger, die fachliche Prüfung nicht.
