@@ -87,7 +87,7 @@ verlangt.
    gleich. `FindHeader` wird auch von `InvoiceKindDetector` benutzt.
 5. Kommentare, die eine Regel begründen, wandern mit der Regel mit.
 
-**Vorgehen:** Erst verschieben, dann teilen, jeder Schritt ein eigener Commit mit grünen Tests.
+**Vorgehen:** Nach dem Skill `borstwerk-refactoring` unter `.agents/skills/`. Erst verschieben, dann teilen, jeder Schritt ein eigener Commit mit grünen Tests.
 Verschoben wird vollständig und nicht mit Suchen und Ersetzen; ein früherer Versuch an
 `InvoiceDraft` ist genau daran gescheitert (siehe `BACKLOG.md`).
 

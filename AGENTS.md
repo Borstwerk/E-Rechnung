@@ -25,6 +25,7 @@ Unter `.agents/skills/` stehen:
 
 - `borstwerk-domain-modeling` – Gate 1/2 für Begriffe, Fachmodell und Slice-Grenzen
 - `borstwerk-tdd` – Gate 3 für kleine red/green-Umsetzungsschnitte
+- `borstwerk-refactoring` – Bestehenden Code bewerten (Gate 1/2) oder bei gleichem Verhalten umbauen (Gate 3)
 - `borstwerk-diagnose` – reproduzierbare Fehlerdiagnose vor Root-Cause-Fixes
 - `borstwerk-code-review` – Gate 4 gegen festen Ausgangspunkt, Requirement und Repository-Standards
 
