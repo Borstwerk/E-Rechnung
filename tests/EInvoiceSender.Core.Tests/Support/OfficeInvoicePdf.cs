@@ -48,6 +48,15 @@ public sealed class OfficeInvoicePdf
     /// <summary>Die Mengeneinheit der ersten Position.</summary>
     public string FirstUnit { get; init; } = "Stück";
 
+    /// <summary>Die Überschrift der Rechnung.</summary>
+    public string Heading { get; init; } = "Rechnung Nr. 5012";
+
+    /// <summary>
+    /// Druckt jeden Text ein zweites Mal, um so viele Punkte nach rechts
+    /// versetzt. Manche Druckertreiber erzeugen so Fettschrift.
+    /// </summary>
+    public double? SecondPrintOffset { get; init; }
+
     /// <summary>Setzt die Seite zusammen.</summary>
     public byte[] Create()
     {
@@ -72,7 +81,7 @@ public sealed class OfficeInvoicePdf
             top += 10;
         }
 
-        fragments.Add(new PositionedPdfText("Rechnung Nr. 5012", 60, 294));
+        fragments.Add(new PositionedPdfText(Heading, 60, 294));
 
         fragments.AddRange(
         [
@@ -96,6 +105,11 @@ public sealed class OfficeInvoicePdf
             new("Lieferung per Paketversand", 57, 474),
         ]);
         fragments.AddRange(Additional);
+
+        if (SecondPrintOffset is { } offset)
+        {
+            fragments = [.. fragments.SelectMany(text => new[] { text, text with { Left = text.Left + offset } })];
+        }
 
         return TextPdfBuilder.CreatePositioned(fragments);
     }

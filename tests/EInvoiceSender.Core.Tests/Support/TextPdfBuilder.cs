@@ -4,7 +4,8 @@ using System.Text;
 namespace EInvoiceSender.Core.Tests.Support;
 
 /// <summary>Ein Textfragment an einer festen Position auf einer Testseite.</summary>
-public sealed record PositionedPdfText(string Text, double Left, double Top);
+/// <param name="Upright">Senkrecht von unten nach oben, wie Text am Rand eines Briefpapiers.</param>
+public sealed record PositionedPdfText(string Text, double Left, double Top, bool Upright = false);
 
 /// <summary>
 /// Baut PDF-Dateien mit echtem, maschinenlesbarem Text – die Vorgabe für die
@@ -180,7 +181,7 @@ public static class TextPdfBuilder
 
         foreach (PositionedPdfText fragment in fragments)
         {
-            WriteAt(stream, fragment.Left, PageHeight - fragment.Top, fragment.Text);
+            WriteAt(stream, fragment.Left, PageHeight - fragment.Top, fragment.Text, fragment.Upright);
         }
 
         Write(stream, "ET");
@@ -190,9 +191,10 @@ public static class TextPdfBuilder
 
     private const int RightColumn = 320;
 
-    private static void WriteAt(Stream stream, double x, double y, string text)
+    private static void WriteAt(Stream stream, double x, double y, string text, bool upright = false)
     {
-        Write(stream, string.Create(CultureInfo.InvariantCulture, $"1 0 0 1 {x} {y} Tm\n"));
+        string direction = upright ? "0 1 -1 0" : "1 0 0 1";
+        Write(stream, string.Create(CultureInfo.InvariantCulture, $"{direction} {x} {y} Tm\n"));
         stream.WriteByte((byte)'(');
         stream.Write(EscapeWinAnsi(text));
         Write(stream, ") Tj\n");
