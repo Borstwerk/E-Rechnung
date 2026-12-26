@@ -733,7 +733,7 @@
       <DataGrid x:Name="Positionen"
                 ItemsSource="{Binding Draft.Lines}" SelectedItem="{Binding SelectedLine}"
                 AutoGenerateColumns="False" CanUserAddRows="False" HeadersVisibility="Column"
-                MinHeight="150" MaxHeight="260" TabIndex="50"
+                MinHeight="150" MaxHeight="260" TabIndex="50" KeyboardNavigation.TabNavigation="Local"
                 AutomationProperties.Name="Rechnungspositionen">
         <DataGrid.Columns>
           <DataGridTextColumn Header="Nr." Binding="{Binding Number}" IsReadOnly="True" Width="46" />
@@ -797,7 +797,7 @@
                     SelectedItem="{Binding SelectedAllowanceCharge}"
                     Visibility="{Binding HasAllowancesAndCharges, Converter={StaticResource BoolToVisibility}}"
                     AutoGenerateColumns="False" CanUserAddRows="False" HeadersVisibility="Column"
-                    MaxHeight="160" TabIndex="54"
+                    MaxHeight="160" TabIndex="54" KeyboardNavigation.TabNavigation="Local"
                     AutomationProperties.Name="Rabatt und Zuschläge auf die ganze Rechnung">
             <DataGrid.Columns>
               <DataGridComboBoxColumn Header="Art" Width="100"
@@ -907,7 +907,7 @@
                 ItemsSource="{Binding Draft.Prepayments}" SelectedItem="{Binding SelectedPrepayment}"
                 Visibility="{Binding HasPrepayments, Converter={StaticResource BoolToVisibility}}"
                 AutoGenerateColumns="False" CanUserAddRows="False" HeadersVisibility="Column"
-                MaxHeight="180" TabIndex="58"
+                MaxHeight="180" TabIndex="58" KeyboardNavigation.TabNavigation="Local"
                 AutomationProperties.Name="Bereits erhaltene Anzahlungen">
         <DataGrid.Columns>
           <DataGridTextColumn Header="Rechnungsnummer (freiwillig)" Binding="{Binding InvoiceNumber}"
