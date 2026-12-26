@@ -255,6 +255,10 @@ Alle Tests stehen in `MarginColumnTests`.
   der letzten Bedingung ab und ist deshalb nicht eingebaut.
 - **Schon vorher so und nicht geändert:** Beginnt eine linke Spalte erst unter dem Tabellenkopf,
   kann ein Wort daraus in Beschreibung oder Bezeichnung landen. Regel 2 lässt das unberührt.
+- **Brechproben:** 13 Änderungen an den Regeln machten je mindestens einen Test rot, die Gegenprobe
+  blieb grün. Dabei fiel eine Lücke auf: Eine Überschrift knapp über dem Kopf wurde nicht geprüft.
+- **Tests:** 2.419 Kerntests und 157 Integrationstests mit externen Prüfwerkzeugen grün,
+  Formatprüfung sauber, Bau der Anwendung ohne Warnung.
 - **Dauer:** Eine künstliche Datei mit 100 dicht beschriebenen Seiten braucht 8 statt 7 Sekunden.
 
 **Nicht geprüft:** die Rechnung aus Issue 21 und andere echte Rechnungen auf Briefpapier.
