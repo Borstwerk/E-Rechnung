@@ -1,8 +1,10 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Input;
 using EInvoiceSender.App.ViewModels;
 using EInvoiceSender.App.Views.Dialogs;
+using EInvoiceSender.Core.Models;
 
 namespace EInvoiceSender.App.Views.Steps;
 
@@ -36,8 +38,19 @@ public partial class InvoiceDataView : UserControl
     /// <summary>Springt vom Befund zu dem Eingabefeld, das er meint.</summary>
     private void OnGoToFieldClicked(object sender, RoutedEventArgs e)
     {
-        if ((sender as FrameworkElement)?.DataContext is FindingViewModel { DraftProperty: { } property }
-            && FindInput(Seite, $"Draft.{property}") is { } input)
+        if ((sender as FrameworkElement)?.DataContext is not FindingViewModel { DraftProperty: { } property })
+        {
+            return;
+        }
+
+        // Die Felder dieser Liste entstehen aus einer Vorlage und stehen nicht
+        // im logischen Baum. Angesprungen wird das erste.
+        if (property == nameof(InvoiceDraft.ExemptionReasons))
+        {
+            Begründungen.BringIntoView();
+            Begründungen.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
+        }
+        else if (FindInput(Seite, $"Draft.{property}") is { } input)
         {
             input.BringIntoView();
             input.Focus();

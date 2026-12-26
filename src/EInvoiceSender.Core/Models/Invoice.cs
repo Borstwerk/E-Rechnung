@@ -151,6 +151,12 @@ public sealed record Invoice
     /// <summary>Leistungsdatum (BT-72), falls kein Zeitraum angegeben ist.</summary>
     public DateOnly? DeliveryDate { get; init; }
 
+    /// <summary>
+    /// Wohin geliefert wurde (BG-15): Land (BT-80), dazu Postleitzahl (BT-78)
+    /// und Ort (BT-77). Nur bei innergemeinschaftlicher Lieferung gesetzt.
+    /// </summary>
+    public PostalAddress? DeliveryAddress { get; init; }
+
     /// <summary>Beginn des Abrechnungszeitraums (BT-73).</summary>
     public DateOnly? BillingPeriodStart { get; init; }
 

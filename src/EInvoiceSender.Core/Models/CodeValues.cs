@@ -122,8 +122,7 @@ public static class CodeValues
     ///
     /// Hier steht nur, woraus nachweislich eine gültige E-Rechnung entsteht;
     /// <c>EndToEndConformanceTests</c> führt jede davon vom Formular bis zur fertigen
-    /// PDF durch die Referenzprüfung. 'K' fehlt, weil es kein Feld für das
-    /// Lieferland (BT-80) gibt. 'O' fehlt, weil dafür Steuersatz und USt-IdNr.
+    /// PDF durch die Referenzprüfung. 'O' fehlt, weil dafür Steuersatz und USt-IdNr.
     /// aus der XML wegfallen müssten.
     /// </summary>
     public static IReadOnlyList<VatCategory> SelectableVatCategories { get; } =
@@ -132,6 +131,7 @@ public static class CodeValues
         VatCategory.ZeroRated,
         VatCategory.Exempt,
         VatCategory.ReverseCharge,
+        VatCategory.IntraCommunitySupply,
         VatCategory.ExportOutsideEu,
     ];
 

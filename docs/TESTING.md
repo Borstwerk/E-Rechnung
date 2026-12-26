@@ -522,6 +522,13 @@ Musterrechnungen liegen nicht im Repository.
   Absender über der Anschrift und die Überschrift ohne Nummer. Gegenfälle sichern, dass im
   Zweifel ein Feld leer bleibt.
 
+### Innergemeinschaftliche Lieferung 0.7.0
+
+- `IntraCommunitySupplyTests` (ER-070-TAX-01) prüft jede Pflichtangabe, die Hinweise zu unpassenden
+  Ländern und das Feld „Lieferung nach“. `XRechnungReferenceTests` belegt mit denselben Fällen, dass
+  der KoSIT-Validator jede fehlende Angabe mit derselben Regel ablehnt.
+- Die Soll-Datei `16-innergemeinschaftlich.xml` ist neu, die übrigen sind unverändert.
+
 ### Käufer merken 0.7.0
 
 - `BuyerMemoryTests` (ER-070-KAE-01) prüft Ausfüllen, Vorrang der PDF, Zurücknehmen und Merken am

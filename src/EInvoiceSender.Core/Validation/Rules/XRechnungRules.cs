@@ -16,7 +16,25 @@ internal static class XRechnungRules
     {
         ValidateSeller(invoice, report);
         ValidateBuyer(invoice, report);
+        ValidateDelivery(invoice.DeliveryAddress, report);
         ValidatePayment(invoice.Payment, report);
+    }
+
+    private static void ValidateDelivery(PostalAddress? address, ValidationReportBuilder report)
+    {
+        if (address is null)
+        {
+            return;
+        }
+
+        Require(
+            address.PostalCode, "APP-XRE-016",
+            "Für eine XRechnung fehlt die Postleitzahl des Lieferorts.",
+            "DeliveryAddress.PostalCode", "BR-DE-11", report);
+        Require(
+            address.City, "APP-XRE-017",
+            "Für eine XRechnung fehlt der Lieferort.",
+            "DeliveryAddress.City", "BR-DE-10", report);
     }
 
     private static void ValidateSeller(Invoice invoice, ValidationReportBuilder report)

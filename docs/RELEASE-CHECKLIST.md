@@ -130,6 +130,9 @@ aussieht.
   Nichts ist abgeschnitten, jedes Auswahlfeld nennt seine Überschrift.
 - [ ] Den gemerkten Aufbau in den Einstellungen löschen: Er ist sofort weg, die Firmenangaben
   bleiben.
+- [ ] Steuerkategorie K an einer Position wählen (ER-070-TAX-01): „Lieferung nach“ erscheint mit dem
+  Land des Käufers, bei XRechnung auch Postleitzahl und Ort. „Zum Feld“ führt zu Lieferland und
+  Begründung. Bei einer anderen Kategorie verschwindet der Bereich.
 - [ ] „Angaben zu diesem Käufer merken“ ankreuzen (ER-070-KAE-01) und die E-Rechnung erzeugen. Bei
   der nächsten Rechnung an denselben Käufer sind die leeren Felder gefüllt und mit „gemerkt“
   gekennzeichnet. Eine andere Postleitzahl leert sie wieder, auch die Auswahl beim Land.

@@ -9,7 +9,7 @@ Vorschlag und gelten mit dem Auftrag, ihn umzusetzen. Den Auftrag gab es am selb
 |---|---|---|---|---|
 | 1 | ER-070-DET-01 – Kontaktspalte neben der Tabelle, echte Rechnungen | hoch | mittel | umgesetzt, echte Rechnung offen |
 | 2 | ER-070-KAE-01 – Angaben zum Käufer merken | hoch | mittel | umgesetzt, Abnahme offen |
-| 3 | ER-070-TAX-01 – Innergemeinschaftliche Lieferung | mittel | mittel | offen |
+| 3 | ER-070-TAX-01 – Innergemeinschaftliche Lieferung | mittel | mittel | umgesetzt, Abnahme offen |
 | 4 | ER-070-LES-01 – E-Rechnungen lesbar anzeigen | hoch | groß | offen |
 | 5 | ER-070-LES-02 – Auch UBL lesen | hoch | mittel | offen |
 | 6 | ER-070-REL-01 – Version 0.7.0 veröffentlichen | Abschluss | klein | offen |
@@ -125,7 +125,8 @@ sie deshalb nicht zur Auswahl.
    Meldung führt zum Feld.
 4. Die Begründung ist mit „Steuerfreie innergemeinschaftliche Lieferung“ vorbelegt und änderbar.
 5. Ein Hinweis erscheint, wenn Lieferland oder USt-IdNr. des Käufers zu Deutschland oder nicht zur
-   EU gehören. Er sperrt nichts: Ob die Lieferung steuerfrei ist, beurteilt die Anwendung nicht.
+   EU gehören. Sitzt der Rechnungssteller in einem anderen Land, zählt dieses statt Deutschland.
+   Nordirland (USt-IdNr. mit XI) zählt beim Warenverkehr zur EU. Er sperrt nichts: Ob die Lieferung steuerfrei ist, beurteilt die Anwendung nicht.
 6. Aus der PDF wird K nicht erkannt.
 7. Rechnungen ohne K bleiben Byte für Byte gleich.
 

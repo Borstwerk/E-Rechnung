@@ -16,6 +16,16 @@ namespace EInvoiceSender.Core.Validation;
 /// </summary>
 public static class CountryCodeList
 {
+    private static readonly FrozenSet<string> EuMembers = FrozenSet.ToFrozenSet(
+        [
+            "AT", "BE", "BG", "CY", "CZ", "DE", "DK", "EE", "ES", "FI", "FR", "GR", "HR", "HU",
+            "IE", "IT", "LT", "LU", "LV", "MT", "NL", "PL", "PT", "RO", "SE", "SI", "SK",
+        ],
+        StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Gehört das Land zur Europäischen Union (Stand 2026, 27 Staaten)?</summary>
+    public static bool IsEuMember(string? code) => code is not null && EuMembers.Contains(code);
+
     private static readonly FrozenDictionary<string, string> Names = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
     {
         ["AD"] = "Andorra",

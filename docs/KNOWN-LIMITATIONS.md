@@ -351,11 +351,14 @@ aussieht und den falschen Absender ausweist.
 
 Ab Version 0.3.2 fragt Schritt 2 die Begründung der Steuerbefreiung ab.
 
-- **Auswählbar sind S, Z, E, AE und G.** Innergemeinschaftliche Lieferungen (K)
-  und nicht steuerbare Umsätze (O) lassen sich nicht erzeugen. Bei K fehlt ein
-  Feld für das Lieferland, bei O müssten Steuersatz und USt-IdNr. aus der XML
-  entfallen. Bis 0.3.1 standen beide zur Auswahl, führten aber nie zu einer
-  Rechnung.
+- **Auswählbar sind S, Z, E, AE, K und G**, innergemeinschaftliche Lieferungen (K)
+  ab Version 0.7.0. Nicht steuerbare Umsätze (O) lassen sich nicht erzeugen,
+  weil dafür Steuersatz und USt-IdNr. aus der XML entfallen müssten.
+- **Ob eine innergemeinschaftliche Lieferung steuerfrei ist, prüft die Anwendung
+  nicht.** Sie weist nur darauf hin, wenn Lieferland oder USt-IdNr. des Käufers
+  nicht zu einem anderen EU-Staat gehören. Ob die USt-IdNr. gilt, erfahren Sie
+  beim Bundeszentralamt für Steuern. Dreiecksgeschäfte und Fahrzeuglieferungen
+  an Privatpersonen sind nicht vorgesehen.
 - **Je Kategorie gibt es eine Begründung.** Zwei verschiedene Befreiungsgründe
   für steuerbefreite Positionen (E) gehören zusammen in ein Feld.
 - **Aus der PDF wird nur der Hinweis auf § 19 UStG gelesen** (ab Version 0.3.3).

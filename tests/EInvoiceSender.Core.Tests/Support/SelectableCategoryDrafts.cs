@@ -33,9 +33,19 @@ public static class SelectableCategoryDrafts
             BuyerStreet = "Kundenstraße 7",
             BuyerPostalCode = "20095",
             BuyerCity = "Hamburg",
-            BuyerCountry = category == VatCategory.ExportOutsideEu ? "CH" : "DE",
+            BuyerCountry = category switch
+            {
+                VatCategory.ExportOutsideEu => "CH",
+                VatCategory.IntraCommunitySupply => "AT",
+                _ => "DE",
+            },
             BuyerEmail = "einkauf@example.invalid",
-            BuyerVatId = category == VatCategory.ReverseCharge ? "DE987654321" : string.Empty,
+            BuyerVatId = category switch
+            {
+                VatCategory.ReverseCharge => "DE987654321",
+                VatCategory.IntraCommunitySupply => "ATU12345678",
+                _ => string.Empty,
+            },
             BankAccountHolder = "Musterbetrieb Beispiel",
             BankIban = "DE89370400440532013000",
             PaymentTerms = "Zahlbar innerhalb von 14 Tagen ohne Abzug.",

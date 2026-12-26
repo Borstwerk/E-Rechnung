@@ -336,6 +336,17 @@ public sealed partial class InvoiceDraft : ObservableObject
     [ObservableProperty]
     private string _buyerVatId = string.Empty;
 
+    // --- Lieferort, nur bei innergemeinschaftlicher Lieferung --------------
+
+    [ObservableProperty]
+    private string _deliveryCountry = string.Empty;
+
+    [ObservableProperty]
+    private string _deliveryPostalCode = string.Empty;
+
+    [ObservableProperty]
+    private string _deliveryCity = string.Empty;
+
     // --- Zahlung -----------------------------------------------------------
 
     [ObservableProperty]
@@ -464,6 +475,37 @@ public sealed partial class InvoiceDraft : ObservableObject
     }
 
     /// <summary>
+    /// Kommt die Kategorie K vor? Nur dann fragt das Formular, wohin geliefert
+    /// wurde, und nur dann steht es in der E-Rechnung.
+    /// </summary>
+    public bool HasIntraCommunitySupply
+        => Lines.Any(line => line.VatCategory == VatCategory.IntraCommunitySupply)
+           || AllowancesAndCharges.Any(item => item.VatCategory == VatCategory.IntraCommunitySupply);
+
+    /// <summary>
+    /// Das Lieferland folgt dem Land des Käufers, bis der Anwender selbst eines
+    /// wählt.
+    /// </summary>
+    partial void OnBuyerCountryChanged(string value)
+    {
+        if (OriginOf(nameof(DeliveryCountry)) == FieldOrigin.Manual)
+        {
+            return;
+        }
+
+        // Wie beim Fälligkeitsdatum: Eine zweite Vorbefüllung in einer
+        // laufenden ist nicht möglich.
+        if (_origins.IsPrefilling)
+        {
+            DeliveryCountry = value;
+        }
+        else
+        {
+            Prefill(draft => draft.DeliveryCountry = value);
+        }
+    }
+
+    /// <summary>
     /// Setzt das Formular auf den Anfangszustand zurück – wie ein frisch
     /// erzeugter Entwurf.
     ///
@@ -539,6 +581,10 @@ public sealed partial class InvoiceDraft : ObservableObject
         BuyerCountry = string.Empty;
         BuyerEmail = string.Empty;
         BuyerVatId = string.Empty;
+
+        DeliveryCountry = string.Empty;
+        DeliveryPostalCode = string.Empty;
+        DeliveryCity = string.Empty;
 
         PaymentMeansCode = PaymentMeansCode.SepaCreditTransfer;
         BankAccountHolder = string.Empty;
@@ -652,6 +698,7 @@ public sealed partial class InvoiceDraft : ObservableObject
             IssueDate = IssueDate.Value,
             DueDate = DueDate,
             DeliveryDate = DeliveryDate,
+            DeliveryAddress = BuildDeliveryAddress(),
             BillingPeriodStart = BillingPeriodStart,
             BillingPeriodEnd = BillingPeriodEnd,
             TypeCode = kind.ToTypeCode(),
@@ -756,6 +803,23 @@ public sealed partial class InvoiceDraft : ObservableObject
             VatId: Blank(BuyerVatId),
             ElectronicAddress: addressedByLeitwegId ? BuyerReference.Trim() : null,
             ElectronicAddressScheme: addressedByLeitwegId ? LeitwegId.ElectronicAddressScheme : null);
+    }
+
+    /// <summary>
+    /// Fehlt das Land, bleibt die Anschrift leer; die Regelprüfung meldet das.
+    /// Postleitzahl und Ort zeigt das Formular nur für eine XRechnung, also
+    /// gehen sie auch nur dort in die E-Rechnung.
+    /// </summary>
+    private PostalAddress? BuildDeliveryAddress()
+    {
+        if (!HasIntraCommunitySupply || !CountryCode.TryParse(DeliveryCountry, out CountryCode country))
+        {
+            return null;
+        }
+
+        return OutputFormat == EInvoiceFormat.XRechnung
+            ? new PostalAddress(null, null, Blank(DeliveryPostalCode), Blank(DeliveryCity), country)
+            : new PostalAddress(null, null, null, null, country);
     }
 
     private List<InvoiceLine> BuildLines(ValidationReportBuilder report)
@@ -1090,6 +1154,7 @@ public sealed partial class ExemptionReasonDraft : ObservableObject
     {
         VatCategory.Exempt => [SmallBusinessReason],
         VatCategory.ReverseCharge => ["Steuerschuldnerschaft des Leistungsempfängers"],
+        VatCategory.IntraCommunitySupply => ["Steuerfreie innergemeinschaftliche Lieferung"],
         VatCategory.ExportOutsideEu => ["Steuerfreie Ausfuhrlieferung"],
         _ => [],
     };

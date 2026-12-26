@@ -74,6 +74,12 @@
           <TextBlock Text="{Binding ReferenceText}" TextWrapping="Wrap" FontWeight="SemiBold" />
         </StackPanel>
 
+        <StackPanel Margin="0,8,0,0"
+                    Visibility="{Binding HasDelivery, Converter={StaticResource BoolToVisibility}}">
+          <TextBlock Text="Lieferung nach" />
+          <TextBlock Text="{Binding DeliveryText}" TextWrapping="Wrap" FontWeight="SemiBold" />
+        </StackPanel>
+
         <!-- Eine Nummer, die ein anderer Käufer vergeben hat, wäre hier falsch. -->
         <StackPanel Margin="0,8,0,0"
                     Visibility="{Binding HasSupplierNumber, Converter={StaticResource BoolToVisibility}}">

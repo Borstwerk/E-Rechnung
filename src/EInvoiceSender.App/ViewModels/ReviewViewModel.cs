@@ -116,6 +116,29 @@ public sealed partial class ReviewViewModel : StepViewModel
         ? string.Empty
         : $"{Invoice.Buyer.Name}, {Invoice.Buyer.Address.PostalCode} {Invoice.Buyer.Address.City}";
 
+    /// <summary>Wohin geliefert wurde, nur bei innergemeinschaftlicher Lieferung.</summary>
+    public string DeliveryText
+    {
+        get
+        {
+            if (Invoice?.DeliveryAddress is not { } address)
+            {
+                return string.Empty;
+            }
+
+            string country = CountryCodeList.TryGetName(address.Country.Value, out string? name)
+                ? name
+                : address.Country.Value;
+
+            return $"{address.PostalCode} {address.City}".Trim() is { Length: > 0 } place
+                ? $"{place}, {country}"
+                : country;
+        }
+    }
+
+    /// <summary>Steht ein Lieferort in der E-Rechnung?</summary>
+    public bool HasDelivery => DeliveryText.Length > 0;
+
     /// <summary>Käuferland als ISO-Code und verständlicher Ländername.</summary>
     public string BuyerCountryText
     {
@@ -206,6 +229,8 @@ public sealed partial class ReviewViewModel : StepViewModel
         OnPropertyChanged(nameof(PaymentDirectionText));
         OnPropertyChanged(nameof(BuyerReferenceText));
         OnPropertyChanged(nameof(ShowsBuyerReference));
+        OnPropertyChanged(nameof(DeliveryText));
+        OnPropertyChanged(nameof(HasDelivery));
         OnPropertyChanged(nameof(SupplierNumberText));
         OnPropertyChanged(nameof(HasSupplierNumber));
         OnPropertyChanged(nameof(SellerText));

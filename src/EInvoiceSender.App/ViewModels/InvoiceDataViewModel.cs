@@ -183,7 +183,15 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
     {
         Draft.UpdateExemptionReasons();
         OnPropertyChanged(nameof(HasExemptionReasons));
+        OnPropertyChanged(nameof(AsksForDeliveryCountry));
+        OnPropertyChanged(nameof(AsksForDeliveryPlace));
     }
+
+    /// <summary>Nur eine innergemeinschaftliche Lieferung braucht das Lieferland.</summary>
+    public bool AsksForDeliveryCountry => Draft.HasIntraCommunitySupply;
+
+    /// <summary>Postleitzahl und Ort verlangt dabei nur die XRechnung.</summary>
+    public bool AsksForDeliveryPlace => AsksForDeliveryCountry && IsXRechnung;
 
     /// <summary>Braucht mindestens eine Angabe eine Begründung der Steuerbefreiung?</summary>
     public bool HasExemptionReasons => Draft.ExemptionReasons.Count > 0;
@@ -196,6 +204,7 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
             ClearFindings();
             OnPropertyChanged(nameof(IsZugferd));
             OnPropertyChanged(nameof(IsXRechnung));
+            OnPropertyChanged(nameof(AsksForDeliveryPlace));
             OnPropertyChanged(nameof(OutputFormatHint));
             OnPropertyChanged(nameof(BuyerReferenceLabel));
             OnPropertyChanged(nameof(SuggestsXRechnung));

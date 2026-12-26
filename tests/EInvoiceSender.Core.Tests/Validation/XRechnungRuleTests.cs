@@ -14,6 +14,8 @@ public sealed class XRechnungRuleTests
 {
     private const string ValidLeitwegId = "04011000-12345-03";
 
+    private static readonly PostalAddress DeliveryPlace = new(null, null, "4020", "Linz", CountryCode.Parse("AT"));
+
     [Fact]
     public void EineVollständigeRechnungHatKeineXRechnungsbefunde()
         => Assert.Empty(XRechnungFindings(Complete()));
@@ -48,6 +50,14 @@ public sealed class XRechnungRuleTests
             {
                 Seller = i.Seller with { VatId = null, TaxNumber = null, LegalRegistrationId = "HRB 12345" },
             }
+        },
+        {
+            "APP-XRE-016", "DeliveryAddress.PostalCode",
+            i => i with { DeliveryAddress = DeliveryPlace with { PostalCode = null } }
+        },
+        {
+            "APP-XRE-017", "DeliveryAddress.City",
+            i => i with { DeliveryAddress = DeliveryPlace with { City = null } }
         },
         {
             "APP-XRE-014", "Payment.Terms",
