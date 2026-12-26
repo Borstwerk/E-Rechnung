@@ -1,12 +1,8 @@
 # BorstWerk E-Rechnung – Anforderungen Version 0.5.0
 
-**Entwurf vom 25.12.2026.** Der Auftraggeber hat ihn am selben Tag freigegeben und
+**Veröffentlicht am 26.12.2026.** Der Auftraggeber hat den Entwurf am 25.12.2026 freigegeben und
 vorher eine Prüfung der Vorschriften verlangt. Sie ist unten eingearbeitet und hat
-TYP-01 und PAY-01 verändert. Danach wurde die Umsetzung beauftragt, nicht die
-Veröffentlichung.
-
-**Stand:** TYP-01, PAY-01, DET-01 und BUY-01 sind umgesetzt. Die Veröffentlichung ist
-vorbereitet, aber noch nicht freigegeben.
+TYP-01 und PAY-01 verändert. Danach wurden Umsetzung und Veröffentlichung beauftragt.
 
 **Ziel:** Nicht nur gewöhnliche Rechnungen, sondern auch Stornos, Gutschriften und
 Schlussrechnungen mit Anzahlung richtig als E-Rechnung ausgeben.
@@ -155,8 +151,8 @@ aber Pflicht und wird heute bei jeder Rechnung aus der langen Liste gewählt.
 
 ## ER-050-REL-01 – Version 0.5.0 veröffentlichen
 
-Es gelten die Regeln von ER-041-REL-01. Die Vorbereitung wurde am 25.12.2026 vom
-Auftraggeber beauftragt. Die Veröffentlichung braucht eine eigene Freigabe.
+Es gelten die Regeln von ER-041-REL-01. Vorbereitung und
+Veröffentlichung wurden am 25.12.2026 vom Auftraggeber beauftragt.
 
 **Nachweis:** `VersioningTests`, `InstallerScopeTests`,
 [`ACCEPTANCE-0.5.0-WINDOWS.md`](ACCEPTANCE-0.5.0-WINDOWS.md) und
