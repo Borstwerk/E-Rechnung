@@ -1,6 +1,6 @@
 # BorstWerk E-Rechnung – Anforderungen Version 0.6.0
 
-**Entwurf vom 26.12.2026. Der Stand je Punkt steht in der Tabelle.**
+**Vom 26.12.2026, umgesetzt und noch nicht veröffentlicht. Der Stand je Punkt steht in der Tabelle.**
 
 **Ziel:** Wird eine Rechnung nicht erkannt, zeigt der Anwender der Anwendung einmal, welche
 Spalte was ist. Danach klappt es bei jeder weiteren Rechnung mit diesem Aufbau.
@@ -14,7 +14,7 @@ Spalte was ist. Danach klappt es bei jeder weiteren Rechnung mit diesem Aufbau.
 | 5 | ER-060-DEP-01 – Pakete und Prüfsummen pflegen | Wartung | klein | umgesetzt, PDFsharp bleibt |
 | 6 | ER-060-FIX-01 – Hereingezogene PDF ersetzt keine Rechnung in Arbeit | hoch | klein | umgesetzt, Fenster ungeprüft |
 | 7 | ER-060-DET-01 – Tabellenkopf über drei Zeilen lesen | mittel | klein | umgesetzt |
-| 8 | ER-060-REL-01 – Version 0.6.0 veröffentlichen | Abschluss | klein | offen |
+| 8 | ER-060-REL-01 – Version 0.6.0 veröffentlichen | Abschluss | klein | vorbereitet, Abnahme am PC offen |
 
 TAB-01 braucht QUA-01. TAB-01 und BAT-01 ändern beide `MainViewModel` und laufen deshalb
 nacheinander. UPD-01 und DEP-01 sind unabhängig und jederzeit möglich.
@@ -50,7 +50,8 @@ Lies AGENTS.md und docs/REQUIREMENTS-0.6.0.md. Setz ER-060-QUA-01 um und öffne 
 Lies AGENTS.md und docs/REQUIREMENTS-0.6.0.md. Setz ER-060-TAB-01 um und öffne einen Pull Request.
 ```
 
-Für die anderen Punkte nur die Kennung austauschen. ER-060-REL-01 braucht den Windows-Rechner.
+Für die anderen Punkte nur die Kennung austauschen. ER-060-REL-01 braucht den Windows-Rechner,
+der Auftrag dafür steht in [`ACCEPTANCE-0.6.0-WINDOWS.md`](ACCEPTANCE-0.6.0-WINDOWS.md).
 
 ## Warum gerade das
 
@@ -475,3 +476,12 @@ liegt nicht im Repository.
 **Nicht geprüft:** das laufende Fenster mit Maus, Tastatur, Vorleseprogramm und bei 150 %
 Skalierung, siehe [Release-Checkliste](RELEASE-CHECKLIST.md). Ebenso echte Rechnungen anderer
 Programme; alle Tabellen in den Tests sind künstlich.
+
+### ER-060-REL-01
+
+Vorbereitet am 26.12.2026: Version, fester ProductCode, bekannte Grenzen, Release Notes und
+[Abnahmeprotokoll](ACCEPTANCE-0.6.0-WINDOWS.md) mit allen automatischen Vorprüfungen. Die
+README-Umstellung liegt auf `feature/er-060-readme` und kommt erst nach der Veröffentlichung
+dazu, vorher gibt es die Downloads nicht.
+
+**Offen:** alles aus Punkt 2 und 3. Das geht nur am Windows-Rechner.

@@ -257,7 +257,7 @@ zusätzlich gegen die Golden Master und die externen Referenzvalidatoren zu prü
 
 | Datei | Inhalt |
 |---|---|
-| [`docs/REQUIREMENTS-0.6.0.md`](docs/REQUIREMENTS-0.6.0.md) | Entwurf der Anforderungen für Version 0.6.0 mit fertigen Aufträgen |
+| [`docs/REQUIREMENTS-0.6.0.md`](docs/REQUIREMENTS-0.6.0.md) | Freigegebene Anforderungen für Version 0.6.0, noch nicht veröffentlicht |
 | [`docs/REQUIREMENTS-0.5.0.md`](docs/REQUIREMENTS-0.5.0.md) | Veröffentlichte Anforderungen für Version 0.5.0 |
 | [`docs/REQUIREMENTS-0.4.1.md`](docs/REQUIREMENTS-0.4.1.md) | Veröffentlichte Anforderungen für Version 0.4.1 |
 | [`docs/REQUIREMENTS-0.4.0.md`](docs/REQUIREMENTS-0.4.0.md) | Veröffentlichte Anforderungen für Version 0.4.0 |
@@ -276,6 +276,8 @@ zusätzlich gegen die Golden Master und die externen Referenzvalidatoren zu prü
 | [`docs/RELEASE-CHECKLIST.md`](docs/RELEASE-CHECKLIST.md) | Wiederkehrende manuelle Windows- und Release-Abnahme |
 | [`docs/ACCEPTANCE-0.3.5-WINDOWS.md`](docs/ACCEPTANCE-0.3.5-WINDOWS.md) | Protokoll der Windows- und Release-Abnahme für Version 0.3.5 |
 | [`docs/RELEASE-NOTES-0.3.5.md`](docs/RELEASE-NOTES-0.3.5.md) | Release Notes für Version 0.3.5 |
+| [`docs/ACCEPTANCE-0.6.0-WINDOWS.md`](docs/ACCEPTANCE-0.6.0-WINDOWS.md) | Vorprüfungen und offene Windows- und Release-Abnahme für Version 0.6.0 |
+| [`docs/RELEASE-NOTES-0.6.0.md`](docs/RELEASE-NOTES-0.6.0.md) | Entwurf der Release Notes für Version 0.6.0 |
 | [`docs/ACCEPTANCE-0.5.0-WINDOWS.md`](docs/ACCEPTANCE-0.5.0-WINDOWS.md) | Protokoll der Windows- und Release-Abnahme für Version 0.5.0 |
 | [`docs/RELEASE-NOTES-0.5.0.md`](docs/RELEASE-NOTES-0.5.0.md) | Release Notes für Version 0.5.0 |
 | [`docs/ACCEPTANCE-0.4.1-WINDOWS.md`](docs/ACCEPTANCE-0.4.1-WINDOWS.md) | Protokoll der Windows- und Release-Abnahme für Version 0.4.1 |
