@@ -38,8 +38,8 @@ werden.
 | `PdfSharp` | direkt | 6.2.4 | MIT | ja |
 | `PdfPig` | direkt | 0.1.16 | Apache-2.0 | ja |
 | `PDFtoImage` | direkt | 5.4.0 | MIT | ja |
-| `MimeKit` | direkt | 4.17.0 | MIT | ja |
-| `BouncyCastle.Cryptography` | transitiv über MimeKit | 2.6.2 | MIT | ja |
+| `MimeKit` | direkt | 4.18.2 | MIT | ja |
+| `BouncyCastle.Cryptography` | transitiv über MimeKit | 2.7.0 | MIT | ja |
 | `bblanchon.PDFium.Win32` | transitiv über PDFtoImage | 152.0.7961 | NuGet-Metadaten: Apache-2.0; Release-LICENSE: MIT | ja |
 | `SkiaSharp` | transitiv über PDFtoImage | 4.150.1 | MIT | ja |
 | `SkiaSharp.NativeAssets.Win32` | transitiv über PDFtoImage | 4.150.1 | MIT und eigene Third-Party-Notices | ja |
@@ -113,8 +113,8 @@ ausführlichen ICU-Hinweise auf und nennt bei AMD die Jahre 2008-2022 statt
 | .NETCore Runtime win-x64 10.0.16 | `LICENSE.TXT` und `THIRD-PARTY-NOTICES.TXT` aus dem Runtimepack 10.0.16 (Repository-Commit `70751fcf866e05a69b085a8d9e233b5da81aef80`) | `Microsoft.NETCore.App.Runtime.win-x64-10.0.16-*` |
 | WindowsDesktop Runtime win-x64 10.0.16 | `LICENSE` aus dem Runtimepack 10.0.16 (Repository-Commit `70751fcf866e05a69b085a8d9e233b5da81aef80`) | `Microsoft.WindowsDesktop.App.Runtime.win-x64-10.0.16-LICENSE.txt` |
 | Windows-.NET-Distribution | Microsoft .NET Library License aus der installierten .NET-Distribution und der offiziellen Lizenzseite | `Microsoft-.NET-Library-License.txt` |
-| BouncyCastle.Cryptography 2.6.2 | `LICENSE.md` aus dem NuGet-Paket | `BouncyCastle.Cryptography-2.6.2-LICENSE.md` |
-| MimeKit 4.17.0 | `LICENSE` am Tag `4.17.0` | `MimeKit-4.17.0-LICENSE.txt` |
+| BouncyCastle.Cryptography 2.7.0 | `LICENSE.md` aus dem NuGet-Paket | `BouncyCastle.Cryptography-2.7.0-LICENSE.md` |
+| MimeKit 4.18.2 | MIT-Angabe im NuGet-Paket; Text aus `LICENSE` am Tag `4.18.1`, weil es für 4.18.2 keinen Tag gibt (Stand 26.12.2026) | `MimeKit-4.18.2-LICENSE.txt` |
 | PDFsharp 6.2.4 | `LICENSE` am Tag `v6.2.4` | `PDFsharp-6.2.4-LICENSE.txt` |
 | PdfPig 0.1.16 | SPDX-Angabe Apache-2.0 im NuGet-Paket; kein separates NOTICE im Paket | `Apache-2.0.txt` |
 | PDFtoImage 5.4.0 | `LICENSE` am Tag `v5.4.0` | `PDFtoImage-5.4.0-LICENSE.txt` |
