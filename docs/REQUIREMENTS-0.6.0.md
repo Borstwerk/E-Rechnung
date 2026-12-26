@@ -1,17 +1,17 @@
 # BorstWerk E-Rechnung – Anforderungen Version 0.6.0
 
-**Entwurf vom 26.12.2026. Noch nichts umgesetzt.**
+**Entwurf vom 26.12.2026. Der Stand je Punkt steht in der Tabelle.**
 
 **Ziel:** Wird eine Rechnung nicht erkannt, zeigt der Anwender der Anwendung einmal, welche
 Spalte was ist. Danach klappt es bei jeder weiteren Rechnung mit diesem Aufbau.
 
 | Reihenfolge | Anforderung | Nutzen | Aufwand | Stand |
 |---|---|---|---|---|
-| 1 | ER-060-QUA-01 – Tabellenerkennung aufräumen | Grundlage für 2 | mittel | offen |
+| 1 | ER-060-QUA-01 – Tabellenerkennung aufräumen | Grundlage für 2 | mittel | umgesetzt |
 | 2 | ER-060-TAB-01 – Tabellenaufbau zeigen und merken | hoch | groß | offen |
 | 3 | ER-060-BAT-01 – Mehrere PDFs nacheinander | hoch | mittel | offen |
 | 4 | ER-060-UPD-01 – An neue Versionen erinnern | mittel | klein | umgesetzt, Fenster ungeprüft |
-| 5 | ER-060-DEP-01 – Pakete und Prüfsummen pflegen | Wartung | klein | offen |
+| 5 | ER-060-DEP-01 – Pakete und Prüfsummen pflegen | Wartung | klein | umgesetzt, PDFsharp bleibt |
 | 6 | ER-060-REL-01 – Version 0.6.0 veröffentlichen | Abschluss | klein | offen |
 
 TAB-01 braucht QUA-01. TAB-01 und BAT-01 ändern beide `MainViewModel` und laufen deshalb
@@ -302,6 +302,46 @@ eigene Anforderung.
 ## Nachweise
 
 Hier trägt jede Umsetzung ihre Akzeptanzkriterien und Belege ein.
+
+### ER-060-QUA-01, 26.12.2026
+
+| Kriterium | Beleg |
+|---|---|
+| 1. In benannte Teile zerlegt | `PositionTableHeader`, `PositionRowReader`, `PositionUnits`, `PositionDetector`. Abweichend vom Vorschlag steht die Schleife über die Tabellenzeilen in einer fünften Datei, `PositionTableBody`. `PositionDetector.cs` hat noch 334 statt 1.749 Zeilen. |
+| 2. `DetectTable` und `TryBuildHeader` geteilt | Beide enthalten nur noch den Ablauf; jede Zeilenart und jede Kopfprüfung hat eine eigene Methode. |
+| 3. Verhalten gleich | Kein bestehender Test geändert. Alte und neue Fassung lieferten für 20.000 zufällig verfremdete Tabellen dasselbe Ergebnis, darunter 4.141 gelesene und alle zehn Ablehnungsgründe. |
+| 4. Aufrufe gleich | `PositionDetector.Detect` und `FindHeader` unverändert, ebenso alle Aufrufer |
+| 5. Begründungen mitgewandert | Zeilenvergleich nach dem Umzug: Es änderten sich nur Sichtbarkeit, Klassennamen und Rahmen. |
+
+- **Vorher geschlossene Lücke:** Kein Test prüfte den genannten Ablehnungsgrund.
+  `PositionRejectionTests` deckt jetzt alle zehn ab, 17 neue Tests vor dem Umbau.
+- **Brechproben:** 19 Regeln in Kopf, Zeile, Einheit, Übertrag, Ablauf und Summenabgleich, vor und
+  nach dem Umbau dieselben. 18 machen einen Test rot. Die Prüfung auf zwei gleich gute
+  Beschriftungen bleibt grün, weil die Prüfung auf übrige Wörter denselben Kopf schon verwirft.
+- **Tests:** 2.228 Kerntests und 103 Integrationstests grün, Bau ohne Warnung, Formatprüfung sauber.
+- **Nicht geprüft:** echte Rechnungen anderer Programme; die Vergleichstabellen sind künstlich.
+  In der Cloud-Sitzung übersprungen sind 54 Integrationstests, weil sich Mustang dort nicht laden
+  ließ. Maßgeblich dafür ist der Lauf der CI.
+
+### ER-060-DEP-01
+
+Abweichung von der Tabelle oben: **PdfSharp bleibt bei 6.2.4.** Ab 6.5.0 steht es unter
+AGPL-3.0 oder einer kostenpflichtigen Lizenz, 6.2.4 unter MIT.
+
+| Kriterium | Beleg |
+|---|---|
+| 1 mittlere Spalte, je Paket ein Commit | fünf Commits. Vor jedem liefen alle Kern- und Integrationstests mit den externen Prüfwerkzeugen, danach die Gegenprüfung der Golden Master |
+| 1 neue Hauptversionen | Änderungslisten gelesen. PDFtoImage 6, MimeKit 5 und xunit 4 bleiben liegen, weil der Umstieg nicht klein ist; Gründe in [`BACKLOG.md`](BACKLOG.md) |
+| 2 `Microsoft.Extensions.*` bei 10 | 10.0.16, auch `ProtectedData` |
+| 3 Lesen und Schreiben von PDFs | Erkennungstests und externe Prüfwerkzeuge je Commit grün. PDFium und SkiaSharp sind mit PDFtoImage 5.4.0 unverändert |
+| 4 Lizenzen und Hinweise | an NuGet-Paketen und Quelltext-Tags geprüft, `ThirdPartyNoticeTests` grün. MimeKit 4.18.2 hat keinen Tag; der Text stammt von 4.18.1 und ist gleich wie bei 4.17.0 |
+| 5 Dependabot | `.github/dependabot.yml`, zusätzlich ohne `ProtectedData` 11 und ohne PdfSharp ab 6.5. Ob GitHub die Datei annimmt, zeigt sich erst nach dem Zusammenführen |
+| 6 Unix-Zeilenenden | `Test-ReleasePackaging.ps1` lehnt ein Wagenrücklaufzeichen ab; `sha256sum -c` unter Linux ausgeführt |
+
+Die eigene Vorgabe für `System.Security.Cryptography.Pkcs` entfällt. MimeKit 4.18.2 verlangt
+selbst 10.0.13; angreifbar sind Fassungen bis 10.0.12.
+
+**Nicht geprüft:** Installation und Start auf einem Windows-Rechner.
 
 ### ER-060-UPD-01
 

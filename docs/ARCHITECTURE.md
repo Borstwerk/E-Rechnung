@@ -273,6 +273,16 @@ Drei Eigenschaften machen das ungefährlich:
    der Anwender es anfasst, gilt es als von Hand erfasst und die Kennzeichnung
    verschwindet.
 
+Die Positionstabelle lesen fünf Klassen unter `Pdf/Detection`:
+
+| Klasse | Aufgabe |
+|---|---|
+| `PositionDetector` | Ablauf und Abgleich mit den Rechnungssummen |
+| `PositionTableHeader` | Tabellenkopf: Beschriftungen, Reihenfolge, Spaltengrenzen |
+| `PositionTableBody` | alle Zeilen zwischen Kopf und Summen, auch über mehrere Seiten |
+| `PositionRowReader` | eine einzelne Zeile lesen und nachrechnen |
+| `PositionUnits` | Einheiten und ihre Schreibweisen |
+
 **Rechnungspositionen werden erkannt, aber nur geschlossen.** Die Erkennung
 nimmt eine Positionstabelle nur an, wenn sie einen eindeutigen Tabellenkopf
 hat, ausschließlich bekannte Einheiten und Steuersätze
