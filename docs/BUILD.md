@@ -88,6 +88,7 @@ Die portable ZIP enthält die Programmdateien direkt an ihrer Wurzel sowie
 `Drittanbieterhinweise.md` und `Drittanbieterhinweise/Lizenzen/...`.
 `SHA256SUMS.txt` nennt ausschließlich MSI und ZIP in dieser Reihenfolge und
 wird sofort nach ihrer Erstellung und nach der finalen Promotion verifiziert.
+Die Datei hat Unix-Zeilenenden, damit `sha256sum -c` auch unter Linux geht.
 
 WiX erzeugt MSI-Dateien ausschließlich unter Windows; unter Linux bricht der
 Releaseweg mit einer entsprechenden Meldung ab.

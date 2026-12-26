@@ -108,6 +108,13 @@
                  AcceptsReturn="True" TextWrapping="Wrap" MinHeight="90"
                  VerticalScrollBarVisibility="Auto"
                  AutomationProperties.Name="Standardnachricht" />
+
+        <TextBlock Style="{StaticResource Abschnitt}" Text="Neue Versionen" />
+        <CheckBox IsChecked="{Binding RemindOfNewVersions}" TabIndex="21"
+                  AutomationProperties.Name="An neue Versionen erinnern">
+          <TextBlock TextWrapping="Wrap"
+                     Text="Daran erinnern, wenn diese Version älter als 90 Tage ist. Dafür wird keine Verbindung ins Internet aufgebaut." />
+        </CheckBox>
       </StackPanel>
     </ScrollViewer>
 
@@ -115,11 +122,11 @@
                AutomationProperties.LiveSetting="Polite" />
 
     <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
-      <Button Content="_Zurücksetzen" Command="{Binding ResetCommand}" TabIndex="21" />
+      <Button Content="_Zurücksetzen" Command="{Binding ResetCommand}" TabIndex="22" />
       <!-- Die Primäraktion dieses Dialogs. -->
-      <Button Content="_Speichern" Command="{Binding SaveCommand}" TabIndex="22" IsDefault="True"
+      <Button Content="_Speichern" Command="{Binding SaveCommand}" TabIndex="23" IsDefault="True"
               Style="{StaticResource BorstWerk.Button.Primary}" />
-      <Button Content="Schließen" Click="OnCloseClicked" TabIndex="23" IsCancel="True" />
+      <Button Content="Schließen" Click="OnCloseClicked" TabIndex="24" IsCancel="True" />
     </StackPanel>
   </Grid>
 </Window>

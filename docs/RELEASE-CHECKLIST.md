@@ -22,6 +22,7 @@ Verhalten, das sich in CI oder Unit-Tests nicht vollständig beurteilen lässt.
 - [ ] `SHA256SUMS.txt` enthält ausschließlich Dateien dieses Release-Builds.
 - [ ] Alle aufgeführten SHA-256-Prüfsummen lassen sich gegen die vorhandenen Dateien verifizieren.
 - [ ] Versionsangaben von Anwendung, MSI und Release-Artefakten sind konsistent.
+- [ ] `ReleaseDate` in `Directory.Build.props` ist der Tag der Veröffentlichung.
 - [ ] Falls Code Signing für die Version aktiv ist: EXE/DLL und MSI sind gültig signiert, bevor Prüfsummen erzeugt wurden.
 
 ## Sichtbare Kopie / Raster-Fallback
@@ -109,6 +110,9 @@ aussieht.
 - [ ] In Schritt 2 ein Feld von Hand ändern, zurückgehen und eine andere PDF
   wählen: Alle Felder stammen aus der neuen PDF, die Statuszeile sagt das. Mit
   derselben PDF bleibt die Eingabe stehen (ER-033-UI-02).
+- [ ] Hinweis auf neue Versionen (ER-060-UPD-01), Rechneruhr dafür mehr als 90 Tage vorstellen:
+  Er steht unter der Kopfzeile und verdeckt nichts. „Nachsehen“ öffnet die Downloadseite,
+  „Später“ blendet ihn auch nach einem Neustart aus, der Haken in den Einstellungen dauerhaft.
 - [ ] Fünf PDFs auf einmal hereinziehen, eine davon ungeeignet (ER-060-BAT-01): eine
   überspringen, die übrigen erzeugen, die übersprungene wieder aufrufen. Die Liste stimmt nach
   jedem Schritt, in jedem Formular stehen nur Angaben aus der eigenen PDF, und die Liste ist

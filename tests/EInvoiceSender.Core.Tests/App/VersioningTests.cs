@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using EInvoiceSender.Core.Tests.Support;
@@ -48,6 +49,33 @@ public sealed class VersioningTests
         Assert.Equal("Directory.Build.props", definition.Path);
         Assert.Equal("VersionPrefix", definition.Name);
         Assert.Matches(@"^\d+\.\d+\.\d+$", definition.Value);
+    }
+
+    /// <summary>
+    /// Danach richtet sich der Hinweis auf neue Versionen. Fehlt das Datum
+    /// oder ist es unlesbar, bliebe der Hinweis unbemerkt aus.
+    /// </summary>
+    [Fact]
+    public void DasVeröffentlichungsdatumStehtEinmalNebenDerVersionUndLandetInDerProgrammdatei()
+    {
+        XElement releaseDate = Assert.Single(
+            ProjectFiles.With(".props", ".csproj", ".wixproj")
+                .SelectMany(path => XDocument.Load(path).Descendants("ReleaseDate")));
+        string app = Path.Combine(TestPaths.RepositoryRoot, "src", "EInvoiceSender.App");
+        XElement metadata = Assert.Single(
+            XDocument.Load(Path.Combine(app, "EInvoiceSender.App.csproj")).Descendants("AssemblyMetadata"));
+
+        Assert.NotNull(releaseDate.Parent?.Element("VersionPrefix"));
+        Assert.True(
+            DateOnly.TryParseExact(
+                releaseDate.Value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _),
+            $"'{releaseDate.Value}' ist kein Datum der Form JJJJ-MM-TT.");
+        Assert.Equal("ReleaseDate", metadata.Attribute("Include")?.Value);
+        Assert.Equal("$(ReleaseDate)", metadata.Attribute("Value")?.Value);
+        Assert.Contains(
+            "\"yyyy-MM-dd\"",
+            File.ReadAllText(Path.Combine(app, "Services", "ProgramVersion.cs")),
+            StringComparison.Ordinal);
     }
 
     [Fact]

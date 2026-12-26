@@ -34,6 +34,20 @@ mit Positiv- und ebenso strengen Negativfällen (DEC-009).
   braucht ein Feld für das Lieferland, O eine XML ohne Steuersatz und
   USt-IdNr. des Verkäufers. Beide sind seit ER-032-TAX-01 nicht mehr wählbar.
 
+## Pakete
+
+- **PDFsharp hat keine Zukunft unter MIT.** Ab 6.5.0 gilt AGPL-3.0 oder eine kostenpflichtige
+  Lizenz. 6.2.4 bekommt voraussichtlich keine Korrekturen mehr. Zu entscheiden ist, ob es dabei
+  bleibt, eine Lizenz gekauft oder PDFsharp ersetzt wird. Es schreibt die fertige PDF/A-3, ein
+  Ersatz wäre also ein großer Umbau.
+- **MimeKit 5** ist aufgeteilt. `MimeKit.Core` käme ohne BouncyCastle aus und würde die
+  Auslieferung verkleinern. Dagegen stehen viele geänderte Einzelheiten beim Schreiben von
+  E-Mails; der `.eml`-Entwurf müsste neu geprüft werden.
+- **PDFtoImage 6** bringt neue Fassungen von PDFium und SkiaSharp mit, samt 15 neu zu prüfenden
+  Lizenztexten, und verändert womöglich die sichtbare Kopie.
+- **xunit 4** verlangt für `dotnet test` unter .NET 10 eine andere Testplattform. Betroffen sind
+  `global.json`, die CI und die Anleitungen.
+
 ## Code
 
 - **Wiederholung im Eingabeformular auflösen.** Die Karten für Verkäufer und

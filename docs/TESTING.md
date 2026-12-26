@@ -103,7 +103,9 @@ Ausdrücklich abgedeckte Fehlzuordnungen:
 
 ### Rechnungspositionen
 
-Die Erkennung selbst prüft `PositionDetectorTests` isoliert. Der produktive Weg
+Die Erkennung selbst prüft `PositionDetectorTests` isoliert.
+`PositionRejectionTests` belegt zu jedem Ablehnungsgrund mindestens einen Fall,
+denn die Kennung steht in Meldungen von Anwendern. Der produktive Weg
 – von der PDF bis in die CII-Datei – ist getrennt davon belegt:
 
 - `PositionTransportTests` – die gegatete Tabelle erreicht das
@@ -491,6 +493,12 @@ Musterrechnungen liegen nicht im Repository.
   Bestellnummer, Rabattspalte und die beiden neuen Felder.
 - `EndToEndConformanceTests` führt eine Rechnung mit Rabatt und eine über zwei
   Seiten mit Gruppen bis zur geprüften Datei.
+
+### Erinnerung an neue Versionen 0.6.0
+
+- `UpdateReminderTests` (ER-060-UPD-01) prüft mit fester Uhr die Grenze von
+  90 Tagen, „Später“, das Abschalten und falsch gestellte Uhren. Die Anbindung
+  im Fenster wird im Quelltext geprüft.
 
 ### Mehrere PDFs nacheinander 0.6.0
 
