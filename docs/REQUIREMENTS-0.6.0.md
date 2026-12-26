@@ -14,7 +14,8 @@ Spalte was ist. Danach klappt es bei jeder weiteren Rechnung mit diesem Aufbau.
 | 5 | ER-060-DEP-01 – Pakete und Prüfsummen pflegen | Wartung | klein | umgesetzt, PDFsharp bleibt |
 | 6 | ER-060-FIX-01 – Hereingezogene PDF ersetzt keine Rechnung in Arbeit | hoch | klein | umgesetzt, Fenster ungeprüft |
 | 7 | ER-060-DET-01 – Tabellenkopf über drei Zeilen lesen | mittel | klein | umgesetzt |
-| 8 | ER-060-REL-01 – Version 0.6.0 veröffentlichen | Abschluss | klein | vorbereitet, Abnahme am PC offen |
+| 8 | ER-060-DET-02 – Rechnungen auf Briefpapier lesen | hoch | klein | umgesetzt |
+| 9 | ER-060-REL-01 – Version 0.6.0 veröffentlichen | Abschluss | klein | vorbereitet, Abnahme am PC offen |
 
 TAB-01 braucht QUA-01. TAB-01 und BAT-01 ändern beide `MainViewModel` und laufen deshalb
 nacheinander. UPD-01 und DEP-01 sind unabhängig und jederzeit möglich.
@@ -241,6 +242,33 @@ jede Überschrift kennt.
 **Negativfälle:** unbekanntes Wort in der dritten Zeile, vier Zeilen, zu großer Abstand, Wort
 unter zwei Spalten, eigenständiger Kopf in den unteren beiden Zeilen.
 
+## ER-060-DET-02 – Rechnungen auf Briefpapier lesen
+
+Nachgetragen am 26.12.2026. Anlass ist die Rückmeldung vom selben Tag in
+[Issue 21](https://github.com/Borstwerk/E-Rechnung/issues/21): Bei einer echten Rechnung auf
+Briefpapier fehlen Rechnungssteller, Empfänger und Positionen. Die Datei selbst liegt nicht vor.
+Die Ursachen unten sind an nachgebauten Rechnungen belegt; ob eine davon dort zutrifft, ist offen.
+
+**Problem:** Vier Eigenheiten von Briefpapier und Druckertreibern lassen Angaben verschwinden:
+
+- Jeder Buchstabe ist für Fettschrift leicht versetzt doppelt gedruckt. Dann wird nichts erkannt.
+- Senkrechter Text am Rand gerät in die Zeile, auf deren Höhe er beginnt.
+- Der Absender über dem Anschriftfeld steht in zwei Zeilen; sein Name gilt als zweiter Empfänger.
+- Die Überschrift heißt nur „Rechnung“, die Nummer steht im Block rechts.
+
+1. Derselbe Buchstabe zählt nur einmal, wenn er höchstens ein Zehntel der Schriftgröße versetzt
+   ist. Der Wert gilt für alle Zeichen gleich, damit nie nur ein Teil einer Nummer bereinigt wird.
+2. Je Seite zählt nur Text in der Richtung, in der der meiste steht.
+3. Was in der Anschriftspalte bis einschließlich zum Ort des Absenders steht, ist nie der Käufer.
+4. „Rechnung“ ohne Nummer genügt als Überschrift, wenn es keine mit Nummer gibt und über der
+   Anschrift eine Absenderzeile steht. Sonst könnte die Anschrift der eigene Briefkopf sein.
+
+**Negativfälle:** größerer Versatz, echte Doppelbuchstaben, waagerechter Text in der Tabelle, Name
+über der Anschrift ohne Ort, Überschrift ohne Nummer und ohne Absenderzeile.
+
+**Nicht enthalten:** eine waagerechte Spalte mit Kontaktdaten neben der Tabelle. Sie verwirft die
+Tabelle weiterhin, siehe `BACKLOG.md`.
+
 ## ER-060-UPD-01 – An neue Versionen erinnern
 
 **Empfehlung: ohne Internet.** Seit ER-035-UPD-01 baut die Anwendung selbst keine Verbindung
@@ -415,6 +443,24 @@ Windows und steht in der [Release-Checkliste](RELEASE-CHECKLIST.md).
 - **Tests:** 2.302 Kerntests und 157 Integrationstests grün, Formatprüfung sauber.
 
 **Nicht geprüft:** echte Rechnungen anderer Programme.
+
+### ER-060-DET-02
+
+| Kriterium | Beleg |
+|---|---|
+| 1 Doppeldruck | `DoppeltGedruckterTextZähltEinmal`, `WeiterVersetzterDoppeldruckErgibtKeineFalschenWerte`, `EchteDoppelbuchstabenUndZiffernBleiben` |
+| 2 senkrechter Text | `SenkrechterTextAmRandStörtNicht` an sechs Stellen, Gegenfall waagerecht |
+| 3 Absender in zwei Zeilen | `AbsenderInZweiZeilenIstNichtDerKäufer`, Gegenfall ohne Ort |
+| 4 Überschrift ohne Nummer | `ÜberschriftOhneNummerGenügtMitAbsenderzeile`, drei Gegenfälle, `ZweiteÜberschriftOhneNummerStörtNicht` |
+
+- **Bibliotheksfunktion verworfen:** `DuplicateOverlappingTextProcessor` aus PdfPig richtet den
+  Versatz nach der Breite des Zeichens. Aus „5012“ würde „50112“.
+- **Brechproben:** Zehn Änderungen an den Regeln machten je mindestens einen Test rot. Eine elfte
+  ließ sich nicht bauen; denselben Fall deckt eine der zehn ab.
+- **Tests:** 2.391 Kerntests und 157 Integrationstests mit externen Prüfwerkzeugen grün,
+  Formatprüfung sauber, Bau der Anwendung ohne Warnung.
+
+**Nicht geprüft:** die Rechnung aus Issue 21 und andere echte Rechnungen auf Briefpapier.
 
 ### ER-060-FIX-01
 

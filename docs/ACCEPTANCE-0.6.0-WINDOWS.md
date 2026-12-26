@@ -29,7 +29,7 @@ Ausgeführt am 26.12.2026 unter Linux in einer Cloud-Sitzung, auf dem Stand dies
 
 | Prüfung | Ergebnis |
 |---|---|
-| Core-Tests | 2.371 grün, keine übersprungen |
+| Core-Tests | 2.391 grün, keine übersprungen |
 | Integrationstests mit `REQUIRE_EXTERNAL_VALIDATORS=1` | 157 grün, keine übersprungen |
 | Golden Master mit Mustang 2.24.0 | 20 Dateien, keine Abweichung |
 | Bau der Anwendung für Windows x64 | ohne Warnung |
@@ -38,6 +38,9 @@ Ausgeführt am 26.12.2026 unter Linux in einer Cloud-Sitzung, auf dem Stand dies
 | `build/test-installer-build-guard.sh` | 4 grün |
 | Pakete mit bekannten Schwachstellen | keine gemeldet |
 | Brechproben | siehe Nachweise in [`REQUIREMENTS-0.6.0.md`](REQUIREMENTS-0.6.0.md) |
+
+Nach ER-060-DET-02 liefen Core- und Integrationstests, Formatprüfung und Bau erneut. Die übrigen
+Zeilen stammen vom Stand davor; DET-02 ändert nur die Erkennung.
 
 Nicht geprüft: alles, was ein laufendes Fenster oder den Installer braucht.
 
@@ -61,6 +64,7 @@ Größen und Prüfsummen, dazu Windows-Version, Datum und Tester.
 | Vorhandene Positionen: Rückfrage, „Nein“ ändert nichts | offen |
 | Gemerkten Aufbau in den Einstellungen löschen | offen |
 | Tabellenkopf mit mittig stehenden Überschriften aus Word wird gelesen | offen |
+| Rechnung auf eigenem Briefpapier: Empfänger und Positionen werden gelesen | offen |
 | Fünf PDFs auf einmal, eine ungeeignet, eine übersprungen und wieder aufgerufen | offen |
 | „Neue Rechnung“ bei offenen PDFs: Rückfrage | offen |
 | Schritt 3 bestätigt, andere PDF hereingezogen: Sie kommt in die Liste, die E-Rechnung enthält die erste | offen |

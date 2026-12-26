@@ -13,6 +13,13 @@ Wiederkehrende manuelle Release- und Windows-Prüfungen stehen getrennt in
 - **XRechnung 4.0.** Die endgültige Fassung wird im Frühjahr 2027 erwartet. Sie
   muss ergänzt sein, bevor Version 3.0 ausläuft.
 
+## Erkennung
+
+- **Waagerechte Spalte mit Kontaktdaten neben der Tabelle.** Manches Briefpapier hat sie am Rand.
+  Weglassen darf man sie nur, wenn sie sicher keine Tabellenspalte ist: Sie reicht über die
+  Tabelle hinaus, nennt keinen Betrag und begleitet nicht jede Position. Am besten zuerst an
+  einer echten Rechnung prüfen.
+
 ## Bedienung
 
 - **K (innergemeinschaftliche Lieferung) und O (nicht steuerbar) anbieten.** K

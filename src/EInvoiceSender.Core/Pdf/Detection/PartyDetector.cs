@@ -65,6 +65,9 @@ internal static class PartyDetector
     /// <summary>Waagerechte Toleranz für dieselbe Spalte.</summary>
     private const double SameColumnToleranceInPoints = 40;
 
+    /// <summary>Mehr als eine Länderkennung wie „D-“ vor der Postleitzahl.</summary>
+    private const int MinimumLettersBeforeSenderPlace = 5;
+
     /// <summary>Käufer-/Lieferblock unterhalb seines Schlüssels.</summary>
     private const double RecipientBlockHeightInPoints = 90;
 
@@ -963,6 +966,12 @@ internal static class PartyDetector
         [
             .. entries.Where(IsInvoiceHeading),
         ];
+        bool hasNumber = invoiceAnchors.Length > 0;
+
+        if (!hasNumber)
+        {
+            invoiceAnchors = [.. entries.Where(IsHeadingWithoutNumber)];
+        }
 
         if (invoiceAnchors.Length != 1)
         {
@@ -1007,10 +1016,27 @@ internal static class PartyDetector
                 continue;
             }
 
+            // Über dem Anschriftfeld steht oft klein der Absender. Endet er mit
+            // seinem Ort, gehört alles bis dorthin nicht zum Empfänger.
+            SegmentEntry? senderEnd = entries
+                .Where(entry => entry.PageNumber == street.PageNumber
+                                && SameColumn(entry.Left, street.Left)
+                                && entry.Top < street.Top
+                                && DetectionParsers.PostalCodeAndCity().IsMatch(entry.Text))
+                .MaxBy(entry => entry.Top);
+
+            // Ohne Nummer in der Überschrift könnte die Anschrift auch der
+            // Briefkopf sein. Erst die Absenderzeile weist das Fenster aus.
+            if (!hasNumber && (senderEnd is null || !IsSenderLine(senderEnd.Text)))
+            {
+                continue;
+            }
+
             SegmentEntry[] possibleNames =
             [
                 .. entries.Where(entry => entry.PageNumber == street.PageNumber
                                           && SameColumn(entry.Left, street.Left)
+                                          && (senderEnd is null || entry.Top > senderEnd.Top)
                                           && entry.Top < street.Top
                                           && street.Top - entry.Top <= 70
                                           && !IsRecipient(entry, explicitRegions)
@@ -1112,6 +1138,18 @@ internal static class PartyDetector
                    || text[anchor.Length] is ':' or '-' or '#')
                && text[anchor.Length..].Any(char.IsDigit);
     }
+
+    /// <summary>Nur „Rechnung“; die Nummer steht dann an anderer Stelle.</summary>
+    private static bool IsHeadingWithoutNumber(SegmentEntry entry)
+        => string.Equals(entry.Text.Trim(), "Rechnung", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Steht vor Postleitzahl und Ort noch Name oder Straße in derselben
+    /// Zeile? So wird der Absender über dem Anschriftfeld gedruckt.
+    /// </summary>
+    private static bool IsSenderLine(string text)
+        => DetectionParsers.PostalCodeAndCity().Match(text) is { Success: true } place
+           && text[..place.Index].Count(char.IsLetter) >= MinimumLettersBeforeSenderPlace;
 
     private static bool IsAnchorlessBuyerBlocker(string text)
     {
