@@ -328,6 +328,10 @@ function Assert-ReleaseChecksums {
         -ExpectedNames @($ArtifactNames + $checksumName)
 
     $checksumPath = Join-Path $Directory $checksumName
+    if ([IO.File]::ReadAllText($checksumPath).Contains("`r")) {
+        throw 'SHA256SUMS.txt enthält Wagenrücklaufzeichen. Damit scheitert "sha256sum -c" unter Linux.'
+    }
+
     $lines = [IO.File]::ReadAllLines($checksumPath)
     if ($lines.Count -ne $ArtifactNames.Count) {
         throw "SHA256SUMS.txt enthält $($lines.Count) statt $($ArtifactNames.Count) Zeilen."
@@ -379,7 +383,10 @@ function Write-ReleaseChecksums {
     }
 
     $checksumPath = Join-Path $Directory 'SHA256SUMS.txt'
-    [IO.File]::WriteAllLines($checksumPath, $lines, [Text.UTF8Encoding]::new($false))
+
+    # Unix-Zeilenenden auch unter Windows: Sonst hält "sha256sum -c" das
+    # Wagenrücklaufzeichen für einen Teil des Dateinamens.
+    [IO.File]::WriteAllText($checksumPath, (@($lines) -join "`n") + "`n", [Text.UTF8Encoding]::new($false))
     Assert-ReleaseChecksums -Directory $Directory -ArtifactNames $ArtifactNames
 }
 

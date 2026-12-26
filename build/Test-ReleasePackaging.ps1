@@ -265,6 +265,27 @@ try {
             -Message 'SHA256SUMS.txt enthält sich selbst.'
     }
 
+    Invoke-PackagingTest 'SHA256SUMS hat Unix-Zeilenenden, Wagenrücklauf wird abgelehnt' {
+        $directory = Join-Path $testRoot 'checksums-line-endings'
+        New-DummyReleaseArtifacts -Directory $directory
+        $names = @(
+            'BorstWerk-E-Rechnung-Setup.msi',
+            'BorstWerk-E-Rechnung-portable-win-x64.zip')
+        Write-ReleaseChecksums -Directory $directory -ArtifactNames $names
+
+        $path = Join-Path $directory 'SHA256SUMS.txt'
+        $text = [IO.File]::ReadAllText($path)
+        Assert-True -Condition (-not $text.Contains("`r")) `
+            -Message 'SHA256SUMS.txt enthält Wagenrücklaufzeichen.'
+        Assert-True -Condition ($text.EndsWith("`n", [StringComparison]::Ordinal)) `
+            -Message 'Die letzte Zeile von SHA256SUMS.txt ist nicht abgeschlossen.'
+
+        [IO.File]::WriteAllText($path, $text.Replace("`n", "`r`n"))
+        Assert-Throws -ExpectedMessage 'Wagenrücklaufzeichen' -Action {
+            Assert-ReleaseChecksums -Directory $directory -ArtifactNames $names
+        }
+    }
+
     Invoke-PackagingTest 'Manipuliertes MSI lässt die SHA-Verifikation scheitern' {
         $directory = Join-Path $testRoot 'checksums-tampered-msi'
         New-DummyReleaseArtifacts -Directory $directory
