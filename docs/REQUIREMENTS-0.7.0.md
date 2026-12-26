@@ -16,7 +16,7 @@ Vorschlag und gelten mit dem Auftrag, ihn umzusetzen. Den Auftrag gab es am selb
 | 7 | ER-070-FIX-02 – Neue Listen für Vorleseprogramme | mittel | klein | umgesetzt |
 | 8 | ER-070-FIX-03 – „E-Rechnung ansehen“ ohne Maus und mit Mausrad | hoch | klein | umgesetzt |
 | 9 | ER-070-FIX-04 – Grund sofort nennen, Angaben ausrichten | niedrig | klein | umgesetzt |
-| 10 | ER-070-REL-01 – Version 0.7.0 veröffentlichen | Abschluss | klein | offen |
+| 10 | ER-070-REL-01 – Version 0.7.0 veröffentlichen | Abschluss | klein | vorbereitet, Abnahme des Pakets offen |
 
 Gearbeitet wird schon vorher, nach `main` kommt Code aber erst, wenn 0.6.0 veröffentlicht ist.
 KAE-01 und TAX-01 ändern beide das Formular in Schritt 2 und laufen deshalb nacheinander. LES-02
