@@ -22,28 +22,29 @@ Gedacht ist sie für den Fall, dass die Rechnung schon fertig ist – geschriebe
 LibreOffice, einer Branchenlösung oder sonst einem Programm – und daraus jetzt eine E-Rechnung
 werden soll.
 
-> **Status:** Version 0.5.0 ist veröffentlicht.
+> **Status:** Version 0.6.0 ist veröffentlicht.
 
 ## Download
 
-**Aktuelle Version: 0.5.0**
+**Aktuelle Version: 0.6.0**
 
 Für Windows 10 und Windows 11 (64 Bit):
 
-- **[MSI-Installer herunterladen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.5.0/BorstWerk-E-Rechnung-Setup.msi)** – empfohlen für die normale Installation und Updates
-- **[Portable ZIP herunterladen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.5.0/BorstWerk-E-Rechnung-portable-win-x64.zip)** – ohne Installation verwendbar
-- **[SHA-256-Prüfsummen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.5.0/SHA256SUMS.txt)**
+- **[MSI-Installer herunterladen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.6.0/BorstWerk-E-Rechnung-Setup.msi)** – empfohlen für die normale Installation und Updates
+- **[Portable ZIP herunterladen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.6.0/BorstWerk-E-Rechnung-portable-win-x64.zip)** – ohne Installation verwendbar
+- **[SHA-256-Prüfsummen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.6.0/SHA256SUMS.txt)**
 
-[**Release Notes zu Version 0.5.0**](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.5.0)
+[**Release Notes zu Version 0.6.0**](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.6.0)
 
-## Neu in 0.5.0
+## Neu in 0.6.0
 
-- Storno, Teilkorrektur, korrigierte Rechnung und Gutschrift als E-Rechnung ausgeben
-- erhaltene Anzahlungen in der Schlussrechnung abziehen
-- beides aus der PDF erkennen, auch Minusbeträge und die Nummer der alten Rechnung
-- Deutschland als Land des Käufers mit einem Klick eintragen
+- unbekannte Tabellen: einmal zeigen, welche Spalte was ist, und den Aufbau auf Wunsch merken
+- mehrere PDFs auf einmal auswählen und nacheinander bearbeiten
+- Tabellenköpfe über drei Zeilen verstehen
+- abschaltbarer Hinweis, wenn die eigene Version älter als 90 Tage ist, ohne Internetzugriff
 
-Alle Einzelheiten stehen in den [Release Notes zu Version 0.5.0](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.5.0).
+Alle Einzelheiten stehen in den [Release Notes zu Version 0.6.0](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.6.0).
+Stornos, Gutschriften und Anzahlungen gibt es seit [Version 0.5.0](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.5.0).
 XRechnungen für Behörden gibt es seit [Version 0.4.0](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.4.0).
 Der Prüfmodus für vorhandene E-Rechnungen kam mit [Version 0.3.0](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.3.0) hinzu.
 
@@ -67,6 +68,8 @@ werden erkannt, aber nicht fachlich ausgewertet.
 - eine bereits fertige ZUGFeRD-/Factur-X-Rechnung ausschließlich lesend technisch untersuchen
 - vorhandenen PDF-Text auslesen und das Formular damit vorbelegen
 - die erkannten Angaben kontrollieren, korrigieren und ergänzen
+- die Spalten einer unbekannten Tabelle einmal zuordnen und den Aufbau merken
+- mehrere PDFs nacheinander bearbeiten, jede einzeln geprüft und bestätigt
 - wiederkehrende eigene Firmendaten einmalig hinterlegen
 - eine ZUGFeRD-/Factur-X-Rechnung im Profil EN 16931 erzeugen
 - die strukturierten Rechnungsdaten als XML in eine PDF/A-3-Datei einbetten
@@ -180,6 +183,12 @@ Fälligkeitsdatum ohne Skonto. Bitte prüfen Sie es.
 Ab Version 0.5.0 werden Storno, Gutschrift und Anzahlungen erkannt. Passen Überschrift und Beträge nicht
 zusammen, wählen Sie die Art der Rechnung selbst. Schritt 3 sagt in Worten, ob der Kunde zahlt oder Geld
 zurückbekommt.
+
+Ab Version 0.6.0 hilft bei unbekannten Überschriften „Spalten zuordnen“ in Schritt 2: Sie sagen einmal,
+was unter welcher Überschrift steht. Übernommen wird die Tabelle nur, wenn sie rechnerisch aufgeht. Auf
+Wunsch merkt sich die Anwendung den Aufbau; gespeichert werden nur Überschriften, Zuordnung und Datum auf
+Ihrem Rechner. Vergleichen Sie Menge und Einzelpreis mit Ihrer PDF: Sind beide vertauscht, fällt das beim
+Rechnen nicht auf.
 
 Bei der **Mengeneinheit** kommt es darauf an, was in der Rechnung steht:
 
