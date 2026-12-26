@@ -41,6 +41,7 @@ Für Windows 10 und Windows 11 (64 Bit):
 - unbekannte Tabellen: einmal zeigen, welche Spalte was ist, und den Aufbau auf Wunsch merken
 - mehrere PDFs auf einmal auswählen und nacheinander bearbeiten
 - Tabellenköpfe über drei Zeilen verstehen
+- Fenster passen auch auf Laptops mit vergrößerter Anzeige
 - abschaltbarer Hinweis, wenn die eigene Version älter als 90 Tage ist, ohne Internetzugriff
 
 Alle Einzelheiten stehen in den [Release Notes zu Version 0.6.0](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.6.0).

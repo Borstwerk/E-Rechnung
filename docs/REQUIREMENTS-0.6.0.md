@@ -17,7 +17,7 @@ Spalte was ist. Danach klappt es bei jeder weiteren Rechnung mit diesem Aufbau.
 | 8 | ER-060-DET-02 – Rechnungen auf Briefpapier lesen | hoch | klein | umgesetzt |
 | 9 | ER-060-FIX-02 – Neue Listen für Vorleseprogramme | mittel | klein | umgesetzt |
 | 10 | ER-060-FIX-03 – Fenster passen auf kleine Bildschirme | hoch | klein | umgesetzt |
-| 11 | ER-060-REL-01 – Version 0.6.0 veröffentlichen | Abschluss | klein | Probebau abgenommen, endgültiges Paket offen |
+| 11 | ER-060-REL-01 – Version 0.6.0 veröffentlichen | Abschluss | klein | veröffentlicht am 26.12.2026 |
 
 TAB-01 braucht QUA-01. TAB-01 und BAT-01 ändern beide `MainViewModel` und laufen deshalb
 nacheinander. UPD-01 und DEP-01 sind unabhängig und jederzeit möglich.
@@ -578,4 +578,4 @@ dazu, vorher gibt es die Downloads nicht.
 
 Ein Probebau ist am Windows-Rechner abgenommen. Dabei fielen FIX-02 und FIX-03 auf.
 
-**Offen:** das endgültige Paket aus dem gemergten Stand mit diesen Korrekturen.
+Das endgültige Paket mit diesen Korrekturen ist abgenommen und am 26.12.2026 veröffentlicht.
