@@ -154,7 +154,9 @@ public sealed class XRechnungReferenceTests(ExternalValidatorFixture fixture)
             Buyer = delivery.Buyer with { VatId = "XI123456789" },
             DeliveryAddress = delivery.DeliveryAddress! with
             {
-                PostalCode = "BT1 5GS", City = "Belfast", Country = CountryCode.Parse("GB"),
+                PostalCode = "BT1 5GS",
+                City = "Belfast",
+                Country = CountryCode.Parse("GB"),
             },
         };
 

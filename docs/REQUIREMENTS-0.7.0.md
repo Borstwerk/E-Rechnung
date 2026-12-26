@@ -274,3 +274,15 @@ Alle Tests stehen in `MarginColumnTests`.
   Käufer X, die nächste an X enthält das Gemerkte. Der Schutz war dabei ein Ersatz für DPAPI.
 - **Offen:** Fenster, Tastatur, Sprachausgabe und der echte Schutz mit DPAPI am Windows-Rechner,
   siehe `RELEASE-CHECKLIST.md`.
+
+### ER-070-TAX-01
+
+- `EndToEndConformanceTests` führt K vom Formular bis zur fertigen PDF, allein, neben 19 % und als
+  Gutschrift. `XRechnungReferenceTests` prüft dieselben Fälle als XRechnung, dazu Nordirland.
+- Je Pflichtangabe lehnt der KoSIT-Validator die unvollständige Datei mit derselben Regel ab, die
+  auch die Anwendung nennt: BR-IC-02, BR-IC-10, BR-IC-11, BR-IC-12, BR-DE-10 und BR-DE-11.
+- Die 15 bisherigen Soll-Dateien sind unverändert, `16-innergemeinschaftlich.xml` ist neu.
+- 2.515 Kerntests und 163 Integrationstests grün, 15 Brechproben rot, Gegenprobe grün.
+- **Nebenbei behoben:** Eine USt-IdNr. mit XI (Nordirland) galt als ungültig. Fehlte die Begründung,
+  nannte der Befund immer die Regel für Kategorie E. „Zum Feld“ führt jetzt auch zur Begründung.
+- **Offen:** das Formular am Windows-Rechner, siehe `RELEASE-CHECKLIST.md`.

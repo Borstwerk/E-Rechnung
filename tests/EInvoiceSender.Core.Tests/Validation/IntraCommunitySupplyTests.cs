@@ -127,7 +127,10 @@ public sealed class IntraCommunitySupplyTests
         InvoiceDraft draft = SelectableCategoryDrafts.For(VatCategory.StandardRate);
         draft.AllowancesAndCharges.Add(new AllowanceChargeDraft
         {
-            IsCharge = true, Amount = "10,00", Reason = "Versand", VatCategory = VatCategory.IntraCommunitySupply,
+            IsCharge = true,
+            Amount = "10,00",
+            Reason = "Versand",
+            VatCategory = VatCategory.IntraCommunitySupply,
         });
 
         Assert.True(draft.HasIntraCommunitySupply);
