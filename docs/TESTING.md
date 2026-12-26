@@ -510,6 +510,12 @@ Musterrechnungen liegen nicht im Repository.
 - `TableAssignmentWindowTests` prüft Fenster und Einstellungen im Quelltext, vor allem Namen für
   Vorleseprogramme.
 
+### Tabellenkopf über drei Zeilen 0.6.0
+
+- `TwoLineHeaderTests` (ER-060-DET-01) prüft Köpfe über drei Zeilen und mittig stehende
+  Überschriften. Gegenfälle: unbekanntes Wort, vier Zeilen, zu großer Abstand, Seitenwechsel
+  und eine Zeile über einem schon vollständigen Kopf.
+
 ### Mehrere PDFs nacheinander 0.6.0
 
 - `InvoiceBatchTests` und `PdfDropTests` (ER-060-BAT-01) prüfen die Liste im
