@@ -36,7 +36,7 @@ werden.
 | `Microsoft.Extensions.Options` | transitiv | 10.0.16 | MIT | ja |
 | `Microsoft.Extensions.Primitives` | transitiv | 10.0.16 | MIT | ja |
 | `PdfSharp` | direkt | 6.2.4 | MIT | ja |
-| `PdfPig` | direkt | 0.1.15 | Apache-2.0 | ja |
+| `PdfPig` | direkt | 0.1.16 | Apache-2.0 | ja |
 | `PDFtoImage` | direkt | 5.4.0 | MIT | ja |
 | `MimeKit` | direkt | 4.17.0 | MIT | ja |
 | `BouncyCastle.Cryptography` | transitiv über MimeKit | 2.6.2 | MIT | ja |
@@ -76,7 +76,7 @@ sowohl Apache-2.0 als auch das vollständige Lizenzpaket des Releases beigelegt.
 
 PDFsharp schreibt und verändert PDF-Dateien, stellt aber keine Schnittstelle
 für lesbaren Seitentext bereit. PdfPig übernimmt ausschließlich die
-Textextraktion für die lokale Datenerkennung. Die Vorabversion 0.1.15 bleibt
+Textextraktion für die lokale Datenerkennung. Die Vorabversion 0.1.16 bleibt
 damit an einer kleinen, austauschbaren Stelle gekapselt.
 
 ## Self-contained .NET-Laufzeit
@@ -116,7 +116,7 @@ ausführlichen ICU-Hinweise auf und nennt bei AMD die Jahre 2008-2022 statt
 | BouncyCastle.Cryptography 2.6.2 | `LICENSE.md` aus dem NuGet-Paket | `BouncyCastle.Cryptography-2.6.2-LICENSE.md` |
 | MimeKit 4.17.0 | `LICENSE` am Tag `4.17.0` | `MimeKit-4.17.0-LICENSE.txt` |
 | PDFsharp 6.2.4 | `LICENSE` am Tag `v6.2.4` | `PDFsharp-6.2.4-LICENSE.txt` |
-| PdfPig 0.1.15 | SPDX-Angabe Apache-2.0 im NuGet-Paket; kein separates NOTICE im Paket | `Apache-2.0.txt` |
+| PdfPig 0.1.16 | SPDX-Angabe Apache-2.0 im NuGet-Paket; kein separates NOTICE im Paket | `Apache-2.0.txt` |
 | PDFtoImage 5.4.0 | `LICENSE` am Tag `v5.4.0` | `PDFtoImage-5.4.0-LICENSE.txt` |
 | bblanchon/PDFium 152.0.7961 | NuGet-Manifest sowie `LICENSE` und kompletter `licenses/`-Ordner des unveränderlichen Releases 152.0.7961.0 | `PDFium-152.0.7961/**` und `Apache-2.0.txt` |
 | SkiaSharp 4.150.1 | `LICENSE.txt` und `THIRD-PARTY-NOTICES.txt` aus `SkiaSharp.NativeAssets.Win32` | `SkiaSharp-4.150.1-*` |
