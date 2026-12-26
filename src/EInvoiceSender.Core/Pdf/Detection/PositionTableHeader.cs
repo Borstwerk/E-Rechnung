@@ -238,6 +238,10 @@ internal static class PositionTableHeader
             : null;
     }
 
+    /// <summary>
+    /// Liest die Zeile als Tabellenkopf. Liefert <see langword="null"/>, sobald
+    /// ein Wort unbekannt oder der Aufbau nicht eindeutig ist.
+    /// </summary>
     public static HeaderLayout? TryBuildHeader(PdfTextLine line)
     {
         PdfTextToken[] tokens = [.. line.Tokens.OrderBy(token => token.Left)];
@@ -255,6 +259,34 @@ internal static class PositionTableHeader
             return null;
         }
 
+        if (SelectLabels(tokens, normalized) is not { } selected
+            || !HasMandatoryColumns(selected)
+            || !CoverEveryWordOnce(selected, tokens.Length))
+        {
+            return null;
+        }
+
+        HeaderSpan[] ordered = [.. selected.OrderBy(span => span.Left)];
+
+        if (ordered.Zip(ordered.Skip(1)).Any(pair => pair.First.Right >= pair.Second.Left)
+            || !HasSupportedOrder(ordered)
+            || HasUnclearMeaning(ordered))
+        {
+            return null;
+        }
+
+        return new HeaderLayout(line, BuildColumns(ordered), CountsHours(ordered) ? HourUnitCode : null)
+        {
+            AllowanceSign = ReadAllowanceSign(ordered, normalized),
+        };
+    }
+
+    /// <summary>
+    /// Sucht zu jeder Rolle ihre Beschriftung. Liefert <see langword="null"/>,
+    /// wenn eine Rolle zwei gleich gute hat.
+    /// </summary>
+    private static List<HeaderSpan>? SelectLabels(PdfTextToken[] tokens, string[] normalized)
+    {
         HeaderSpan[] candidates =
         [
             .. Enum.GetValues<ColumnRole>()
@@ -290,60 +322,54 @@ internal static class PositionTableHeader
             selected.Add(longestMatches[0]);
         }
 
-        // Die Einheitsspalte ist ausdrücklich **nicht** dabei. Sehr viele
-        // Rechnungen führen keine; die Menge steht dort ohne Einheit. Das ist
-        // eine Lücke im Dokument und kein unsicherer Aufbau – die Tabelle
-        // deswegen zu verwerfen hieß, eine sichere Aussage wegzuwerfen.
-        ColumnRole[] mandatory =
-        [ColumnRole.Description, ColumnRole.Quantity, ColumnRole.UnitPrice];
+        return selected;
+    }
 
-        if (mandatory.Any(role => selected.Count(span => span.Role == role) != 1))
-        {
-            return null;
-        }
+    /// <summary>
+    /// Die Einheitsspalte ist ausdrücklich **nicht** dabei. Sehr viele
+    /// Rechnungen führen keine; die Menge steht dort ohne Einheit. Das ist
+    /// eine Lücke im Dokument und kein unsicherer Aufbau – die Tabelle
+    /// deswegen zu verwerfen hieß, eine sichere Aussage wegzuwerfen.
+    /// </summary>
+    private static bool HasMandatoryColumns(List<HeaderSpan> selected)
+        => new[] { ColumnRole.Description, ColumnRole.Quantity, ColumnRole.UnitPrice }
+            .All(role => selected.Count(span => span.Role == role) == 1);
 
-        if (selected.SelectMany(span => Enumerable.Range(
-                span.StartIndex, span.EndIndex - span.StartIndex + 1))
-            .GroupBy(index => index)
-            .Any(group => group.Count() != 1))
-        {
-            return null;
-        }
+    /// <summary>Gehört jedes Wort der Zeile zu genau einer Beschriftung?</summary>
+    private static bool CoverEveryWordOnce(List<HeaderSpan> selected, int wordCount)
+    {
+        int[] covered =
+        [
+            .. selected.SelectMany(span => Enumerable.Range(
+                span.StartIndex, span.EndIndex - span.StartIndex + 1)),
+        ];
 
-        var covered = selected.SelectMany(span => Enumerable.Range(
-            span.StartIndex, span.EndIndex - span.StartIndex + 1)).ToHashSet();
+        return covered.Length == wordCount && covered.Distinct().Count() == wordCount;
+    }
 
-        if (covered.Count != tokens.Length)
-        {
-            return null;
-        }
-
-        HeaderSpan[] ordered = [.. selected.OrderBy(span => span.Left)];
-
-        if (ordered.Zip(ordered.Skip(1)).Any(pair => pair.First.Right >= pair.Second.Left)
-            || !HasSupportedOrder(ordered))
-        {
-            return null;
-        }
-
-        bool countsHours = ordered.Any(span => span.Role == ColumnRole.Quantity
-                                               && span.NormalizedText == HourColumnLabel);
-
+    /// <summary>Bekannte Überschriften, die zusammen trotzdem offenlassen, was gemeint ist.</summary>
+    private static bool HasUnclearMeaning(HeaderSpan[] ordered)
+    {
         // „Stunden“ nennt die Einheit bereits. Eine zweite Angabe daneben
         // wäre ein Widerspruch, den hier niemand auflösen kann.
-        if (countsHours && ordered.Any(span => span.Role == ColumnRole.Unit))
+        if (CountsHours(ordered) && ordered.Any(span => span.Role == ColumnRole.Unit))
         {
-            return null;
+            return true;
         }
 
         HeaderSpan unitPrice = ordered.Single(span => span.Role == ColumnRole.UnitPrice);
 
-        if (unitPrice.NormalizedText == "preis"
-            && ordered.All(span => span.Role != ColumnRole.LineTotal))
-        {
-            return null;
-        }
+        return unitPrice.NormalizedText == "preis"
+               && ordered.All(span => span.Role != ColumnRole.LineTotal);
+    }
 
+    private static bool CountsHours(HeaderSpan[] ordered)
+        => ordered.Any(span => span.Role == ColumnRole.Quantity
+                               && span.NormalizedText == HourColumnLabel);
+
+    /// <summary>Die Grenze zweier Spalten liegt in der Mitte zwischen ihren Beschriftungen.</summary>
+    private static List<HeaderColumn> BuildColumns(HeaderSpan[] ordered)
+    {
         var columns = new List<HeaderColumn>(ordered.Length);
 
         for (int index = 0; index < ordered.Length; index++)
@@ -362,16 +388,18 @@ internal static class PositionTableHeader
             columns.Add(new HeaderColumn(ordered[index].Role, minimum, maximum, textLimit));
         }
 
+        return columns;
+    }
+
+    private static string ReadAllowanceSign(HeaderSpan[] ordered, string[] normalized)
+    {
         string allowance = ordered.Where(span => span.Role == ColumnRole.Allowance)
             .Select(span => string.Concat(normalized[span.StartIndex..(span.EndIndex + 1)]))
             .FirstOrDefault(string.Empty);
 
-        return new HeaderLayout(line, columns, countsHours ? HourUnitCode : null)
-        {
-            AllowanceSign = allowance.EndsWith('%') ? "%"
-                : allowance.EndsWith('€') || allowance.EndsWith("eur", StringComparison.Ordinal) ? "€"
-                : string.Empty,
-        };
+        return allowance.EndsWith('%') ? "%"
+            : allowance.EndsWith('€') || allowance.EndsWith("eur", StringComparison.Ordinal) ? "€"
+            : string.Empty;
     }
 
     /// <summary>
