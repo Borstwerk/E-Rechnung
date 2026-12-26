@@ -599,15 +599,26 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     /// <summary>
     /// Nimmt ausgewählte oder hereingezogene Dateien an.
     ///
-    /// Eine einzelne PDF läuft genau wie vor der Liste. Mehrere bilden eine
-    /// neue Liste, solange noch Schritt 1 offen ist. Sonst werden sie
-    /// angehängt, und die Rechnung in Arbeit bleibt unberührt.
+    /// Nur in Schritt 1 beginnen sie etwas Neues: eine einzelne PDF ersetzt die
+    /// bisherige, mehrere bilden eine Liste. Danach werden sie angehängt, und
+    /// die Rechnung in Arbeit bleibt unberührt. Sonst entstünde aus der neuen
+    /// PDF eine E-Rechnung mit den bestätigten Angaben der alten.
     /// </summary>
     public async Task TakeFilesAsync(IEnumerable<string> paths, CancellationToken cancellationToken = default)
     {
         PdfDrop drop = PdfDrop.From(paths);
 
-        if (drop.Pdfs.Count == 1 && !_batch.HasSeveral)
+        if (drop.Pdfs.Count == 0)
+        {
+            StatusMessage = drop.LeftOutText;
+
+            return;
+        }
+
+        bool startsAnew = CurrentStep == WizardStep.SelectPdf
+            && !_batch.HasSeveral && !IsBusy && !PdfSelection.IsChecking;
+
+        if (startsAnew && drop.Pdfs.Count == 1)
         {
             _batch.Start(drop.Pdfs);
 
@@ -621,14 +632,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             return;
         }
 
-        if (drop.Pdfs.Count == 0)
-        {
-            StatusMessage = drop.LeftOutText;
-
-            return;
-        }
-
-        if (CurrentStep == WizardStep.SelectPdf && !_batch.HasSeveral && !IsBusy && !PdfSelection.IsChecking)
+        if (startsAnew)
         {
             _batch.Start(drop.Pdfs);
 
@@ -637,9 +641,13 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         else
         {
             int added = _batch.Add(drop.Pdfs);
-            StatusMessage = added == 0
-                ? "Diese PDFs stehen schon in der Liste."
-                : $"{Plural.Count(added, "PDF", "PDFs")} zur Liste hinzugefügt.";
+            StatusMessage = added switch
+            {
+                > 0 => $"{Plural.Count(added, "PDF", "PDFs")} zur Liste hinzugefügt. "
+                    + "Die aktuelle Rechnung bleibt geöffnet.",
+                _ when _batch.HasSeveral => "Das steht schon in der Liste.",
+                _ => "Diese PDF ist schon geöffnet.",
+            };
         }
 
         StatusMessage = $"{StatusMessage} {drop.LeftOutText}".TrimEnd();
