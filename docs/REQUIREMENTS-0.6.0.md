@@ -8,7 +8,7 @@ Spalte was ist. Danach klappt es bei jeder weiteren Rechnung mit diesem Aufbau.
 | Reihenfolge | Anforderung | Nutzen | Aufwand | Stand |
 |---|---|---|---|---|
 | 1 | ER-060-QUA-01 – Tabellenerkennung aufräumen | Grundlage für 2 | mittel | umgesetzt |
-| 2 | ER-060-TAB-01 – Tabellenaufbau zeigen und merken | hoch | groß | offen |
+| 2 | ER-060-TAB-01 – Tabellenaufbau zeigen und merken | hoch | groß | umgesetzt, Fenster ungeprüft |
 | 3 | ER-060-BAT-01 – Mehrere PDFs nacheinander | hoch | mittel | umgesetzt, Fenster ungeprüft |
 | 4 | ER-060-UPD-01 – An neue Versionen erinnern | mittel | klein | umgesetzt, Fenster ungeprüft |
 | 5 | ER-060-DEP-01 – Pakete und Prüfsummen pflegen | Wartung | klein | umgesetzt, PDFsharp bleibt |
@@ -399,3 +399,35 @@ aber ohne Fenster: fünf PDFs, davon eine beschädigt, eine mit fehlenden Schrif
 
 **Nicht geprüft:** Aussehen, Maus, Tastatur und Hereinziehen im laufenden Fenster. Der Durchlauf
 mit fünf PDFs am Windows-Rechner steht in der [Release-Checkliste](RELEASE-CHECKLIST.md).
+
+### ER-060-TAB-01
+
+„Durchlauf“ meint wie bei BAT-01 einen Probelauf mit den echten ViewModels, aber ohne Fenster. Er
+liegt nicht im Repository.
+
+| Regel | Beleg |
+|---|---|
+| 1 Rechenprüfung gleich streng | `TableAssignmentTests` für falsche Summe, Netto und Brutto vertauscht, übergangenen Zuschlag. Fenster und gemerkter Aufbau rufen dieselbe Prüfung auf |
+| 2 eingebaute Erkennung hat Vorrang | `EingebauteErkennungHatVorrang`; alle 2.285 bisherigen Kerntests unverändert grün |
+| 3 Pflichtspalten, jede Rolle einmal | `TableAssignmentTests` |
+| 4 genau dieselben Überschriften | Gegenfälle mit anderer, fehlender und zusätzlicher Überschrift; verschobene Spalten stören nicht |
+| 5 zwei passende, Ersetzen nach Rückfrage | `ZweiPassendeAufbautenHebenSichAuf`, `TableLayoutStoreTests`; Rückfrage im Durchlauf |
+| 6 Hinweis auf übergangene Beträge | geprüft bei Erfolg und bei Ablehnung |
+| 7 Ersetzen nur nach Rückfrage, andere Felder bleiben | `ÜbernehmenErsetztNurDiePositionen`, `EigenerBefreiungsgrundBleibtBeimErsetzen`; „Ja“ und „Nein“ im Durchlauf |
+| 8 gespeichert nur Überschriften, Zuordnung, Datum | `TableLayoutStoreTests` vergleicht die ganze Datei; Obergrenze geprüft |
+| 9 fehlende oder beschädigte Datei | `TableLayoutStoreTests`; Durchlauf mit Schreibfehler: Positionen trotzdem übernommen |
+| 10 Fehlermeldung nennt nur, ob | `FehlermeldungNenntNurObEinAufbauBenutztWurde` |
+| 11 Tastatur und Vorleseprogramm | nur im Quelltext geprüft: `TableAssignmentWindowTests` |
+
+- **Vertauschte Menge und Einzelpreis** gehen rechnerisch auf. Das Fenster weist bei jeder
+  gelesenen Tabelle darauf hin.
+- **Kommt über die Regeln hinaus dazu:** Rabatt oder Zuschläge auf die ganze Rechnung, mit denen
+  die Tabelle nachgerechnet ist, kommen mit, solange im Formular noch keine stehen.
+- **Brechproben:** 19 Regeln einzeln falsch gemacht. 17 machten sofort einen Test rot. Für die
+  beiden übrigen, den vollständigen Vergleich und die Fehlermeldung, sind Tests geschärft.
+- **Tests:** 2.354 Kerntests und 157 Integrationstests grün, keiner übersprungen, Bau der
+  Anwendung ohne Warnung, Formatprüfung sauber.
+
+**Nicht geprüft:** das laufende Fenster mit Maus, Tastatur, Vorleseprogramm und bei 150 %
+Skalierung, siehe [Release-Checkliste](RELEASE-CHECKLIST.md). Ebenso echte Rechnungen anderer
+Programme; alle Tabellen in den Tests sind künstlich.

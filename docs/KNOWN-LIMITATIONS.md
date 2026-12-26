@@ -178,6 +178,15 @@ Quelle der Wahrheit.
 - **Unsichere Werte füllen nichts aus.** Jeder gelesene Wert trägt eine
   Vertrauensstufe. Was nicht mindestens mittlere Sicherheit hat, wird
   angezeigt, aber nicht eingetragen.
+- **Unbekannte Überschriften ordnen Sie ab Version 0.6.0 selbst zu.** Das hilft nur, wenn die
+  Tabelle Überschriften hat und die Anwendung keine davon als Tabellenkopf erkannt hat. Bezeichnung
+  und Menge müssen links vom Einzelpreis stehen, Summen und Steuer rechts davon. Rechnungen ohne
+  Text, mit mehreren verschiedenen Tabellen oder ohne sicher erkannte Rechnungssumme bleiben
+  Handarbeit. Alle Rechenprüfungen unten gelten auch hier.
+- **Vertauschte Menge und Einzelpreis merkt die Anwendung nicht**, wenn Sie die beiden Spalten
+  falsch zuordnen: Das Ergebnis ist dasselbe. Vergleichen Sie die Vorschau mit Ihrer PDF.
+- **Ein gemerkter Aufbau gilt nur für genau dieselben Überschriften.** Ändert Ihr Programm eine
+  davon, ordnen Sie einmal neu zu. Höchstens 20 Aufbauten lassen sich merken.
 - **Rechnungspositionen werden nur aus klar aufgebauten Tabellen erkannt.**
   Angenommen wird eine Tabelle nur, wenn sie einen
   eindeutigen Kopf mit Beschreibung, Menge und Einzelpreis hat, nur die
@@ -192,8 +201,8 @@ Quelle der Wahrheit.
   fehlender Steuersatz, „0 %“ oder „umsatzsteuerfrei“ allein genügt nie. Ob die
   Regelung zutrifft, prüft die Anwendung nicht.
 - **Ein Tabellenkopf darf ab Version 0.4.1 zwei Zeilen haben**, etwa „Einzel-“ über
-  „preis“. Drei Zeilen oder senkrecht zentrierte Beschriftungen verwerfen die
-  Tabelle weiterhin. Gruppen werden ab
+  „preis“, beim Zuordnen von Hand auch drei. Ohne Zuordnung verwerfen drei Zeilen oder
+  senkrecht zentrierte Beschriftungen die Tabelle weiterhin. Gruppen werden ab
   Version 0.3.4 gelesen, wenn jede Überschrift mit einer passenden Zwischensumme
   endet. Eine Überschrift ohne Zwischensumme verwirft die Tabelle weiterhin.
 - **Eine Zeile mit „Skonto“ liefert keinen Rechnungsbetrag** (ab Version 0.3.3).
@@ -256,7 +265,7 @@ Quelle der Wahrheit.
   verwerfen.** Eine Bezeichnung darf ab Version 0.3.3 bis zur Beschriftung der
   nächsten Spalte reichen. Reicht ein Text weiter, ist die Zeile nicht mehr eindeutig einer Spalte zuzuordnen. Die Erkennung lehnt
   dann die gesamte Tabelle ab, statt zu raten.
-- **Bereits erfasste Positionen werden nie überschrieben.** Steht schon eine
+- **Bereits erfasste Positionen werden nie ungefragt überschrieben.** Steht schon eine
   Zeile im Formular, bleibt die erkannte Tabelle draußen – vollständig. Die
   Meldung in Schritt 2 sagt dann ausdrücklich, wie viele erkannte Positionen
   aus diesem Grund nicht übernommen wurden.

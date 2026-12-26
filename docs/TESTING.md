@@ -500,6 +500,16 @@ Musterrechnungen liegen nicht im Repository.
   90 Tagen, „Später“, das Abschalten und falsch gestellte Uhren. Die Anbindung
   im Fenster wird im Quelltext geprüft.
 
+### Spalten zuordnen 0.6.0
+
+- `TableAssignmentTests` (ER-060-TAB-01) führt synthetische PDFs durch Erkennung, Zuordnung und
+  gemerkten Aufbau. Gegenfälle: vertauschte Spalten, übergangener Zuschlag, falsche Summe, eine
+  andere oder zusätzliche Überschrift, zwei passende Aufbauten.
+- `TableLayoutStoreTests` vergleicht die gespeicherte Datei vollständig. Kommt je ein Feld dazu,
+  schlägt er fehl. Dazu beschädigte Dateien, Obergrenze, Ersetzen und Löschen.
+- `TableAssignmentWindowTests` prüft Fenster und Einstellungen im Quelltext, vor allem Namen für
+  Vorleseprogramme.
+
 ### Mehrere PDFs nacheinander 0.6.0
 
 - `InvoiceBatchTests` und `PdfDropTests` (ER-060-BAT-01) prüfen die Liste im
