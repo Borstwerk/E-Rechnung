@@ -303,3 +303,21 @@ Alle Tests stehen in `MarginColumnTests`.
   stimmt. 1.000 Positionen sind unter Linux nach etwa einer halben Sekunde gelesen.
 - 2.558 Kerntests und 163 Integrationstests grün, 17 Brechproben rot, Gegenprobe grün.
 - **Offen:** das Fenster am Windows-Rechner, siehe `RELEASE-CHECKLIST.md`.
+
+### ER-070-LES-02
+
+- **Dieselbe Anzeige:** Die Musterrechnung mit jeder Angabe der Norm liegt auch als UBL-Rechnung und
+  UBL-Gutschrift vor. Beide ergeben die Anzeige der CII-Fassung, bis auf fünf im Test
+  einzeln genannte Unterschiede der Sprachen und der Rechnungsart. Alle drei Dateien
+  bestehen das amtliche XML-Schema.
+- **Fremde Rechnungen:** einmalig 53 UBL-Dateien der KoSIT-Testsammlung und die zwei Musterdateien
+  mit den Umrechnungen verglichen, die Mustang mitliefert. In der Tabelle der Positionen fehlen
+  nur die 80 Unterpositionen der XRechnung-Erweiterung; das Fenster nennt sie unter „Weitere
+  Angaben“. Eine angebliche Abweichung bei Bemerkungen ist gewollt: Das Kennzeichen steht getrennt.
+- **Paare:** 40 Rechnungen der Sammlung liegen in beiden Sprachen vor. 18 stimmen völlig überein.
+  Bei den übrigen unterscheiden sich die Dateien selbst; je Datei stimmt die Anzeige mit der
+  Umrechnung überein.
+- Die Gegenprüfung erzeugter Dateien liest weiterhin nur CII.
+- 2.573 Kerntests und 163 Integrationstests grün, 9 von 11 Brechproben rot, Gegenprobe grün. Die
+  zwei grünen ändern nichts am Verhalten: Jede Stelle wird nur einmal gelesen.
+- **Offen:** das Fenster am Windows-Rechner, siehe `RELEASE-CHECKLIST.md`.
