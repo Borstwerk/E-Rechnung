@@ -34,15 +34,15 @@ jobs:
     name: Build und Tests (Linux)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: .NET SDK einrichten
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
 
       - name: Java einrichten (für die externe Gegenprüfung)
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "21"
@@ -82,7 +82,7 @@ jobs:
       # ARTEFAKT_UPLOAD abgeschaltet bleiben, solange Speicher knapp ist.
       - name: Testergebnisse bei rotem Lauf sichern
         if: failure() && vars.ARTEFAKT_UPLOAD == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: test-results
           path: "**/TestResults/*.trx"
@@ -97,15 +97,15 @@ jobs:
     runs-on: windows-latest
     needs: build-and-test
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: .NET SDK einrichten
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
 
       - name: Java einrichten (für die Gegenprüfung)
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "21"
@@ -145,7 +145,7 @@ jobs:
       # manuell gestarteten Auslieferungslauf.
       - name: Artefakte für die Auslieferung bereitstellen
         if: inputs.publish_artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: borstwerk-e-rechnung-win-x64
           path: artifacts/release/
