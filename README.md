@@ -22,29 +22,30 @@ Gedacht ist sie für den Fall, dass die Rechnung schon fertig ist – geschriebe
 LibreOffice, einer Branchenlösung oder sonst einem Programm – und daraus jetzt eine E-Rechnung
 werden soll.
 
-> **Status:** Version 0.6.0 ist veröffentlicht.
+> **Status:** Version 0.7.0 ist veröffentlicht.
 
 ## Download
 
-**Aktuelle Version: 0.6.0**
+**Aktuelle Version: 0.7.0**
 
 Für Windows 10 und Windows 11 (64 Bit):
 
-- **[MSI-Installer herunterladen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.6.0/BorstWerk-E-Rechnung-Setup.msi)** – empfohlen für die normale Installation und Updates
-- **[Portable ZIP herunterladen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.6.0/BorstWerk-E-Rechnung-portable-win-x64.zip)** – ohne Installation verwendbar
-- **[SHA-256-Prüfsummen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.6.0/SHA256SUMS.txt)**
+- **[MSI-Installer herunterladen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.7.0/BorstWerk-E-Rechnung-Setup.msi)** – empfohlen für die normale Installation und Updates
+- **[Portable ZIP herunterladen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.7.0/BorstWerk-E-Rechnung-portable-win-x64.zip)** – ohne Installation verwendbar
+- **[SHA-256-Prüfsummen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.7.0/SHA256SUMS.txt)**
 
-[**Release Notes zu Version 0.6.0**](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.6.0)
+[**Release Notes zu Version 0.7.0**](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.7.0)
 
-## Neu in 0.6.0
+## Neu in 0.7.0
 
-- unbekannte Tabellen: einmal zeigen, welche Spalte was ist, und den Aufbau auf Wunsch merken
-- mehrere PDFs auf einmal auswählen und nacheinander bearbeiten
-- Tabellenköpfe über drei Zeilen verstehen
-- Fenster passen auch auf Laptops mit vergrößerter Anzeige
-- abschaltbarer Hinweis, wenn die eigene Version älter als 90 Tage ist, ohne Internetzugriff
+- „E-Rechnung ansehen“: erhaltene E-Rechnungen auf einer lesbaren Seite, auch in der XML-Sprache UBL
+- auf Wunsch Land, USt-IdNr., E-Mail-Adresse, Lieferantennummer und Leitweg-ID eines Käufers merken
+- steuerfreie Lieferungen in andere EU-Staaten ausgeben
+- Kontaktdaten neben der Tabelle stören beim Lesen der PDF meist nicht mehr
+- alle Warnungen stehen vor dem Erzeugen in Schritt 3
 
-Alle Einzelheiten stehen in den [Release Notes zu Version 0.6.0](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.6.0).
+Alle Einzelheiten stehen in den [Release Notes zu Version 0.7.0](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.7.0).
+Das Zuordnen unbekannter Spalten und mehrere PDFs nacheinander gibt es seit [Version 0.6.0](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.6.0).
 Stornos, Gutschriften und Anzahlungen gibt es seit [Version 0.5.0](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.5.0).
 XRechnungen für Behörden gibt es seit [Version 0.4.0](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.4.0).
 Der Prüfmodus für vorhandene E-Rechnungen kam mit [Version 0.3.0](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.3.0) hinzu.
@@ -71,6 +72,7 @@ XRechnung- und Order-X-Anhänge in einer PDF werden erkannt, aber nicht ausgewer
 - die Spalten einer unbekannten Tabelle einmal zuordnen und den Aufbau merken
 - mehrere PDFs nacheinander bearbeiten, jede einzeln geprüft und bestätigt
 - wiederkehrende eigene Firmendaten einmalig hinterlegen
+- auf Wunsch wenige Angaben zu einem Käufer für die nächste Rechnung merken
 - eine ZUGFeRD-/Factur-X-Rechnung im Profil EN 16931 erzeugen
 - die strukturierten Rechnungsdaten als XML in eine PDF/A-3-Datei einbetten
 - wahlweise eine XRechnung 3.0 als reine XML-Datei für Behörden erzeugen
@@ -191,6 +193,10 @@ Wunsch merkt sich die Anwendung den Aufbau; gespeichert werden nur Überschrifte
 Ihrem Rechner. Vergleichen Sie Menge und Einzelpreis mit Ihrer PDF: Sind beide vertauscht, fällt das beim
 Rechnen nicht auf.
 
+Ab Version 0.7.0 stört eine Spalte mit Kontaktdaten am Rand des Briefpapiers meist nicht mehr. Weist
+die Rechnung ausdrücklich 0 % Steuer aus, etwa bei Lieferungen in andere EU-Staaten, tragen Sie die
+Positionen von Hand ein.
+
 Bei der **Mengeneinheit** kommt es darauf an, was in der Rechnung steht:
 
 - Steht dort eine unterstützte Einheit – Stück, Stunde, Kilogramm oder Meter, in einer eigenen
@@ -219,8 +225,11 @@ Für Kleinunternehmer, steuerbefreite Leistungen, Reverse Charge und Ausfuhren w
 Schritt 2 je Position die Steuerkategorie. Darunter erscheint ein Feld für die Begründung, die in
 die E-Rechnung geht. Bei Reverse Charge und Ausfuhr ist ein Text vorbelegt, für Kleinunternehmer
 steht ein Vorschlag nach § 19 UStG zur Auswahl. Alle Texte lassen sich ändern. Ob die Befreiung
-zutrifft, prüft die Anwendung nicht. Innergemeinschaftliche Lieferungen und nicht steuerbare
-Umsätze werden nicht unterstützt.
+zutrifft, prüft die Anwendung nicht. Nicht steuerbare Umsätze werden nicht unterstützt.
+
+Ab Version 0.7.0 gibt es auch die steuerfreie innergemeinschaftliche Lieferung. Dafür erscheint ein
+Bereich „Lieferung nach“ für das Land, in das die Ware geht. Nötig sind außerdem Ihre USt-IdNr. und die
+des Käufers.
 
 ## Welche PDFs sich verwenden lassen
 

@@ -8,15 +8,15 @@ Vorschlag und gelten mit dem Auftrag, ihn umzusetzen. Den Auftrag gab es am selb
 | Reihenfolge | Anforderung | Nutzen | Aufwand | Stand |
 |---|---|---|---|---|
 | 1 | ER-070-DET-01 – Kontaktspalte neben der Tabelle, echte Rechnungen | hoch | mittel | umgesetzt, echte Rechnung offen |
-| 2 | ER-070-KAE-01 – Angaben zum Käufer merken | hoch | mittel | umgesetzt, Abnahme offen |
-| 3 | ER-070-TAX-01 – Innergemeinschaftliche Lieferung | mittel | mittel | umgesetzt, Abnahme offen |
-| 4 | ER-070-LES-01 – E-Rechnungen lesbar anzeigen | hoch | groß | umgesetzt, Abnahme offen |
-| 5 | ER-070-LES-02 – Auch UBL lesen | hoch | mittel | umgesetzt, Abnahme offen |
+| 2 | ER-070-KAE-01 – Angaben zum Käufer merken | hoch | mittel | umgesetzt |
+| 3 | ER-070-TAX-01 – Innergemeinschaftliche Lieferung | mittel | mittel | umgesetzt |
+| 4 | ER-070-LES-01 – E-Rechnungen lesbar anzeigen | hoch | groß | umgesetzt |
+| 5 | ER-070-LES-02 – Auch UBL lesen | hoch | mittel | umgesetzt |
 | 6 | ER-070-FIX-01 – Warnungen vor dem Erzeugen zeigen | hoch | klein | umgesetzt |
 | 7 | ER-070-FIX-02 – Neue Listen für Vorleseprogramme | mittel | klein | umgesetzt |
 | 8 | ER-070-FIX-03 – „E-Rechnung ansehen“ ohne Maus und mit Mausrad | hoch | klein | umgesetzt |
 | 9 | ER-070-FIX-04 – Grund sofort nennen, Angaben ausrichten | niedrig | klein | umgesetzt |
-| 10 | ER-070-REL-01 – Version 0.7.0 veröffentlichen | Abschluss | klein | vorbereitet, Abnahme des Pakets offen |
+| 10 | ER-070-REL-01 – Version 0.7.0 veröffentlichen | Abschluss | klein | veröffentlicht am 26.12.2026 |
 
 Gearbeitet wird schon vorher, nach `main` kommt Code aber erst, wenn 0.6.0 veröffentlicht ist.
 KAE-01 und TAX-01 ändern beide das Formular in Schritt 2 und laufen deshalb nacheinander. LES-02
@@ -380,5 +380,9 @@ Jeder Punkt hatte vor der Behebung mindestens einen roten Test. Danach lief er i
   DPAPI, alle Käufer löschen mit „Ja“ und „Nein“, Lieferung nach Österreich als ZUGFeRD und als
   XRechnung, 150 % und 200 % Skalierung.
 
-**Nicht geprüft:** laufende Sprachausgabe, Installer, echte Rechnungen, mehrere PDFs nacheinander an
-verschiedene Käufer.
+**Nicht geprüft:** laufende Sprachausgabe und echte Rechnungen.
+
+### ER-070-REL-01
+
+Veröffentlicht am 26.12.2026. Installer, mehrere PDFs nacheinander an verschiedene Käufer und alle neuen
+Funktionen sind am endgültigen Paket geprüft, siehe [Abnahmeprotokoll](ACCEPTANCE-0.7.0-WINDOWS.md).
