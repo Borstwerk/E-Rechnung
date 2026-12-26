@@ -1,0 +1,32 @@
+# Meldet einmal im Monat neue Paket- und Action-Versionen, je Bereich gebündelt
+# in einem Pull Request (ER-060-DEP-01). Zusammengeführt wird nichts von selbst.
+#
+# Vor dem Zusammenführen: Lizenzen prüfen und docs/THIRD-PARTY-NOTICES.md samt
+# installer/Drittanbieterhinweise anpassen. ThirdPartyNoticeTests erinnert daran.
+version: 2
+
+updates:
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      nuget:
+        patterns: ["*"]
+    ignore:
+      # Bleiben bei der Hauptversion der .NET-Fassung, mit der gebaut wird.
+      - dependency-name: "Microsoft.Extensions.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "System.Security.Cryptography.ProtectedData"
+        update-types: ["version-update:semver-major"]
+      # Ab 6.5.0 unter AGPL-3.0 statt MIT, siehe Directory.Packages.props.
+      - dependency-name: "PdfSharp"
+        versions: [">=6.5.0"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      github-actions:
+        patterns: ["*"]

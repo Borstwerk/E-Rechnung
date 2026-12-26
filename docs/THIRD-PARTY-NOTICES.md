@@ -72,6 +72,13 @@ Haupt-`LICENSE` MIT nennt und für die enthaltene PDFium-Bibliothek sowie ihre
 Drittkomponenten auf den mitgelieferten Lizenzordner verweist. Deshalb werden
 sowohl Apache-2.0 als auch das vollständige Lizenzpaket des Releases beigelegt.
 
+### Warum PDFsharp bei 6.2.4 bleibt
+
+Ab 6.5.0 steht PDFsharp unter AGPL-3.0 oder einer kostenpflichtigen Lizenz
+(geprüft am 26.12.2026 an der Lizenzangabe im NuGet-Paket und an `LICENSE` am
+Tag `v6.5.1`). BorstWerk E-Rechnung steht unter MIT und liefert PDFsharp mit
+aus. 6.2.4 ist die letzte Fassung unter MIT.
+
 ### Warum PdfPig neben PDFsharp
 
 PDFsharp schreibt und verändert PDF-Dateien, stellt aber keine Schnittstelle
