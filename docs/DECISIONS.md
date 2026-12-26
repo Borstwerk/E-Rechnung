@@ -82,7 +82,7 @@ Die festgelegten Zuordnungen lauten:
 - 0.3.5 → `{F597E01C-0E37-457B-B679-08EF9169AF76}` (ER-035-REL-01)
 - 0.4.0 → `{838ADBB1-927C-4E0E-A31D-A140DCAE5F3E}` (ER-040-REL-01)
 - 0.4.1 → `{B8EAF354-20CA-4CA0-8EC1-ACEDFF3AF80E}` (ER-041-REL-01)
-- 0.5.0 → `{E3DC1FA5-5949-4E4B-A5ED-4C35768E44F3}` (ER-050-REL-01; noch nicht veröffentlicht)
+- 0.5.0 → `{E3DC1FA5-5949-4E4B-A5ED-4C35768E44F3}` (ER-050-REL-01)
 
 `AllowSameVersionUpgrades` bleibt ausgeschaltet. Dieselbe Fassung wird über den
 festen ProductCode als dasselbe Produkt erkannt und gelangt in den normalen

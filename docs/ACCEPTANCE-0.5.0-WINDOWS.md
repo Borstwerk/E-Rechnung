@@ -1,10 +1,9 @@
 # Windows- und Release-Abnahme 0.5.0
 
-**Status: vorbereitet und als Probebau geprüft, noch nicht freigegeben und nicht
-veröffentlicht**
+**Status: Endgültiges Paket geprüft und am 26.12.2026 veröffentlicht**
 
-Bezug: ER-050-REL-01. Veröffentlicht wird nicht der Probebau, sondern ein neuer Bau aus
-dem gemergten Stand von `main`. Er wird vorher erneut geprüft.
+Bezug: ER-050-REL-01. Abgenommen und veröffentlicht wurde derselbe Dateisatz aus dem
+gemergten Stand von `main`. Der Probebau davor diente nur der Vorbereitung.
 
 ## Vorbereitungsstand
 
@@ -32,11 +31,30 @@ Ausgeführt am 25.12.2026 unter Windows 11 mit dem Stand `74ef41d`.
 | `build/test-installer-build-guard.sh` | 4 grün |
 | Pakete mit bekannten Schwachstellen | keine gemeldet |
 
-## Probebau
+## Endgültiges Paket
 
-Mit `build/Build-Release.ps1` aus einer sauberen Kopie von `74ef41d` gebaut. Die
-Installerfälle liefen als stiller Aufruf im Benutzerkontext, die Oberfläche wurde über
-die Windows-Automatisierungsschnittstelle bedient.
+Einmal mit `build/Build-Release.ps1` aus dem sauberen, gemergten Stand von `main` gebaut.
+
+| Angabe | Wert |
+|---|---|
+| Commit auf `main` | `efa64515dac670a71ced3183aab3e9c4f94a753f` |
+| Tag `v0.5.0` | zeigt auf diesen Commit |
+| Main-CI | [Run 51915505177](https://github.com/Borstwerk/E-Rechnung/actions/runs/51915505177), erfolgreich |
+| CodeQL | [Run 51915504105](https://github.com/Borstwerk/E-Rechnung/actions/runs/51915504105), erfolgreich |
+| InformationalVersion | `0.5.0+efa64515dac670a71ced3183aab3e9c4f94a753f` |
+| PackageCode | `{ACF0B247-0D85-4F4D-9A5E-1D906F9F3024}` |
+| MSI Größe / SHA-256 | 88.828.260 Bytes / `98e1cd7b3aefda5d80bdcc2d28be81cb8de5f687f6be09c7fe3751a6f5b74a88` |
+| ZIP Größe / SHA-256 | 108.311.190 Bytes / `23d2c0ea2ecafde111fd624d2229a96cdd55dfb66f42aefea427a64363f5d8f4` |
+| `SHA256SUMS.txt` gegen MSI und ZIP geprüft | stimmt überein |
+| Veröffentlichung | [BorstWerk E-Rechnung 0.5.0](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.5.0), 26.12.2026, 07:47:02 UTC |
+| Öffentliche Downloads | alle drei Dateien heruntergeladen, bytegleich mit dem geprüften Satz |
+| Windows-Version, Datum, Tester | Windows 11 Pro (10.0.26300), 26.12.2026, KI-Agent im Auftrag des Auftraggebers |
+
+## Windows-Abnahme des endgültigen Pakets
+
+Die Installerfälle liefen als stiller Aufruf im Benutzerkontext, die Oberfläche wurde
+über die Windows-Automatisierungsschnittstelle bedient. Der Probebau aus `74ef41d` hatte
+am 25.12.2026 dieselben Fälle bestanden.
 
 | Fall | Ergebnis |
 |---|---|
@@ -54,18 +72,14 @@ die Windows-Automatisierungsschnittstelle bedient.
 | Knopf „Deutschland“ | bestanden; trägt das Land ein und verschwindet |
 | Original-PDFs | bytegleich |
 
-Danach wurde auf dem Prüfrechner wieder das veröffentlichte 0.4.1 installiert.
+Von Hand ergänzt wurden die Lieferantennummer und das Land des Käufers.
 
 Nicht geprüft: eine XRechnung aus dem installierten Programm (nur in den
 Integrationstests), Upgrade von älteren Fassungen als 0.4.1, Windows 10, Installation für
 alle Benutzer, die sichtbaren Installerdialoge, ein Vorleseprogramm und echte Belege aus
 anderen Programmen.
 
-## Endgültiges Paket
-
-Offen. Entsteht nach der Freigabe aus `main`.
-
 ## Freigaben
 
-- Vorbereitung: am 25.12.2026 vom Auftraggeber beauftragt
-- Integration in `main` und Veröffentlichung: offen
+- Integration in `main` und Veröffentlichung: am 25.12.2026 vom Auftraggeber freigegeben, am 26.12.2026 vom KI-Agenten ausgeführt
+- Windows-Abnahme des endgültigen Pakets: technische Prüfungen oben, ausgeführt vom KI-Agenten
