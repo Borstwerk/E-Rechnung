@@ -161,6 +161,11 @@ public partial class App : Application
         services.AddSingleton<ResultViewModel>();
         services.AddSingleton<MainViewModel>();
         services.AddSingleton<SettingsViewModel>();
+        services.AddSingleton(provider => new UpdateReminder(
+            provider.GetRequiredService<ISettingsStore>(),
+            provider.GetRequiredService<IClock>(),
+            ProgramVersion.ReleaseDate));
+        services.AddSingleton<UpdateReminderViewModel>();
         services.AddTransient<EInvoiceCheckViewModel>();
         services.AddTransient<AboutWindow>();
         services.AddTransient<ProblemReportWindow>();

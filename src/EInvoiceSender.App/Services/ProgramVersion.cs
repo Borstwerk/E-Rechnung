@@ -1,9 +1,10 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Reflection;
 
 namespace EInvoiceSender.App.Services;
 
-/// <summary>Die Versionsnummer, wie sie der Anwender zu sehen bekommt.</summary>
+/// <summary>Versionsnummer und Veröffentlichungsdatum dieser Programmdatei.</summary>
 internal static class ProgramVersion
 {
     /// <summary>
@@ -16,6 +17,24 @@ internal static class ProgramVersion
     /// erfundenen Nummer.
     /// </summary>
     public static string Text { get; } = Read();
+
+    /// <summary>
+    /// Tag der Veröffentlichung aus <c>Directory.Build.props</c>, oder
+    /// <c>null</c>, wenn die Programmdatei keinen trägt.
+    /// </summary>
+    public static DateOnly? ReleaseDate { get; } = ReadReleaseDate();
+
+    private static DateOnly? ReadReleaseDate()
+    {
+        string? value = typeof(ProgramVersion).Assembly
+            .GetCustomAttributes<AssemblyMetadataAttribute>()
+            .FirstOrDefault(attribute => attribute.Key == nameof(ReleaseDate))?.Value;
+
+        return DateOnly.TryParseExact(
+            value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateOnly date)
+            ? date
+            : null;
+    }
 
     private static string Read()
     {
