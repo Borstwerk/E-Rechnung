@@ -494,6 +494,12 @@ Musterrechnungen liegen nicht im Repository.
 - `EndToEndConformanceTests` führt eine Rechnung mit Rabatt und eine über zwei
   Seiten mit Gruppen bis zur geprüften Datei.
 
+### Erinnerung an neue Versionen 0.6.0
+
+- `UpdateReminderTests` (ER-060-UPD-01) prüft mit fester Uhr die Grenze von
+  90 Tagen, „Später“, das Abschalten und falsch gestellte Uhren. Die Anbindung
+  im Fenster wird im Quelltext geprüft.
+
 ### Rabatt, Versand und neue Version 0.3.5
 
 - `UpdateLinkTests` (ER-035-UPD-01) sichert die feste Adresse und dass der

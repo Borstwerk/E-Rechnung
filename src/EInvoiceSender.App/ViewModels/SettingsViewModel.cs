@@ -51,6 +51,9 @@ public sealed partial class SettingsViewModel(ISettingsStore store) : Observable
     [ObservableProperty] private string _defaultEmailBody = string.Empty;
     [ObservableProperty] private string _lastOutputDirectory = string.Empty;
 
+    /// <summary>Nach längerer Zeit an neue Versionen erinnern (ER-060-UPD-01)?</summary>
+    [ObservableProperty] private bool _remindOfNewVersions = true;
+
     [ObservableProperty]
     private string _statusMessage = string.Empty;
 
@@ -81,7 +84,11 @@ public sealed partial class SettingsViewModel(ISettingsStore store) : Observable
             CompanyTemplate template = await _store.LoadTemplateAsync(cancellationToken)
                 .ConfigureAwait(true);
 
+            ApplicationSettings settings = await _store.LoadSettingsAsync(cancellationToken)
+                .ConfigureAwait(true);
+
             Apply(template);
+            RemindOfNewVersions = settings.RemindOfNewVersions;
             StatusMessage = string.Empty;
         }
         catch (IOException exception)
@@ -100,6 +107,14 @@ public sealed partial class SettingsViewModel(ISettingsStore store) : Observable
         {
             await _store.SaveTemplateAsync(ToTemplate(), cancellationToken).ConfigureAwait(true);
 
+            // Frisch gelesen, damit die übrigen Einstellungen erhalten bleiben.
+            ApplicationSettings settings = await _store.LoadSettingsAsync(cancellationToken)
+                .ConfigureAwait(true);
+            await _store
+                .SaveSettingsAsync(
+                    settings with { RemindOfNewVersions = RemindOfNewVersions }, cancellationToken)
+                .ConfigureAwait(true);
+
             StatusMessage = SupportsProtectedStorage
                 ? "Die Vorgaben wurden gespeichert."
                 : "Die Vorgaben wurden gespeichert – ohne die IBAN, siehe Hinweis oben.";
@@ -116,6 +131,7 @@ public sealed partial class SettingsViewModel(ISettingsStore store) : Observable
     public void Reset()
     {
         Apply(new CompanyTemplate());
+        RemindOfNewVersions = new ApplicationSettings().RemindOfNewVersions;
         StatusMessage = "Die Felder wurden zurückgesetzt. Erst 'Speichern' übernimmt das dauerhaft.";
     }
 

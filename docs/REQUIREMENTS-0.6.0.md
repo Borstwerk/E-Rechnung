@@ -10,7 +10,7 @@ Spalte was ist. Danach klappt es bei jeder weiteren Rechnung mit diesem Aufbau.
 | 1 | ER-060-QUA-01 – Tabellenerkennung aufräumen | Grundlage für 2 | mittel | umgesetzt |
 | 2 | ER-060-TAB-01 – Tabellenaufbau zeigen und merken | hoch | groß | offen |
 | 3 | ER-060-BAT-01 – Mehrere PDFs nacheinander | hoch | mittel | offen |
-| 4 | ER-060-UPD-01 – An neue Versionen erinnern | mittel | klein | offen |
+| 4 | ER-060-UPD-01 – An neue Versionen erinnern | mittel | klein | umgesetzt, Fenster ungeprüft |
 | 5 | ER-060-DEP-01 – Pakete und Prüfsummen pflegen | Wartung | klein | umgesetzt, PDFsharp bleibt |
 | 6 | ER-060-REL-01 – Version 0.6.0 veröffentlichen | Abschluss | klein | offen |
 
@@ -342,3 +342,16 @@ Die eigene Vorgabe für `System.Security.Cryptography.Pkcs` entfällt. MimeKit 4
 selbst 10.0.13; angreifbar sind Fassungen bis 10.0.12.
 
 **Nicht geprüft:** Installation und Start auf einem Windows-Rechner.
+
+### ER-060-UPD-01
+
+| Kriterium | Beleg |
+|---|---|
+| 1 Hinweis ab mehr als 90 Tagen, mit Wortlaut | `UpdateReminderTests`: 89 und 90 Tage ohne, 91 Tage mit Hinweis |
+| 2 „Nachsehen“ und „Später“ | `UpdateReminderTests`: nach „Später“ 29 Tage still, am 30. wieder da; dieselbe Adresse wie „Über …“ im Quelltext geprüft |
+| 3 behauptet nichts, sperrt nichts, abschaltbar | Wortlaut und abgeschalteter Hinweis geprüft; eigene Zeile im Fenster, Schalter in den Einstellungen im Quelltext geprüft |
+| 4 festes Datum neben `VersionPrefix`, falsche Uhr | `VersioningTests` und `UpdateReminderTests`, Uhr vor der Veröffentlichung und „Später“ aus der Zukunft |
+| 5 keine Netzwerkfunktion | `UpdateLinkTests.DasProgrammEnthältKeineNetzwerkfunktion` unverändert grün |
+
+**Nicht geprüft:** das Aussehen und die Bedienung im laufenden Fenster. Das geht nur unter
+Windows und steht in der [Release-Checkliste](RELEASE-CHECKLIST.md).

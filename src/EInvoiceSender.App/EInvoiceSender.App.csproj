@@ -47,6 +47,11 @@
     <Resource Include="Assets\BorstWerkEInvoice.ico" />
   </ItemGroup>
 
+  <!-- Das Veröffentlichungsdatum aus Directory.Build.props, gelesen in ProgramVersion. -->
+  <ItemGroup>
+    <AssemblyMetadata Include="ReleaseDate" Value="$(ReleaseDate)" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\EInvoiceSender.Core\EInvoiceSender.Core.csproj" />
   </ItemGroup>

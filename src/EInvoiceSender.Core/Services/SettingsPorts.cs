@@ -92,6 +92,12 @@ public sealed record ApplicationSettings
 
     /// <summary>Zeitlimit für externe Validatoren in Sekunden.</summary>
     public int ExternalValidatorTimeoutSeconds { get; init; } = 120;
+
+    /// <summary>Nach längerer Zeit an neue Versionen erinnern?</summary>
+    public bool RemindOfNewVersions { get; init; } = true;
+
+    /// <summary>Tag, an dem der Hinweis zuletzt mit „Später“ ausgeblendet wurde.</summary>
+    public DateOnly? UpdateReminderPostponedOn { get; init; }
 }
 
 /// <summary>

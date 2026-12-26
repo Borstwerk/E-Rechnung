@@ -16,14 +16,17 @@ namespace EInvoiceSender.App.Views;
 public partial class MainWindow : Window
 {
     private readonly MainViewModel _viewModel;
+    private readonly UpdateReminderViewModel _updateReminder;
 
-    public MainWindow(MainViewModel viewModel)
+    public MainWindow(MainViewModel viewModel, UpdateReminderViewModel updateReminder)
     {
         _viewModel = viewModel;
+        _updateReminder = updateReminder;
 
         InitializeComponent();
 
         DataContext = viewModel;
+        Versionshinweis.DataContext = updateReminder;
         viewModel.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is nameof(MainViewModel.CurrentStep))
@@ -47,6 +50,7 @@ public partial class MainWindow : Window
         try
         {
             await _viewModel.LoadTemplateAsync().ConfigureAwait(true);
+            await _updateReminder.RefreshAsync().ConfigureAwait(true);
         }
         catch (Exception exception)
         {
@@ -161,6 +165,9 @@ public partial class MainWindow : Window
             // Ob überhaupt etwas gespeichert wurde, entscheidet das ViewModel
             // anhand des Vorgangsstands – nicht dieses Fenster.
             await _viewModel.ApplyChangedTemplateAsync().ConfigureAwait(true);
+
+            // Dort lässt sich auch der Hinweis auf neue Versionen abschalten.
+            await _updateReminder.RefreshAsync().ConfigureAwait(true);
         }
         catch (Exception exception)
         {

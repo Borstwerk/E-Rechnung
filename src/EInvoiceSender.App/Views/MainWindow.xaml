@@ -28,6 +28,7 @@
       <RowDefinition Height="Auto" />
       <RowDefinition Height="Auto" />
       <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
       <RowDefinition Height="*" />
       <RowDefinition Height="Auto" />
       <RowDefinition Height="Auto" />
@@ -84,14 +85,39 @@
       </StackPanel>
     </Grid>
 
+    <!--
+      Erinnerung an neue Versionen (ER-060-UPD-01). Eine eigene Zeile, damit
+      sie nichts verdeckt; ohne Hinweis nimmt sie keinen Platz ein. Der
+      DataContext wird im Code gesetzt.
+    -->
+    <Border x:Name="Versionshinweis" Grid.Row="1" Margin="0,0,0,12"
+            Style="{StaticResource BorstWerk.Status.Info}"
+            Visibility="{Binding IsVisible, Converter={StaticResource BoolToVisibility}}">
+      <DockPanel>
+        <TextBlock Text="i" FontWeight="Bold" MinWidth="16" TextAlignment="Center"
+                   VerticalAlignment="Center" Margin="0,0,8,0"
+                   Foreground="{StaticResource BorstWerk.Brush.Status.Info}" />
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="8,0,0,0">
+          <Button Content="Na_chsehen" Command="{Binding LookCommand}" TabIndex="96"
+                  Style="{StaticResource BorstWerk.Button.Secondary}"
+                  AutomationProperties.HelpText="Öffnet die Downloadseite im Browser." />
+          <Button Content="_Später" Command="{Binding PostponeCommand}" TabIndex="97" Margin="0"
+                  Style="{StaticResource BorstWerk.Button.Secondary}"
+                  AutomationProperties.HelpText="Blendet den Hinweis für 30 Tage aus." />
+        </StackPanel>
+        <TextBlock Text="{Binding Message}" TextWrapping="Wrap" VerticalAlignment="Center"
+                   AutomationProperties.LiveSetting="Polite" />
+      </DockPanel>
+    </Border>
+
     <!-- Titel des aktuellen Schritts -->
-    <TextBlock Grid.Row="1" Text="{Binding StepTitle}"
+    <TextBlock Grid.Row="2" Text="{Binding StepTitle}"
                Style="{StaticResource BorstWerk.Text.PageTitle}"
                Margin="0,0,0,12"
                AutomationProperties.LiveSetting="Polite" />
 
     <!-- Globale Störungsanzeige -->
-    <Border Grid.Row="2" Style="{StaticResource BorstWerk.Status.Error}" Margin="0,0,0,12"
+    <Border Grid.Row="3" Style="{StaticResource BorstWerk.Status.Error}" Margin="0,0,0,12"
             Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}">
       <DockPanel>
         <!--
@@ -114,7 +140,7 @@
     </Border>
 
     <!-- Der aktuelle Schritt -->
-    <Grid Grid.Row="3">
+    <Grid Grid.Row="4">
       <steps:PdfSelectionView x:Name="ViewSchritt1" DataContext="{Binding PdfSelection}" />
       <steps:InvoiceDataView x:Name="ViewSchritt2" DataContext="{Binding InvoiceData}" />
       <steps:ReviewView x:Name="ViewSchritt3" DataContext="{Binding Review}" />
@@ -123,13 +149,13 @@
     </Grid>
 
     <!-- Statuszeile -->
-    <TextBlock Grid.Row="4" Text="{Binding StatusMessage}" TextWrapping="Wrap"
+    <TextBlock Grid.Row="5" Text="{Binding StatusMessage}" TextWrapping="Wrap"
                Margin="0,16,0,12"
                Foreground="{StaticResource BorstWerk.Brush.Text.Secondary}"
                AutomationProperties.LiveSetting="Polite" />
 
     <!-- Navigation -->
-    <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right">
+    <StackPanel Grid.Row="6" Orientation="Horizontal" HorizontalAlignment="Right">
       <Button Content="_Einstellungen ..." Click="OnSettingsClicked" TabIndex="90"
               AutomationProperties.HelpText="Öffnet die Firmenvorlage und die Standardwerte." />
       <!--
