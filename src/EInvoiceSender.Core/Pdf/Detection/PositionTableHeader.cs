@@ -227,7 +227,7 @@ internal static class PositionTableHeader
         }
 
         // Eine reine Währungszeile liest die Tabelle selbst, und zwar nur einmal.
-        if (TryBuildHeader(upper) is { } single && PositionDetector.IsCurrencyRow(lower, single, upper.Top))
+        if (TryBuildHeader(upper) is { } single && PositionRowReader.IsCurrencyRow(lower, single, upper.Top))
         {
             return null;
         }
