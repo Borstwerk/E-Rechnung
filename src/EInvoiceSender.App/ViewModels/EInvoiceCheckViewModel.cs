@@ -185,8 +185,7 @@ public sealed partial class EInvoiceCheckViewModel(
         return ergebnis.Completed
             ? "Die Datei wurde gelesen. Ob die Rechnung den Regeln entspricht und stimmt, "
               + "wurde dabei nicht geprüft."
-            : "Die Datei ließ sich nicht vollständig lesen. "
-              + "Die Befunde nennen den Grund; die Datei wurde nicht verändert.";
+            : EInvoiceCheckDisplayFormatter.FormatUnreadable(ergebnis.Report);
     }
 
     private string FormatMoney(decimal? amount)
