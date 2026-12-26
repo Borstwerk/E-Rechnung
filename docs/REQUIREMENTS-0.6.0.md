@@ -8,13 +8,16 @@ Spalte was ist. Danach klappt es bei jeder weiteren Rechnung mit diesem Aufbau.
 | Reihenfolge | Anforderung | Nutzen | Aufwand | Stand |
 |---|---|---|---|---|
 | 1 | ER-060-QUA-01 – Tabellenerkennung aufräumen | Grundlage für 2 | mittel | umgesetzt |
-| 2 | ER-060-TAB-01 – Tabellenaufbau zeigen und merken | hoch | groß | umgesetzt, Fenster ungeprüft |
-| 3 | ER-060-BAT-01 – Mehrere PDFs nacheinander | hoch | mittel | umgesetzt, Fenster ungeprüft |
-| 4 | ER-060-UPD-01 – An neue Versionen erinnern | mittel | klein | umgesetzt, Fenster ungeprüft |
+| 2 | ER-060-TAB-01 – Tabellenaufbau zeigen und merken | hoch | groß | umgesetzt |
+| 3 | ER-060-BAT-01 – Mehrere PDFs nacheinander | hoch | mittel | umgesetzt |
+| 4 | ER-060-UPD-01 – An neue Versionen erinnern | mittel | klein | umgesetzt |
 | 5 | ER-060-DEP-01 – Pakete und Prüfsummen pflegen | Wartung | klein | umgesetzt, PDFsharp bleibt |
-| 6 | ER-060-FIX-01 – Hereingezogene PDF ersetzt keine Rechnung in Arbeit | hoch | klein | umgesetzt, Fenster ungeprüft |
+| 6 | ER-060-FIX-01 – Hereingezogene PDF ersetzt keine Rechnung in Arbeit | hoch | klein | umgesetzt |
 | 7 | ER-060-DET-01 – Tabellenkopf über drei Zeilen lesen | mittel | klein | umgesetzt |
-| 8 | ER-060-REL-01 – Version 0.6.0 veröffentlichen | Abschluss | klein | vorbereitet, Abnahme am PC offen |
+| 8 | ER-060-DET-02 – Rechnungen auf Briefpapier lesen | hoch | klein | umgesetzt |
+| 9 | ER-060-FIX-02 – Neue Listen für Vorleseprogramme | mittel | klein | umgesetzt |
+| 10 | ER-060-FIX-03 – Fenster passen auf kleine Bildschirme | hoch | klein | umgesetzt |
+| 11 | ER-060-REL-01 – Version 0.6.0 veröffentlichen | Abschluss | klein | Probebau abgenommen, endgültiges Paket offen |
 
 TAB-01 braucht QUA-01. TAB-01 und BAT-01 ändern beide `MainViewModel` und laufen deshalb
 nacheinander. UPD-01 und DEP-01 sind unabhängig und jederzeit möglich.
@@ -220,6 +223,31 @@ mit den Angaben der alten.
    Arbeit bleiben unverändert, und die Statuszeile sagt das.
 3. Dasselbe gilt in Schritt 1, solange die vorige PDF noch geprüft wird.
 
+## ER-060-FIX-02 – Neue Listen für Vorleseprogramme
+
+Gefunden am 26.12.2026 bei der Abnahme am Windows-Rechner. Verletzt Regel 11 von TAB-01.
+
+**Befund:** Die Auswahlfelder in „Spalten zuordnen“ nannten Vorleseprogrammen
+`HeadingRowChoice { Count = 1, … }` statt „1 Zeile“. In der Rechnungsliste hießen die Zeilen
+ähnlich, und nach dem ersten Wechsel war „Aufrufen“ in jeder Zeile, deren Stand gleich blieb,
+für sie nicht mehr erreichbar. Mit Maus und Augen war alles in Ordnung.
+
+1. Auswahlfelder, Rechnungsliste, Überschriften, Vorschau und gemerkte Aufbauten nennen den Text,
+   der zu sehen ist.
+2. Jeder sichtbare Knopf in Rechnungsliste und gemerkten Aufbauten bleibt nach jeder Änderung der
+   Liste erreichbar.
+
+## ER-060-FIX-03 – Fenster passen auf kleine Bildschirme
+
+Ebenfalls bei der Abnahme gefunden. Für die übrigen Fenster steckt der Fehler auch in 0.5.0.
+
+**Befund:** Ein Full-HD-Laptop mit 150 % Skalierung hat weniger Höhe, als die Fenster vorgeben.
+Das Hauptfenster ragte oben aus dem Bildschirm, samt Titelleiste. In „Spalten zuordnen“ lagen
+„Positionen übernehmen“ und „Schließen“ hinter der Taskleiste.
+
+Beim Öffnen ist kein Fenster größer als der Platz über der Taskleiste. Auf größeren Bildschirmen
+bleibt die Größe, wie sie war.
+
 ## ER-060-DET-01 – Tabellenkopf über drei Zeilen lesen
 
 Nachgetragen am 26.12.2026, nachdem der Auftraggeber weitere Punkte für 0.6.0 freigegeben hat.
@@ -240,6 +268,33 @@ jede Überschrift kennt.
 
 **Negativfälle:** unbekanntes Wort in der dritten Zeile, vier Zeilen, zu großer Abstand, Wort
 unter zwei Spalten, eigenständiger Kopf in den unteren beiden Zeilen.
+
+## ER-060-DET-02 – Rechnungen auf Briefpapier lesen
+
+Nachgetragen am 26.12.2026. Anlass ist die Rückmeldung vom selben Tag in
+[Issue 21](https://github.com/Borstwerk/E-Rechnung/issues/21): Bei einer echten Rechnung auf
+Briefpapier fehlen Rechnungssteller, Empfänger und Positionen. Die Datei selbst liegt nicht vor.
+Die Ursachen unten sind an nachgebauten Rechnungen belegt; ob eine davon dort zutrifft, ist offen.
+
+**Problem:** Vier Eigenheiten von Briefpapier und Druckertreibern lassen Angaben verschwinden:
+
+- Jeder Buchstabe ist für Fettschrift leicht versetzt doppelt gedruckt. Dann wird nichts erkannt.
+- Senkrechter Text am Rand gerät in die Zeile, auf deren Höhe er beginnt.
+- Der Absender über dem Anschriftfeld steht in zwei Zeilen; sein Name gilt als zweiter Empfänger.
+- Die Überschrift heißt nur „Rechnung“, die Nummer steht im Block rechts.
+
+1. Derselbe Buchstabe zählt nur einmal, wenn er höchstens ein Zehntel der Schriftgröße versetzt
+   ist. Der Wert gilt für alle Zeichen gleich, damit nie nur ein Teil einer Nummer bereinigt wird.
+2. Je Seite zählt nur Text in der Richtung, in der der meiste steht.
+3. Was in der Anschriftspalte bis einschließlich zum Ort des Absenders steht, ist nie der Käufer.
+4. „Rechnung“ ohne Nummer genügt als Überschrift, wenn es keine mit Nummer gibt und über der
+   Anschrift eine Absenderzeile steht. Sonst könnte die Anschrift der eigene Briefkopf sein.
+
+**Negativfälle:** größerer Versatz, echte Doppelbuchstaben, waagerechter Text in der Tabelle, Name
+über der Anschrift ohne Ort, Überschrift ohne Nummer und ohne Absenderzeile.
+
+**Nicht enthalten:** eine waagerechte Spalte mit Kontaktdaten neben der Tabelle. Sie verwirft die
+Tabelle weiterhin, siehe ER-070-DET-01.
 
 ## ER-060-UPD-01 – An neue Versionen erinnern
 
@@ -416,13 +471,50 @@ Windows und steht in der [Release-Checkliste](RELEASE-CHECKLIST.md).
 
 **Nicht geprüft:** echte Rechnungen anderer Programme.
 
+### ER-060-DET-02
+
+| Kriterium | Beleg |
+|---|---|
+| 1 Doppeldruck | `DoppeltGedruckterTextZähltEinmal`, `WeiterVersetzterDoppeldruckErgibtKeineFalschenWerte`, `EchteDoppelbuchstabenUndZiffernBleiben` |
+| 2 senkrechter Text | `SenkrechterTextAmRandStörtNicht` an sechs Stellen, Gegenfall waagerecht |
+| 3 Absender in zwei Zeilen | `AbsenderInZweiZeilenIstNichtDerKäufer`, Gegenfall ohne Ort |
+| 4 Überschrift ohne Nummer | `ÜberschriftOhneNummerGenügtMitAbsenderzeile`, drei Gegenfälle, `ZweiteÜberschriftOhneNummerStörtNicht` |
+
+- **Bibliotheksfunktion verworfen:** `DuplicateOverlappingTextProcessor` aus PdfPig richtet den
+  Versatz nach der Breite des Zeichens. Aus „5012“ würde „50112“.
+- **Brechproben:** Zehn Änderungen an den Regeln machten je mindestens einen Test rot. Eine elfte
+  ließ sich nicht bauen; denselben Fall deckt eine der zehn ab.
+- **Tests:** 2.391 Kerntests und 157 Integrationstests mit externen Prüfwerkzeugen grün,
+  Formatprüfung sauber, Bau der Anwendung ohne Warnung.
+
+**Nicht geprüft:** die Rechnung aus Issue 21 und andere echte Rechnungen auf Briefpapier.
+
 ### ER-060-FIX-01
 
 | Kriterium | Beleg |
 |---|---|
 | 1 bis 3 | `AbSchrittZweiErsetztKeineDateiDieRechnungInArbeit`, vor der Behebung rot. Durchlauf wie bei BAT-01 mit einer weiteren PDF in den Schritten 2, 3 und 5 und während der Prüfung: vorher fünf Abweichungen, danach keine |
 
-**Nicht geprüft:** das Hereinziehen im laufenden Fenster, siehe Release-Checkliste.
+Das Hereinziehen im laufenden Fenster ist am Windows-Rechner geprüft, siehe
+[Abnahmeprotokoll](ACCEPTANCE-0.6.0-WINDOWS.md).
+
+### ER-060-FIX-02
+
+| Kriterium | Beleg |
+|---|---|
+| 1 sichtbarer Text | `ScreenReaderListTests`, vor der Behebung rot; im laufenden Fenster über die Schnittstelle gelesen, die auch Vorleseprogramme nutzen |
+| 2 Knöpfe erreichbar | `ZeilenNeuGefüllterListenGleichenNurSichSelbst`, vorher rot; im Fenster eine unveränderte Zeile über diese Schnittstelle aufgerufen, vorher nicht möglich |
+
+**Nicht geprüft:** mit laufender Sprachausgabe selbst. Ältere Listen nennen weiterhin technische
+Namen, siehe [`BACKLOG.md`](BACKLOG.md).
+
+### ER-060-FIX-03
+
+`WindowFitTests`, vorher rot. Bei 200 % auf 2560 × 1440, das entspricht Full HD mit 150 %, lagen
+Hauptfenster, „Spalten zuordnen“ und Einstellungen vorher teils außerhalb der Arbeitsfläche und
+danach vollständig darin. Bei 150 % auf demselben Bildschirm ändert sich nichts.
+
+**Grenze:** Maßgeblich ist der Hauptbildschirm. „Über …“ hat keine feste Höhe und ist nicht dabei.
 
 ### ER-060-BAT-01
 
@@ -442,8 +534,8 @@ aber ohne Fenster: fünf PDFs, davon eine beschädigt, eine mit fehlenden Schrif
 | 8 Rückfrage bei „Neue Rechnung“ | `InvoiceBatchFlowTests`; Durchlauf mit „Nein“ |
 | 9 nicht gespeichert, steht daneben | `InvoiceBatchFlowTests` |
 
-**Nicht geprüft:** Aussehen, Maus, Tastatur und Hereinziehen im laufenden Fenster. Der Durchlauf
-mit fünf PDFs am Windows-Rechner steht in der [Release-Checkliste](RELEASE-CHECKLIST.md).
+Der Durchlauf mit fünf PDFs am Windows-Rechner steht im
+[Abnahmeprotokoll](ACCEPTANCE-0.6.0-WINDOWS.md). **Nicht geprüft:** die Liste nur mit der Tastatur.
 
 ### ER-060-TAB-01
 
@@ -462,7 +554,7 @@ liegt nicht im Repository.
 | 8 gespeichert nur Überschriften, Zuordnung, Datum | `TableLayoutStoreTests` vergleicht die ganze Datei; Obergrenze geprüft |
 | 9 fehlende oder beschädigte Datei | `TableLayoutStoreTests`; Durchlauf mit Schreibfehler: Positionen trotzdem übernommen |
 | 10 Fehlermeldung nennt nur, ob | `FehlermeldungNenntNurObEinAufbauBenutztWurde` |
-| 11 Tastatur und Vorleseprogramm | nur im Quelltext geprüft: `TableAssignmentWindowTests` |
+| 11 Tastatur und Vorleseprogramm | `TableAssignmentWindowTests`; am Windows-Rechner vollständig ohne Maus bedient; für Vorleseprogramme siehe FIX-02 |
 
 - **Vertauschte Menge und Einzelpreis** gehen rechnerisch auf. Das Fenster weist bei jeder
   gelesenen Tabelle darauf hin.
@@ -473,8 +565,8 @@ liegt nicht im Repository.
 - **Tests:** 2.354 Kerntests und 157 Integrationstests grün, keiner übersprungen, Bau der
   Anwendung ohne Warnung, Formatprüfung sauber.
 
-**Nicht geprüft:** das laufende Fenster mit Maus, Tastatur, Vorleseprogramm und bei 150 %
-Skalierung, siehe [Release-Checkliste](RELEASE-CHECKLIST.md). Ebenso echte Rechnungen anderer
+Das laufende Fenster ist am Windows-Rechner geprüft, siehe
+[Abnahmeprotokoll](ACCEPTANCE-0.6.0-WINDOWS.md). **Nicht geprüft:** echte Rechnungen anderer
 Programme; alle Tabellen in den Tests sind künstlich.
 
 ### ER-060-REL-01
@@ -484,4 +576,6 @@ Vorbereitet am 26.12.2026: Version, fester ProductCode, bekannte Grenzen, Releas
 README-Umstellung liegt auf `feature/er-060-readme` und kommt erst nach der Veröffentlichung
 dazu, vorher gibt es die Downloads nicht.
 
-**Offen:** alles aus Punkt 2 und 3. Das geht nur am Windows-Rechner.
+Ein Probebau ist am Windows-Rechner abgenommen. Dabei fielen FIX-02 und FIX-03 auf.
+
+**Offen:** das endgültige Paket aus dem gemergten Stand mit diesen Korrekturen.

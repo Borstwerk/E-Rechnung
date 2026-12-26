@@ -21,11 +21,18 @@ allein.
 
 - **Erkennung aus der PDF**
   - Tabellenköpfe über drei Zeilen und Überschriften, die mittig neben zweizeiligen stehen
+  - Rechnungen auf Briefpapier: senkrechter Text am Rand, doppelt gedruckte Buchstaben und ein
+    Absender in zwei Zeilen über der Anschrift stören nicht mehr
+  - der Empfänger auch dann, wenn die Überschrift nur „Rechnung“ heißt und über der Anschrift
+    eine Absenderzeile steht
 
 - **Hinweis auf neue Versionen**
   - ist Ihre Version älter als 90 Tage, erinnert eine Zeile unter der Kopfzeile daran,
     nachzusehen; das lässt sich abschalten
   - die Anwendung geht dafür nicht ins Internet
+
+- **Kleine Bildschirme**
+  - auf Laptops mit vergrößerter Anzeige ragen die Fenster nicht mehr über den Bildschirm hinaus
 
 - **Unter der Haube**
   - mehrere Programmbibliotheken sind aktualisiert

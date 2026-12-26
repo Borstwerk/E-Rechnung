@@ -13,6 +13,7 @@ public partial class EInvoiceCheckWindow : Window
     {
         _viewModel = viewModel;
         InitializeComponent();
+        WindowFit.ToWorkArea(this);
         DataContext = viewModel;
     }
 

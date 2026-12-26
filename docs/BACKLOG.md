@@ -4,7 +4,7 @@ Nur echte, noch nicht erledigte Aufgaben. Abgeschlossenes gehört nicht
 hierher, sondern in die Commit-Historie.
 
 Verbindliche Arbeit für eine konkrete Version steht in der jeweiligen
-Requirements-Datei, zuletzt in [`REQUIREMENTS-0.6.0.md`](REQUIREMENTS-0.6.0.md).
+Requirements-Datei, zuletzt in [`REQUIREMENTS-0.7.0.md`](REQUIREMENTS-0.7.0.md).
 Wiederkehrende manuelle Release- und Windows-Prüfungen stehen getrennt in
 [`RELEASE-CHECKLIST.md`](RELEASE-CHECKLIST.md).
 
@@ -15,9 +15,11 @@ Wiederkehrende manuelle Release- und Windows-Prüfungen stehen getrennt in
 
 ## Bedienung
 
-- **K (innergemeinschaftliche Lieferung) und O (nicht steuerbar) anbieten.** K
-  braucht ein Feld für das Lieferland, O eine XML ohne Steuersatz und
-  USt-IdNr. des Verkäufers. Beide sind seit ER-032-TAX-01 nicht mehr wählbar.
+- **Ältere Listen für Vorleseprogramme.** Die Erkennungsübersicht in Schritt 1 und die Tabelle der
+  Positionen in Schritt 2 nennen für jede Zeile technische Namen wie `DetectionNote { … }`. Gefunden
+  bei der Abnahme von 0.6.0, Ursache und Lösung wie bei ER-060-FIX-02.
+- **O (nicht steuerbar) anbieten.** Dafür müssten Steuersatz und USt-IdNr. des Verkäufers aus der
+  XML entfallen. Nicht wählbar seit ER-032-TAX-01.
 
 ## Pakete
 

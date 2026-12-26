@@ -516,6 +516,12 @@ Musterrechnungen liegen nicht im Repository.
   Überschriften. Gegenfälle: unbekanntes Wort, vier Zeilen, zu großer Abstand, Seitenwechsel
   und eine Zeile über einem schon vollständigen Kopf.
 
+### Briefpapier 0.6.0
+
+- `LetterheadDetectionTests` (ER-060-DET-02) prüft doppelt gedruckten und senkrechten Text, den
+  Absender über der Anschrift und die Überschrift ohne Nummer. Gegenfälle sichern, dass im
+  Zweifel ein Feld leer bleibt.
+
 ### Mehrere PDFs nacheinander 0.6.0
 
 - `InvoiceBatchTests` und `PdfDropTests` (ER-060-BAT-01) prüfen die Liste im

@@ -3,6 +3,8 @@ using System.Text;
 using Microsoft.Extensions.Logging;
 using UglyToad.PdfPig;
 using UglyToad.PdfPig.Content;
+using UglyToad.PdfPig.Core;
+using UglyToad.PdfPig.Util;
 
 namespace EInvoiceSender.Core.Pdf;
 
@@ -126,6 +128,13 @@ public sealed partial class PdfTextExtractor(ILogger<PdfTextExtractor> logger) :
     /// </summary>
     private const double ColumnGapInPoints = 60;
 
+    /// <summary>
+    /// So weit darf derselbe Buchstabe höchstens versetzt sein, um als
+    /// Doppeldruck zu gelten. Zwei echte Buchstaben wie in „ll“ stehen etwa
+    /// doppelt so weit auseinander.
+    /// </summary>
+    private const double DoublePrintOffsetInFontSizes = 0.1;
+
     /// <inheritdoc />
     public async Task<PdfTextResult> ExtractAsync(
         string pdfPath, CancellationToken cancellationToken = default)
@@ -179,9 +188,9 @@ public sealed partial class PdfTextExtractor(ILogger<PdfTextExtractor> logger) :
     /// </summary>
     private static IEnumerable<PdfTextLine> BuildLines(Page page)
     {
-        IReadOnlyList<Word> words = [.. page.GetWords()];
+        Word[] words = ReadWords(page);
 
-        if (words.Count == 0)
+        if (words.Length == 0)
         {
             yield break;
         }
@@ -209,6 +218,53 @@ public sealed partial class PdfTextExtractor(ILogger<PdfTextExtractor> logger) :
                 ],
             };
         }
+    }
+
+    /// <summary>
+    /// Die Wörter der Seite in der Richtung, in der ihr meister Text steht.
+    ///
+    /// Quer dazu stehender Text, etwa am Rand eines Briefpapiers, gehört zu
+    /// keiner Zeile. Er bliebe sonst mitten in einer hängen, die zufällig auf
+    /// seiner Höhe beginnt.
+    /// </summary>
+    private static Word[] ReadWords(Page page)
+        => DefaultWordExtractor.Instance.GetWords(WithoutDoublePrint(page.Letters))
+            .GroupBy(word => word.TextOrientation)
+            .MaxBy(group => group.Sum(word => word.Letters.Count))?
+            .ToArray() ?? [];
+
+    /// <summary>
+    /// Manche Druckertreiber drucken jeden Buchstaben leicht versetzt
+    /// mehrfach, damit er fett aussieht. Jeder zählt nur einmal, sonst hieße
+    /// es „RReecchhnnuunngg“.
+    ///
+    /// Der zulässige Versatz ist für alle Zeichen gleich. Hinge er von ihrer
+    /// Breite ab, blieben schmale Ziffern doppelt stehen, und aus „5012“ würde
+    /// eine glaubwürdige falsche Nummer „50112“.
+    /// </summary>
+    private static List<Letter> WithoutDoublePrint(IReadOnlyList<Letter> letters)
+    {
+        var printed = new List<Letter>(letters.Count);
+        var places = new Dictionary<string, List<PdfPoint>>();
+
+        foreach (Letter letter in letters)
+        {
+            if (!places.TryGetValue(letter.Value, out List<PdfPoint>? known))
+            {
+                places.Add(letter.Value, known = []);
+            }
+
+            double tolerance = letter.PointSize * DoublePrintOffsetInFontSizes;
+
+            if (!known.Exists(place => Math.Abs(place.X - letter.StartBaseLine.X) <= tolerance
+                                       && Math.Abs(place.Y - letter.StartBaseLine.Y) <= tolerance))
+            {
+                known.Add(letter.StartBaseLine);
+                printed.Add(letter);
+            }
+        }
+
+        return printed;
     }
 
     /// <summary>

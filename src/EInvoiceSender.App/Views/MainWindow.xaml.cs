@@ -26,6 +26,7 @@ public partial class MainWindow : Window
         _updateReminder = updateReminder;
 
         InitializeComponent();
+        WindowFit.ToWorkArea(this);
 
         DataContext = viewModel;
         Versionshinweis.DataContext = updateReminder;
