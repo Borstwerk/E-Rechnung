@@ -2,13 +2,31 @@ using EInvoiceSender.Core.Batch;
 
 namespace EInvoiceSender.App.ViewModels;
 
-/// <summary>Eine Zeile der Rechnungsliste, wie sie angezeigt wird.</summary>
-/// <param name="Pdf">Die PDF, zu der die Zeile gehört.</param>
-/// <param name="Name">Nummer und Dateiname.</param>
-/// <param name="StateText">Der Stand in Worten.</param>
-/// <param name="CanOpen">Lässt sich diese PDF aufrufen?</param>
-public sealed record BatchRow(BatchPdf Pdf, string Name, string StateText, bool CanOpen)
+/// <summary>
+/// Eine Zeile der Rechnungsliste, wie sie angezeigt wird.
+///
+/// Bewusst kein Record: WPF merkt sich die Zeilen für Vorleseprogramme je
+/// gleichem Wert. Bliebe der Stand einer PDF gleich, hinge die neue Zeile an
+/// der alten, und ihr Knopf wäre dort nicht mehr zu erreichen (ER-060-FIX-02).
+/// </summary>
+/// <param name="pdf">Die PDF, zu der die Zeile gehört.</param>
+/// <param name="name">Nummer und Dateiname.</param>
+/// <param name="stateText">Der Stand in Worten.</param>
+/// <param name="canOpen">Lässt sich diese PDF aufrufen?</param>
+public sealed class BatchRow(BatchPdf pdf, string name, string stateText, bool canOpen)
 {
+    /// <summary>Die PDF, zu der die Zeile gehört.</summary>
+    public BatchPdf Pdf { get; } = pdf;
+
+    /// <summary>Nummer und Dateiname.</summary>
+    public string Name { get; } = name;
+
+    /// <summary>Der Stand in Worten.</summary>
+    public string StateText { get; } = stateText;
+
+    /// <summary>Lässt sich diese PDF aufrufen?</summary>
+    public bool CanOpen { get; } = canOpen;
+
     /// <summary>Beschriftung von „Aufrufen“ für die Sprachausgabe.</summary>
     public string OpenText => $"{Pdf.FileName} aufrufen";
 
@@ -22,4 +40,7 @@ public sealed record BatchRow(BatchPdf Pdf, string Name, string StateText, bool 
                 pdf == batch.Current ? $"{pdf.StateText}, gerade geöffnet" : pdf.StateText,
                 batch.CanOpen(pdf))),
         ];
+
+    /// <inheritdoc cref="VatCategoryChoice.ToString" />
+    public override string ToString() => $"{Name}, {StateText}";
 }

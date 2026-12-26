@@ -136,7 +136,10 @@ aussieht.
 - [ ] Dasselbe Fenster nur mit der Tastatur: Zeile wählen, zuordnen, trennen, verbinden, prüfen,
   übernehmen. Nach „Trennen“ und „Verbinden“ steht der Fokus in derselben Zeile.
 - [ ] Dasselbe Fenster bei 150 % Skalierung und mit der Sprachausgabe (Windows+Strg+Eingabe):
-  Nichts ist abgeschnitten, jedes Auswahlfeld nennt seine Überschrift.
+  Nichts ist abgeschnitten, jedes Auswahlfeld nennt seine Überschrift und den
+  gewählten Eintrag.
+- [ ] Full HD mit 150 % oder gleich wenig Platz (ER-060-FIX-03): Titelleiste und untere Knöpfe von
+  Hauptfenster, „Spalten zuordnen“ und Einstellungen sind zu sehen.
 - [ ] Den gemerkten Aufbau in den Einstellungen löschen: Er ist sofort weg, die Firmenangaben
   bleiben.
 - [ ] Steuerkategorie K an einer Position wählen (ER-070-TAX-01): „Lieferung nach“ erscheint mit dem

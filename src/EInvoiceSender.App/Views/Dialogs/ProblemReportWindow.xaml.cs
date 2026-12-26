@@ -24,6 +24,7 @@ public partial class ProblemReportWindow : Window
     {
         _shellService = shellService ?? throw new ArgumentNullException(nameof(shellService));
         InitializeComponent();
+        WindowFit.ToWorkArea(this);
     }
 
     /// <summary>Öffnet das Fenster mit dem aktuellen Stand der Anwendung.</summary>

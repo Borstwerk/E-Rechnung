@@ -19,6 +19,7 @@ public partial class TableAssignmentWindow : Window
         _viewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
 
         InitializeComponent();
+        WindowFit.ToWorkArea(this);
         DataContext = viewModel;
 
         viewModel.Taken += Close;

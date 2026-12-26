@@ -320,12 +320,20 @@ public sealed record RememberedBuyerRow(RememberedBuyer Buyer)
     public string DeleteText => $"Käufer {Buyer.Name}, {Place} löschen";
 }
 
-/// <summary>Ein gemerkter Tabellenaufbau in den Einstellungen.</summary>
-public sealed record TableLayoutRow(TableLayout Layout)
+/// <summary>
+/// Ein gemerkter Tabellenaufbau in den Einstellungen. Kein Record, aus
+/// demselben Grund wie bei <see cref="BatchRow"/>.
+/// </summary>
+public sealed class TableLayoutRow(TableLayout layout)
 {
+    public TableLayout Layout { get; } = layout;
+
     public string Headings => Layout.HeadingText;
 
     public string SavedOnText => $"Gemerkt am {Layout.SavedOn:dd.MM.yyyy}";
 
     public string DeleteText => $"Aufbau {Layout.HeadingText} löschen";
+
+    /// <inheritdoc cref="VatCategoryChoice.ToString" />
+    public override string ToString() => Headings;
 }

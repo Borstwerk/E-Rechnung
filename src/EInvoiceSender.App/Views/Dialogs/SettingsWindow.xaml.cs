@@ -17,6 +17,7 @@ public partial class SettingsWindow : Window
         _viewModel = viewModel;
 
         InitializeComponent();
+        WindowFit.ToWorkArea(this);
 
         DataContext = viewModel;
         viewModel.ConfirmDeletingBuyers = ConfirmDeletingBuyers;
