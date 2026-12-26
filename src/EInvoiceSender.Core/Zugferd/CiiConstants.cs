@@ -140,4 +140,7 @@ public static class CiiConstants
 
         return KnownProfiles.TryGetValue(profileId, out string? name) ? name : profileId;
     }
+
+    /// <summary>Sieht dieses Profil keine Positionen vor?</summary>
+    public static bool HasNoLines(string? profileId) => DescribeProfile(profileId) is "MINIMUM" or "BASIC WL";
 }

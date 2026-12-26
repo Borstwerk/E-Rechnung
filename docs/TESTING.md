@@ -293,6 +293,11 @@ XMP ist eine Deklaration der Datei über sich selbst; veraPDF ist nicht
 gelaufen. Ein Test durchsucht deshalb alle Befundtexte nach „normkonform“,
 „gültige E-Rechnung“ und „PDF/A-konform“ und lässt keinen davon durch.
 
+**Beim Ansehen verschwindet nichts (ER-070-LES-01).** `alle-angaben.xml` enthält jede Angabe
+der Norm, `alle-angaben.txt` die durchgesehene Anzeige dazu. `InvoicePageTests` ändert jeden
+einzelnen Wert und jedes Attribut dieser Datei und verlangt, dass sich die Seite ändert. Die
+eigenen Sollfassungen werden gelesen und mit den Ausgangsdaten der Rechnung verglichen.
+
 **Anhänge werden nicht auf Verdacht entpackt.** Eine PDF von 67 KB kann einen
 Anhang von 64 MiB tragen; wer erst entpackt und danach misst, hat den Speicher
 schon verbraucht. `AttachmentMaterialisationTests` belegt beides: Ein

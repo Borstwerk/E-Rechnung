@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using EInvoiceSender.Core.Security;
 using EInvoiceSender.Core.Services;
 using EInvoiceSender.Core.Validation;
+using EInvoiceSender.Core.Viewing;
 using EInvoiceSender.Core.Zugferd;
 using Microsoft.Extensions.Logging;
 
@@ -205,7 +206,10 @@ public sealed partial class EInvoiceCheckService : IEInvoiceCheckService
             sha256,
             info,
             inspection.Summary,
-            report.Build());
+            report.Build())
+        {
+            Page = Page(inspection),
+        };
     }
 
     /// <summary>
@@ -240,8 +244,14 @@ public sealed partial class EInvoiceCheckService : IEInvoiceCheckService
 
         return new CheckEInvoiceResult(
             Completed: true, Canceled: false, fileName, xml.Length, sha256,
-            DocumentInfo: null, inspection.Summary, report.Build());
+            DocumentInfo: null, inspection.Summary, report.Build())
+        {
+            Page = Page(inspection),
+        };
     }
+
+    private static InvoicePage? Page(CiiInspection inspection)
+        => inspection.Invoice is { } invoice ? new InvoicePage(invoice) : null;
 
     /// <summary>Meldet, warum sich eine einzelne XML-Datei nicht auswerten ließ.</summary>
     private static void ReportXmlFileFailure(

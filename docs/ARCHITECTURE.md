@@ -25,6 +25,7 @@ automatisiert prüfen – auch auf einem Build-Agenten ohne Bildschirm.
 | `Validation/Rules` | die EN-16931-Regeln, nach Dokument, Parteien, Positionen, Umsatzsteuer, Summen und Zahlung gruppiert |
 | `Zugferd` | CII-XML erzeugen und zurücklesen |
 | `Checking` | Prüfmodus: read-only Bestandsaufnahme einer fertigen E-Rechnung |
+| `Viewing` | Inhalt einer fremden E-Rechnung zum Ansehen |
 | `Batch` | Liste mehrerer PDFs, die nacheinander bearbeitet werden, und das Sortieren der ausgewählten Dateien |
 | `Pdf` | PDF-Analyse, Eingangsprüfung, PDF/A-3-Aufwertung, sichtbare Kopie (Rasterweg), XMP, ICC-Profil, Einbettung |
 | `Pdf/Detection` | örtliche Datenerkennung, je Aufgabe ein Detektor: Dokument, Parteien, Zahlung, Summen; dazu Vertrauensstufen, Vorbefüllung und Summenabgleich |
@@ -185,7 +186,7 @@ selbst, und der Bericht sagt das auch so.
 #### Bedienbarer Prüfmodus in der Anwendung
 
 ER-030-CHK-01 Phase B macht diesen Core-Anwendungsfall über eine eigene Aktion
-„E-Rechnung prüfen …“ im Hauptfenster erreichbar. Sie öffnet ein modales
+„E-Rechnung ansehen …“ im Hauptfenster erreichbar (bis 0.6.0 „E-Rechnung prüfen …“). Sie öffnet ein modales
 `EInvoiceCheckWindow` mit einem eigenen flüchtigen
 `EInvoiceCheckViewModel`. Der Fünf-Schritt-Wizard bleibt dadurch unverändert;
 ein dort begonnener Vorgang wird beim Öffnen oder Schließen des Prüffensters
@@ -203,6 +204,22 @@ passenden Anschlüsse: Der vorhandene `PdfAnalyzer` ist zugleich
 `IPdfAnalyzer` und `IPdfAttachmentReader`, der vorhandene `CiiInvoiceReader`
 zugleich `IInvoiceXmlReader` und `ICiiInvoiceInspector`. Es entsteht keine
 zweite PDF- oder XML-Pipeline.
+
+#### Die Rechnung zum Ansehen
+
+Seit ER-070-LES-01 trägt das Ergebnis auch eine `InvoicePage`. Der Weg hat drei Stationen:
+
+1. `CiiInvoiceViewReader` ordnet in einer Tabelle jeder Nummer der Norm (BT-…) ihre Stelle in
+   CII zu.
+2. `XmlTermReader` liest nach dieser Tabelle und merkt sich jede gelesene Stelle. Der Rest geht
+   als `Unread` mit.
+3. `InvoicePage` macht daraus deutsche Texte in der gewohnten Reihenfolge. Was gelesen, aber
+   nirgends gezeigt wurde, kommt zum Rest.
+
+So kann eine Angabe nicht stillschweigend fehlen, weder wenn sie in der Tabelle noch wenn sie auf
+der Seite vergessen wurde. Das Zwischenmodell `ViewedInvoice` ist bewusst nicht `Invoice`: Eine
+fremde Rechnung darf Pflichtangaben verletzen, Werte doppelt nennen und unbekannte Codes tragen.
+Es kennt keine XML-Sprache; eine weitere braucht nur eine eigene Tabelle.
 
 Das Prüffenster hat keinen Anschluss an Erzeugung, Speicherung,
 Firmenvorlage, Mail oder Netzwerk. Es bietet keine Reparatur und keinen

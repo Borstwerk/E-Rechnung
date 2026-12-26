@@ -113,6 +113,18 @@ Ab Version 0.4.0 entsteht wahlweise eine XRechnung 3.0 für Behörden.
 - **Die Annahme durch eine echte Behörde ist nicht getestet.** In Entwicklung und
   CI prüft der amtliche KoSIT-Validator.
 
+## Erhaltene E-Rechnungen ansehen
+
+- **Gezeigt wird, was in der Datei steht.** Die Anwendung rechnet nicht nach und prüft nicht, ob
+  die Rechnung stimmt oder gültig ist.
+- **Bei einer PDF kann die sichtbare Seite abweichen.** Die Ansicht liest nur die eingebetteten Daten.
+- **Angaben außerhalb der Norm EN 16931**, etwa aus dem Profil EXTENDED, stehen unter „Weitere
+  Angaben“ mit ihrer Stelle in der Datei, höchstens 200 davon.
+- **Nicht jeder Code hat einen Klartext.** Kennzeichen von Bemerkungen, Gründe für Rabatte und
+  Listen von Kennungen erscheinen als Code.
+- **Anlagen werden nur mit Name und Größe genannt**, nicht geöffnet. Drucken, Speichern und
+  Übergabe an andere Programme gibt es nicht.
+
 ## Einzelpreise in ZUGFeRD-Dateien
 
 **Bis Version 0.3.5** schrieb die Anwendung Einzelpreise auf zwei Stellen gerundet

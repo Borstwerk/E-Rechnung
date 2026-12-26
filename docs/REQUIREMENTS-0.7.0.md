@@ -10,7 +10,7 @@ Vorschlag und gelten mit dem Auftrag, ihn umzusetzen. Den Auftrag gab es am selb
 | 1 | ER-070-DET-01 – Kontaktspalte neben der Tabelle, echte Rechnungen | hoch | mittel | umgesetzt, echte Rechnung offen |
 | 2 | ER-070-KAE-01 – Angaben zum Käufer merken | hoch | mittel | umgesetzt, Abnahme offen |
 | 3 | ER-070-TAX-01 – Innergemeinschaftliche Lieferung | mittel | mittel | umgesetzt, Abnahme offen |
-| 4 | ER-070-LES-01 – E-Rechnungen lesbar anzeigen | hoch | groß | offen |
+| 4 | ER-070-LES-01 – E-Rechnungen lesbar anzeigen | hoch | groß | umgesetzt, Abnahme offen |
 | 5 | ER-070-LES-02 – Auch UBL lesen | hoch | mittel | offen |
 | 6 | ER-070-REL-01 – Version 0.7.0 veröffentlichen | Abschluss | klein | offen |
 

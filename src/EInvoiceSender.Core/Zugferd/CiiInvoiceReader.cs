@@ -3,6 +3,7 @@ using System.Xml;
 using System.Xml.Linq;
 using EInvoiceSender.Core.Security;
 using EInvoiceSender.Core.Services;
+using EInvoiceSender.Core.Viewing;
 
 namespace EInvoiceSender.Core.Zugferd;
 
@@ -96,7 +97,7 @@ public sealed class CiiInvoiceReader : IInvoiceXmlReader, ICiiInvoiceInspector
                 IsUbl(document.Root) ? CiiStructureStatus.Ubl : CiiStructureStatus.NotCii);
         }
 
-        return CiiInspection.Read(core);
+        return CiiInspection.Read(core, CiiInvoiceViewReader.Read(document.Root!));
     }
 
     /// <summary>Trägt das Dokument die Wurzel einer UBL-Rechnung oder -Gutschrift?</summary>

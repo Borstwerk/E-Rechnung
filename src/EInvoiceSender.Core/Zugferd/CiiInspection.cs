@@ -1,3 +1,5 @@
+using EInvoiceSender.Core.Viewing;
+
 namespace EInvoiceSender.Core.Zugferd;
 
 /// <summary>
@@ -116,11 +118,15 @@ public sealed record CiiInvoiceSummary(
 /// </param>
 public sealed record CiiInspection(CiiStructureStatus Status, CiiInvoiceSummary? Summary)
 {
+    /// <summary>Der vollständige Inhalt zum Ansehen, nur zusammen mit <see cref="Summary"/>.</summary>
+    public ViewedInvoice? Invoice { get; init; }
+
     /// <summary>Ein Ergebnis ohne Daten für den angegebenen Grund.</summary>
     public static CiiInspection Failed(CiiStructureStatus status) => new(status, null);
 
     /// <summary>Ein erfolgreich gelesenes CII-Dokument.</summary>
-    public static CiiInspection Read(CiiInvoiceSummary summary) => new(CiiStructureStatus.Cii, summary);
+    public static CiiInspection Read(CiiInvoiceSummary summary, ViewedInvoice? invoice = null)
+        => new(CiiStructureStatus.Cii, summary) { Invoice = invoice };
 }
 
 /// <summary>

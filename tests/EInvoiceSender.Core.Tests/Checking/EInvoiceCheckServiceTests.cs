@@ -80,6 +80,10 @@ public sealed class EInvoiceCheckServiceTests : IDisposable
         Assert.Equal(summen.DuePayableAmount, summary.DuePayableAmount);
         Assert.Equal(szenario.Invoice.Lines.Count, summary.LineCount);
 
+        // Die Rechnung zum Ansehen (ER-070-LES-01)
+        Assert.NotNull(ergebnis.Page);
+        Assert.Equal(szenario.Invoice.Lines.Count, ergebnis.Page.Lines.Count);
+
         // Bestandsaufnahme der PDF
         CheckedDocumentInfo info = Assert.IsType<CheckedDocumentInfo>(ergebnis.DocumentInfo);
         Assert.Equal(1, info.PageCount);

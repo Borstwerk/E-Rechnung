@@ -47,24 +47,24 @@ Alle Einzelheiten stehen in den [Release Notes zu Version 0.5.0](https://github.
 XRechnungen für Behörden gibt es seit [Version 0.4.0](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.4.0).
 Der Prüfmodus für vorhandene E-Rechnungen kam mit [Version 0.3.0](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.3.0) hinzu.
 
-## Vorhandene E-Rechnung technisch prüfen
+## Erhaltene E-Rechnung ansehen
 
-Über **E-Rechnung prüfen …** öffnet sich ein getrennter read-only Prüfmodus
-für bereits fertige ZUGFeRD-/Factur-X-Hybridrechnungen und einzelne
-XML-Rechnungen, etwa eine XRechnung in der XML-Sprache CII. Er zeigt technische
-Dokument- und Anhanginformationen, gelesene CII-Kerndaten, Summen, Befunde und
-eine SHA-256-Prüfsumme, ohne die Quelldatei zu verändern. Ein begonnener
-Erzeugungsvorgang bleibt erhalten.
+Über **E-Rechnung ansehen …** öffnen Sie eine fertige ZUGFeRD-/Factur-X-PDF oder eine einzelne
+XML-Rechnung, etwa eine XRechnung in der XML-Sprache CII. Zuerst sehen Sie die Rechnung, wie man
+sie kennt: Beteiligte, Positionen, Rabatte, Steuer, Summen und Zahlung. Auf der zweiten Seite
+stehen Angaben zur Datei, zu Anhängen und die Befunde. Enthält die Datei Angaben, für die es
+keinen Platz gibt, werden sie mit ihrer Stelle genannt. Ein begonnener Erzeugungsvorgang bleibt
+erhalten.
 
-Diese technische Bestandsaufnahme ist **keine vollständige EN-16931- oder
-PDF/A-Konformitätsprüfung**. Der Checker repariert oder verändert keine Datei.
+Sie sehen, was in der Datei steht. Ob die Rechnung stimmt, prüft die Anwendung dabei nicht, und
+es ist **keine vollständige EN-16931- oder PDF/A-Konformitätsprüfung**. Die Datei wird nur gelesen.
 XRechnung- und Order-X-Anhänge in einer PDF sowie Rechnungen in der XML-Sprache UBL
 werden erkannt, aber nicht fachlich ausgewertet.
 
 ## Was die Anwendung kann
 
 - eine vorhandene PDF-Rechnung auswählen und örtlich prüfen
-- eine bereits fertige ZUGFeRD-/Factur-X-Rechnung ausschließlich lesend technisch untersuchen
+- eine erhaltene E-Rechnung lesbar anzeigen, ohne sie zu verändern
 - vorhandenen PDF-Text auslesen und das Formular damit vorbelegen
 - die erkannten Angaben kontrollieren, korrigieren und ergänzen
 - wiederkehrende eigene Firmendaten einmalig hinterlegen

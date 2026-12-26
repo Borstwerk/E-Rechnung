@@ -60,10 +60,19 @@ aussieht.
 - [ ] Ergebnis und Prüfbericht öffnen.
 - [ ] E-Mail-Entwurf erzeugen.
 
-## Vorhandene E-Rechnung technisch prüfen
+## Erhaltene E-Rechnung ansehen
 
-- [ ] Im Hauptfenster „E-Rechnung prüfen …“ öffnen; der bestehende
+- [ ] Im Hauptfenster „E-Rechnung ansehen …“ öffnen; der bestehende
   Erzeugungsvorgang bleibt sichtbar unverändert erhalten.
+- [ ] Eine PDF und eine XML wählen, danach eine Datei in das Fenster ziehen: Zuerst erscheint die
+  Seite „Rechnung“ mit Beteiligten, Positionen, Steuer, Summen und Zahlung.
+- [ ] `tests/EInvoiceSender.Core.Tests/Viewing/alle-angaben.xml` öffnen: Alle Abschnitte sind
+  lesbar, nichts ist abgeschnitten, auch bei 150 % Skalierung und kleinem Fenster.
+- [ ] Eine Rechnung mit sehr vielen Positionen öffnen: Rollen bleibt flüssig, und am Ende der
+  Tabelle bewegt das Mausrad die ganze Seite weiter.
+- [ ] Nur mit der Tastatur: zwischen beiden Seiten wechseln, durch die Rechnung rollen, die
+  Positionen erreichen und wieder verlassen. Das Vorleseprogramm nennt Beschriftung und Wert.
+- [ ] Die folgenden technischen Angaben stehen auf der zweiten Seite.
 - [ ] Eine normale Factur-X-/ZUGFeRD-Hybridrechnung auswählen: Dateiname,
   Größe, SHA-256, PDF-Angaben, Rechnungsanhang, Profil, Kerndaten, Summen und
   Befunde erscheinen.
