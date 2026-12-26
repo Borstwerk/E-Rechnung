@@ -71,6 +71,9 @@ internal static class PositionTableHeader
 {
     private const double MaximumHeaderRowDistanceInPoints = 24d;
 
+    /// <summary>So viele Zeilen darf ein Kopf höchstens haben.</summary>
+    private const int MaximumHeaderRows = 3;
+
     /// <summary>
     /// Größter Abstand zwischen zwei Wörtern desselben Textes. Was
     /// weiter auseinandersteht, gehört zu verschiedenen Spalten.
@@ -192,51 +195,80 @@ internal static class PositionTableHeader
     ];
 
     /// <summary>
-    /// Ersetzt zwei Kopfzeilen durch eine, wenn sie zusammen einen bekannten
-    /// Tabellenkopf ergeben. Alle anderen Zeilen bleiben, wie sie sind.
+    /// Ersetzt zwei oder drei Kopfzeilen durch eine, wenn sie zusammen einen
+    /// bekannten Tabellenkopf ergeben. Alle anderen Zeilen bleiben, wie sie
+    /// sind.
     /// </summary>
-    public static List<PdfTextLine> JoinTwoLineHeaders(IReadOnlyList<PdfTextLine> lines)
+    public static List<PdfTextLine> JoinHeaderRows(IReadOnlyList<PdfTextLine> lines)
     {
         var joined = new List<PdfTextLine>(lines.Count);
 
         for (int index = 0; index < lines.Count; index++)
         {
-            if (index + 1 < lines.Count && TryJoinHeader(lines[index], lines[index + 1]) is { } header)
-            {
-                joined.Add(header);
-                index++;
-                continue;
-            }
-
-            joined.Add(lines[index]);
+            (PdfTextLine line, int rows) = JoinHeaderFrom(lines, index);
+            joined.Add(line);
+            index += rows - 1;
         }
 
         return joined;
     }
 
-    private static PdfTextLine? TryJoinHeader(PdfTextLine upper, PdfTextLine lower)
+    /// <summary>
+    /// Der längste bekannte Kopf, der in dieser Zeile beginnt, und wie viele
+    /// Zeilen er umfasst. Ohne einen solchen bleibt die Zeile allein.
+    ///
+    /// Drei Zeilen entstehen auch, wenn „Pos.“ mittig neben „Einzel-“ über
+    /// „preis“ steht. Die ersten beiden ergeben dann noch keinen Kopf.
+    /// </summary>
+    private static (PdfTextLine Line, int Rows) JoinHeaderFrom(IReadOnlyList<PdfTextLine> lines, int first)
     {
-        double distance = lower.Top - upper.Top;
+        (PdfTextLine Line, int Rows) best = (lines[first], 1);
+        PdfTextLine joined = lines[first];
 
-        // Ist schon die untere Zeile allein ein Kopf, gehört die obere nicht dazu.
-        if (upper.PageNumber != lower.PageNumber
-            || distance is <= 0d or > MaximumHeaderRowDistanceInPoints
-            || TryBuildHeader(lower) is not null)
+        for (int rows = 2; rows <= MaximumHeaderRows && first + rows <= lines.Count; rows++)
         {
-            return null;
+            PdfTextLine lower = lines[first + rows - 1];
+            double distance = lower.Top - joined.Top;
+
+            // Ist schon die untere Zeile allein ein Kopf, gehört das darüber nicht dazu.
+            if (joined.PageNumber != lower.PageNumber
+                || distance is <= 0d or > MaximumHeaderRowDistanceInPoints
+                || TryBuildHeader(lower) is not null)
+            {
+                break;
+            }
+
+            // Eine reine Währungszeile liest die Tabelle selbst, und zwar nur einmal.
+            if (TryBuildHeader(joined) is { } above && PositionRowReader.IsCurrencyRow(lower, above, joined.Top))
+            {
+                break;
+            }
+
+            // Dasselbe gilt, wenn die unteren beiden Zeilen für sich ein Kopf sind.
+            if (rows > 2
+                && best.Rows == 1
+                && IsHeader(TwoLineHeader.Join(lines[first + rows - 2], lower, MaximumWordGapInPoints)))
+            {
+                break;
+            }
+
+            if (TwoLineHeader.Join(joined, lower, MaximumWordGapInPoints) is not { } next)
+            {
+                break;
+            }
+
+            joined = next;
+
+            if (IsHeader(joined))
+            {
+                best = (joined, rows);
+            }
         }
 
-        // Eine reine Währungszeile liest die Tabelle selbst, und zwar nur einmal.
-        if (TryBuildHeader(upper) is { } single && PositionRowReader.IsCurrencyRow(lower, single, upper.Top))
-        {
-            return null;
-        }
-
-        return TwoLineHeader.Join(upper, lower, MaximumWordGapInPoints) is { } joined
-               && TryBuildHeader(joined) is not null
-            ? joined
-            : null;
+        return best;
     }
+
+    private static bool IsHeader(PdfTextLine? line) => line is not null && TryBuildHeader(line) is not null;
 
     /// <summary>
     /// Liest die Zeile als Tabellenkopf. Liefert <see langword="null"/>, sobald

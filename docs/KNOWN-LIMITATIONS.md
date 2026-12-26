@@ -192,8 +192,8 @@ Quelle der Wahrheit.
   fehlender Steuersatz, „0 %“ oder „umsatzsteuerfrei“ allein genügt nie. Ob die
   Regelung zutrifft, prüft die Anwendung nicht.
 - **Ein Tabellenkopf darf ab Version 0.4.1 zwei Zeilen haben**, etwa „Einzel-“ über
-  „preis“. Drei Zeilen oder senkrecht zentrierte Beschriftungen verwerfen die
-  Tabelle weiterhin. Gruppen werden ab
+  „preis“, ab Version 0.6.0 auch drei. Überschriften dürfen dann senkrecht mittig neben
+  zweizeiligen stehen. Vier Zeilen verwerfen die Tabelle weiterhin. Gruppen werden ab
   Version 0.3.4 gelesen, wenn jede Überschrift mit einer passenden Zwischensumme
   endet. Eine Überschrift ohne Zwischensumme verwirft die Tabelle weiterhin.
 - **Eine Zeile mit „Skonto“ liefert keinen Rechnungsbetrag** (ab Version 0.3.3).

@@ -13,7 +13,8 @@ Spalte was ist. Danach klappt es bei jeder weiteren Rechnung mit diesem Aufbau.
 | 4 | ER-060-UPD-01 – An neue Versionen erinnern | mittel | klein | umgesetzt, Fenster ungeprüft |
 | 5 | ER-060-DEP-01 – Pakete und Prüfsummen pflegen | Wartung | klein | umgesetzt, PDFsharp bleibt |
 | 6 | ER-060-FIX-01 – Hereingezogene PDF ersetzt keine Rechnung in Arbeit | hoch | klein | umgesetzt, Fenster ungeprüft |
-| 7 | ER-060-REL-01 – Version 0.6.0 veröffentlichen | Abschluss | klein | offen |
+| 7 | ER-060-DET-01 – Tabellenkopf über drei Zeilen lesen | mittel | klein | umgesetzt |
+| 8 | ER-060-REL-01 – Version 0.6.0 veröffentlichen | Abschluss | klein | offen |
 
 TAB-01 braucht QUA-01. TAB-01 und BAT-01 ändern beide `MainViewModel` und laufen deshalb
 nacheinander. UPD-01 und DEP-01 sind unabhängig und jederzeit möglich.
@@ -218,6 +219,27 @@ mit den Angaben der alten.
    Arbeit bleiben unverändert, und die Statuszeile sagt das.
 3. Dasselbe gilt in Schritt 1, solange die vorige PDF noch geprüft wird.
 
+## ER-060-DET-01 – Tabellenkopf über drei Zeilen lesen
+
+Nachgetragen am 26.12.2026, nachdem der Auftraggeber weitere Punkte für 0.6.0 freigegeben hat.
+Löst den Negativfall „Kopf über drei Zeilen“ aus ER-041-DET-02 ab.
+
+**Problem:** Steht „Einzel-“ über „preis“ und „Pos.“ senkrecht mittig daneben, sind das in der
+PDF drei Textzeilen. Die Anwendung setzt nur zwei zusammen und verwirft die Tabelle, obwohl sie
+jede Überschrift kennt.
+
+1. Bis zu drei untereinander stehende Zeilen werden zu einem Kopf zusammengesetzt. Das deckt
+   auch Überschriften ab, die mittig neben zweizeiligen stehen.
+2. Angenommen wird das Ergebnis nur, wenn jedes Wort zu einer bekannten Überschrift gehört und
+   die Zuordnung eindeutig ist, wie bei ein und zwei Zeilen.
+3. Köpfe mit einer oder zwei Zeilen werden unverändert gelesen. Auch die Zeile nur mit „EUR“
+   darf weiter folgen.
+4. Eine Position oder Gruppe wird nie Teil des Kopfes.
+5. Auf jeder Seite muss derselbe Kopf stehen.
+
+**Negativfälle:** unbekanntes Wort in der dritten Zeile, vier Zeilen, zu großer Abstand, Wort
+unter zwei Spalten, eigenständiger Kopf in den unteren beiden Zeilen.
+
 ## ER-060-UPD-01 – An neue Versionen erinnern
 
 **Empfehlung: ohne Internet.** Seit ER-035-UPD-01 baut die Anwendung selbst keine Verbindung
@@ -370,6 +392,28 @@ selbst 10.0.13; angreifbar sind Fassungen bis 10.0.12.
 
 **Nicht geprüft:** das Aussehen und die Bedienung im laufenden Fenster. Das geht nur unter
 Windows und steht in der [Release-Checkliste](RELEASE-CHECKLIST.md).
+
+### ER-060-DET-01
+
+| Kriterium | Beleg |
+|---|---|
+| 1 bis zu drei Zeilen, auch mittig | `TwoLineHeaderTests`: fünf Köpfe über drei Zeilen, dazu einer mit halber Zeile Versatz |
+| 2 nur mit bekannten Überschriften | `TwoLineHeaderTests`: sieben Gegenfälle |
+| 3 eine und zwei Zeilen wie bisher | 20.000 künstliche Tabellen alt und neu verglichen: kein Unterschied |
+| 4 keine Position oder Gruppe im Kopf | bisherige Tests unverändert grün |
+| 5 auf jeder Seite derselbe Kopf | `DreizeiligerKopfAufJederSeite` |
+
+- **Vergleich mit dreizeiligen Köpfen:** 20.000 Tabellen, 3.083 vorher gelesen, 3.692 danach. Bei
+  keiner vorher und nachher gelesenen ändert sich ein Wert. Fünf vorher gelesene werden jetzt
+  verworfen, weil weiter unten eine zweite Tabelle mit eigenem Kopf steht, die vorher unbemerkt
+  blieb.
+- **Ein Test geändert:** `DreizeiligerKopfVerwirftDieTabelle` hielt die bisherige Grenze fest. Sein
+  Kopf gehört jetzt zu den lesbaren.
+- **Brechproben:** sieben Regeln. Vier machten einen Test rot; die drei übrigen gab es schon
+  vorher, ohne dass ein Test sie prüfte. Jetzt sind alle sieben abgesichert.
+- **Tests:** 2.302 Kerntests und 157 Integrationstests grün, Formatprüfung sauber.
+
+**Nicht geprüft:** echte Rechnungen anderer Programme.
 
 ### ER-060-FIX-01
 

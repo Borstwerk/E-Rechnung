@@ -6,7 +6,7 @@ using Xunit;
 namespace EInvoiceSender.Core.Tests.Pdf;
 
 /// <summary>
-/// ER-041-DET-02 – Tabellenköpfe über zwei Zeilen.
+/// ER-041-DET-02 und ER-060-DET-01 – Tabellenköpfe über zwei und drei Zeilen.
 ///
 /// Zwei Positionen über 200,00 und 60,00. Nur der Kopf wechselt.
 /// </summary>
@@ -60,10 +60,121 @@ public sealed class TwoLineHeaderTests : LayoutDetection
     public async Task UnklarerZweizeiligerKopfVerwirftDieTabelle(string[] upper, string[] lower)
         => Assert.Empty((await DetectPages(Page([upper, lower, First, Second, .. Totals]))).Lines);
 
+    /// <summary>Drei Zeilen je Spalte, oder „Pos.“ mittig neben „Einzel-“ über „preis“.</summary>
+    public static TheoryData<string[], string[], string[]> LesbareDreizeiligeKöpfe => new()
+    {
+        { Trennstrich, Preis, ["", "", "", "", "netto", "netto"] },
+        { Trennstrich, Preis, ["", "", "", "", "in EUR", "in EUR"] },
+        { ["", "", "", "", "Einzel-", "Gesamt-"], ["Pos.", "Bezeichnung", "Menge", "Einheit", "", ""], Preis },
+        { ["", "", "", "", "Netto", "Gesamt-"], ["Pos.", "Bezeichnung", "Menge", "Einheit", "Einzel-", "preis"], ["", "", "", "", "preis", "netto"] },
+        { ["", "Artikel-", "", "", "", ""], ["Pos.", "", "Menge", "Einheit", "Einzelpreis", "Betrag"], ["", "bezeichnung", "", "", "", ""] },
+    };
+
+    [Theory]
+    [MemberData(nameof(LesbareDreizeiligeKöpfe))]
+    public async Task DreizeiligerKopfWirdVerstanden(string[] upper, string[] middle, string[] lower)
+        => AssertBothLines(await DetectPages(Page([upper, middle, lower, First, Second, .. Totals])));
+
+    /// <summary>Mittig heißt in der PDF: um eine halbe Zeile versetzt.</summary>
     [Fact]
-    public async Task DreizeiligerKopfVerwirftDieTabelle()
-        => Assert.Empty((await DetectPages(
-            Page([Trennstrich, Preis, ["", "", "", "", "netto", "netto"], First, Second, .. Totals]))).Lines);
+    public async Task HalbeZeileVersatzWirdVerstanden()
+    {
+        List<PositionedPdfText> page = Page([Empty, First, Second, .. Totals]);
+
+        foreach ((string text, int column, double top) in new[]
+        {
+            ("Einzel-", 4, -11d), ("Gesamt-", 5, -11d), ("Pos.", 0, -5.5), ("Bezeichnung", 1, -5.5),
+            ("Menge", 2, -5.5), ("Einheit", 3, -5.5), ("preis", 4, 0d), ("preis", 5, 0d),
+        })
+        {
+            page.Add(new PositionedPdfText(text, Lefts[column], TableTop + top));
+        }
+
+        AssertBothLines(await DetectPages(page));
+    }
+
+    public static TheoryData<string[], string[], string[]> UnklareDreizeiligeKöpfe => new()
+    {
+        { Trennstrich, Preis, ["", "", "", "", "brutto", ""] },
+        { Trennstrich, Preis, ["", "", "", "", "je 100", ""] },
+        { Trennstrich, Preis, ["", "", "bestellt", "", "", ""] },
+        { Trennstrich, Preis, ["", "", "", "", "in USD", "in USD"] },
+        { ["", "", "", "", "Einzel-", "Gesamt-"], ["Pos.", "Bezeichnung", "Menge", "Einheit", "", ""], ["", "", "", "", "", "preis"] },
+        { ["", "", "", "", "Einzel-", "Gesamt-"], ["Pos.", "Bezeichnung", "Menge", "Kolli", "", ""], Preis },
+    };
+
+    [Theory]
+    [MemberData(nameof(UnklareDreizeiligeKöpfe))]
+    public async Task UnklarerDreizeiligerKopfVerwirftDieTabelle(string[] upper, string[] middle, string[] lower)
+        => Assert.Empty((await DetectPages(Page([upper, middle, lower, First, Second, .. Totals]))).Lines);
+
+    [Fact]
+    public async Task VierzeiligerKopfVerwirftDieTabelle()
+        => Assert.Empty((await DetectPages(Page(
+            [
+                ["", "", "", "", "Einzel-", "Gesamt-"], ["Pos.", "Bezeichnung", "Menge", "Einheit", "", ""], Preis,
+                ["", "", "", "", "netto", "netto"], First, Second, .. Totals,
+            ]))).Lines);
+
+    /// <summary>Ein Kopf aus zwei Zeilen braucht die Zeile darüber nicht. Sie bleibt, was sie ist.</summary>
+    [Fact]
+    public void ZeileÜberVollständigemKopfGehörtNichtDazu()
+    {
+        PdfTextLine above = Line(("Netto", 340, 370)) with { Top = 80 };
+        PdfTextLine upper = Line(("Bezeichnung", 80, 140), ("Menge", 220, 250), ("Einzel-", 340, 370)) with { Top = 90 };
+        PdfTextLine lower = Line(("preis", 340, 370));
+
+        List<PdfTextLine> joined = PositionTableHeader.JoinHeaderRows([above, upper, lower]);
+
+        Assert.Equal(["Netto", "Bezeichnung Menge Einzelpreis"], joined.Select(line => line.Text));
+    }
+
+    /// <summary>
+    /// Jede dieser Zeilen ergäbe mit dem Kopf zusammen eine bekannte
+    /// Beschriftung. Sie gehört trotzdem nicht dazu.
+    /// </summary>
+    [Fact]
+    public void VollständigerKopfNimmtKeineFremdeZeileAuf()
+    {
+        PdfTextLine header = Line(("Bezeichnung", 80, 140), ("Menge", 220, 250), ("Einzelpreis", 340, 390));
+        PdfTextLine above = Line(("Netto", 340, 370)) with { Top = 85 };
+        PdfTextLine nextPage = Line(("netto", 340, 370)) with { Top = 115, PageNumber = 2 };
+        PdfTextLine currency = Line(("EUR", 340, 360)) with { Top = 115 };
+
+        Assert.Equal(2, PositionTableHeader.JoinHeaderRows([above, header]).Count);
+        Assert.Equal(2, PositionTableHeader.JoinHeaderRows([header, nextPage]).Count);
+        Assert.Equal(2, PositionTableHeader.JoinHeaderRows([header, currency]).Count);
+
+        // Gegenprobe: Auf derselben Seite gehört „netto“ dazu.
+        Assert.Single(PositionTableHeader.JoinHeaderRows([header, nextPage with { PageNumber = 1 }]));
+    }
+
+    [Fact]
+    public async Task ZuWeitEntfernteDritteZeileGehörtNichtZumKopf()
+        => Assert.Empty((await DetectPages(Page(
+            [
+                ["", "", "", "", "Einzel-", "Gesamt-"], ["Pos.", "Bezeichnung", "Menge", "Einheit", "", ""], Empty, Preis,
+                First, Second, .. Totals,
+            ]))).Lines);
+
+    [Fact]
+    public async Task WährungszeileUnterDreizeiligemKopfIstErlaubt()
+        => AssertBothLines(await DetectPages(Page(
+            [
+                ["", "", "", "", "Einzel-", "Gesamt-"], ["Pos.", "Bezeichnung", "Menge", "Einheit", "", ""], Preis,
+                ["", "", "", "", "EUR", "EUR"], First, Second, .. Totals,
+            ])));
+
+    [Fact]
+    public async Task DreizeiligerKopfAufJederSeite()
+    {
+        string[][] header =
+            [["", "", "", "", "Einzel-", "Gesamt-"], ["Pos.", "Bezeichnung", "Menge", "Einheit", "", ""], Preis];
+
+        AssertBothLines(await DetectPages(Page([.. header, First]), Page([.. header, Second, .. Totals])));
+        Assert.Empty((await DetectPages(
+            Page([.. header, First]), Page([.. header[..2], Second, .. Totals]))).Lines);
+    }
 
     /// <summary>Die Währungszeile durfte schon bisher unter dem Kopf stehen.</summary>
     [Fact]

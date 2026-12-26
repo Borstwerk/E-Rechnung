@@ -96,7 +96,7 @@ internal static class PositionDetector
             return PositionDetectionResult.Empty;
         }
 
-        lines = PositionTableHeader.JoinTwoLineHeaders(lines);
+        lines = PositionTableHeader.JoinHeaderRows(lines);
 
         HeaderLayout[] headers =
         [
@@ -127,7 +127,7 @@ internal static class PositionDetector
 
     /// <summary>Der erste Kopf einer Positionstabelle, falls es einen gibt.</summary>
     public static PdfTextLine? FindHeader(IReadOnlyList<PdfTextLine> lines)
-        => PositionTableHeader.JoinTwoLineHeaders(lines)
+        => PositionTableHeader.JoinHeaderRows(lines)
             .Find(line => PositionTableHeader.TryBuildHeader(line) is not null);
 
     /// <summary>

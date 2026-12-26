@@ -8,15 +8,6 @@ Requirements-Datei, zuletzt in [`REQUIREMENTS-0.6.0.md`](REQUIREMENTS-0.6.0.md).
 Wiederkehrende manuelle Release- und Windows-Prüfungen stehen getrennt in
 [`RELEASE-CHECKLIST.md`](RELEASE-CHECKLIST.md).
 
-## Datenerkennung
-
-Reihenfolge nach erwartetem Nutzen. Jeder Punkt braucht eine eigene Anforderung
-mit Positiv- und ebenso strengen Negativfällen (DEC-009).
-
-1. **Tabellenköpfe über drei Zeilen** oder mit senkrecht zentrierten
-   Beschriftungen. Sie verwerfen die Tabelle weiterhin. ER-060-TAB-01 gibt dem
-   Anwender dafür eine Zuordnung von Hand.
-
 ## Ausgabeformate
 
 - **XRechnung 4.0.** Die endgültige Fassung wird im Frühjahr 2027 erwartet. Sie
