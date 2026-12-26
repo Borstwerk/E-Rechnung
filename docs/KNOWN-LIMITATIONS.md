@@ -108,8 +108,7 @@ Ab Version 0.4.0 entsteht wahlweise eine XRechnung 3.0 für Behörden.
 - **PDFs mit Signatur, Besitzerkennwort oder fehlenden Schriften genügen** für eine
   XRechnung, weil nichts eingebettet wird. Beschädigte PDFs und solche mit
   Öffnungskennwort oder aktiven Inhalten werden weiterhin abgelehnt.
-- **UBL wird erkannt, aber weder erzeugt noch ausgewertet.** Skonto steht nur als
-  Text in der Datei.
+- **UBL wird gelesen, aber nicht erzeugt.** Skonto steht nur als Text in der Datei.
 - **Die Annahme durch eine echte Behörde ist nicht getestet.** In Entwicklung und
   CI prüft der amtliche KoSIT-Validator.
 
@@ -120,6 +119,9 @@ Ab Version 0.4.0 entsteht wahlweise eine XRechnung 3.0 für Behörden.
 - **Bei einer PDF kann die sichtbare Seite abweichen.** Die Ansicht liest nur die eingebetteten Daten.
 - **Angaben außerhalb der Norm EN 16931**, etwa aus dem Profil EXTENDED, stehen unter „Weitere
   Angaben“ mit ihrer Stelle in der Datei, höchstens 200 davon.
+- **Unterpositionen der XRechnung-Erweiterung** stehen ebenfalls dort und nicht in der Tabelle der
+  Positionen.
+- **UBL wird nur aus einzelnen XML-Dateien gelesen**, nicht aus dem Anhang einer PDF.
 - **Nicht jeder Code hat einen Klartext.** Kennzeichen von Bemerkungen, Gründe für Rabatte und
   Listen von Kennungen erscheinen als Code.
 - **Anlagen werden nur mit Name und Größe genannt**, nicht geöffnet. Drucken, Speichern und

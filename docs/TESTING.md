@@ -298,6 +298,10 @@ der Norm, `alle-angaben.txt` die durchgesehene Anzeige dazu. `InvoicePageTests` 
 einzelnen Wert und jedes Attribut dieser Datei und verlangt, dass sich die Seite ändert. Die
 eigenen Sollfassungen werden gelesen und mit den Ausgangsdaten der Rechnung verglichen.
 
+**CII und UBL zeigen dasselbe (ER-070-LES-02).** `alle-angaben-ubl.xml` und
+`alle-angaben-ubl-gutschrift.xml` sind dieselbe Rechnung in UBL. `UblInvoiceViewTests` vergleicht sie
+mit derselben `alle-angaben.txt`; die wenigen Unterschiede der Sprachen stehen dort einzeln.
+
 **Anhänge werden nicht auf Verdacht entpackt.** Eine PDF von 67 KB kann einen
 Anhang von 64 MiB tragen; wer erst entpackt und danach misst, hat den Speicher
 schon verbraucht. `AttachmentMaterialisationTests` belegt beides: Ein

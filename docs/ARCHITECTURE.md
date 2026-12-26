@@ -209,8 +209,8 @@ zweite PDF- oder XML-Pipeline.
 
 Seit ER-070-LES-01 trägt das Ergebnis auch eine `InvoicePage`. Der Weg hat drei Stationen:
 
-1. `CiiInvoiceViewReader` ordnet in einer Tabelle jeder Nummer der Norm (BT-…) ihre Stelle in
-   CII zu.
+1. `CiiInvoiceViewReader` und `UblInvoiceViewReader` ordnen in einer Tabelle jeder Nummer der Norm
+   (BT-…) ihre Stelle in CII oder UBL zu.
 2. `XmlTermReader` liest nach dieser Tabelle und merkt sich jede gelesene Stelle. Der Rest geht
    als `Unread` mit.
 3. `InvoicePage` macht daraus deutsche Texte in der gewohnten Reihenfolge. Was gelesen, aber
@@ -219,7 +219,9 @@ Seit ER-070-LES-01 trägt das Ergebnis auch eine `InvoicePage`. Der Weg hat drei
 So kann eine Angabe nicht stillschweigend fehlen, weder wenn sie in der Tabelle noch wenn sie auf
 der Seite vergessen wurde. Das Zwischenmodell `ViewedInvoice` ist bewusst nicht `Invoice`: Eine
 fremde Rechnung darf Pflichtangaben verletzen, Werte doppelt nennen und unbekannte Codes tragen.
-Es kennt keine XML-Sprache; eine weitere braucht nur eine eigene Tabelle.
+Es kennt keine XML-Sprache. Deshalb brauchte UBL (ER-070-LES-02) nur eine eigene Tabelle.
+
+UBL wird nur hier gelesen. `ReadEcho`, die Gegenprüfung erzeugter Dateien, kennt weiter allein CII.
 
 Das Prüffenster hat keinen Anschluss an Erzeugung, Speicherung,
 Firmenvorlage, Mail oder Netzwerk. Es bietet keine Reparatur und keinen

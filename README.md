@@ -50,7 +50,7 @@ Der Prüfmodus für vorhandene E-Rechnungen kam mit [Version 0.3.0](https://gith
 ## Erhaltene E-Rechnung ansehen
 
 Über **E-Rechnung ansehen …** öffnen Sie eine fertige ZUGFeRD-/Factur-X-PDF oder eine einzelne
-XML-Rechnung, etwa eine XRechnung in der XML-Sprache CII. Zuerst sehen Sie die Rechnung, wie man
+XML-Rechnung, etwa eine XRechnung in den XML-Sprachen CII oder UBL. Zuerst sehen Sie die Rechnung, wie man
 sie kennt: Beteiligte, Positionen, Rabatte, Steuer, Summen und Zahlung. Auf der zweiten Seite
 stehen Angaben zur Datei, zu Anhängen und die Befunde. Enthält die Datei Angaben, für die es
 keinen Platz gibt, werden sie mit ihrer Stelle genannt. Ein begonnener Erzeugungsvorgang bleibt
@@ -58,8 +58,7 @@ erhalten.
 
 Sie sehen, was in der Datei steht. Ob die Rechnung stimmt, prüft die Anwendung dabei nicht, und
 es ist **keine vollständige EN-16931- oder PDF/A-Konformitätsprüfung**. Die Datei wird nur gelesen.
-XRechnung- und Order-X-Anhänge in einer PDF sowie Rechnungen in der XML-Sprache UBL
-werden erkannt, aber nicht fachlich ausgewertet.
+XRechnung- und Order-X-Anhänge in einer PDF werden erkannt, aber nicht ausgewertet.
 
 ## Was die Anwendung kann
 

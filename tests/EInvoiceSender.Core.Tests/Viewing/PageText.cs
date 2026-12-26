@@ -14,8 +14,6 @@ internal static class PageText
     {
         CiiInspection inspection = new CiiInvoiceReader().Inspect(xml);
 
-        Assert.Equal(CiiStructureStatus.Cii, inspection.Status);
-
         return new InvoicePage(Assert.IsType<ViewedInvoice>(inspection.Invoice));
     }
 

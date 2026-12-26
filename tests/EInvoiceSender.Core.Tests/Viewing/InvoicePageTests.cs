@@ -67,10 +67,12 @@ public sealed partial class InvoicePageTests
     /// Seite ändern. Bliebe sie gleich, ginge diese Angabe stillschweigend verloren.
     /// </summary>
     [Fact]
-    public void KeinWertDerDateiVerschwindetUnbemerkt()
+    public void KeinWertDerDateiVerschwindetUnbemerkt() => AssertEveryValueMatters(Everything);
+
+    internal static void AssertEveryValueMatters(string xml)
     {
-        string before = PageText.Write(PageText.Read(Everything));
-        XDocument document = XDocument.Parse(Everything);
+        string before = PageText.Write(PageText.Read(xml));
+        XDocument document = XDocument.Parse(xml);
         List<string> silent = [];
         int count = 0;
 

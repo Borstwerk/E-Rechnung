@@ -254,10 +254,10 @@ public sealed class InvoicePage
         return texts;
     }
 
-    /// <summary>Die Liste einer Kennung sagt, wer sie vergibt. „VA“ und „FC“ sagt schon die Beschriftung.</summary>
+    /// <summary>Die Liste einer Kennung sagt, wer sie vergibt. „VA“, „FC“ und „SEPA“ sagt schon die Beschriftung.</summary>
     private static string WithList(string text, ViewedValue value) => value.Qualifier switch
     {
-        null or "VA" or "FC" => text,
+        null or "VA" or "FC" or "SEPA" => text,
         "EM" => $"{text} (E-Mail)",
         _ => $"{text} (Liste {value.Qualifier})",
     };

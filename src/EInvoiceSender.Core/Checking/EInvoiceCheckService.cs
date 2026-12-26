@@ -232,7 +232,7 @@ public sealed partial class EInvoiceCheckService : IEInvoiceCheckService
         string sha256 = Convert.ToHexStringLower(SHA256.HashData(xml));
         CiiInspection inspection = _inspector.Inspect(xml);
 
-        if (inspection.Status != CiiStructureStatus.Cii)
+        if (inspection.Status is not (CiiStructureStatus.Cii or CiiStructureStatus.Ubl))
         {
             ReportXmlFileFailure(inspection.Status, xml.Length, report);
 
@@ -262,10 +262,6 @@ public sealed partial class EInvoiceCheckService : IEInvoiceCheckService
             CiiStructureStatus.TooLarge => (
                 CheckRuleIds.InvoiceXmlTooLarge,
                 "Die XML-Datei ist zu groß und wurde aus Sicherheitsgründen nicht verarbeitet."),
-            CiiStructureStatus.Ubl => (
-                CheckRuleIds.UnsupportedInvoiceFormat,
-                "Die Datei enthält eine Rechnung in der XML-Sprache UBL. Das kann eine XRechnung "
-                + "sein, UBL wird hier aber nicht ausgewertet. Ausgewertet wird die XML-Sprache CII."),
             CiiStructureStatus.NotCii => (
                 CheckRuleIds.InvoiceXmlNotCii,
                 "Die Datei ist lesbares XML, enthält aber keine Rechnung, die diese Anwendung "

@@ -81,14 +81,14 @@ aussieht.
   Zahlbetrag erscheinen mit deutschem Dezimaltrennzeichen, zwei
   Nachkommastellen und der Währung der geprüften Rechnung.
 - [ ] Der Hinweis nennt sichtbar, dass dies keine vollständige EN-16931- oder
-  PDF/A-Konformitätsprüfung ist; nirgends wird aus „vollständig durchgeführt“
+  PDF/A-Konformitätsprüfung ist; nirgends wird aus „wurde gelesen“
   ein „gültig“ oder „bestanden“.
 - [ ] Gewöhnliche PDF ohne Rechnungs-XML prüfen: verständlicher Leerbefund,
   kein Absturz und keine Datei neben der Quelle.
 - [ ] Beschädigte Rechnungs-XML prüfen: eigener XML-Befund, nicht fälschlich
   „keine Rechnungsdaten“.
-- [ ] Einzelne XRechnung (CII) prüfen: Kerndaten und Summen erscheinen. Eine
-  UBL-Datei wird benannt, aber nicht ausgewertet.
+- [ ] Einzelne XRechnung öffnen, einmal in CII und einmal in UBL
+  (`alle-angaben-ubl.xml` neben der Musterdatei oben): Beide zeigen dieselbe Rechnung.
 - [ ] PDF mit XRechnung- oder Order-X-Anhang prüfen: als erkannt, aber nicht
   unterstützt bezeichnet; ihr Inhalt wird nicht auf Verdacht entpackt.
 - [ ] PDF mit mehreren rechnungsartigen Anhängen prüfen: keine willkürliche

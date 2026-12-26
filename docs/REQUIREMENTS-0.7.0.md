@@ -11,7 +11,7 @@ Vorschlag und gelten mit dem Auftrag, ihn umzusetzen. Den Auftrag gab es am selb
 | 2 | ER-070-KAE-01 – Angaben zum Käufer merken | hoch | mittel | umgesetzt, Abnahme offen |
 | 3 | ER-070-TAX-01 – Innergemeinschaftliche Lieferung | mittel | mittel | umgesetzt, Abnahme offen |
 | 4 | ER-070-LES-01 – E-Rechnungen lesbar anzeigen | hoch | groß | umgesetzt, Abnahme offen |
-| 5 | ER-070-LES-02 – Auch UBL lesen | hoch | mittel | offen |
+| 5 | ER-070-LES-02 – Auch UBL lesen | hoch | mittel | umgesetzt, Abnahme offen |
 | 6 | ER-070-REL-01 – Version 0.7.0 veröffentlichen | Abschluss | klein | offen |
 
 Gearbeitet wird schon vorher, nach `main` kommt Code aber erst, wenn 0.6.0 veröffentlicht ist.
