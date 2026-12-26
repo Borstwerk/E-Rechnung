@@ -608,6 +608,17 @@
                          Text="{Binding Draft.Origins, Converter={StaticResource FieldOrigin}, ConverterParameter=BuyerEmail}"
                          Visibility="{Binding Draft.Origins, Converter={StaticResource FieldOriginVisible}, ConverterParameter=BuyerEmail}" />
             </Grid>
+
+            <TextBlock Text="{Binding BuyerMemory.Differences}" TextWrapping="Wrap" Margin="0,8,0,0"
+                       Visibility="{Binding BuyerMemory.HasDifferences, Converter={StaticResource BoolToVisibility}}"
+                       AutomationProperties.LiveSetting="Polite" />
+            <CheckBox IsChecked="{Binding BuyerMemory.IsRequested}" TabIndex="38" Margin="0,10,0,0"
+                      IsEnabled="{Binding BuyerMemory.CanRemember}"
+                      Content="Angaben zu diesem Käufer merken"
+                      AutomationProperties.Name="Angaben zu diesem Käufer merken"
+                      AutomationProperties.HelpText="{Binding BuyerMemory.Hint}" />
+            <TextBlock Text="{Binding BuyerMemory.Hint}" TextWrapping="Wrap" Margin="0,4,0,0"
+                       Style="{StaticResource BorstWerk.Text.Hint}" />
           </StackPanel>
         </Border>
       </Grid>
@@ -930,6 +941,32 @@
       </StackPanel>
 
       <!--
+        Lieferort (BG-15), nur bei innergemeinschaftlicher Lieferung. Er steht
+        bei den Positionen, weil er durch deren Steuerkategorie erscheint.
+      -->
+      <StackPanel Visibility="{Binding AsksForDeliveryCountry, Converter={StaticResource BoolToVisibility}}">
+        <TextBlock Style="{StaticResource Abschnitt}" Text="Lieferung nach" />
+        <TextBlock Style="{StaticResource BorstWerk.Text.Hint}" Margin="0,0,0,4" TextWrapping="Wrap"
+                   Text="Vorbelegt ist das Land des Käufers. Ging die Ware in ein anderes Land, wählen Sie bitte dieses aus." />
+        <TextBlock Style="{StaticResource Feldbeschriftung}" Text="Land" />
+        <ComboBox Style="{StaticResource Auswahl}" TabIndex="58"
+                  ItemsSource="{Binding Countries}"
+                  DisplayMemberPath="Display" SelectedValuePath="Code"
+                  SelectedValue="{Binding Draft.DeliveryCountry}"
+                  AutomationProperties.Name="Land, in das geliefert wurde" />
+        <StackPanel Visibility="{Binding AsksForDeliveryPlace, Converter={StaticResource BoolToVisibility}}">
+          <TextBlock Style="{StaticResource Feldbeschriftung}" Text="Postleitzahl" Margin="0,6,0,0" />
+          <TextBox Style="{StaticResource Feld}" TabIndex="58"
+                   Text="{Binding Draft.DeliveryPostalCode, UpdateSourceTrigger=PropertyChanged}"
+                   AutomationProperties.Name="Postleitzahl des Lieferorts" />
+          <TextBlock Style="{StaticResource Feldbeschriftung}" Text="Ort" Margin="0,6,0,0" />
+          <TextBox Style="{StaticResource Feld}" TabIndex="58"
+                   Text="{Binding Draft.DeliveryCity, UpdateSourceTrigger=PropertyChanged}"
+                   AutomationProperties.Name="Lieferort" />
+        </StackPanel>
+      </StackPanel>
+
+      <!--
         Begründung der Steuerbefreiung (BT-120), je verwendeter Kategorie ein
         Feld. Ohne steuerfreie Position ist der Bereich nicht da.
       -->
@@ -937,7 +974,7 @@
         <TextBlock Style="{StaticResource Abschnitt}" Text="Begründung der Steuerbefreiung" />
         <TextBlock Style="{StaticResource BorstWerk.Text.Hint}" Margin="0,0,0,4" TextWrapping="Wrap"
                    Text="Eine Rechnung ohne Umsatzsteuer muss den Grund nennen. Der Text geht in die E-Rechnung; bitte prüfen Sie, ob er zu Ihrer Rechnung passt." />
-        <ItemsControl ItemsSource="{Binding Draft.ExemptionReasons}" IsTabStop="False">
+        <ItemsControl x:Name="Begründungen" ItemsSource="{Binding Draft.ExemptionReasons}" IsTabStop="False">
           <ItemsControl.ItemTemplate>
             <DataTemplate>
               <StackPanel Margin="0,4,0,4">

@@ -37,6 +37,7 @@ public sealed class FieldOriginConverter : IValueConverter
         {
             FieldOrigin.DetectedReliably => "✓ aus PDF erkannt",
             FieldOrigin.DetectedUncertain => "? aus PDF erkannt – bitte prüfen",
+            FieldOrigin.Remembered => "✓ gemerkt",
             FieldOrigin.Template => "✓ aus gespeicherter Vorlage",
             FieldOrigin.TemplateDefault => "✓ aus gespeicherter Vorlage",
             _ => string.Empty,

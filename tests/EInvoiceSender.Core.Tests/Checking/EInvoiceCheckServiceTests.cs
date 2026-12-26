@@ -7,7 +7,9 @@ using EInvoiceSender.Core.Pdf;
 using EInvoiceSender.Core.Security;
 using EInvoiceSender.Core.Services;
 using EInvoiceSender.Core.Tests.Support;
+using EInvoiceSender.Core.Tests.Viewing;
 using EInvoiceSender.Core.Validation;
+using EInvoiceSender.Core.Viewing;
 using EInvoiceSender.Core.Zugferd;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
@@ -79,6 +81,10 @@ public sealed class EInvoiceCheckServiceTests : IDisposable
         Assert.Equal(summen.GrandTotal, summary.GrandTotal);
         Assert.Equal(summen.DuePayableAmount, summary.DuePayableAmount);
         Assert.Equal(szenario.Invoice.Lines.Count, summary.LineCount);
+
+        // Die Rechnung zum Ansehen (ER-070-LES-01)
+        Assert.NotNull(ergebnis.Page);
+        Assert.Equal(szenario.Invoice.Lines.Count, ergebnis.Page.Lines.Count);
 
         // Bestandsaufnahme der PDF
         CheckedDocumentInfo info = Assert.IsType<CheckedDocumentInfo>(ergebnis.DocumentInfo);
@@ -444,22 +450,21 @@ public sealed class EInvoiceCheckServiceTests : IDisposable
         Assert.Single(Directory.GetFiles(_workspace));
     }
 
-    /// <summary>UBL ist eine gültige XRechnung, nur keine, die hier ausgewertet wird.</summary>
+    /// <summary>ER-070-LES-02: Eine XRechnung in UBL wird gelesen wie eine in CII.</summary>
     [Theory]
-    [InlineData("Invoice")]
-    [InlineData("CreditNote")]
-    public async Task UblWirdBenanntUndNichtAusgewertet(string wurzel)
+    [InlineData("alle-angaben-ubl.xml", "380")]
+    [InlineData("alle-angaben-ubl-gutschrift.xml", "381")]
+    public async Task EineRechnungInUblWirdGelesen(string datei, string art)
     {
-        string pfad = await SchreibeAsync("ubl.xml", Encoding.UTF8.GetBytes(
-            $"<u:{wurzel} xmlns:u=\"urn:oasis:names:specification:ubl:schema:xsd:{wurzel}-2\"/>"));
+        string pfad = await SchreibeAsync("ubl.xml", Encoding.UTF8.GetBytes(PageText.Fixture(datei)));
 
         CheckEInvoiceResult ergebnis = await Prüfe(pfad);
 
-        Assert.False(ergebnis.Completed);
-        Assert.Null(ergebnis.InvoiceSummary);
-        ValidationFinding befund = Assert.Single(ergebnis.Report.Findings);
-        Assert.Equal(CheckRuleIds.UnsupportedInvoiceFormat, befund.RuleId);
-        Assert.Contains("UBL", befund.Message, StringComparison.Ordinal);
+        Assert.True(ergebnis.Completed);
+        Assert.Equal("FREMD-1", ergebnis.InvoiceSummary?.InvoiceNumber);
+        Assert.Equal(art, ergebnis.InvoiceSummary?.TypeCode);
+        Assert.Single(Assert.IsType<InvoicePage>(ergebnis.Page).Lines);
+        Assert.Equal(CheckRuleIds.ProfileDetected, Assert.Single(ergebnis.Report.Findings).RuleId);
     }
 
     [Theory]

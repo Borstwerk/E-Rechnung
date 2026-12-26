@@ -25,7 +25,7 @@ public sealed class EInvoiceCheckUiTests
         Assert.Contains("AddTransient<EInvoiceCheckViewModel>()", composition, StringComparison.Ordinal);
         Assert.Contains("AddTransient<EInvoiceCheckWindow>()", composition, StringComparison.Ordinal);
 
-        Assert.Contains("E-Rechnung _prüfen ...", mainWindow, StringComparison.Ordinal);
+        Assert.Contains("E-Rechn_ung ansehen ...", mainWindow, StringComparison.Ordinal);
         Assert.Contains("OnCheckEInvoiceClicked", mainWindow, StringComparison.Ordinal);
         Assert.Contains("GetRequiredService<EInvoiceCheckWindow>()", mainWindowCode, StringComparison.Ordinal);
 
@@ -92,6 +92,92 @@ public sealed class EInvoiceCheckUiTests
         Assert.DoesNotContain("ISettingsStore", viewModel, StringComparison.Ordinal);
         Assert.DoesNotContain("IEmailDraftService", viewModel, StringComparison.Ordinal);
         Assert.DoesNotContain("HttpClient", viewModel, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// ER-070-LES-01: Zuerst die Rechnung, dahinter die Technik. Beide Hinweise
+    /// stehen sichtbar da und nicht nur im Vorlesetext.
+    /// </summary>
+    [Fact]
+    public void ZuerstStehtDieRechnungUndDahinterDieTechnik()
+    {
+        XDocument window = XDocument.Load(AppPath("Views", "Dialogs", "EInvoiceCheckWindow.xaml"));
+        string viewModel = ReadApp("ViewModels", "EInvoiceCheckViewModel.cs");
+
+        XElement[] pages = [.. window.Descendants(Presentation + "TabItem")];
+
+        Assert.Equal(["_Rechnung", "_Technische Angaben"], pages.Select(page => page.Attribute("Header")?.Value));
+
+        string invoice = pages[0].ToString();
+        string[] bindings =
+        [
+            "Page.Sections", "Page.Lines", "Page.MissingLinesText", "Page.ClosingSections", "Page.NotShown",
+            "HasPage", "HasNoPage", "HasNotShown", "HasMissingLines", "IsPdf",
+        ];
+
+        foreach (string binding in bindings)
+        {
+            Assert.Contains($"{{Binding {binding}", invoice, StringComparison.Ordinal);
+            Assert.Contains($"nameof({binding.Split('.')[0]})", viewModel, StringComparison.Ordinal);
+        }
+
+        Assert.Contains("Result.SourceSha256", pages[1].ToString(), StringComparison.Ordinal);
+
+        string[] texts = [.. window.Descendants(Presentation + "TextBlock").Select(t => t.Attribute("Text")?.Value ?? "")];
+
+        Assert.Contains(texts, text => text.Contains("Ob die Rechnung stimmt, wird nicht geprüft", StringComparison.Ordinal));
+        Assert.Contains(texts, text => text.Contains("sichtbare Seite der PDF kann davon abweichen", StringComparison.Ordinal));
+        Assert.Equal("True", window.Root?.Attribute("AllowDrop")?.Value);
+
+        // Ohne begrenzte Höhe würde WPF alle Zeilen auf einmal aufbauen.
+        XElement lines = Assert.Single(
+            window.Descendants(Presentation + "DataGrid"),
+            grid => grid.Attribute("ItemsSource")?.Value == "{Binding Page.Lines}");
+        Assert.NotNull(lines.Attribute("MaxHeight"));
+    }
+
+    /// <summary>
+    /// ER-070-FIX-03: Beide Seiten lassen sich ohne Maus rollen. Ein Rollbereich
+    /// ist von sich aus kein Tab-Halt, und ohne eigene Gruppe gilt der TabIndex der
+    /// Karten nicht.
+    /// </summary>
+    [Fact]
+    public void BeideSeitenSindMitDerTastaturErreichbar()
+    {
+        XDocument window = XDocument.Load(AppPath("Views", "Dialogs", "EInvoiceCheckWindow.xaml"));
+        XElement tabs = Assert.Single(window.Descendants(Presentation + "TabControl"));
+        int table = (int)Assert.Single(window.Descendants(Presentation + "DataGrid")).Attribute("TabIndex")!;
+
+        Assert.Equal("Local", tabs.Attribute("KeyboardNavigation.TabNavigation")?.Value);
+        Assert.All(tabs.Elements(Presentation + "TabItem").Select(page => page.Element(Presentation + "ScrollViewer")!), page =>
+        {
+            Assert.Equal("True", page.Attribute("Focusable")?.Value);
+            Assert.Equal("True", page.Attribute("IsTabStop")?.Value);
+            Assert.NotNull(page.Attribute("AutomationProperties.Name"));
+            Assert.InRange((int)page.Attribute("TabIndex")!, 1, table - 1);
+        });
+    }
+
+    /// <summary>
+    /// ER-070-FIX-03: Bei 1.000 Positionen endet die Tabelle rechnerisch einen Bruchteil
+    /// vor ihrem Ende. Ohne Spielraum bliebe das Mausrad dort stehen.
+    /// </summary>
+    [Fact]
+    public void DasTabellenendeHatSpielraumFürRundung()
+        => Assert.Contains(
+            "viewer.VerticalOffset >= viewer.ScrollableHeight - 1",
+            ReadApp("Views", "Dialogs", "EInvoiceCheckWindow.xaml.cs"),
+            StringComparison.Ordinal);
+
+    /// <summary>Was in fremden Rechnungen steht, gehört nicht ins Protokoll.</summary>
+    [Fact]
+    public void RechnungsinhalteGelangenNichtInsProtokoll()
+    {
+        string viewModel = ReadApp("ViewModels", "EInvoiceCheckViewModel.cs");
+        string[] logging = [.. viewModel.Split('\n').Where(line => line.Contains("Log", StringComparison.Ordinal))];
+
+        Assert.DoesNotContain(logging, line => line.Contains("Page", StringComparison.Ordinal)
+                                               || line.Contains("Summary", StringComparison.Ordinal));
     }
 
     [Fact]

@@ -48,6 +48,9 @@ public sealed class FindingViewModel(ValidationFinding finding)
 
     /// <summary>Schweregrad für Vorlagenauswahl.</summary>
     public FindingSeverity Severity => Finding.Severity;
+
+    /// <summary>So nennen Vorleseprogramme den Eintrag.</summary>
+    public override string ToString() => $"{SeverityLabel}: {Message}";
 }
 
 /// <summary>Der Zustand eines Ablaufschrittes in der Fortschrittsanzeige.</summary>

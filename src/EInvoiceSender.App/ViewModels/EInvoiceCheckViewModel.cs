@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EInvoiceSender.App.Presentation;
 using EInvoiceSender.Core.Checking;
+using EInvoiceSender.Core.Viewing;
 using Microsoft.Extensions.Logging;
 
 namespace EInvoiceSender.App.ViewModels;
@@ -36,6 +37,12 @@ public sealed partial class EInvoiceCheckViewModel(
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasResult))]
     [NotifyPropertyChangedFor(nameof(HasDocumentInfo))]
+    [NotifyPropertyChangedFor(nameof(Page))]
+    [NotifyPropertyChangedFor(nameof(HasPage))]
+    [NotifyPropertyChangedFor(nameof(HasNoPage))]
+    [NotifyPropertyChangedFor(nameof(HasNotShown))]
+    [NotifyPropertyChangedFor(nameof(HasMissingLines))]
+    [NotifyPropertyChangedFor(nameof(IsPdf))]
     [NotifyPropertyChangedFor(nameof(HasInvoiceSummary))]
     [NotifyPropertyChangedFor(nameof(IssueDateText))]
     [NotifyPropertyChangedFor(nameof(LineTotalText))]
@@ -50,6 +57,31 @@ public sealed partial class EInvoiceCheckViewModel(
 
     /// <summary>Liegt ein Ergebnis vor, auch wenn es vorzeitig endete?</summary>
     public bool HasResult => Result is not null;
+
+    /// <summary>Die Rechnung zum Ansehen, falls die Datei eine auswertbare enthält.</summary>
+    public InvoicePage? Page => Result?.Page;
+
+    /// <summary>Gibt es eine Rechnung zum Ansehen?</summary>
+    public bool HasPage => Page is not null;
+
+    /// <summary>Wurde eine Datei gelesen, aber keine Rechnung darin gefunden?</summary>
+    public bool HasNoPage => HasResult && !HasPage;
+
+    /// <summary>Steht in der Datei etwas, das die Rechnungsseite nicht zeigt?</summary>
+    public bool HasNotShown => Page?.NotShown.Count > 0;
+
+    /// <summary>Fehlen Positionen, gehört eine Erklärung an ihre Stelle.</summary>
+    public bool HasMissingLines => Page is { HasLines: false };
+
+    /// <summary>Bei einer PDF kann die sichtbare Seite von den Rechnungsdaten abweichen.</summary>
+    public bool IsPdf => HasPage && HasDocumentInfo;
+
+    /// <summary>
+    /// Welche Seite vorn liegt: 0 ist die Rechnung, 1 sind die technischen
+    /// Angaben. Ohne lesbare Rechnung stehen dort die Gründe.
+    /// </summary>
+    [ObservableProperty]
+    private int _selectedPage;
 
     /// <summary>Konnten technische PDF-Angaben gelesen werden?</summary>
     public bool HasDocumentInfo => Result?.DocumentInfo is not null;
@@ -89,7 +121,7 @@ public sealed partial class EInvoiceCheckViewModel(
     /// <summary>Zusammenfassung ohne Aussage über Normkonformität.</summary>
     [ObservableProperty]
     private string _summaryText =
-        "Wählen Sie eine fertige ZUGFeRD-PDF oder XRechnung (XML) für die technische Bestandsaufnahme aus.";
+        "Wählen Sie eine fertige ZUGFeRD-PDF oder XRechnung (XML) aus, oder ziehen Sie sie in dieses Fenster.";
 
     /// <summary>
     /// Prüft eine Datei. Jede Auswahl beginnt mit einem leeren Anzeigestand,
@@ -112,6 +144,7 @@ public sealed partial class EInvoiceCheckViewModel(
                 .ConfigureAwait(true);
 
             Result = ergebnis;
+            SelectedPage = ergebnis.Canceled || HasPage ? 0 : 1;
             ShowFindings(ergebnis.Report);
             SummaryText = Describe(ergebnis);
         }
@@ -138,7 +171,7 @@ public sealed partial class EInvoiceCheckViewModel(
         Result = null;
         ClearFindings();
         SelectedFileName = Path.GetFileName(path);
-        SummaryText = "Die technische Bestandsaufnahme läuft …";
+        SummaryText = "Die Datei wird gelesen …";
         IsChecking = true;
     }
 
@@ -146,14 +179,13 @@ public sealed partial class EInvoiceCheckViewModel(
     {
         if (ergebnis.Canceled)
         {
-            return "Die technische Bestandsaufnahme wurde abgebrochen. Die Datei wurde nicht verändert.";
+            return "Das Lesen wurde abgebrochen. Die Datei wurde nicht verändert.";
         }
 
         return ergebnis.Completed
-            ? "Die technische Bestandsaufnahme wurde vollständig durchgeführt. "
-              + "Sie ist keine vollständige EN-16931- oder PDF/A-Konformitätsprüfung."
-            : "Die technische Bestandsaufnahme konnte nicht vollständig durchgeführt werden. "
-              + "Die Befunde nennen den Grund; die Datei wurde nicht verändert.";
+            ? "Die Datei wurde gelesen. Ob die Rechnung den Regeln entspricht und stimmt, "
+              + "wurde dabei nicht geprüft."
+            : EInvoiceCheckDisplayFormatter.FormatUnreadable(ergebnis.Report);
     }
 
     private string FormatMoney(decimal? amount)

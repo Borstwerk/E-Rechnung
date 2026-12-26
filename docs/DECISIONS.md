@@ -603,7 +603,7 @@ denselben Überschriften ohne Rückfrage.
 
 ## DEC-011 – Angaben zum Käufer dürfen gemerkt werden
 
-**Status:** gültig, noch nicht umgesetzt
+**Status:** gültig, umgesetzt für 0.7.0
 
 **Bezug:** ER-070-KAE-01
 

@@ -1,3 +1,5 @@
+using EInvoiceSender.Core.Viewing;
+
 namespace EInvoiceSender.Core.Zugferd;
 
 /// <summary>
@@ -49,7 +51,8 @@ public enum CiiStructureStatus
 
     /// <summary>
     /// Eine Rechnung oder Gutschrift in UBL, der zweiten Sprache der
-    /// XRechnung. Erkannt, aber nicht ausgewertet.
+    /// XRechnung. Sie wird gelesen (ER-070-LES-02), aber nie erzeugt. In einer
+    /// ZUGFeRD-PDF hat sie nichts zu suchen; dort bleibt sie ein Befund.
     /// </summary>
     Ubl,
 }
@@ -111,16 +114,24 @@ public sealed record CiiInvoiceSummary(
 /// <param name="Status">Wie die Datei eingeordnet wurde.</param>
 /// <param name="Summary">
 /// Die gelesenen Kerndaten. Nur bei <see cref="CiiStructureStatus.Cii"/>
-/// gesetzt – in allen anderen Fällen gibt es nichts zu berichten, und ein
+/// und <see cref="CiiStructureStatus.Ubl"/> gesetzt – in allen anderen Fällen gibt es nichts zu berichten, und ein
 /// halb gefülltes Ergebnis wäre irreführend.
 /// </param>
 public sealed record CiiInspection(CiiStructureStatus Status, CiiInvoiceSummary? Summary)
 {
+    /// <summary>Der vollständige Inhalt zum Ansehen, nur zusammen mit <see cref="Summary"/>.</summary>
+    public ViewedInvoice? Invoice { get; init; }
+
     /// <summary>Ein Ergebnis ohne Daten für den angegebenen Grund.</summary>
     public static CiiInspection Failed(CiiStructureStatus status) => new(status, null);
 
     /// <summary>Ein erfolgreich gelesenes CII-Dokument.</summary>
-    public static CiiInspection Read(CiiInvoiceSummary summary) => new(CiiStructureStatus.Cii, summary);
+    public static CiiInspection Read(CiiInvoiceSummary summary, ViewedInvoice? invoice = null)
+        => new(CiiStructureStatus.Cii, summary) { Invoice = invoice };
+
+    /// <summary>Eine erfolgreich gelesene Rechnung oder Gutschrift in UBL.</summary>
+    public static CiiInspection ReadUbl(ViewedInvoice invoice)
+        => new(CiiStructureStatus.Ubl, UblInvoiceViewReader.Summarize(invoice)) { Invoice = invoice };
 }
 
 /// <summary>

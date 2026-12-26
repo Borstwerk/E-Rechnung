@@ -1,4 +1,5 @@
 using System.Globalization;
+using EInvoiceSender.Core.Models;
 using EInvoiceSender.Core.Validation;
 
 namespace EInvoiceSender.App.Presentation;
@@ -78,6 +79,20 @@ internal static class EInvoiceCheckDisplayFormatter
         return string.IsNullOrWhiteSpace(finding.TechnicalDetail)
             ? $"Technische Details: {identifier}"
             : $"Technische Details: {identifier} · {finding.TechnicalDetail}";
+    }
+
+    /// <summary>
+    /// Warum sich eine Datei nicht als E-Rechnung lesen ließ. Der erste Fehler ist
+    /// der Grund, an dem das Lesen endete.
+    /// </summary>
+    public static string FormatUnreadable(ValidationReport report)
+    {
+        ArgumentNullException.ThrowIfNull(report);
+
+        string reason = report.Findings.FirstOrDefault(finding => finding.Severity == FindingSeverity.Error)?.Message
+                        ?? "Die Datei ließ sich nicht vollständig lesen.";
+
+        return $"{reason} Die Datei wurde nicht verändert.";
     }
 
     private static string DescribeNormRule(string normRule)

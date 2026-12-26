@@ -3,6 +3,7 @@ using System.Xml;
 using System.Xml.Linq;
 using EInvoiceSender.Core.Security;
 using EInvoiceSender.Core.Services;
+using EInvoiceSender.Core.Viewing;
 
 namespace EInvoiceSender.Core.Zugferd;
 
@@ -92,18 +93,13 @@ public sealed class CiiInvoiceReader : IInvoiceXmlReader, ICiiInvoiceInspector
         {
             // Wohlgeformt, aber nicht das erwartete Dokument. Das ist etwas
             // anderes als "kaputt" und bekommt deshalb einen eigenen Befund.
-            return CiiInspection.Failed(
-                IsUbl(document.Root) ? CiiStructureStatus.Ubl : CiiStructureStatus.NotCii);
+            return UblInvoiceViewReader.Read(document.Root) is { } ubl
+                ? CiiInspection.ReadUbl(ubl)
+                : CiiInspection.Failed(CiiStructureStatus.NotCii);
         }
 
-        return CiiInspection.Read(core);
+        return CiiInspection.Read(core, CiiInvoiceViewReader.Read(document.Root!));
     }
-
-    /// <summary>Trägt das Dokument die Wurzel einer UBL-Rechnung oder -Gutschrift?</summary>
-    private static bool IsUbl(XElement? root)
-        => root is not null
-           && root.Name.LocalName is "Invoice" or "CreditNote"
-           && root.Name.NamespaceName == $"urn:oasis:names:specification:ubl:schema:xsd:{root.Name.LocalName}-2";
 
     /// <summary>
     /// Die gemeinsame Navigation durch das CII-Dokument.

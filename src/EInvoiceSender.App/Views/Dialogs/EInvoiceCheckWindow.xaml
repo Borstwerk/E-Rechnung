@@ -7,12 +7,39 @@
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=vm:EInvoiceCheckViewModel}"
         Language="de-DE"
-        Title="E-Rechnung prüfen – BorstWerk E-Rechnung"
+        Title="E-Rechnung ansehen – BorstWerk E-Rechnung"
         Icon="/Assets/BorstWerkEInvoice.ico"
         Background="{StaticResource BorstWerk.Brush.Background}"
         Height="780" Width="1000"
         MinHeight="620" MinWidth="820"
+        AllowDrop="True" DragOver="OnDragOver" Drop="OnFileDropped"
         WindowStartupLocation="CenterOwner">
+  <Window.Resources>
+    <!-- Eine Angabe: links die Beschriftung, rechts der Text, zum Kopieren markierbar. -->
+    <DataTemplate x:Key="Rechnungsangabe">
+      <Grid Margin="0,2">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="165" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <TextBlock Text="{Binding Label}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,8,0"
+                   VerticalAlignment="Top" />
+        <TextBox Grid.Column="1" Margin="0" VerticalAlignment="Top" Text="{Binding Text, Mode=OneWay}"
+                 IsReadOnly="True" IsTabStop="False"
+                 BorderThickness="0" Background="Transparent" Padding="0" MinHeight="0" TextWrapping="Wrap"
+                 AutomationProperties.Name="{Binding Label}" />
+      </Grid>
+    </DataTemplate>
+    <DataTemplate x:Key="Rechnungsabschnitt">
+      <Border Style="{StaticResource BorstWerk.Card.Muted}" Width="440" Margin="0,0,8,8" VerticalAlignment="Top">
+        <StackPanel>
+          <TextBlock Text="{Binding Title}" Style="{StaticResource BorstWerk.Text.CardTitle}" Margin="0,0,0,6" />
+          <ItemsControl ItemsSource="{Binding Entries}" IsTabStop="False"
+                        ItemTemplate="{StaticResource Rechnungsangabe}" />
+        </StackPanel>
+      </Border>
+    </DataTemplate>
+  </Window.Resources>
   <Grid Margin="20">
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto" />
@@ -23,17 +50,17 @@
       <RowDefinition Height="Auto" />
     </Grid.RowDefinitions>
 
-    <TextBlock Text="E-Rechnung prüfen"
+    <TextBlock Text="E-Rechnung ansehen"
                Style="{StaticResource BorstWerk.Text.PageTitle}" />
 
     <Border Grid.Row="1" Style="{StaticResource BorstWerk.Status.Info}" Margin="0,12,0,0"
-            AutomationProperties.Name="Grenzen der technischen Bestandsaufnahme">
+            AutomationProperties.Name="Was diese Ansicht nicht prüft">
       <DockPanel>
         <TextBlock Text="i" FontWeight="Bold" MinWidth="16" TextAlignment="Center"
                    VerticalAlignment="Top" Margin="0,0,8,0"
                    Foreground="{StaticResource BorstWerk.Brush.Status.Info}" />
         <TextBlock TextWrapping="Wrap"
-                   Text="Die Datei wird ausschließlich gelesen und nicht verändert. Diese technische Bestandsaufnahme ist keine vollständige EN-16931- oder PDF/A-Konformitätsprüfung." />
+                   Text="Sie sehen, was in der Datei steht. Ob die Rechnung stimmt, wird nicht geprüft; das ist auch keine vollständige EN-16931- oder PDF/A-Konformitätsprüfung. Die Datei wird nur gelesen und nicht verändert." />
       </DockPanel>
     </Border>
 
@@ -52,7 +79,7 @@
       <ProgressBar Grid.Column="2" Width="100" Height="6" Margin="16,0,0,0"
                    IsIndeterminate="True"
                    Visibility="{Binding IsChecking, Converter={StaticResource BoolToVisibility}}"
-                   AutomationProperties.Name="Technische Bestandsaufnahme läuft" />
+                   AutomationProperties.Name="Die Datei wird gelesen" />
       <Button Grid.Column="3" Content="_Abbrechen" Command="{Binding InspectCancelCommand}" TabIndex="2"
               Visibility="{Binding IsChecking, Converter={StaticResource BoolToVisibility}}" />
     </Grid>
@@ -60,170 +87,259 @@
     <TextBlock Grid.Row="3" Text="{Binding SummaryText}" TextWrapping="Wrap"
                Margin="0,12,0,0" AutomationProperties.LiveSetting="Polite" />
 
-    <ScrollViewer Grid.Row="4" Margin="0,14,0,0" VerticalScrollBarVisibility="Auto">
-      <StackPanel>
-        <Border Style="{StaticResource BorstWerk.Card.Muted}"
+    <!-- „Local“ lässt den TabIndex der Karten gelten: Reiter, ganze Seite, Tabelle, „Schließen“. -->
+    <TabControl Grid.Row="4" Margin="0,14,0,0" TabIndex="3"
+                KeyboardNavigation.TabNavigation="Local"
+                SelectedIndex="{Binding SelectedPage}"
                 Visibility="{Binding HasResult, Converter={StaticResource BoolToVisibility}}">
-          <Grid>
-            <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="180" />
-              <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-            <Grid.RowDefinitions>
-              <RowDefinition Height="Auto" />
-              <RowDefinition Height="Auto" />
-              <RowDefinition Height="Auto" />
-              <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
-
-            <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Text="Datei"
-                       Style="{StaticResource BorstWerk.Text.CardTitle}" Margin="0,0,0,8" />
-            <TextBlock Grid.Row="1" Text="Name" FontWeight="SemiBold" />
-            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Result.SourceFileName}" />
-            <TextBlock Grid.Row="2" Text="Größe" FontWeight="SemiBold" />
-            <TextBlock Grid.Row="2" Grid.Column="1"
-                       Text="{Binding Result.SourceSizeInBytes, StringFormat={}{0:N0} Bytes}" />
-            <TextBlock Grid.Row="3" Text="SHA-256" FontWeight="SemiBold" />
-            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Result.SourceSha256}"
-                       FontFamily="Consolas" TextWrapping="Wrap" />
-          </Grid>
-        </Border>
-
-        <Border Style="{StaticResource BorstWerk.Card.Muted}" Margin="0,12,0,0"
-                Visibility="{Binding HasDocumentInfo, Converter={StaticResource BoolToVisibility}}">
+      <TabItem Header="_Rechnung">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,12,8,0" Focusable="True"
+                      IsTabStop="True" TabIndex="3"
+                      AutomationProperties.Name="Inhalt der Rechnung">
           <StackPanel>
-            <TextBlock Text="Technische Dokumentangaben"
-                       Style="{StaticResource BorstWerk.Text.CardTitle}" Margin="0,0,0,8" />
-            <Grid>
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="180" />
-                <ColumnDefinition Width="*" />
-              </Grid.ColumnDefinitions>
-              <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-              </Grid.RowDefinitions>
+            <TextBlock Text="In dieser Datei wurde keine lesbare Rechnung gefunden. Den Grund nennen die technischen Angaben."
+                       TextWrapping="Wrap"
+                       Visibility="{Binding HasNoPage, Converter={StaticResource BoolToVisibility}}" />
+            <StackPanel Visibility="{Binding HasPage, Converter={StaticResource BoolToVisibility}}">
+              <TextBlock Text="Diese Angaben stammen aus den eingebetteten Rechnungsdaten. Die sichtbare Seite der PDF kann davon abweichen."
+                         Style="{StaticResource BorstWerk.Text.Hint}" TextWrapping="Wrap" Margin="0,0,0,8"
+                         Visibility="{Binding IsPdf, Converter={StaticResource BoolToVisibility}}" />
+              <Border Style="{StaticResource BorstWerk.Status.Info}" Margin="0,0,0,8"
+                      Visibility="{Binding HasNotShown, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="Die Datei enthält weitere Angaben, die hier nicht an ihrem Platz stehen. Sie finden sie ganz unten."
+                           TextWrapping="Wrap" />
+              </Border>
 
-              <TextBlock Grid.Row="0" Text="PDF-Version" FontWeight="SemiBold" />
-              <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Result.DocumentInfo.PdfVersion}" />
-              <TextBlock Grid.Row="1" Text="Seiten" FontWeight="SemiBold" />
-              <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Result.DocumentInfo.PageCount}" />
-              <TextBlock Grid.Row="2" Text="PDF/A-Deklaration" FontWeight="SemiBold" />
-              <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal">
-                <TextBlock Text="PDF/A-" />
-                <TextBlock Text="{Binding Result.DocumentInfo.DeclaredPdfAPart, TargetNullValue=–}" />
-                <TextBlock Text="{Binding Result.DocumentInfo.DeclaredPdfAConformance}" />
+                <ItemsControl ItemsSource="{Binding Page.Sections}" IsTabStop="False"
+                              ItemTemplate="{StaticResource Rechnungsabschnitt}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                </ItemsControl>
+
+              <TextBlock Style="{StaticResource Abschnitt}" Text="Positionen" Margin="0,12,0,4" />
+              <TextBlock Text="{Binding Page.MissingLinesText}" TextWrapping="Wrap"
+                         Visibility="{Binding HasMissingLines, Converter={StaticResource BoolToVisibility}}" />
+              <!-- Die feste Höhe hält auch 1.000 Positionen bedienbar: Gezeichnet wird nur, was zu sehen ist. -->
+              <DataGrid ItemsSource="{Binding Page.Lines}" TabIndex="4" MaxHeight="420"
+                        AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+                        CanUserSortColumns="False" CanUserReorderColumns="False"
+                        EnableRowVirtualization="True" VirtualizingPanel.ScrollUnit="Pixel"
+                        KeyboardNavigation.TabNavigation="Once"
+                        PreviewMouseWheel="OnLinesMouseWheel"
+                        AutomationProperties.Name="Positionen der Rechnung"
+                        Visibility="{Binding Page.HasLines, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}">
+                <DataGrid.Resources>
+                  <Style x:Key="Umbruch" TargetType="TextBlock">
+                    <Setter Property="TextWrapping" Value="Wrap" />
+                    <Setter Property="Margin" Value="4,2" />
+                  </Style>
+                  <Style x:Key="Zahl" TargetType="TextBlock" BasedOn="{StaticResource Umbruch}">
+                    <Setter Property="TextAlignment" Value="Right" />
+                  </Style>
+                </DataGrid.Resources>
+                <DataGrid.Columns>
+                  <DataGridTextColumn Header="Pos." Binding="{Binding Number}" Width="50" ElementStyle="{StaticResource Umbruch}" />
+                  <DataGridTextColumn Header="Bezeichnung" Binding="{Binding Description}" Width="*" MinWidth="180" ElementStyle="{StaticResource Umbruch}" />
+                  <DataGridTextColumn Header="Menge" Binding="{Binding Quantity}" Width="110" ElementStyle="{StaticResource Umbruch}" />
+                  <DataGridTextColumn Header="Einzelpreis netto" Binding="{Binding Price}" Width="130" ElementStyle="{StaticResource Zahl}" />
+                  <DataGridTextColumn Header="Steuer" Binding="{Binding Vat}" Width="150" ElementStyle="{StaticResource Umbruch}" />
+                  <DataGridTextColumn Header="Gesamt netto" Binding="{Binding Amount}" Width="120" ElementStyle="{StaticResource Zahl}" />
+                </DataGrid.Columns>
+              </DataGrid>
+
+                <ItemsControl ItemsSource="{Binding Page.ClosingSections}" IsTabStop="False"
+                              ItemTemplate="{StaticResource Rechnungsabschnitt}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                </ItemsControl>
+
+              <StackPanel Visibility="{Binding HasNotShown, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Style="{StaticResource Abschnitt}" Text="Weitere Angaben in der Datei" Margin="0,14,0,4" />
+                <TextBlock Text="Diese Ansicht kennt für die folgenden Stellen keinen Platz. Genannt sind die Stelle in der Datei und ihr Wert."
+                           Style="{StaticResource BorstWerk.Text.Hint}" TextWrapping="Wrap" Margin="0,0,0,4" />
+                <ItemsControl ItemsSource="{Binding Page.NotShown}" IsTabStop="False"
+                              ItemTemplate="{StaticResource Rechnungsangabe}"
+                              AutomationProperties.Name="Angaben der Datei, die oben nicht stehen" />
               </StackPanel>
-              <TextBlock Grid.Row="3" Text="Rechnungsanhang" FontWeight="SemiBold" />
-              <TextBlock Grid.Row="3" Grid.Column="1"
-                         Text="{Binding Result.DocumentInfo.InvoiceAttachmentName, TargetNullValue=–}" />
-              <TextBlock Grid.Row="4" Text="Anhangsformat" FontWeight="SemiBold" />
-              <TextBlock Grid.Row="4" Grid.Column="1"
-                         Text="{Binding Result.DocumentInfo.InvoiceAttachmentKind, TargetNullValue=–}" />
-              <TextBlock Grid.Row="5" Text="Anhangsgröße" FontWeight="SemiBold" />
-              <TextBlock Grid.Row="5" Grid.Column="1"
-                         Text="{Binding Result.DocumentInfo.InvoiceAttachmentSizeInBytes, StringFormat={}{0:N0} Bytes, TargetNullValue=–}" />
-              <TextBlock Grid.Row="6" Text="Profilkennung" FontWeight="SemiBold" />
-              <TextBlock Grid.Row="6" Grid.Column="1"
-                         Text="{Binding Result.DocumentInfo.ProfileId, TargetNullValue=–}"
-                         TextWrapping="Wrap" />
-            </Grid>
-
-            <TextBlock Style="{StaticResource Abschnitt}" Text="Eingebettete Dateien"
-                       Margin="0,12,0,4" />
-            <ItemsControl ItemsSource="{Binding Result.DocumentInfo.EmbeddedFiles}">
-              <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                  <TextBlock TextWrapping="Wrap">
-                    <Run Text="{Binding FileName}" FontWeight="SemiBold" />
-                    <Run Text=" – " />
-                    <Run Text="{Binding MimeType, TargetNullValue=unbekannter Typ}" />
-                    <Run Text=", " />
-                    <Run Text="{Binding SizeInBytes, StringFormat={}{0:N0} Bytes}" />
-                  </TextBlock>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
+            </StackPanel>
           </StackPanel>
-        </Border>
-
-        <Border Style="{StaticResource BorstWerk.Card.Muted}" Margin="0,12,0,0"
-                Visibility="{Binding HasInvoiceSummary, Converter={StaticResource BoolToVisibility}}">
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Header="_Technische Angaben">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,12,8,0" Focusable="True"
+                      IsTabStop="True" TabIndex="3"
+                      AutomationProperties.Name="Technische Angaben">
           <StackPanel>
-            <TextBlock Text="Gelesene Rechnungsdaten"
-                       Style="{StaticResource BorstWerk.Text.CardTitle}" Margin="0,0,0,8" />
-            <Grid>
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="180" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="180" />
-                <ColumnDefinition Width="*" />
-              </Grid.ColumnDefinitions>
-              <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-              </Grid.RowDefinitions>
+            <Border Style="{StaticResource BorstWerk.Card.Muted}"
+                    Visibility="{Binding HasResult, Converter={StaticResource BoolToVisibility}}">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="180" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto" />
+                  <RowDefinition Height="Auto" />
+                  <RowDefinition Height="Auto" />
+                  <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
 
-              <TextBlock Grid.Row="0" Text="Rechnungsnummer" FontWeight="SemiBold" />
-              <TextBlock Grid.Row="0" Grid.Column="1"
-                         Text="{Binding Result.InvoiceSummary.InvoiceNumber, TargetNullValue=–}" />
-              <TextBlock Grid.Row="0" Grid.Column="2" Text="Rechnungsdatum" FontWeight="SemiBold" />
-              <TextBlock Grid.Row="0" Grid.Column="3" Text="{Binding IssueDateText}" />
+                <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Text="Datei"
+                           Style="{StaticResource BorstWerk.Text.CardTitle}" Margin="0,0,0,8" />
+                <TextBlock Grid.Row="1" Text="Name" FontWeight="SemiBold" />
+                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Result.SourceFileName}" />
+                <TextBlock Grid.Row="2" Text="Größe" FontWeight="SemiBold" />
+                <TextBlock Grid.Row="2" Grid.Column="1"
+                           Text="{Binding Result.SourceSizeInBytes, StringFormat={}{0:N0} Bytes}" />
+                <TextBlock Grid.Row="3" Text="SHA-256" FontWeight="SemiBold" />
+                <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Result.SourceSha256}"
+                           FontFamily="Consolas" TextWrapping="Wrap" />
+              </Grid>
+            </Border>
 
-              <TextBlock Grid.Row="1" Text="Rechnungsart" FontWeight="SemiBold" />
-              <TextBlock Grid.Row="1" Grid.Column="1"
-                         Text="{Binding TypeCodeText}" TextWrapping="Wrap" />
-              <TextBlock Grid.Row="1" Grid.Column="2" Text="Währung" FontWeight="SemiBold" />
-              <TextBlock Grid.Row="1" Grid.Column="3"
-                         Text="{Binding Result.InvoiceSummary.Currency, TargetNullValue=–}" />
+            <Border Style="{StaticResource BorstWerk.Card.Muted}" Margin="0,12,0,0"
+                    Visibility="{Binding HasDocumentInfo, Converter={StaticResource BoolToVisibility}}">
+              <StackPanel>
+                <TextBlock Text="Technische Dokumentangaben"
+                           Style="{StaticResource BorstWerk.Text.CardTitle}" Margin="0,0,0,8" />
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="180" />
+                    <ColumnDefinition Width="*" />
+                  </Grid.ColumnDefinitions>
+                  <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                  </Grid.RowDefinitions>
 
-              <TextBlock Grid.Row="2" Text="Verkäuferkennung" FontWeight="SemiBold" />
-              <TextBlock Grid.Row="2" Grid.Column="1"
-                         Text="{Binding Result.InvoiceSummary.SellerIdentifier, TargetNullValue=–}" />
-              <TextBlock Grid.Row="2" Grid.Column="2" Text="Positionen" FontWeight="SemiBold" />
-              <TextBlock Grid.Row="2" Grid.Column="3" Text="{Binding Result.InvoiceSummary.LineCount}" />
+                  <TextBlock Grid.Row="0" Text="PDF-Version" FontWeight="SemiBold" />
+                  <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Result.DocumentInfo.PdfVersion}" />
+                  <TextBlock Grid.Row="1" Text="Seiten" FontWeight="SemiBold" />
+                  <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Result.DocumentInfo.PageCount}" />
+                  <TextBlock Grid.Row="2" Text="PDF/A-Deklaration" FontWeight="SemiBold" />
+                  <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal">
+                    <TextBlock Text="PDF/A-" />
+                    <TextBlock Text="{Binding Result.DocumentInfo.DeclaredPdfAPart, TargetNullValue=–}" />
+                    <TextBlock Text="{Binding Result.DocumentInfo.DeclaredPdfAConformance}" />
+                  </StackPanel>
+                  <TextBlock Grid.Row="3" Text="Rechnungsanhang" FontWeight="SemiBold" />
+                  <TextBlock Grid.Row="3" Grid.Column="1"
+                             Text="{Binding Result.DocumentInfo.InvoiceAttachmentName, TargetNullValue=–}" />
+                  <TextBlock Grid.Row="4" Text="Anhangsformat" FontWeight="SemiBold" />
+                  <TextBlock Grid.Row="4" Grid.Column="1"
+                             Text="{Binding Result.DocumentInfo.InvoiceAttachmentKind, TargetNullValue=–}" />
+                  <TextBlock Grid.Row="5" Text="Anhangsgröße" FontWeight="SemiBold" />
+                  <TextBlock Grid.Row="5" Grid.Column="1"
+                             Text="{Binding Result.DocumentInfo.InvoiceAttachmentSizeInBytes, StringFormat={}{0:N0} Bytes, TargetNullValue=–}" />
+                  <TextBlock Grid.Row="6" Text="Profilkennung" FontWeight="SemiBold" />
+                  <TextBlock Grid.Row="6" Grid.Column="1"
+                             Text="{Binding Result.DocumentInfo.ProfileId, TargetNullValue=–}"
+                             TextWrapping="Wrap" />
+                </Grid>
 
-              <TextBlock Grid.Row="3" Text="Positionssumme" FontWeight="SemiBold" />
-              <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding LineTotalText}" />
-              <TextBlock Grid.Row="3" Grid.Column="2" Text="Nettosumme" FontWeight="SemiBold" />
-              <TextBlock Grid.Row="3" Grid.Column="3" Text="{Binding TaxBasisTotalText}" />
+                <TextBlock Style="{StaticResource Abschnitt}" Text="Eingebettete Dateien"
+                           Margin="0,12,0,4" />
+                <ItemsControl ItemsSource="{Binding Result.DocumentInfo.EmbeddedFiles}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <TextBlock TextWrapping="Wrap">
+                        <Run Text="{Binding FileName}" FontWeight="SemiBold" />
+                        <Run Text=" – " />
+                        <Run Text="{Binding MimeType, TargetNullValue=unbekannter Typ}" />
+                        <Run Text=", " />
+                        <Run Text="{Binding SizeInBytes, StringFormat={}{0:N0} Bytes}" />
+                      </TextBlock>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
 
-              <TextBlock Grid.Row="4" Text="Gesamtsteuer" FontWeight="SemiBold" />
-              <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding TaxTotalText}" />
-              <TextBlock Grid.Row="4" Grid.Column="2" Text="Bruttosumme" FontWeight="SemiBold" />
-              <TextBlock Grid.Row="4" Grid.Column="3" Text="{Binding GrandTotalText}" />
+            <Border Style="{StaticResource BorstWerk.Card.Muted}" Margin="0,12,0,0"
+                    Visibility="{Binding HasInvoiceSummary, Converter={StaticResource BoolToVisibility}}">
+              <StackPanel>
+                <TextBlock Text="Gelesene Rechnungsdaten"
+                           Style="{StaticResource BorstWerk.Text.CardTitle}" Margin="0,0,0,8" />
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="180" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="180" />
+                    <ColumnDefinition Width="*" />
+                  </Grid.ColumnDefinitions>
+                  <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                  </Grid.RowDefinitions>
 
-              <TextBlock Grid.Row="5" Text="Offener Zahlbetrag" FontWeight="SemiBold" />
-              <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding DuePayableAmountText}" />
-              <TextBlock Grid.Row="5" Grid.Column="2" Text="Bereits gezahlt" FontWeight="SemiBold" />
-              <TextBlock Grid.Row="5" Grid.Column="3" Text="{Binding PaidAmountText}" />
+                  <TextBlock Grid.Row="0" Text="Rechnungsnummer" FontWeight="SemiBold" />
+                  <TextBlock Grid.Row="0" Grid.Column="1"
+                             Text="{Binding Result.InvoiceSummary.InvoiceNumber, TargetNullValue=–}" />
+                  <TextBlock Grid.Row="0" Grid.Column="2" Text="Rechnungsdatum" FontWeight="SemiBold" />
+                  <TextBlock Grid.Row="0" Grid.Column="3" Text="{Binding IssueDateText}" />
 
-              <TextBlock Grid.Row="6" Text="Ursprüngliche Rechnung" FontWeight="SemiBold" />
-              <TextBlock Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="3"
-                         Text="{Binding PrecedingInvoiceText}" TextWrapping="Wrap" />
-            </Grid>
+                  <TextBlock Grid.Row="1" Text="Rechnungsart" FontWeight="SemiBold" />
+                  <TextBlock Grid.Row="1" Grid.Column="1"
+                             Text="{Binding TypeCodeText}" TextWrapping="Wrap" />
+                  <TextBlock Grid.Row="1" Grid.Column="2" Text="Währung" FontWeight="SemiBold" />
+                  <TextBlock Grid.Row="1" Grid.Column="3"
+                             Text="{Binding Result.InvoiceSummary.Currency, TargetNullValue=–}" />
+
+                  <TextBlock Grid.Row="2" Text="Verkäuferkennung" FontWeight="SemiBold" />
+                  <TextBlock Grid.Row="2" Grid.Column="1"
+                             Text="{Binding Result.InvoiceSummary.SellerIdentifier, TargetNullValue=–}" />
+                  <TextBlock Grid.Row="2" Grid.Column="2" Text="Positionen" FontWeight="SemiBold" />
+                  <TextBlock Grid.Row="2" Grid.Column="3" Text="{Binding Result.InvoiceSummary.LineCount}" />
+
+                  <TextBlock Grid.Row="3" Text="Positionssumme" FontWeight="SemiBold" />
+                  <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding LineTotalText}" />
+                  <TextBlock Grid.Row="3" Grid.Column="2" Text="Nettosumme" FontWeight="SemiBold" />
+                  <TextBlock Grid.Row="3" Grid.Column="3" Text="{Binding TaxBasisTotalText}" />
+
+                  <TextBlock Grid.Row="4" Text="Gesamtsteuer" FontWeight="SemiBold" />
+                  <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding TaxTotalText}" />
+                  <TextBlock Grid.Row="4" Grid.Column="2" Text="Bruttosumme" FontWeight="SemiBold" />
+                  <TextBlock Grid.Row="4" Grid.Column="3" Text="{Binding GrandTotalText}" />
+
+                  <TextBlock Grid.Row="5" Text="Offener Zahlbetrag" FontWeight="SemiBold" />
+                  <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding DuePayableAmountText}" />
+                  <TextBlock Grid.Row="5" Grid.Column="2" Text="Bereits gezahlt" FontWeight="SemiBold" />
+                  <TextBlock Grid.Row="5" Grid.Column="3" Text="{Binding PaidAmountText}" />
+
+                  <TextBlock Grid.Row="6" Text="Ursprüngliche Rechnung" FontWeight="SemiBold" />
+                  <TextBlock Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="3"
+                             Text="{Binding PrecedingInvoiceText}" TextWrapping="Wrap" />
+                </Grid>
+              </StackPanel>
+            </Border>
+
+            <TextBlock Style="{StaticResource Abschnitt}" Text="Befunde"
+                       Margin="0,14,0,4"
+                       Visibility="{Binding HasFindings, Converter={StaticResource BoolToVisibility}}" />
+            <ItemsControl ItemsSource="{Binding Findings}"
+                          AutomationProperties.Name="Befunde der technischen Bestandsaufnahme" />
           </StackPanel>
-        </Border>
+        </ScrollViewer>
+      </TabItem>
+    </TabControl>
 
-        <TextBlock Style="{StaticResource Abschnitt}" Text="Befunde"
-                   Margin="0,14,0,4"
-                   Visibility="{Binding HasFindings, Converter={StaticResource BoolToVisibility}}" />
-        <ItemsControl ItemsSource="{Binding Findings}"
-                      AutomationProperties.Name="Befunde der technischen Bestandsaufnahme" />
-      </StackPanel>
-    </ScrollViewer>
-
-    <Button Grid.Row="5" Content="_Schließen" IsCancel="True" TabIndex="3"
+    <Button Grid.Row="5" Content="_Schließen" IsCancel="True" TabIndex="5"
             HorizontalAlignment="Right" Margin="0,14,0,0" />
   </Grid>
 </Window>

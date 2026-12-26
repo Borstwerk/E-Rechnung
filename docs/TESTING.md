@@ -293,6 +293,15 @@ XMP ist eine Deklaration der Datei über sich selbst; veraPDF ist nicht
 gelaufen. Ein Test durchsucht deshalb alle Befundtexte nach „normkonform“,
 „gültige E-Rechnung“ und „PDF/A-konform“ und lässt keinen davon durch.
 
+**Beim Ansehen verschwindet nichts (ER-070-LES-01).** `alle-angaben.xml` enthält jede Angabe
+der Norm, `alle-angaben.txt` die durchgesehene Anzeige dazu. `InvoicePageTests` ändert jeden
+einzelnen Wert und jedes Attribut dieser Datei und verlangt, dass sich die Seite ändert. Die
+eigenen Sollfassungen werden gelesen und mit den Ausgangsdaten der Rechnung verglichen.
+
+**CII und UBL zeigen dasselbe (ER-070-LES-02).** `alle-angaben-ubl.xml` und
+`alle-angaben-ubl-gutschrift.xml` sind dieselbe Rechnung in UBL. `UblInvoiceViewTests` vergleicht sie
+mit derselben `alle-angaben.txt`; die wenigen Unterschiede der Sprachen stehen dort einzeln.
+
 **Anhänge werden nicht auf Verdacht entpackt.** Eine PDF von 67 KB kann einen
 Anhang von 64 MiB tragen; wer erst entpackt und danach misst, hat den Speicher
 schon verbraucht. `AttachmentMaterialisationTests` belegt beides: Ein
@@ -521,6 +530,26 @@ Musterrechnungen liegen nicht im Repository.
 - `LetterheadDetectionTests` (ER-060-DET-02) prüft doppelt gedruckten und senkrechten Text, den
   Absender über der Anschrift und die Überschrift ohne Nummer. Gegenfälle sichern, dass im
   Zweifel ein Feld leer bleibt.
+
+### Innergemeinschaftliche Lieferung 0.7.0
+
+- `IntraCommunitySupplyTests` (ER-070-TAX-01) prüft jede Pflichtangabe, die Hinweise zu unpassenden
+  Ländern und das Feld „Lieferung nach“. `XRechnungReferenceTests` belegt mit denselben Fällen, dass
+  der KoSIT-Validator jede fehlende Angabe mit derselben Regel ablehnt.
+- Die Soll-Datei `16-innergemeinschaftlich.xml` ist neu, die übrigen sind unverändert.
+
+### Käufer merken 0.7.0
+
+- `BuyerMemoryTests` (ER-070-KAE-01) prüft Ausfüllen, Vorrang der PDF, Zurücknehmen und Merken am
+  echten Formular. `RememberedBuyerStoreTests` vergleicht den gespeicherten Inhalt vollständig;
+  kommt je ein Feld dazu, schlägt er fehl. Statt DPAPI steht dort ein Ersatz, denn die Tests laufen
+  auch ohne Windows.
+- `BuyerMemoryViewTests` prüft Kästchen, Einstellungen und Ablauf im Quelltext.
+
+### Kontaktspalte neben der Tabelle 0.7.0
+
+- `MarginColumnTests` (ER-070-DET-01) prüft Kontaktdaten rechts und links der Tabelle. Zu jeder
+  Bedingung gibt es einen Gegenfall, in dem die Tabelle verworfen bleibt.
 
 ### Mehrere PDFs nacheinander 0.6.0
 

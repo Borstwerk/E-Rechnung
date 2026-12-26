@@ -75,7 +75,7 @@
         interessiert.
       -->
       <StackPanel Grid.Column="1" Orientation="Horizontal">
-        <Button Content="E-Rechnung _prüfen ..." Click="OnCheckEInvoiceClicked" TabIndex="89"
+        <Button Content="E-Rechn_ung ansehen ..." Click="OnCheckEInvoiceClicked" TabIndex="89"
                 MinWidth="0" Padding="10,4"
                 FontSize="{StaticResource BorstWerk.FontSize.Label}"
                 AutomationProperties.HelpText="Untersucht eine vorhandene fertige E-Rechnung, ohne sie zu verändern." />

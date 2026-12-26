@@ -21,7 +21,7 @@ public sealed class ExemptionReasonDraftTests
         => Assert.Equal(
             [
                 VatCategory.StandardRate, VatCategory.ZeroRated, VatCategory.Exempt,
-                VatCategory.ReverseCharge, VatCategory.ExportOutsideEu,
+                VatCategory.ReverseCharge, VatCategory.IntraCommunitySupply, VatCategory.ExportOutsideEu,
             ],
             CodeValues.SelectableVatCategories);
 
@@ -38,6 +38,7 @@ public sealed class ExemptionReasonDraftTests
     [Theory]
     [InlineData(VatCategory.Exempt, "")]
     [InlineData(VatCategory.ReverseCharge, "Steuerschuldnerschaft des Leistungsempfängers")]
+    [InlineData(VatCategory.IntraCommunitySupply, "Steuerfreie innergemeinschaftliche Lieferung")]
     [InlineData(VatCategory.ExportOutsideEu, "Steuerfreie Ausfuhrlieferung")]
     public void EineSteuerfreieKategorieVerlangtGenauEineBegründung(VatCategory category, string expected)
     {

@@ -11,6 +11,24 @@ namespace EInvoiceSender.Core.Tests.App;
 /// </summary>
 public sealed class EInvoiceCheckDisplayFormattingTests
 {
+    /// <summary>ER-070-FIX-04: Der Grund steht oben und nicht erst weit unten bei den Befunden.</summary>
+    [Fact]
+    public void EineUnlesbareDateiNenntIhrenGrundSofort()
+    {
+        ValidationReport report = new ValidationReportBuilder()
+            .Information("A", "Nebensache.")
+            .Error("B", "Das ist keine E-Rechnung.")
+            .Error("C", "Noch etwas.")
+            .Build();
+
+        Assert.Equal(
+            "Das ist keine E-Rechnung. Die Datei wurde nicht verändert.",
+            EInvoiceCheckDisplayFormatter.FormatUnreadable(report));
+        Assert.Equal(
+            "Die Datei ließ sich nicht vollständig lesen. Die Datei wurde nicht verändert.",
+            EInvoiceCheckDisplayFormatter.FormatUnreadable(ValidationReport.Empty));
+    }
+
     [Fact]
     public void RechnungsdatumIstAuchUnterEnUsEinDeutschesDatumOhneUhrzeit()
     {

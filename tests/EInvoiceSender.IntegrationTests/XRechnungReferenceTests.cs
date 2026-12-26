@@ -50,11 +50,20 @@ public sealed class XRechnungReferenceTests(ExternalValidatorFixture fixture)
     }
 
     [Fact]
-    public async Task JedeGeprüftePflichtangabeLehntAuchDerKositValidatorAb()
-    {
-        Invoice complete = Prepare(InvoiceScenarios.ByKey("01-dienstleistung-19").Invoice);
+    public Task JedeGeprüftePflichtangabeLehntAuchDerKositValidatorAb()
+        => AssertRejectedAsync("01-dienstleistung-19", XRechnungRuleTests.MissingValues);
 
-        var cases = XRechnungRuleTests.MissingValues
+    /// <summary>ER-070-TAX-01: dasselbe für die innergemeinschaftliche Lieferung.</summary>
+    [Fact]
+    public Task JedePflichtangabeDerInnergemeinschaftlichenLieferungLehntAuchDerKositValidatorAb()
+        => AssertRejectedAsync("16-innergemeinschaftlich", IntraCommunitySupplyTests.MissingValues);
+
+    private async Task AssertRejectedAsync(
+        string scenario, TheoryData<string, string, Func<Invoice, Invoice>> missingValues)
+    {
+        Invoice complete = Prepare(InvoiceScenarios.ByKey(scenario).Invoice);
+
+        var cases = missingValues
             .Select(row => (RuleId: row.Data.Item1, Invoice: row.Data.Item3(complete)))
             .ToDictionary(
                 entry => entry.RuleId,
@@ -85,6 +94,7 @@ public sealed class XRechnungReferenceTests(ExternalValidatorFixture fixture)
     [InlineData("01-dienstleistung-19")]
     [InlineData("03-mehrere-saetze")]
     [InlineData("05-rabatt")]
+    [InlineData("16-innergemeinschaftlich")]
     [InlineData("kleinunternehmer")]
     public async Task AuchMustangNimmtDieRechnungenAn(string key)
     {
@@ -127,6 +137,27 @@ public sealed class XRechnungReferenceTests(ExternalValidatorFixture fixture)
                 new VatExemptionReason(
                     VatCategory.Exempt, "Kein Ausweis von Umsatzsteuer, da Kleinunternehmer nach § 19 UStG", null),
             ],
+        };
+
+        Invoice delivery = invoices["16-innergemeinschaftlich"];
+
+        invoices["innergemeinschaftliche-gutschrift"] = delivery with
+        {
+            TypeCode = InvoiceTypeCode.CreditNote,
+            PrecedingInvoice = new InvoiceReference("RE-2026-0099", new DateOnly(2026, 3, 1)),
+            DueDate = null,
+        };
+
+        // Die Vorsilbe XI für Nordirland muss auch das amtliche Regelwerk annehmen.
+        invoices["lieferung-nach-nordirland"] = delivery with
+        {
+            Buyer = delivery.Buyer with { VatId = "XI123456789" },
+            DeliveryAddress = delivery.DeliveryAddress! with
+            {
+                PostalCode = "BT1 5GS",
+                City = "Belfast",
+                Country = CountryCode.Parse("GB"),
+            },
         };
 
         invoices["nur-leitweg-id"] = simple with

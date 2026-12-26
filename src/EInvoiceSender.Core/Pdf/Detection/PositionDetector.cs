@@ -49,6 +49,12 @@ internal sealed record PositionDetectionResult
     public int? PageNumber { get; init; }
     public string? HeaderText { get; init; }
 
+    /// <summary>Der erste Kopf der gelesenen Tabelle.</summary>
+    public PdfTextLine? HeaderLine { get; init; }
+
+    /// <summary>Die Zeile, mit der die Positionen enden.</summary>
+    public PdfTextLine? EndLine { get; init; }
+
     public bool HasPositions => Lines.Count > 0;
 
     /// <summary>Rabatt und Zuschläge auf die ganze Rechnung, die in der Rechenprobe aufgehen.</summary>
@@ -102,6 +108,17 @@ internal static class PositionDetector
             return PositionDetectionResult.Empty;
         }
 
+        PositionDetectionResult result = DetectBelowKnownHeaders(lines, totals, smallBusiness, signed);
+
+        return result.HasPositions
+            ? result
+            : MarginColumn.ReadWithout(
+                lines, rest => DetectBelowKnownHeaders(rest, totals, smallBusiness, signed)) ?? result;
+    }
+
+    private static PositionDetectionResult DetectBelowKnownHeaders(
+        IReadOnlyList<PdfTextLine> lines, DetectedTotals totals, bool smallBusiness, bool signed)
+    {
         lines = PositionTableHeader.JoinHeaderRows(lines);
 
         HeaderLayout[] headers =
@@ -225,6 +242,8 @@ internal static class PositionDetector
             Lines = body.Positions,
             PageNumber = header.Line.PageNumber,
             HeaderText = header.Line.Text,
+            HeaderLine = header.Line,
+            EndLine = body.EndLine,
             AllowancesAndCharges = allowancesAndCharges,
             Totals = section?.Totals,
             IgnoredAmounts = body.IgnoredAmounts,

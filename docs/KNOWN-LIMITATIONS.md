@@ -108,10 +108,24 @@ Ab Version 0.4.0 entsteht wahlweise eine XRechnung 3.0 für Behörden.
 - **PDFs mit Signatur, Besitzerkennwort oder fehlenden Schriften genügen** für eine
   XRechnung, weil nichts eingebettet wird. Beschädigte PDFs und solche mit
   Öffnungskennwort oder aktiven Inhalten werden weiterhin abgelehnt.
-- **UBL wird erkannt, aber weder erzeugt noch ausgewertet.** Skonto steht nur als
-  Text in der Datei.
+- **UBL wird gelesen, aber nicht erzeugt.** Skonto steht nur als Text in der Datei.
 - **Die Annahme durch eine echte Behörde ist nicht getestet.** In Entwicklung und
   CI prüft der amtliche KoSIT-Validator.
+
+## Erhaltene E-Rechnungen ansehen
+
+- **Gezeigt wird, was in der Datei steht.** Die Anwendung rechnet nicht nach und prüft nicht, ob
+  die Rechnung stimmt oder gültig ist.
+- **Bei einer PDF kann die sichtbare Seite abweichen.** Die Ansicht liest nur die eingebetteten Daten.
+- **Angaben außerhalb der Norm EN 16931**, etwa aus dem Profil EXTENDED, stehen unter „Weitere
+  Angaben“ mit ihrer Stelle in der Datei, höchstens 200 davon.
+- **Unterpositionen der XRechnung-Erweiterung** stehen ebenfalls dort und nicht in der Tabelle der
+  Positionen.
+- **UBL wird nur aus einzelnen XML-Dateien gelesen**, nicht aus dem Anhang einer PDF.
+- **Nicht jeder Code hat einen Klartext.** Kennzeichen von Bemerkungen, Gründe für Rabatte und
+  Listen von Kennungen erscheinen als Code.
+- **Anlagen werden nur mit Name und Größe genannt**, nicht geöffnet. Drucken, Speichern und
+  Übergabe an andere Programme gibt es nicht.
 
 ## Einzelpreise in ZUGFeRD-Dateien
 
@@ -224,8 +238,12 @@ Quelle der Wahrheit.
   Positionen das der Fall ist. Vor der Ausgabe muss die Einheit ergänzt
   werden – ohne sie entsteht keine Rechnung. Ein stilles „Stück“ wäre bei einer
   Stundenrechnung nicht aufgefallen und hätte eine falsche E-Rechnung ergeben.
-- **Waagerechter Text neben der Tabelle verwirft sie**, etwa Kontaktdaten in einer Spalte am Rand
-  des Briefpapiers. Senkrechter Text stört ab Version 0.6.0 nicht mehr.
+- **Waagerechter Text neben der Tabelle kann sie verwerfen.** Ab Version 0.7.0 stört eine Spalte
+  mit Kontaktdaten am Rand meist nicht mehr. Steht neben jeder Position Text aus dieser Spalte, was
+  bei ein oder zwei Positionen leicht vorkommt, wird weiter verworfen. Senkrechter Text stört ab
+  Version 0.6.0 nicht mehr.
+- **Kontaktdaten links neben der Tabelle können in eine Beschreibung geraten**, wenn sie erst unter
+  dem Tabellenkopf beginnen. Schritt 2 zeigt die Beschreibung vor der Ausgabe.
 - **Jede Spalte der Tabelle muss benannt und verstanden sein.** Eine
   unbekannte Zusatzspalte verwirft die Tabelle. Die einzige Ausnahme ist eine
   Lieferdatumsspalte; sie wird erkannt, damit die Spaltengrenzen stimmen, und
@@ -330,9 +348,12 @@ mit Absicht:
   Einstellungen und wird aus der gespeicherten Firmenvorlage vorbelegt.
 - Die **Lieferanten- oder Kreditorennummer** gehört nicht dazu. Sie ist die
   Nummer, unter der ein bestimmter Kunde Sie führt; beim nächsten Kunden ist
-  es eine andere. Sie wird deshalb je Rechnung eingetragen und **nicht**
-  dauerhaft gespeichert – global hinterlegt stünde sie sonst unbemerkt auf der
-  Rechnung an jemand anderen.
+  es eine andere. Sie steht deshalb nicht in den Einstellungen. Ab Version 0.7.0
+  merkt die Anwendung sie auf Wunsch zusammen mit diesem einen Käufer.
+
+**Gemerkte Käufer werden nur genau wiedererkannt**, über Name und Postleitzahl.
+„Muster GmbH“ und „Muster GmbH & Co. KG“ sind zwei Käufer. Nach dem Wechsel auf
+einen anderen Rechner oder ein anderes Windows-Konto ist die Liste leer.
 
 **Keine der beiden wird aus der PDF erkannt.** Sie stehen auf Rechnungen an
 wechselnden Stellen, oft ohne Beschriftung, und sind von Kunden-, Auftrags-
@@ -344,11 +365,14 @@ aussieht und den falschen Absender ausweist.
 
 Ab Version 0.3.2 fragt Schritt 2 die Begründung der Steuerbefreiung ab.
 
-- **Auswählbar sind S, Z, E, AE und G.** Innergemeinschaftliche Lieferungen (K)
-  und nicht steuerbare Umsätze (O) lassen sich nicht erzeugen. Bei K fehlt ein
-  Feld für das Lieferland, bei O müssten Steuersatz und USt-IdNr. aus der XML
-  entfallen. Bis 0.3.1 standen beide zur Auswahl, führten aber nie zu einer
-  Rechnung.
+- **Auswählbar sind S, Z, E, AE, K und G**, innergemeinschaftliche Lieferungen (K)
+  ab Version 0.7.0. Nicht steuerbare Umsätze (O) lassen sich nicht erzeugen,
+  weil dafür Steuersatz und USt-IdNr. aus der XML entfallen müssten.
+- **Ob eine innergemeinschaftliche Lieferung steuerfrei ist, prüft die Anwendung
+  nicht.** Sie weist nur darauf hin, wenn Lieferland oder USt-IdNr. des Käufers
+  nicht zu einem anderen EU-Staat gehören. Ob die USt-IdNr. gilt, erfahren Sie
+  beim Bundeszentralamt für Steuern. Dreiecksgeschäfte und Fahrzeuglieferungen
+  an Privatpersonen sind nicht vorgesehen.
 - **Je Kategorie gibt es eine Begründung.** Zwei verschiedene Befreiungsgründe
   für steuerbefreite Positionen (E) gehören zusammen in ein Feld.
 - **Aus der PDF wird nur der Hinweis auf § 19 UStG gelesen** (ab Version 0.3.3).

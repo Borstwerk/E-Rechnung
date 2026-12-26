@@ -1,5 +1,6 @@
 using EInvoiceSender.Core.Services;
 using EInvoiceSender.Core.Validation;
+using EInvoiceSender.Core.Viewing;
 using EInvoiceSender.Core.Zugferd;
 
 namespace EInvoiceSender.Core.Checking;
@@ -101,7 +102,14 @@ public sealed record CheckEInvoiceResult(
     string? SourceSha256,
     CheckedDocumentInfo? DocumentInfo,
     CiiInvoiceSummary? InvoiceSummary,
-    ValidationReport Report);
+    ValidationReport Report)
+{
+    /// <summary>
+    /// Die Rechnung zum Ansehen; null, wenn keine auswertbare gefunden wurde.
+    /// Auch das ist nur, was in der Datei steht, und keine Prüfung.
+    /// </summary>
+    public InvoicePage? Page { get; init; }
+}
 
 /// <summary>
 /// Prüft eine bereits fertige E-Rechnung.

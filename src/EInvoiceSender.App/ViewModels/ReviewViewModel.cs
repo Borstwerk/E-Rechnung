@@ -77,8 +77,18 @@ public sealed partial class ReviewViewModel : StepViewModel
     /// <summary>Leitweg-ID oder andere Referenz des Käufers.</summary>
     public string BuyerReferenceText => Invoice?.BuyerReference ?? string.Empty;
 
-    /// <summary>Gehört die Referenz zu den Pflichtangaben?</summary>
-    public bool ShowsBuyerReference => Format == EInvoiceFormat.XRechnung;
+    /// <summary>In einer XRechnung ist die Referenz Pflicht und steht deshalb immer da.</summary>
+    public bool ShowsBuyerReference => Format == EInvoiceFormat.XRechnung || BuyerReferenceText.Length > 0;
+
+    /// <summary>
+    /// Die Lieferanten- oder Kreditorennummer (BT-29). Sie gilt nur gegenüber
+    /// diesem Käufer und kann gemerkt sein; deshalb wird sie hier noch einmal
+    /// gezeigt.
+    /// </summary>
+    public string SupplierNumberText => Invoice?.Seller.SellerIdentifier ?? string.Empty;
+
+    /// <summary>Steht eine Lieferantennummer auf der Rechnung?</summary>
+    public bool HasSupplierNumber => SupplierNumberText.Length > 0;
 
     /// <summary>Die Art der Rechnung.</summary>
     public string KindText => Invoice?.Kind.ToDisplayText() ?? string.Empty;
@@ -105,6 +115,29 @@ public sealed partial class ReviewViewModel : StepViewModel
     public string BuyerText => Invoice is null
         ? string.Empty
         : $"{Invoice.Buyer.Name}, {Invoice.Buyer.Address.PostalCode} {Invoice.Buyer.Address.City}";
+
+    /// <summary>Wohin geliefert wurde, nur bei innergemeinschaftlicher Lieferung.</summary>
+    public string DeliveryText
+    {
+        get
+        {
+            if (Invoice?.DeliveryAddress is not { } address)
+            {
+                return string.Empty;
+            }
+
+            string country = CountryCodeList.TryGetName(address.Country.Value, out string? name)
+                ? name
+                : address.Country.Value;
+
+            return $"{address.PostalCode} {address.City}".Trim() is { Length: > 0 } place
+                ? $"{place}, {country}"
+                : country;
+        }
+    }
+
+    /// <summary>Steht ein Lieferort in der E-Rechnung?</summary>
+    public bool HasDelivery => DeliveryText.Length > 0;
 
     /// <summary>Käuferland als ISO-Code und verständlicher Ländername.</summary>
     public string BuyerCountryText
@@ -196,6 +229,10 @@ public sealed partial class ReviewViewModel : StepViewModel
         OnPropertyChanged(nameof(PaymentDirectionText));
         OnPropertyChanged(nameof(BuyerReferenceText));
         OnPropertyChanged(nameof(ShowsBuyerReference));
+        OnPropertyChanged(nameof(DeliveryText));
+        OnPropertyChanged(nameof(HasDelivery));
+        OnPropertyChanged(nameof(SupplierNumberText));
+        OnPropertyChanged(nameof(HasSupplierNumber));
         OnPropertyChanged(nameof(SellerText));
         OnPropertyChanged(nameof(BuyerText));
         OnPropertyChanged(nameof(BuyerCountryText));
@@ -215,6 +252,14 @@ public sealed partial class ReviewViewModel : StepViewModel
         OnPropertyChanged(nameof(ExemptionReasonText));
         OnPropertyChanged(nameof(HasExemptionReason));
     }
+
+    /// <summary>
+    /// Zeigt die Warnungen aus Schritt 2 (ER-070-FIX-01). Sie halten nichts auf,
+    /// gehören aber vor die Bestätigung und nicht erst neben die fertige Datei.
+    /// </summary>
+    public void ShowWarnings(IEnumerable<FindingViewModel> findings)
+        => ShowFindings(new ValidationReport(
+            findings.Select(item => item.Finding).Where(finding => finding.Severity == FindingSeverity.Warning)));
 
     /// <summary>Das Ergebnis des Abgleichs mit dem PDF-Betrag.</summary>
     [ObservableProperty]

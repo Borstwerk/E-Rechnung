@@ -32,6 +32,10 @@
 
     <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
       <StackPanel>
+        <!-- Ganz oben, damit niemand erst nach dem Erzeugen davon erfährt. -->
+        <ItemsControl ItemsSource="{Binding Findings}" IsTabStop="False"
+                      AutomationProperties.Name="Warnungen zu den Angaben" />
+
         <TextBlock Style="{StaticResource Abschnitt}" Text="Erfasste Kerndaten" />
         <UniformGrid Columns="2">
           <TextBlock Text="Ausgabeformat" />
@@ -72,6 +76,19 @@
                     Visibility="{Binding HasReference, Converter={StaticResource BoolToVisibility}}">
           <TextBlock Text="Verweis in der E-Rechnung" />
           <TextBlock Text="{Binding ReferenceText}" TextWrapping="Wrap" FontWeight="SemiBold" />
+        </StackPanel>
+
+        <StackPanel Margin="0,8,0,0"
+                    Visibility="{Binding HasDelivery, Converter={StaticResource BoolToVisibility}}">
+          <TextBlock Text="Lieferung nach" />
+          <TextBlock Text="{Binding DeliveryText}" TextWrapping="Wrap" FontWeight="SemiBold" />
+        </StackPanel>
+
+        <!-- Eine Nummer, die ein anderer Käufer vergeben hat, wäre hier falsch. -->
+        <StackPanel Margin="0,8,0,0"
+                    Visibility="{Binding HasSupplierNumber, Converter={StaticResource BoolToVisibility}}">
+          <TextBlock Text="Ihre Lieferantennummer bei diesem Käufer" />
+          <TextBlock Text="{Binding SupplierNumberText}" TextWrapping="Wrap" FontWeight="SemiBold" />
         </StackPanel>
 
         <!-- In der XRechnung Pflicht: Daran ordnet die Behörde die Rechnung zu. -->
@@ -140,8 +157,6 @@
                      Text="Diese PDF enthält bereits strukturierte Rechnungsdaten. Ich möchte sie durch die hier erfassten ersetzen." />
         </CheckBox>
 
-        <ItemsControl ItemsSource="{Binding Findings}" Margin="0,12,0,0"
-                      AutomationProperties.Name="Hinweise zur Kontrollansicht" />
       </StackPanel>
     </ScrollViewer>
   </Grid>

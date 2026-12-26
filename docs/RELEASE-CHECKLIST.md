@@ -60,10 +60,21 @@ aussieht.
 - [ ] Ergebnis und Prüfbericht öffnen.
 - [ ] E-Mail-Entwurf erzeugen.
 
-## Vorhandene E-Rechnung technisch prüfen
+## Erhaltene E-Rechnung ansehen
 
-- [ ] Im Hauptfenster „E-Rechnung prüfen …“ öffnen; der bestehende
+- [ ] Im Hauptfenster „E-Rechnung ansehen …“ öffnen; der bestehende
   Erzeugungsvorgang bleibt sichtbar unverändert erhalten.
+- [ ] Eine PDF und eine XML wählen, danach eine Datei in das Fenster ziehen: Zuerst erscheint die
+  Seite „Rechnung“ mit Beteiligten, Positionen, Steuer, Summen und Zahlung.
+- [ ] `tests/EInvoiceSender.Core.Tests/Viewing/alle-angaben.xml` öffnen: Alle Abschnitte sind
+  lesbar, nichts ist abgeschnitten, auch bei 150 % Skalierung und kleinem Fenster.
+- [ ] Eine Rechnung mit sehr vielen Positionen öffnen: Rollen bleibt flüssig, und am Ende der
+  Tabelle bewegt das Mausrad die ganze Seite weiter.
+- [ ] Nur mit der Tastatur: zwischen beiden Seiten wechseln, durch die Rechnung rollen, die
+  Positionen erreichen und wieder verlassen. Das Vorleseprogramm nennt Beschriftung und Wert.
+- [ ] Eine gewöhnliche PDF öffnen (ER-070-FIX-04): Unter dem Dateinamen steht sofort, dass sie keine
+  E-Rechnung ist.
+- [ ] Die folgenden technischen Angaben stehen auf der zweiten Seite.
 - [ ] Eine normale Factur-X-/ZUGFeRD-Hybridrechnung auswählen: Dateiname,
   Größe, SHA-256, PDF-Angaben, Rechnungsanhang, Profil, Kerndaten, Summen und
   Befunde erscheinen.
@@ -72,14 +83,14 @@ aussieht.
   Zahlbetrag erscheinen mit deutschem Dezimaltrennzeichen, zwei
   Nachkommastellen und der Währung der geprüften Rechnung.
 - [ ] Der Hinweis nennt sichtbar, dass dies keine vollständige EN-16931- oder
-  PDF/A-Konformitätsprüfung ist; nirgends wird aus „vollständig durchgeführt“
+  PDF/A-Konformitätsprüfung ist; nirgends wird aus „wurde gelesen“
   ein „gültig“ oder „bestanden“.
 - [ ] Gewöhnliche PDF ohne Rechnungs-XML prüfen: verständlicher Leerbefund,
   kein Absturz und keine Datei neben der Quelle.
 - [ ] Beschädigte Rechnungs-XML prüfen: eigener XML-Befund, nicht fälschlich
   „keine Rechnungsdaten“.
-- [ ] Einzelne XRechnung (CII) prüfen: Kerndaten und Summen erscheinen. Eine
-  UBL-Datei wird benannt, aber nicht ausgewertet.
+- [ ] Einzelne XRechnung öffnen, einmal in CII und einmal in UBL
+  (`alle-angaben-ubl.xml` neben der Musterdatei oben): Beide zeigen dieselbe Rechnung.
 - [ ] PDF mit XRechnung- oder Order-X-Anhang prüfen: als erkannt, aber nicht
   unterstützt bezeichnet; ihr Inhalt wird nicht auf Verdacht entpackt.
 - [ ] PDF mit mehreren rechnungsartigen Anhängen prüfen: keine willkürliche
@@ -133,6 +144,19 @@ aussieht.
   Hauptfenster, „Spalten zuordnen“ und Einstellungen sind zu sehen.
 - [ ] Den gemerkten Aufbau in den Einstellungen löschen: Er ist sofort weg, die Firmenangaben
   bleiben.
+- [ ] Steuerkategorie K an einer Position wählen (ER-070-TAX-01): „Lieferung nach“ erscheint mit dem
+  Land des Käufers, bei XRechnung auch Postleitzahl und Ort. „Zum Feld“ führt zu Lieferland und
+  Begründung. Bei einer anderen Kategorie verschwindet der Bereich.
+- [ ] Dabei als Lieferland Deutschland wählen (ER-070-FIX-01): Schritt 3 zeigt die Warnung ganz oben.
+- [ ] „Angaben zu diesem Käufer merken“ ankreuzen (ER-070-KAE-01) und die E-Rechnung erzeugen. Bei
+  der nächsten Rechnung an denselben Käufer sind die leeren Felder gefüllt und mit „gemerkt“
+  gekennzeichnet. Eine andere Postleitzahl leert sie wieder, auch die Auswahl beim Land.
+- [ ] Dieselbe Rechnung vor dem Erzeugen abbrechen: Der Käufer ist nicht gemerkt.
+- [ ] `%LOCALAPPDATA%\EInvoiceSender\kaeufer.json` im Editor öffnen: Kein Name ist lesbar.
+- [ ] Gemerkte Käufer in den Einstellungen einzeln und alle löschen, auch nur mit der Tastatur. Bei
+  „Alle Käufer löschen“ erscheint die Rückfrage, „Nein“ ändert nichts.
+- [ ] Das Kästchen und die Liste bei 150 % Skalierung und mit der Sprachausgabe: Jeder Knopf nennt
+  seinen Käufer.
 - [ ] Einstellungen ändern und schließen: neue Vorgaben gelten ohne Neustart für den nächsten Vorgang.
 - [ ] Ein bereits ausgefülltes Formular bleibt durch bloßes Speichern der Einstellungen unberührt.
 - [ ] Ist Schritt 2 bereits offen, erscheint die vorgesehene Rückfrage; „Für diese Rechnung übernehmen“ aktualisiert ausschließlich Verkäufer- und Bankangaben.

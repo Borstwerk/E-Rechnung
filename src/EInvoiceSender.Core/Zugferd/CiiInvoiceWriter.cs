@@ -403,8 +403,14 @@ public sealed class CiiInvoiceWriter(EInvoiceFormat format = EInvoiceFormat.Zugf
 
     private static void WriteHeaderTradeDelivery(XmlWriter w, Invoice invoice)
     {
+        // Reihenfolge: ShipToTradeParty, ActualDeliverySupplyChainEvent
         Ram(w, "ApplicableHeaderTradeDelivery", () =>
         {
+            if (invoice.DeliveryAddress is { } address)
+            {
+                Ram(w, "ShipToTradeParty", () => WriteAddress(w, address));
+            }
+
             if (invoice.DeliveryDate is { } delivery)
             {
                 Ram(w, "ActualDeliverySupplyChainEvent", () =>

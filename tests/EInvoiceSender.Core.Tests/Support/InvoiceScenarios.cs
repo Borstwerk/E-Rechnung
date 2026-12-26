@@ -303,6 +303,28 @@ public static class InvoiceScenarios
                 Prepayments = [new Prepayment(-400m, 19m, -76m, "AR-2026-0001", new DateOnly(2026, 2, 1))],
             },
             ExpectedToBeValid: true),
+
+        new("16-innergemeinschaftlich",
+            "Innergemeinschaftliche Lieferung mit Lieferort, dazu eine Leistung mit 19 Prozent",
+            Build("RE-2026-0016",
+            [
+                Line(1, "Drehteile Messing", 200m, UnitCode.Piece, 4.50m, VatCategory.IntraCommunitySupply, 0m),
+                Line(2, "Schulung im Haus", 2m, UnitCode.Hour, 95.00m, VatCategory.StandardRate, 19m),
+            ],
+            exemptionReasons:
+            [
+                new VatExemptionReason(
+                    VatCategory.IntraCommunitySupply, "Steuerfreie innergemeinschaftliche Lieferung"),
+            ],
+            buyerOverride: Buyer with
+            {
+                Address = new PostalAddress("Beispielgasse 3", null, "1010", "Wien", CountryCode.Parse("AT")),
+                VatId = "ATU12345678",
+            }) with
+            {
+                DeliveryAddress = new PostalAddress(null, null, "4020", "Linz", CountryCode.Parse("AT")),
+            },
+            ExpectedToBeValid: true),
     ];
 
     /// <summary>Sucht einen Fall anhand seines Kurznamens.</summary>

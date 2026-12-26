@@ -102,9 +102,12 @@ public sealed class GermanSpellingTests
     /// Das Muster ist eng gefasst: Es greift nur zwischen Rückwärtsakzenten,
     /// nur ohne Leerzeichen und nur mit einer kurzen Endung. Fließtext bleibt
     /// vollständig geprüft, auch in derselben Zeile.
+    ///
+    /// Im Quelltext gilt dasselbe für die Namen der Einstellungsdateien, etwa
+    /// die mit den gemerkten Käufern.
     /// </summary>
     private static readonly System.Text.RegularExpressions.Regex FileNameInCode =
-        new("`[^`\\s]+\\.[A-Za-z0-9]{2,4}`", System.Text.RegularExpressions.RegexOptions.Compiled);
+        new("`[^`\\s]+\\.[A-Za-z0-9]{2,4}`|\"[a-z]+\\.json\"", System.Text.RegularExpressions.RegexOptions.Compiled);
 
     /// <summary>
     /// Was geprüft wird.

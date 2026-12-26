@@ -33,6 +33,7 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
     {
         _service = service;
         _settingsStore = settingsStore;
+        BuyerMemory = new BuyerMemory(Draft, settingsStore);
 
         // Die Summen sollen von selbst stimmen. Eine Positionsänderung meldet
         // sich, sobald die Zelle bestätigt ist – nicht bei jedem Tastendruck.
@@ -63,6 +64,9 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
 
     /// <summary>Das Eingabeformular.</summary>
     public InvoiceDraft Draft { get; } = new();
+
+    /// <summary>Die gemerkten Angaben zum Käufer (ER-070-KAE-01).</summary>
+    public BuyerMemory BuyerMemory { get; }
 
     /// <summary>
     /// Hält die Summen aktuell, wenn Positionen hinzukommen oder wegfallen,
@@ -179,7 +183,15 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
     {
         Draft.UpdateExemptionReasons();
         OnPropertyChanged(nameof(HasExemptionReasons));
+        OnPropertyChanged(nameof(AsksForDeliveryCountry));
+        OnPropertyChanged(nameof(AsksForDeliveryPlace));
     }
+
+    /// <summary>Nur eine innergemeinschaftliche Lieferung braucht das Lieferland.</summary>
+    public bool AsksForDeliveryCountry => Draft.HasIntraCommunitySupply;
+
+    /// <summary>Postleitzahl und Ort verlangt dabei nur die XRechnung.</summary>
+    public bool AsksForDeliveryPlace => AsksForDeliveryCountry && IsXRechnung;
 
     /// <summary>Braucht mindestens eine Angabe eine Begründung der Steuerbefreiung?</summary>
     public bool HasExemptionReasons => Draft.ExemptionReasons.Count > 0;
@@ -192,6 +204,7 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
             ClearFindings();
             OnPropertyChanged(nameof(IsZugferd));
             OnPropertyChanged(nameof(IsXRechnung));
+            OnPropertyChanged(nameof(AsksForDeliveryPlace));
             OnPropertyChanged(nameof(OutputFormatHint));
             OnPropertyChanged(nameof(BuyerReferenceLabel));
             OnPropertyChanged(nameof(SuggestsXRechnung));
@@ -409,6 +422,7 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
         TableDetection = detection.CanAssignColumns ? detection : null;
         TableMessage = TableAssignment.Describe(detection);
         SetOwnCompanyProposal(detection.OwnCompanyProposal);
+        BuyerMemory.Refresh();
         RecalculateTotals();
     }
 
@@ -587,12 +601,9 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
         Totals = InvoiceCalculator.Calculate(invoice);
 
         ValidationReport ruleReport = _service.ValidateInvoice(invoice, Draft.OutputFormat);
-        ShowFindings(buildReport.Concat(ruleReport));
-
-        statusMessage = ruleReport.HasErrors
-            ? $"{Plural.Count(ruleReport.ErrorCount, "Angabe", "Angaben")} "
-              + $"{Plural.Word(ruleReport.ErrorCount, "muss", "müssen")} noch korrigiert werden."
-            : "Die Angaben sind vollständig und in sich stimmig.";
+        ValidationReport report = buildReport.Concat(ruleReport);
+        ShowFindings(report);
+        statusMessage = FormStatusText.For(report);
 
         return ruleReport.HasErrors ? null : invoice;
     }
@@ -608,6 +619,7 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
     public void Reset()
     {
         Draft.Reset();
+        BuyerMemory.Reset();
         ZugferdAvailable = true;
         Prefill = null;
         TableDetection = null;

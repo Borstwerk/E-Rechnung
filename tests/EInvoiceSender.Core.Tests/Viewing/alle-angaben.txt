@@ -1,0 +1,104 @@
+[Rechnung]
+Rechnungsnummer: FREMD-1
+Rechnungsdatum: 15.03.2026
+Art der Rechnung: 380 – Handelsrechnung
+Lieferdatum: 14.03.2026
+Leistungszeitraum von: 01.03.2026
+Leistungszeitraum bis: 31.03.2026
+Steuerdatum: 16.03.2026
+Steuerdatum richtet sich nach: 5 – Rechnungsdatum
+Käuferreferenz oder Leitweg-ID: KREF
+Bestellnummer: BESTELLUNG-1
+Auftragsnummer: AUFTRAG-1
+Vertragsnummer: VERTRAG-1
+Projekt: PROJEKT-1 / Projektname
+Wareneingang: EINGANG-1
+Lieferschein: LIEFERSCHEIN-1
+Ausschreibung oder Los: LOS-1
+Gegenstand der Rechnung: OBJEKT-1 (Liste AWV)
+Buchungsreferenz des Käufers: KTO-KOPF
+Frühere Rechnung: FRUEHER-1 vom 01.01.2026
+[Rechnungssteller]
+Name: Verkäufer GmbH
+Handelsname: V-Handelsname
+Anschrift: V-Straße / V-Zusatz / V-Zusatz2 / V-PLZ V-Ort / V-Region / Deutschland
+USt-IdNr.: DE123456789
+Steuernummer: 11/222/33333
+Registernummer: V-Register (Liste 0002)
+Verkäuferkennung: V-ID / 4000000000100 (Liste 0088)
+Rechtliche Angaben: V-Rechtliches
+Ansprechpartner: V-Person
+Telefon: V-Telefon
+E-Mail: V@example.invalid
+Elektronische Adresse: v-adresse@example.invalid (E-Mail)
+[Empfänger]
+Name: Käufer AG
+Handelsname: K-Handelsname
+Anschrift: K-Straße / K-Zusatz / K-Zusatz2 / K-PLZ K-Ort / K-Region / Deutschland
+USt-IdNr.: DE987654321
+Registernummer: K-Register (Liste 0002)
+Käuferkennung: K-ID
+Ansprechpartner: K-Person
+Telefon: K-Telefon
+E-Mail: K@example.invalid
+Elektronische Adresse: 04011000-1234512345-06 (Liste 0204)
+[Lieferung an]
+Name: Lager Nord
+Kennung des Lieferorts: L-ID
+Anschrift: L-Straße / L-Zusatz / L-Zusatz2 / L-PLZ L-Ort / L-Region / Deutschland
+[Zahlungsempfänger]
+Name: Factoring GmbH
+Kennung: Z-ID
+Registernummer: Z-Register (Liste 0002)
+[Steuervertreter]
+Name: Steuervertreter KG
+USt-IdNr.: DE111111111
+Anschrift: S-Straße / S-Zusatz / S-Zusatz2 / S-PLZ S-Ort / S-Region / Deutschland
+[Positionen]
+Pos.: 1
+Bezeichnung: Artikelname / Artikelbeschreibung / Bemerkung: Positionsbemerkung / Artikelnummer: ART-V / Artikelnummer des Käufers: ART-K / Artikelkennung: 4000000000001 (Liste 0160) / Einordnung: KL-1 (Liste TST) / Fassung der Einordnung: 7 / Ursprungsland: Österreich / Farbe: Rot / Länge: 2 m / Leistung von 01.02.2026 / Leistung bis 28.02.2026 / Bestellposition: BP-7 / Gegenstand: OBJ-POS (Liste AWV) / Buchungsreferenz: KTO-POS / Rabatt: 11,00 EUR, Positionsrabatt, Grund Nr. 95, 10 % von 110,00 EUR / Zuschlag: 12,00 EUR, Positionszuschlag, Grund Nr. FC, 10 % von 120,00 EUR
+Menge: 1.000 C62 – Stück
+Preis: 10,00 EUR / je 10 C62 – Stück / vor Nachlass 12,3456 EUR / Nachlass 2,3456 EUR / vor Nachlass je 10 C62 – Stück
+Steuer: S – Regelbesteuerung / 19 %
+Betrag: 1.001,00 EUR
+[Rabatte und Zuschläge]
+Rabatt: 13,00 EUR / Rechnungsrabatt / Grund Nr. 95 / 10 % von 130,00 EUR / Steuer S – Regelbesteuerung, 19 %
+Zuschlag: 14,00 EUR / Rechnungszuschlag / Grund Nr. FC / 10 % von 140,00 EUR / Steuer S – Regelbesteuerung, 19 %
+[Steuer]
+S – Regelbesteuerung, 19 %: Netto 1.002,00 EUR / Steuer 190,38 EUR / Begründung: Begründungstext / Begründung: VATEX-EU-IC – Innergemeinschaftliche Lieferung, steuerfrei
+[Summen]
+Summe der Positionen: 1.001,00 EUR
+Summe der Rabatte: 13,00 EUR
+Summe der Zuschläge: 14,00 EUR
+Netto: 1.002,00 EUR
+Umsatzsteuer: 190,38 EUR
+Umsatzsteuer in Buchungswährung: 180,11 CHF
+Brutto: 1.192,38 EUR
+Bereits gezahlt: 92,00 EUR
+Rundung: 0,02 EUR
+Zu zahlen: 1.100,40 EUR
+Währung: EUR – Euro
+Buchungswährung der Umsatzsteuer: CHF – Schweizer Franken
+[Zahlung]
+Fällig am: 15.04.2026
+Zahlungsbedingungen: Zahlbar bald
+Verwendungszweck: ZWECK-1
+Zahlungsweg: 58 – SEPA-Überweisung
+Erläuterung: Überweisung bitte
+Kontoinhaber: Kontoinhaber
+IBAN oder Kontonummer: DE89370400440532013000
+BIC: COBADEFFXXX
+Karte: 1234
+Karteninhaber: Karteninhaber
+Abbuchung vom Konto: DE02120300000000202051
+Mandatsreferenz: MANDAT-1
+Gläubiger-ID: DE98ZZZ09999999999
+[Bemerkungen]
+Bemerkung (AAK): Bemerkung mit Code
+Bemerkung: Bemerkung ohne Code
+[Anlagen]
+ANLAGE-1: stunden.pdf / Stundenzettel / Größe 10 Bytes / Dateityp application/pdf / Adresse https://example.invalid/anlage
+[Format]
+Profil: EN 16931 (COMFORT)
+Geschäftsprozess: PROZESS-1
+[Nicht gezeigt]

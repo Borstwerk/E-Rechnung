@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using EInvoiceSender.Core.Security;
 using EInvoiceSender.Core.Services;
 using EInvoiceSender.Core.Validation;
+using EInvoiceSender.Core.Viewing;
 using EInvoiceSender.Core.Zugferd;
 using Microsoft.Extensions.Logging;
 
@@ -205,7 +206,10 @@ public sealed partial class EInvoiceCheckService : IEInvoiceCheckService
             sha256,
             info,
             inspection.Summary,
-            report.Build());
+            report.Build())
+        {
+            Page = Page(inspection),
+        };
     }
 
     /// <summary>
@@ -228,7 +232,7 @@ public sealed partial class EInvoiceCheckService : IEInvoiceCheckService
         string sha256 = Convert.ToHexStringLower(SHA256.HashData(xml));
         CiiInspection inspection = _inspector.Inspect(xml);
 
-        if (inspection.Status != CiiStructureStatus.Cii)
+        if (inspection.Status is not (CiiStructureStatus.Cii or CiiStructureStatus.Ubl))
         {
             ReportXmlFileFailure(inspection.Status, xml.Length, report);
 
@@ -240,8 +244,14 @@ public sealed partial class EInvoiceCheckService : IEInvoiceCheckService
 
         return new CheckEInvoiceResult(
             Completed: true, Canceled: false, fileName, xml.Length, sha256,
-            DocumentInfo: null, inspection.Summary, report.Build());
+            DocumentInfo: null, inspection.Summary, report.Build())
+        {
+            Page = Page(inspection),
+        };
     }
+
+    private static InvoicePage? Page(CiiInspection inspection)
+        => inspection.Invoice is { } invoice ? new InvoicePage(invoice) : null;
 
     /// <summary>Meldet, warum sich eine einzelne XML-Datei nicht auswerten ließ.</summary>
     private static void ReportXmlFileFailure(
@@ -252,10 +262,6 @@ public sealed partial class EInvoiceCheckService : IEInvoiceCheckService
             CiiStructureStatus.TooLarge => (
                 CheckRuleIds.InvoiceXmlTooLarge,
                 "Die XML-Datei ist zu groß und wurde aus Sicherheitsgründen nicht verarbeitet."),
-            CiiStructureStatus.Ubl => (
-                CheckRuleIds.UnsupportedInvoiceFormat,
-                "Die Datei enthält eine Rechnung in der XML-Sprache UBL. Das kann eine XRechnung "
-                + "sein, UBL wird hier aber nicht ausgewertet. Ausgewertet wird die XML-Sprache CII."),
             CiiStructureStatus.NotCii => (
                 CheckRuleIds.InvoiceXmlNotCii,
                 "Die Datei ist lesbares XML, enthält aber keine Rechnung, die diese Anwendung "

@@ -334,6 +334,18 @@ public sealed class EndToEndConformanceTests : IDisposable
         await AssertDraftIsConformant(draft);
     }
 
+    /// <summary>ER-070-TAX-01: Eine Gutschrift zu einer innergemeinschaftlichen Lieferung.</summary>
+    [Fact]
+    public async Task GutschriftZurInnergemeinschaftlichenLieferungIstGültig()
+    {
+        InvoiceDraft draft = SelectableCategoryDrafts.For(VatCategory.IntraCommunitySupply);
+        draft.Kind = InvoiceKind.CreditNote;
+        draft.PrecedingInvoiceNumber = "RE-2026-0099";
+        draft.DueDate = null;
+
+        await AssertDraftIsConformant(draft);
+    }
+
     public static TheoryData<VatCategory, bool> SelectableCategoryCases()
     {
         var data = new TheoryData<VatCategory, bool>();
@@ -345,6 +357,7 @@ public sealed class EndToEndConformanceTests : IDisposable
 
         data.Add(VatCategory.Exempt, true);
         data.Add(VatCategory.ReverseCharge, true);
+        data.Add(VatCategory.IntraCommunitySupply, true);
 
         return data;
     }

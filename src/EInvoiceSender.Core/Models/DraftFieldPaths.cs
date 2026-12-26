@@ -12,6 +12,9 @@ public static class DraftFieldPaths
         ["IssueDate"] = nameof(InvoiceDraft.IssueDate),
         ["DueDate"] = nameof(InvoiceDraft.DueDate),
         ["DeliveryDate"] = nameof(InvoiceDraft.DeliveryDate),
+        ["DeliveryAddress.Country"] = nameof(InvoiceDraft.DeliveryCountry),
+        ["DeliveryAddress.PostalCode"] = nameof(InvoiceDraft.DeliveryPostalCode),
+        ["DeliveryAddress.City"] = nameof(InvoiceDraft.DeliveryCity),
         ["BillingPeriod"] = nameof(InvoiceDraft.BillingPeriodStart),
         ["Kind"] = nameof(InvoiceDraft.Kind),
         ["PrecedingInvoice.Number"] = nameof(InvoiceDraft.PrecedingInvoiceNumber),
@@ -37,6 +40,8 @@ public static class DraftFieldPaths
         ["Buyer.Address.Country"] = nameof(InvoiceDraft.BuyerCountry),
         ["Buyer.VatId"] = nameof(InvoiceDraft.BuyerVatId),
         ["Buyer.Email"] = nameof(InvoiceDraft.BuyerEmail),
+
+        ["ExemptionReasons"] = nameof(InvoiceDraft.ExemptionReasons),
 
         ["Payment"] = nameof(InvoiceDraft.BankIban),
         ["Payment.BankAccount"] = nameof(InvoiceDraft.BankIban),
