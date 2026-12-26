@@ -286,3 +286,20 @@ Alle Tests stehen in `MarginColumnTests`.
 - **Nebenbei behoben:** Eine USt-IdNr. mit XI (Nordirland) galt als ungültig. Fehlte die Begründung,
   nannte der Befund immer die Regel für Kategorie E. „Zum Feld“ führt jetzt auch zur Begründung.
 - **Offen:** das Formular am Windows-Rechner, siehe `RELEASE-CHECKLIST.md`.
+
+### ER-070-LES-01
+
+- **Vollständig:** `alle-angaben.xml` enthält jede Angabe der Norm. `InvoicePageTests` ändert jeden
+  Wert und jedes Attribut darin einzeln, und jedes Mal ändert sich die Seite.
+- **Eigene Rechnungen:** Alle 16 Sollfassungen werden gelesen und mit den Ausgangsdaten verglichen.
+- **Fremde Rechnungen:** einmalig alle 42 CII-Dateien der
+  [KoSIT-Testsammlung](https://github.com/itplr-kosit/xrechnung-testsuite) (Stand 23.12.2026,
+  Apache-Lizenz 2.0), dazu die Musterdatei, zusammen 4.731 Werte. Verglichen wurde mit der Umrechnung
+  `cii-xr.xsl`, die Mustang mitliefert. Kein Wert fehlte. Diese Umrechnung vertauscht die beiden
+  Steuersummen BT-110 und BT-111; hier gilt die amtliche Prüfregel BR-CO-15.
+- Die Sammlung liegt nicht im Repository. Sie enthält keine Dateien in MINIMUM, BASIC und
+  EXTENDED. Diese Profile sind nur mit selbst gebauten Beispielen geprüft.
+- Der Ablauf im echten ViewModel mit CII, 1.000 Positionen, beschädigter XML und gewöhnlicher PDF
+  stimmt. 1.000 Positionen sind unter Linux nach etwa einer halben Sekunde gelesen.
+- 2.558 Kerntests und 163 Integrationstests grün, 17 Brechproben rot, Gegenprobe grün.
+- **Offen:** das Fenster am Windows-Rechner, siehe `RELEASE-CHECKLIST.md`.
