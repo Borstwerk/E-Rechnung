@@ -492,6 +492,13 @@ Musterrechnungen liegen nicht im Repository.
 - `EndToEndConformanceTests` führt eine Rechnung mit Rabatt und eine über zwei
   Seiten mit Gruppen bis zur geprüften Datei.
 
+### Mehrere PDFs nacheinander 0.6.0
+
+- `InvoiceBatchTests` und `PdfDropTests` (ER-060-BAT-01) prüfen die Liste im
+  Kern: alle Zustandswechsel, doppelte Dateien, Ordner und andere Dateitypen.
+- `InvoiceBatchFlowTests` prüft die Anbindung im Quelltext. Ein neues Feld in
+  einem der fünf Schritte, das `Reset` nicht zurücksetzt, lässt ihn scheitern.
+
 ### Rabatt, Versand und neue Version 0.3.5
 
 - `UpdateLinkTests` (ER-035-UPD-01) sichert die feste Adresse und dass der

@@ -9,7 +9,7 @@ Spalte was ist. Danach klappt es bei jeder weiteren Rechnung mit diesem Aufbau.
 |---|---|---|---|---|
 | 1 | ER-060-QUA-01 – Tabellenerkennung aufräumen | Grundlage für 2 | mittel | offen |
 | 2 | ER-060-TAB-01 – Tabellenaufbau zeigen und merken | hoch | groß | offen |
-| 3 | ER-060-BAT-01 – Mehrere PDFs nacheinander | hoch | mittel | offen |
+| 3 | ER-060-BAT-01 – Mehrere PDFs nacheinander | hoch | mittel | umgesetzt, Fenster ungeprüft |
 | 4 | ER-060-UPD-01 – An neue Versionen erinnern | mittel | klein | offen |
 | 5 | ER-060-DEP-01 – Pakete und Prüfsummen pflegen | Wartung | klein | offen |
 | 6 | ER-060-REL-01 – Version 0.6.0 veröffentlichen | Abschluss | klein | offen |
@@ -301,4 +301,25 @@ eigene Anforderung.
 
 ## Nachweise
 
-Noch keine. Hier trägt jede Umsetzung ihre Akzeptanzkriterien und Belege ein.
+Hier trägt jede Umsetzung ihre Akzeptanzkriterien und Belege ein.
+
+### ER-060-BAT-01
+
+„Durchlauf“ meint einen Probelauf in der Cloud mit den echten ViewModels und dem echten Kern,
+aber ohne Fenster: fünf PDFs, davon eine beschädigt, eine mit fehlenden Schriften und
+übersprungen, drei erzeugt. Er liegt nicht im Repository.
+
+| Kriterium | Beleg |
+|---|---|
+| 1 mehrere PDFs annehmen, einzelne wie bisher | `PdfDropTests`, `InvoiceBatchFlowTests`; Durchlauf: eine einzelne PDF zeigt keine Liste, eine andere ersetzt sie |
+| 2 „Rechnung 2 von 5“ und Liste mit Stand | `InvoiceBatchTests` für Position, Zusammenfassung und jeden Stand |
+| 3 „Nächste Rechnung“, Überspringen, wieder aufrufen | `InvoiceBatchTests` für alle Wechsel, `WizardFinishTests`; Durchlauf aus den Schritten 1, 2 und 5 |
+| 4 Ungeeignete hält nicht auf | Durchlauf mit beschädigter und mit inzwischen gelöschter PDF |
+| 5 jede einzeln bestätigt | `InvoiceBatchFlowTests`: nur ein Weg zur Erzeugung, Zustimmungen beginnen bei „nein“; Durchlauf ebenso |
+| 6 nichts bleibt stehen | `JedesFeldJedesSchrittsWirdZurückgesetzt` und `InvoiceDraftResetTests`; Durchlauf vergleicht 140 Angaben der Schritte 2 bis 5 nach jedem Wechsel mit dem Anfangszustand |
+| 7 Doppelte, andere Dateitypen, Ordner | `InvoiceBatchTests`, `PdfDropTests` |
+| 8 Rückfrage bei „Neue Rechnung“ | `InvoiceBatchFlowTests`; Durchlauf mit „Nein“ |
+| 9 nicht gespeichert, steht daneben | `InvoiceBatchFlowTests` |
+
+**Nicht geprüft:** Aussehen, Maus, Tastatur und Hereinziehen im laufenden Fenster. Der Durchlauf
+mit fünf PDFs am Windows-Rechner steht in der [Release-Checkliste](RELEASE-CHECKLIST.md).

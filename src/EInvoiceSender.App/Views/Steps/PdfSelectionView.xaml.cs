@@ -19,7 +19,7 @@ public partial class PdfSelectionView : UserControl
     /// </summary>
     private async void OnSelectClicked(object sender, RoutedEventArgs e)
     {
-        if (DataContext is not PdfSelectionViewModel viewModel)
+        if (Window.GetWindow(this)?.DataContext is not MainViewModel viewModel)
         {
             return;
         }
@@ -29,6 +29,7 @@ public partial class PdfSelectionView : UserControl
             Title = "PDF-Rechnung auswählen",
             Filter = "PDF-Dateien (*.pdf)|*.pdf",
             CheckFileExists = true,
+            Multiselect = true,
         };
 
         if (dialog.ShowDialog(Window.GetWindow(this)) != true)
@@ -38,7 +39,7 @@ public partial class PdfSelectionView : UserControl
 
         try
         {
-            await viewModel.InspectAsync(dialog.FileName).ConfigureAwait(true);
+            await viewModel.TakeFilesAsync(dialog.FileNames).ConfigureAwait(true);
         }
         catch (Exception exception)
         {

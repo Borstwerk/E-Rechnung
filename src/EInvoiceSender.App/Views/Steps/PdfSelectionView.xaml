@@ -21,7 +21,7 @@
     </Grid.RowDefinitions>
 
     <TextBlock Grid.Row="0" Grid.Column="0" TextWrapping="Wrap"
-               Text="Ziehen Sie Ihre fertige PDF-Rechnung in dieses Fenster oder wählen Sie sie aus. Die Datei wird nur gelesen und niemals verändert." />
+               Text="Ziehen Sie Ihre fertige PDF-Rechnung in dieses Fenster oder wählen Sie sie aus. Mehrere PDFs bearbeiten Sie nacheinander. Die Datei wird nur gelesen und niemals verändert." />
 
     <StackPanel Grid.Row="1" Grid.Column="0" Orientation="Horizontal" Margin="0,12,0,0">
       <Button Content="PDF-Rechnung _auswählen ..." Click="OnSelectClicked" TabIndex="1"

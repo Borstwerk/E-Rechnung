@@ -109,6 +109,12 @@ aussieht.
 - [ ] In Schritt 2 ein Feld von Hand ändern, zurückgehen und eine andere PDF
   wählen: Alle Felder stammen aus der neuen PDF, die Statuszeile sagt das. Mit
   derselben PDF bleibt die Eingabe stehen (ER-033-UI-02).
+- [ ] Fünf PDFs auf einmal hereinziehen, eine davon ungeeignet (ER-060-BAT-01): eine
+  überspringen, die übrigen erzeugen, die übersprungene wieder aufrufen. Die Liste stimmt nach
+  jedem Schritt, in jedem Formular stehen nur Angaben aus der eigenen PDF, und die Liste ist
+  mit Maus und Tastatur bedienbar.
+- [ ] „Neue Rechnung“ bei noch offenen PDFs: Die Rückfrage erscheint, „Nein“ ändert nichts.
+- [ ] Mehrere PDFs über den Dateidialog wählen; eine einzelne PDF zeigt keine Liste.
 - [ ] Einstellungen ändern und schließen: neue Vorgaben gelten ohne Neustart für den nächsten Vorgang.
 - [ ] Ein bereits ausgefülltes Formular bleibt durch bloßes Speichern der Einstellungen unberührt.
 - [ ] Ist Schritt 2 bereits offen, erscheint die vorgesehene Rückfrage; „Für diese Rechnung übernehmen“ aktualisiert ausschließlich Verkäufer- und Bankangaben.
