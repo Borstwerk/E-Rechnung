@@ -117,6 +117,8 @@ aussieht.
   überspringen, die übrigen erzeugen, die übersprungene wieder aufrufen. Die Liste stimmt nach
   jedem Schritt, in jedem Formular stehen nur Angaben aus der eigenen PDF, und die Liste ist
   mit Maus und Tastatur bedienbar.
+- [ ] In Schritt 3 bestätigen, dann eine andere einzelne PDF hereinziehen (ER-060-FIX-01): Sie
+  steht in der Liste, und die erzeugte E-Rechnung enthält die zuerst gewählte PDF.
 - [ ] „Neue Rechnung“ bei noch offenen PDFs: Die Rückfrage erscheint, „Nein“ ändert nichts.
 - [ ] Mehrere PDFs über den Dateidialog wählen; eine einzelne PDF zeigt keine Liste.
 - [ ] Einstellungen ändern und schließen: neue Vorgaben gelten ohne Neustart für den nächsten Vorgang.

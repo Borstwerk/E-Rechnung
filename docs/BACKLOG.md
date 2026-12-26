@@ -24,12 +24,6 @@ mit Positiv- und ebenso strengen Negativfällen (DEC-009).
 
 ## Bedienung
 
-- **Fehler: Eine einzelne PDF lässt sich in jedem Schritt hereinziehen.** Geschieht das in
-  Schritt 3 nach der Bestätigung, bleibt die Bestätigung stehen, und „Weiter“ erzeugt aus der
-  neuen PDF eine E-Rechnung mit den Angaben der alten. Gefunden am 26.12.2026 bei
-  ER-060-BAT-01, vorhanden mindestens seit 0.5.0. Die Liste mehrerer PDFs ist nicht betroffen,
-  dort wird nur angehängt. Naheliegend: ab Schritt 2 nur anhängen oder ablehnen. Sollte vor
-  der nächsten Veröffentlichung behoben sein.
 - **K (innergemeinschaftliche Lieferung) und O (nicht steuerbar) anbieten.** K
   braucht ein Feld für das Lieferland, O eine XML ohne Steuersatz und
   USt-IdNr. des Verkäufers. Beide sind seit ER-032-TAX-01 nicht mehr wählbar.

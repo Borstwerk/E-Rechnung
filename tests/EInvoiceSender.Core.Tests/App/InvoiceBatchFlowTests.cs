@@ -117,6 +117,27 @@ public sealed class InvoiceBatchFlowTests
             generate.IndexOf("else", StringComparison.Ordinal));
     }
 
+    /// <summary>
+    /// ER-060-FIX-01: Eine hereingezogene PDF ersetzt die bisherige nur in
+    /// Schritt 1. Sonst entstünde aus der neuen PDF eine E-Rechnung mit den
+    /// bestätigten Angaben der alten.
+    /// </summary>
+    [Fact]
+    public void AbSchrittZweiErsetztKeineDateiDieRechnungInArbeit()
+    {
+        string take = Body(MainSource(), "public async Task TakeFilesAsync(");
+
+        Assert.Contains(
+            "bool startsAnew = CurrentStep == WizardStep.SelectPdf\n"
+            + "            && !_batch.HasSeveral && !IsBusy && !PdfSelection.IsChecking;",
+            take, StringComparison.Ordinal);
+
+        string[] replacing = [.. take.Split("if (").Where(part => part.Contains("_batch.Start(", StringComparison.Ordinal))];
+
+        Assert.Equal(2, replacing.Length);
+        Assert.All(replacing, part => Assert.StartsWith("startsAnew", part, StringComparison.Ordinal));
+    }
+
     [Fact]
     public void NeueRechnungFragtBevorSieDieListeVerwirft()
     {

@@ -12,7 +12,8 @@ Spalte was ist. Danach klappt es bei jeder weiteren Rechnung mit diesem Aufbau.
 | 3 | ER-060-BAT-01 – Mehrere PDFs nacheinander | hoch | mittel | umgesetzt, Fenster ungeprüft |
 | 4 | ER-060-UPD-01 – An neue Versionen erinnern | mittel | klein | umgesetzt, Fenster ungeprüft |
 | 5 | ER-060-DEP-01 – Pakete und Prüfsummen pflegen | Wartung | klein | umgesetzt, PDFsharp bleibt |
-| 6 | ER-060-REL-01 – Version 0.6.0 veröffentlichen | Abschluss | klein | offen |
+| 6 | ER-060-FIX-01 – Hereingezogene PDF ersetzt keine Rechnung in Arbeit | hoch | klein | umgesetzt, Fenster ungeprüft |
+| 7 | ER-060-REL-01 – Version 0.6.0 veröffentlichen | Abschluss | klein | offen |
 
 TAB-01 braucht QUA-01. TAB-01 und BAT-01 ändern beide `MainViewModel` und laufen deshalb
 nacheinander. UPD-01 und DEP-01 sind unabhängig und jederzeit möglich.
@@ -203,6 +204,20 @@ damit sie ohne Oberfläche prüfbar ist. Ansatzpunkte: `MainWindow.xaml.cs` (`Is
 für jedes Feld belegt, dass nichts aus der vorigen Rechnung übrig bleibt; am Windows-Rechner ein
 Durchlauf mit fünf PDFs, davon eine ungeeignet und eine übersprungen.
 
+## ER-060-FIX-01 – Hereingezogene PDF ersetzt keine Rechnung in Arbeit
+
+Gefunden bei BAT-01, am 26.12.2026 vom Auftraggeber zur Behebung freigegeben. Der Fehler steckt
+auch in 0.5.0.
+
+**Befund:** Eine einzelne PDF ließ sich in jedem Schritt hereinziehen. Nach der Bestätigung in
+Schritt 3 blieb die Bestätigung stehen, und „Weiter“ erzeugte aus der neuen PDF eine E-Rechnung
+mit den Angaben der alten.
+
+1. Nur in Schritt 1 ersetzt eine hereingezogene PDF die bisherige.
+2. Ab Schritt 2 wird sie an die Liste angehängt. PDF, Eingaben und Bestätigung der Rechnung in
+   Arbeit bleiben unverändert, und die Statuszeile sagt das.
+3. Dasselbe gilt in Schritt 1, solange die vorige PDF noch geprüft wird.
+
 ## ER-060-UPD-01 – An neue Versionen erinnern
 
 **Empfehlung: ohne Internet.** Seit ER-035-UPD-01 baut die Anwendung selbst keine Verbindung
@@ -335,7 +350,7 @@ AGPL-3.0 oder einer kostenpflichtigen Lizenz, 6.2.4 unter MIT.
 | 2 `Microsoft.Extensions.*` bei 10 | 10.0.16, auch `ProtectedData` |
 | 3 Lesen und Schreiben von PDFs | Erkennungstests und externe Prüfwerkzeuge je Commit grün. PDFium und SkiaSharp sind mit PDFtoImage 5.4.0 unverändert |
 | 4 Lizenzen und Hinweise | an NuGet-Paketen und Quelltext-Tags geprüft, `ThirdPartyNoticeTests` grün. MimeKit 4.18.2 hat keinen Tag; der Text stammt von 4.18.1 und ist gleich wie bei 4.17.0 |
-| 5 Dependabot | `.github/dependabot.yml`, zusätzlich ohne `ProtectedData` 11 und ohne PdfSharp ab 6.5. Ob GitHub die Datei annimmt, zeigt sich erst nach dem Zusammenführen |
+| 5 Dependabot | `.github/dependabot.yml`, zusätzlich ohne `ProtectedData` 11 und ohne PdfSharp ab 6.5. GitHub hat die Datei geprüft und angenommen |
 | 6 Unix-Zeilenenden | `Test-ReleasePackaging.ps1` lehnt ein Wagenrücklaufzeichen ab; `sha256sum -c` unter Linux ausgeführt |
 
 Die eigene Vorgabe für `System.Security.Cryptography.Pkcs` entfällt. MimeKit 4.18.2 verlangt
@@ -355,6 +370,14 @@ selbst 10.0.13; angreifbar sind Fassungen bis 10.0.12.
 
 **Nicht geprüft:** das Aussehen und die Bedienung im laufenden Fenster. Das geht nur unter
 Windows und steht in der [Release-Checkliste](RELEASE-CHECKLIST.md).
+
+### ER-060-FIX-01
+
+| Kriterium | Beleg |
+|---|---|
+| 1 bis 3 | `AbSchrittZweiErsetztKeineDateiDieRechnungInArbeit`, vor der Behebung rot. Durchlauf wie bei BAT-01 mit einer weiteren PDF in den Schritten 2, 3 und 5 und während der Prüfung: vorher fünf Abweichungen, danach keine |
+
+**Nicht geprüft:** das Hereinziehen im laufenden Fenster, siehe Release-Checkliste.
 
 ### ER-060-BAT-01
 
