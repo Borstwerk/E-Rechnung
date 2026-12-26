@@ -2,48 +2,6 @@ using System.Globalization;
 
 namespace EInvoiceSender.Core.Pdf.Detection;
 
-/// <summary>Was in einer Spalte der Positionstabelle steht.</summary>
-internal enum ColumnRole
-{
-    Position,
-    ArticleNumber,
-    Description,
-    Quantity,
-    Unit,
-
-    /// <summary>
-    /// Bekannt, aber fachlich unbeteiligt: Das Lieferdatum je Position
-    /// wird gelesen, damit die Spalte zugeordnet werden kann, und danach
-    /// verworfen. Es erzeugt kein Rechnungsfeld.
-    /// </summary>
-    DeliveryDate,
-
-    UnitPrice,
-
-    /// <summary>Der Rabatt der Position, in Prozent oder Euro.</summary>
-    Allowance,
-
-    /// <summary>
-    /// Der Nettogesamtpreis der Position. Er wird gegen Menge mal
-    /// Einzelpreis abzüglich Rabatt geprüft und nicht als eigener Wert weitergetragen.
-    /// </summary>
-    LineTotal,
-
-    Vat,
-
-    /// <summary>
-    /// Der ausgeschriebene Steuerbetrag der Position – reine Evidenz.
-    /// Stimmt er nicht, ist die Tabelle nicht verstanden.
-    /// </summary>
-    LineVatAmount,
-
-    /// <summary>
-    /// Der ausgeschriebene Bruttobetrag der Position – ebenfalls reine
-    /// Evidenz.
-    /// </summary>
-    LineGrossTotal,
-}
-
 /// <param name="TextLimit">
 /// Bis hierhin darf ein fortlaufender Bezeichnungstext reichen: bis zur
 /// Beschriftung der nächsten Spalte.
@@ -70,6 +28,9 @@ internal sealed record HeaderLayout(
 internal static class PositionTableHeader
 {
     private const double MaximumHeaderRowDistanceInPoints = 24d;
+
+    /// <summary>So viele Zeilen darf ein Kopf höchstens haben.</summary>
+    private const int MaximumHeaderRows = 3;
 
     /// <summary>
     /// Größter Abstand zwischen zwei Wörtern desselben Textes. Was
@@ -192,51 +153,80 @@ internal static class PositionTableHeader
     ];
 
     /// <summary>
-    /// Ersetzt zwei Kopfzeilen durch eine, wenn sie zusammen einen bekannten
-    /// Tabellenkopf ergeben. Alle anderen Zeilen bleiben, wie sie sind.
+    /// Ersetzt zwei oder drei Kopfzeilen durch eine, wenn sie zusammen einen
+    /// bekannten Tabellenkopf ergeben. Alle anderen Zeilen bleiben, wie sie
+    /// sind.
     /// </summary>
-    public static List<PdfTextLine> JoinTwoLineHeaders(IReadOnlyList<PdfTextLine> lines)
+    public static List<PdfTextLine> JoinHeaderRows(IReadOnlyList<PdfTextLine> lines)
     {
         var joined = new List<PdfTextLine>(lines.Count);
 
         for (int index = 0; index < lines.Count; index++)
         {
-            if (index + 1 < lines.Count && TryJoinHeader(lines[index], lines[index + 1]) is { } header)
-            {
-                joined.Add(header);
-                index++;
-                continue;
-            }
-
-            joined.Add(lines[index]);
+            (PdfTextLine line, int rows) = JoinHeaderFrom(lines, index);
+            joined.Add(line);
+            index += rows - 1;
         }
 
         return joined;
     }
 
-    private static PdfTextLine? TryJoinHeader(PdfTextLine upper, PdfTextLine lower)
+    /// <summary>
+    /// Der längste bekannte Kopf, der in dieser Zeile beginnt, und wie viele
+    /// Zeilen er umfasst. Ohne einen solchen bleibt die Zeile allein.
+    ///
+    /// Drei Zeilen entstehen auch, wenn „Pos.“ mittig neben „Einzel-“ über
+    /// „preis“ steht. Die ersten beiden ergeben dann noch keinen Kopf.
+    /// </summary>
+    private static (PdfTextLine Line, int Rows) JoinHeaderFrom(IReadOnlyList<PdfTextLine> lines, int first)
     {
-        double distance = lower.Top - upper.Top;
+        (PdfTextLine Line, int Rows) best = (lines[first], 1);
+        PdfTextLine joined = lines[first];
 
-        // Ist schon die untere Zeile allein ein Kopf, gehört die obere nicht dazu.
-        if (upper.PageNumber != lower.PageNumber
-            || distance is <= 0d or > MaximumHeaderRowDistanceInPoints
-            || TryBuildHeader(lower) is not null)
+        for (int rows = 2; rows <= MaximumHeaderRows && first + rows <= lines.Count; rows++)
         {
-            return null;
+            PdfTextLine lower = lines[first + rows - 1];
+            double distance = lower.Top - joined.Top;
+
+            // Ist schon die untere Zeile allein ein Kopf, gehört das darüber nicht dazu.
+            if (joined.PageNumber != lower.PageNumber
+                || distance is <= 0d or > MaximumHeaderRowDistanceInPoints
+                || TryBuildHeader(lower) is not null)
+            {
+                break;
+            }
+
+            // Eine reine Währungszeile liest die Tabelle selbst, und zwar nur einmal.
+            if (TryBuildHeader(joined) is { } above && PositionRowReader.IsCurrencyRow(lower, above, joined.Top))
+            {
+                break;
+            }
+
+            // Dasselbe gilt, wenn die unteren beiden Zeilen für sich ein Kopf sind.
+            if (rows > 2
+                && best.Rows == 1
+                && IsHeader(TwoLineHeader.Join(lines[first + rows - 2], lower, MaximumWordGapInPoints)))
+            {
+                break;
+            }
+
+            if (TwoLineHeader.Join(joined, lower, MaximumWordGapInPoints) is not { } next)
+            {
+                break;
+            }
+
+            joined = next;
+
+            if (IsHeader(joined))
+            {
+                best = (joined, rows);
+            }
         }
 
-        // Eine reine Währungszeile liest die Tabelle selbst, und zwar nur einmal.
-        if (TryBuildHeader(upper) is { } single && PositionRowReader.IsCurrencyRow(lower, single, upper.Top))
-        {
-            return null;
-        }
-
-        return TwoLineHeader.Join(upper, lower, MaximumWordGapInPoints) is { } joined
-               && TryBuildHeader(joined) is not null
-            ? joined
-            : null;
+        return best;
     }
+
+    private static bool IsHeader(PdfTextLine? line) => line is not null && TryBuildHeader(line) is not null;
 
     /// <summary>
     /// Liest die Zeile als Tabellenkopf. Liefert <see langword="null"/>, sobald
@@ -269,7 +259,7 @@ internal static class PositionTableHeader
         HeaderSpan[] ordered = [.. selected.OrderBy(span => span.Left)];
 
         if (ordered.Zip(ordered.Skip(1)).Any(pair => pair.First.Right >= pair.Second.Left)
-            || !HasSupportedOrder(ordered)
+            || !HasSupportedOrder([.. ordered.Select(span => span.Role)])
             || HasUnclearMeaning(ordered))
         {
             return null;
@@ -277,8 +267,59 @@ internal static class PositionTableHeader
 
         return new HeaderLayout(line, BuildColumns(ordered), CountsHours(ordered) ? HourUnitCode : null)
         {
-            AllowanceSign = ReadAllowanceSign(ordered, normalized),
+            AllowanceSign = ReadAllowanceSign(ordered.Where(span => span.Role == ColumnRole.Allowance)
+                .Select(span => string.Concat(normalized[span.StartIndex..(span.EndIndex + 1)]))
+                .FirstOrDefault(string.Empty)),
         };
+    }
+
+    /// <summary>
+    /// Baut den Kopf aus einer Zuordnung des Anwenders. Hier ist jede
+    /// Beschriftung erlaubt; Reihenfolge und Abgrenzung der Spalten gelten
+    /// wie sonst auch. Die Lage kommt immer aus der aktuellen PDF.
+    /// </summary>
+    /// <param name="line">Die Zeile mit den Überschriften, bei mehreren schon zusammengesetzt.</param>
+    /// <param name="columns">Je Überschrift die Rolle und ihre Wörter, von links nach rechts.</param>
+    public static HeaderLayout? TryBuildAssigned(
+        PdfTextLine line, IReadOnlyList<(ColumnRole Role, IReadOnlyList<PdfTextToken> Words)> columns)
+    {
+        HeaderSpan[] spans =
+        [
+            .. columns.Select(column => new HeaderSpan(
+                column.Role, 0, 0, column.Words[0].Left, column.Words[^1].Right,
+                string.Concat(column.Words.Select(word => NormalizeHeaderToken(word.Text))))),
+        ];
+
+        if (spans.Any(span => span.Right <= span.Left)
+            || spans.Zip(spans.Skip(1)).Any(pair => pair.First.Right >= pair.Second.Left)
+            || !HasSupportedOrder([.. spans.Select(span => span.Role).Where(role => role != ColumnRole.Ignored)]))
+        {
+            return null;
+        }
+
+        return new HeaderLayout(line, BuildColumns(spans), CountsHours(spans) ? HourUnitCode : null)
+        {
+            AllowanceSign = ReadAllowanceSign(
+                spans.Where(span => span.Role == ColumnRole.Allowance)
+                    .Select(span => span.NormalizedText)
+                    .FirstOrDefault(string.Empty)),
+        };
+    }
+
+    /// <summary>
+    /// Die Rolle einer vollständig bekannten Beschriftung, sonst
+    /// <see langword="null"/>.
+    /// </summary>
+    public static ColumnRole? KnownRole(IEnumerable<string> words)
+    {
+        string[] normalized = [.. words.Select(NormalizeHeaderToken)];
+        ColumnRole[] roles =
+        [
+            .. HeaderAliases.Where(alias => alias.Tokens.SequenceEqual(normalized))
+                .Select(alias => alias.Role).Distinct(),
+        ];
+
+        return roles is [var role] ? role : null;
     }
 
     /// <summary>
@@ -391,16 +432,10 @@ internal static class PositionTableHeader
         return columns;
     }
 
-    private static string ReadAllowanceSign(HeaderSpan[] ordered, string[] normalized)
-    {
-        string allowance = ordered.Where(span => span.Role == ColumnRole.Allowance)
-            .Select(span => string.Concat(normalized[span.StartIndex..(span.EndIndex + 1)]))
-            .FirstOrDefault(string.Empty);
-
-        return allowance.EndsWith('%') ? "%"
-            : allowance.EndsWith('€') || allowance.EndsWith("eur", StringComparison.Ordinal) ? "€"
+    private static string ReadAllowanceSign(string label)
+        => label.EndsWith('%') ? "%"
+            : label.EndsWith('€') || label.EndsWith("eur", StringComparison.Ordinal) ? "€"
             : string.Empty;
-    }
 
     /// <summary>
     /// Die längere, genauere Beschriftung schlägt die kürzere.
@@ -473,7 +508,8 @@ internal static class PositionTableHeader
         return [.. matches];
     }
 
-    private static bool HasSupportedOrder(IReadOnlyList<HeaderSpan> columns)
+    /// <summary>Stehen die Spalten in einer Reihenfolge, die eindeutig zu lesen ist?</summary>
+    public static bool HasSupportedOrder(IReadOnlyList<ColumnRole> columns)
     {
         int description = IndexOf(columns, ColumnRole.Description);
         int quantity = IndexOf(columns, ColumnRole.Quantity);
@@ -491,7 +527,7 @@ internal static class PositionTableHeader
         // Wenn es eine Einheitsspalte gibt, folgt sie auf die Menge und steht
         // noch vor der nächsten Pflichtspalte. Fehlt sie, entfällt die
         // Bedingung – nicht die Prüfung.
-        if (columns.Any(column => column.Role == ColumnRole.Unit))
+        if (columns.Contains(ColumnRole.Unit))
         {
             int unit = IndexOf(columns, ColumnRole.Unit);
 
@@ -501,13 +537,13 @@ internal static class PositionTableHeader
             }
         }
 
-        if (columns.Any(column => column.Role == ColumnRole.Position)
+        if (columns.Contains(ColumnRole.Position)
             && IndexOf(columns, ColumnRole.Position) > Math.Min(description, quantity))
         {
             return false;
         }
 
-        if (columns.Any(column => column.Role == ColumnRole.ArticleNumber))
+        if (columns.Contains(ColumnRole.ArticleNumber))
         {
             int article = IndexOf(columns, ColumnRole.ArticleNumber);
 
@@ -522,9 +558,9 @@ internal static class PositionTableHeader
 
         // Der Rabatt steht zwischen Einzelpreis und Gesamtpreis. Dahinter wäre
         // offen, ob er schon abgezogen ist.
-        if (columns.Any(column => column.Role == ColumnRole.Allowance)
+        if (columns.Contains(ColumnRole.Allowance)
             && (IndexOf(columns, ColumnRole.Allowance) < price
-                || (columns.Any(column => column.Role == ColumnRole.LineTotal)
+                || (columns.Contains(ColumnRole.LineTotal)
                     && IndexOf(columns, ColumnRole.Allowance) > IndexOf(columns, ColumnRole.LineTotal))))
         {
             return false;
@@ -533,9 +569,9 @@ internal static class PositionTableHeader
         // Alle Ergebnisspalten stehen rechts vom Einzelpreis. Eine Summe
         // links davon wäre kein bekannter Rechnungsaufbau.
         return columns
-            .Where(column => column.Role is ColumnRole.LineTotal or ColumnRole.Vat
+            .Where(column => column is ColumnRole.LineTotal or ColumnRole.Vat
                              or ColumnRole.LineVatAmount or ColumnRole.LineGrossTotal)
-            .All(column => IndexOf(columns, column.Role) > price);
+            .All(column => IndexOf(columns, column) > price);
     }
 
     /// <summary>
@@ -551,7 +587,7 @@ internal static class PositionTableHeader
     /// Aus demselben Grund bleibt das Zeichen einer fremden Währung stehen:
     /// „Einzelpreis/$“ ist keine Eurospalte.
     /// </summary>
-    private static string NormalizeHeaderToken(string text)
+    public static string NormalizeHeaderToken(string text)
     {
         string trimmed = text.Trim().ToLowerInvariant();
 
@@ -589,8 +625,8 @@ internal static class PositionTableHeader
         return false;
     }
 
-    private static int IndexOf(IReadOnlyList<HeaderSpan> columns, ColumnRole role)
-        => Enumerable.Range(0, columns.Count).Single(index => columns[index].Role == role);
+    private static int IndexOf(IReadOnlyList<ColumnRole> columns, ColumnRole role)
+        => Enumerable.Range(0, columns.Count).Single(index => columns[index] == role);
 
     private static double Midpoint(double left, double right) => left + ((right - left) / 2d);
 

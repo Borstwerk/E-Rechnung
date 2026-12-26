@@ -17,6 +17,14 @@ public interface IInvoiceDataDetector
         string pdfPath,
         CompanyTemplate? ownCompany = null,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Liest die Positionen mit einem gemerkten Aufbau, wenn die eingebaute
+    /// Erkennung keinen bekannten Tabellenkopf gefunden hat. Sonst bleibt das
+    /// Ergebnis, wie es ist.
+    /// </summary>
+    InvoiceDetectionResult ApplyLayouts(
+        InvoiceDetectionResult detection, IReadOnlyList<TableLayout> layouts);
 }
 
 /// <summary>
@@ -97,42 +105,23 @@ public sealed partial class InvoiceDataDetector(
         // unabhängig erkannten Summen als Gate. Er verändert sie nicht und
         // korrigiert auch keine Dokumentsumme aus Positionswerten – sonst
         // würde sich die Tabelle ihr eigenes Prüfmaß schreiben.
+        var source = new PositionSource(
+            lines, totals, SmallBusinessNoteDetector.Applies(lines, totals), kind, prepayments);
         PositionDetectionResult positions = PositionDetector.Detect(
-            lines, totals, SmallBusinessNoteDetector.Applies(lines, totals), signed);
+            source.Lines, source.Totals, source.SmallBusiness, source.IsSigned);
 
-        InvoiceDetectionResult result = Combine(text, document, parties, payment, totals, positions);
+        InvoiceDetectionResult result = source.Complete(Combine(text, document, parties, payment), positions);
 
-        if (signed)
-        {
-            DetectedValue<InvoiceKind>? suggestion = InvoiceKindDetector.Suggest(kind, result.Totals);
-            result = result with { Kind = suggestion, IsKindUnclear = suggestion is null };
-        }
-
-        return prepayments is null ? result : WithPrepayments(result, prepayments);
-    }
-
-    private static InvoiceDetectionResult WithPrepayments(
-        InvoiceDetectionResult result, DetectedPrepayments prepayments)
-    {
-        decimal[] rates = result.Lines.Count > 0
-            ? [.. result.Lines.Select(line => line.VatRate).Distinct()]
-            : [.. result.Totals.VatRates.Where(rate => rate.IsUsable).Select(rate => rate.Value).Distinct()];
-        decimal? onlyRate = rates is [var rate] ? rate : null;
-
-        return result with
-        {
-            Totals = result.Totals with { Payable = prepayments.Payable },
-            Prepayments = [.. prepayments.Items.Select(item => PrepaymentDetector.Complete(item, onlyRate))],
-        };
+        return positions.Rejection == PositionRejection.NoHeader
+            ? result with { AssignableTable = source }
+            : result;
     }
 
     private static InvoiceDetectionResult Combine(
         PdfTextResult text,
         DetectedDocument document,
         DetectedParties parties,
-        DetectedPayment payment,
-        DetectedTotals totals,
-        PositionDetectionResult positions) => new()
+        DetectedPayment payment) => new()
         {
             HasUsableText = true,
             PageCount = text.PageCount,
@@ -153,11 +142,27 @@ public sealed partial class InvoiceDataDetector(
             OwnCompanyProposal = parties.OwnCompanyProposal,
             Iban = payment.Iban,
             Bic = payment.Bic,
-            Totals = positions.Totals ?? totals,
-            Lines = positions.Lines,
-            PositionRejection = positions.Rejection,
-            AllowancesAndCharges = positions.AllowancesAndCharges,
         };
+
+    /// <inheritdoc />
+    public InvoiceDetectionResult ApplyLayouts(
+        InvoiceDetectionResult detection, IReadOnlyList<TableLayout> layouts)
+    {
+        ArgumentNullException.ThrowIfNull(detection);
+        ArgumentNullException.ThrowIfNull(layouts);
+
+        try
+        {
+            return TableLayouts.Apply(detection, layouts);
+        }
+        catch (Exception exception)
+        {
+            string reason = exception.GetType().Name;
+            LogDetectionFailed(reason);
+
+            return detection;
+        }
+    }
 
     [LoggerMessage(
         EventId = 4201,

@@ -88,6 +88,21 @@ internal sealed class PositionTableBody
     /// <summary>Ist <see cref="EndLine"/> eine schon geprüfte Zwischensumme?</summary>
     public bool EndsWithSubtotal { get; private set; }
 
+    /// <summary>Die Zeile, an der das Lesen gescheitert ist, falls es an einer einzelnen lag.</summary>
+    public PdfTextLine? RejectedLine { get; private set; }
+
+    /// <summary>
+    /// Die Spalten „Nicht verwenden“, unter denen ein Betrag steht. Gezählt
+    /// wird bis zur ersten Summenzeile, also auch dann, wenn die Tabelle
+    /// nicht aufgeht.
+    /// </summary>
+    public IReadOnlyList<int> IgnoredAmounts =>
+    [
+        .. _rows.TakeWhile(row => !IsEndBoundary(row.Text, _header.IsSigned))
+            .SelectMany(row => PositionRowReader.IgnoredAmounts(row, _header))
+            .Distinct().Order(),
+    ];
+
     /// <summary>
     /// Liest die Tabelle einmal von oben nach unten. Liefert
     /// <see cref="PositionRejection.None"/>, wenn jede Zeile verstanden ist.
@@ -108,6 +123,8 @@ internal sealed class PositionTableBody
 
             if (_rejection != PositionRejection.None)
             {
+                RejectedLine = _rows[index];
+
                 return _rejection;
             }
 
@@ -115,6 +132,8 @@ internal sealed class PositionTableBody
             // vollständige Tabelle unzuverlässig.
             if (!understood)
             {
+                RejectedLine = _rows[index];
+
                 return PositionRejection.LineNotUnderstood;
             }
         }

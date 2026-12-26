@@ -47,7 +47,8 @@ internal static class TwoLineHeader
         };
     }
 
-    private static List<List<PdfTextToken>> Cells(PdfTextLine line, double maximumWordGap)
+    /// <summary>Teilt eine Zeile dort, wo der Abstand zweier Wörter zu groß für einen Text ist.</summary>
+    public static List<List<PdfTextToken>> Cells(PdfTextLine line, double maximumWordGap)
     {
         var cells = new List<List<PdfTextToken>>();
 

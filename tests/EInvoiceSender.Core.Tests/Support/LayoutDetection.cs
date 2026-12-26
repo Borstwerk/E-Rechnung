@@ -46,6 +46,10 @@ public abstract class LayoutDetection : IDisposable
         return await _detector.DetectAsync(path, null, TestContext.Current.CancellationToken);
     }
 
+    /// <summary>Wie Schritt 1: erst die eingebaute Erkennung, dann die gemerkten Aufbauten.</summary>
+    protected async Task<InvoiceDetectionResult> Detect(byte[] pdf, IReadOnlyList<TableLayout> layouts)
+        => _detector.ApplyLayouts(await Detect(pdf), layouts);
+
     protected static InvoiceDraft Prefilled(InvoiceDetectionResult result)
     {
         var draft = new InvoiceDraft();

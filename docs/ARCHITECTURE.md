@@ -31,7 +31,7 @@ automatisiert prüfen – auch auf einem Build-Agenten ohne Bildschirm.
 | `Reports` | Validierungsbericht als JSON und als Text |
 | `Storage` | atomare Dateiausgabe, sichere Dateinamen, temporäre Arbeitsverzeichnisse |
 | `Security` | sichere XML-Verarbeitung, Prozessausführung mit Zeitlimit |
-| `Settings` | Firmenvorlage als JSON, IBAN unter Windows per DPAPI geschützt |
+| `Settings` | Firmenvorlage, Einstellungen und gemerkte Tabellenaufbauten als JSON, IBAN unter Windows per DPAPI geschützt |
 | `Mail` | `.eml`-Entwurf und `mailto:`-Rückfallweg |
 | `Services` | der zentrale Dienst und die Anbindung der externen Validatoren |
 
@@ -275,7 +275,7 @@ Drei Eigenschaften machen das ungefährlich:
    der Anwender es anfasst, gilt es als von Hand erfasst und die Kennzeichnung
    verschwindet.
 
-Die Positionstabelle lesen fünf Klassen unter `Pdf/Detection`:
+Eine Tabelle mit bekanntem Kopf lesen fünf Klassen unter `Pdf/Detection`:
 
 | Klasse | Aufgabe |
 |---|---|
@@ -284,6 +284,18 @@ Die Positionstabelle lesen fünf Klassen unter `Pdf/Detection`:
 | `PositionTableBody` | alle Zeilen zwischen Kopf und Summen, auch über mehrere Seiten |
 | `PositionRowReader` | eine einzelne Zeile lesen und nachrechnen |
 | `PositionUnits` | Einheiten und ihre Schreibweisen |
+
+**Einen unbekannten Tabellenkopf ordnet der Anwender zu** (ER-060-TAB-01, DEC-010). Nur wenn
+`PositionDetector` keinen Kopf findet, behält das Ergebnis eine `PositionSource`: die Textzeilen
+und die Summen, an denen gemessen wird. Sie bleibt im Arbeitsspeicher.
+
+| Klasse | Aufgabe |
+|---|---|
+| `TableAssignment` | alles, was das Fenster „Spalten zuordnen“ entscheidet |
+| `AssignedTable` | sucht die zugeordneten Überschriften in der PDF und gibt den Kopf an `PositionDetector` |
+| `TableLayouts` | gemerkte Aufbauten: Vergleich, Obergrenze, Ersetzen, Löschen |
+
+Ab dem Kopf ist der Weg derselbe. Eine Zuordnung kann deshalb keine Prüfung abschalten.
 
 **Rechnungspositionen werden erkannt, aber nur geschlossen.** Die Erkennung
 nimmt eine Positionstabelle nur an, wenn sie einen eindeutigen Tabellenkopf

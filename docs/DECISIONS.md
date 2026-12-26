@@ -83,6 +83,7 @@ Die festgelegten Zuordnungen lauten:
 - 0.4.0 → `{838ADBB1-927C-4E0E-A31D-A140DCAE5F3E}` (ER-040-REL-01)
 - 0.4.1 → `{B8EAF354-20CA-4CA0-8EC1-ACEDFF3AF80E}` (ER-041-REL-01)
 - 0.5.0 → `{E3DC1FA5-5949-4E4B-A5ED-4C35768E44F3}` (ER-050-REL-01)
+- 0.6.0 → `{7CB07BD9-1D78-4B88-B632-5692C59EC39E}` (ER-060-REL-01; noch nicht veröffentlicht)
 
 `AllowSameVersionUpgrades` bleibt ausgeschaltet. Dieselbe Fassung wird über den
 festen ProductCode als dasselbe Produkt erkannt und gelangt in den normalen
@@ -553,5 +554,51 @@ Feld mehrdeutig ist.
 - Eine ungültige IBAN wird weiterhin verworfen; eine BIC ohne eindeutig
   zugehörige gültige IBAN gelangt nicht in das OwnCompanyProposal.
 - Leistungszeiträume werden nicht in ein Lieferdatum umgedeutet.
+
+## DEC-010 – Unbekannte Tabellen werden zugeordnet und gemerkt, nicht geraten
+
+**Status:** gültig
+
+**Bezug:** ER-060-TAB-01
+
+### Kontext
+
+Kennt die Anwendung eine Überschrift nicht, verwirft sie die ganze Tabelle, und der Anwender
+tippt jede Position ab. Ähnliche Wörter oder die Art der Werte könnten eine Zuordnung nahelegen.
+Eine falsch geratene Spalte ergibt aber eine E-Rechnung, die stimmig aussieht: Menge und
+Einzelpreis lassen sich vertauschen, ohne dass sich eine Summe ändert.
+
+### Entscheidung
+
+Bei unbekanntem Tabellenkopf sagt der Anwender einmal, was unter welcher Überschrift steht. Auf
+seinen Wunsch merkt sich die Anwendung diesen Aufbau und liest die nächste Rechnung mit genau
+denselben Überschriften ohne Rückfrage.
+
+- **Eine Zuordnung sagt nur, wo etwas steht.** Zeilenrechnung und Rechnungssumme prüft derselbe
+  Code wie sonst. Fenster und gemerkter Aufbau nehmen denselben Weg (`AssignedTable`).
+- **Die eingebaute Erkennung hat Vorrang.** Ein gemerkter Aufbau kommt nur nach
+  `PositionRejection.NoHeader` zum Zug.
+- **Verglichen wird genau.** Alle Wörter in derselben Reihenfolge, nur Groß- und Kleinschreibung
+  und Satzzeichen zählen nicht. Passen zwei Aufbauten, wird keiner verwendet.
+- **Gespeichert werden nur Überschriften, Zuordnung und Datum**, in einer eigenen Datei. Die Lage
+  der Spalten kommt immer aus der aktuellen PDF.
+- Die Regel für die Reihenfolge der Spalten gilt auch hier. Gelockert wird sie erst mit einem
+  Test, der zeigt, dass eine falsche Zuordnung trotzdem auffällt.
+
+### Verworfen
+
+- **Ähnlichkeit und Raten nach Inhalt:** Der Fehler fiele erst beim Empfänger auf.
+- **Lage der Spalten merken:** Dasselbe Programm verschiebt Spalten schon bei längeren Texten.
+- **Aufbau je Rechnungssteller merken:** Dafür müsste ein Name gespeichert werden. Die
+  Überschriften genügen.
+- **Beim 21. Eintrag den ältesten löschen:** Der Anwender verlöre ohne Hinweis einen Aufbau, den
+  er noch braucht. Er entscheidet selbst.
+
+### Konsequenzen
+
+- Die Namen in `ColumnRole` stehen in der Datei des Anwenders und dürfen sich nicht ändern.
+- Vertauschte Menge und Einzelpreis fallen nur beim Vergleich mit der PDF auf. Das Fenster sagt
+  das neben der Vorschau.
+- Für Tabellen ohne Überschriften oder ohne sicher erkannte Rechnungssumme ändert sich nichts.
 
 Entscheidungen werden erst ergänzt, wenn sie im Rahmen der Planung oder Umsetzung tatsächlich getroffen und freigegeben wurden.

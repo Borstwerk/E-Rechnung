@@ -68,6 +68,7 @@ public static class DetectionOverview
             .. AmountEntries(detection),
             .. PaymentEntries(detection),
             LineItemEntry(detection),
+            .. RememberedLayoutEntry(detection),
         ];
     }
 
@@ -92,7 +93,9 @@ public static class DetectionOverview
             return new DetectionEntry(
                 DetectionEntryKind.Missing,
                 "Rechnungspositionen nicht sicher erkannt. "
-                + "Bitte erfassen Sie sie im nächsten Schritt von Hand.");
+                + (detection.CanAssignColumns
+                    ? "Im nächsten Schritt können Sie die Spalten der Tabelle zuordnen."
+                    : "Bitte erfassen Sie sie im nächsten Schritt von Hand."));
         }
 
         int missingUnit = detection.Lines.Count(line => line.UnitCode is null);
@@ -104,6 +107,19 @@ public static class DetectionOverview
                 ? "bitte im nächsten Schritt prüfen"
                 : $"bei {Plural.Count(missingUnit, "Position", "Positionen")} ist keine "
                   + "Mengeneinheit angegeben. Bitte im nächsten Schritt ergänzen."));
+    }
+
+    /// <summary>
+    /// Ein gemerkter Aufbau stammt vom Anwender und nicht aus der eingebauten
+    /// Erkennung. Das steht deshalb dabei.
+    /// </summary>
+    private static IEnumerable<DetectionEntry> RememberedLayoutEntry(InvoiceDetectionResult detection)
+    {
+        if (detection is { UsesRememberedLayout: true, Lines.Count: > 0 })
+        {
+            yield return new DetectionEntry(
+                DetectionEntryKind.Found, "Positionen: mit Ihrem gemerkten Aufbau gelesen");
+        }
     }
 
     private static IEnumerable<DetectionEntry> DocumentEntries(InvoiceDetectionResult d)

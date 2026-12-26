@@ -109,8 +109,34 @@
                  VerticalScrollBarVisibility="Auto"
                  AutomationProperties.Name="Standardnachricht" />
 
+        <TextBlock Style="{StaticResource Abschnitt}" Text="Gemerkte Tabellenaufbauten" />
+        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" Style="{StaticResource BorstWerk.Text.Hint}"
+                   Text="Tabellen, deren Spalten Sie einmal zugeordnet und gemerkt haben. Gespeichert sind nur die Überschriften, ihre Zuordnung und das Datum. Löschen wirkt sofort." />
+        <TextBlock Text="Es ist kein Aufbau gemerkt."
+                   Visibility="{Binding HasNoTableLayouts, Converter={StaticResource BoolToVisibility}}" />
+        <ItemsControl ItemsSource="{Binding TableLayoutRows}" Focusable="False" TabIndex="21"
+                      KeyboardNavigation.TabNavigation="Local"
+                      Visibility="{Binding HasTableLayouts, Converter={StaticResource BoolToVisibility}}"
+                      AutomationProperties.Name="Gemerkte Tabellenaufbauten">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <DockPanel Margin="0,3">
+                <Button DockPanel.Dock="Right" Content="Löschen" MinWidth="0" Padding="10,2" Margin="12,0,0,0"
+                        VerticalAlignment="Top"
+                        Command="{Binding DataContext.DeleteTableLayoutCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                        CommandParameter="{Binding}"
+                        AutomationProperties.Name="{Binding DeleteText}" />
+                <StackPanel>
+                  <TextBlock Text="{Binding Headings}" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding SavedOnText}" Style="{StaticResource BorstWerk.Text.Hint}" />
+                </StackPanel>
+              </DockPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
         <TextBlock Style="{StaticResource Abschnitt}" Text="Neue Versionen" />
-        <CheckBox IsChecked="{Binding RemindOfNewVersions}" TabIndex="21"
+        <CheckBox IsChecked="{Binding RemindOfNewVersions}" TabIndex="22"
                   AutomationProperties.Name="An neue Versionen erinnern">
           <TextBlock TextWrapping="Wrap"
                      Text="Daran erinnern, wenn diese Version älter als 90 Tage ist. Dafür wird keine Verbindung ins Internet aufgebaut." />
@@ -122,11 +148,11 @@
                AutomationProperties.LiveSetting="Polite" />
 
     <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
-      <Button Content="_Zurücksetzen" Command="{Binding ResetCommand}" TabIndex="22" />
+      <Button Content="_Zurücksetzen" Command="{Binding ResetCommand}" TabIndex="23" />
       <!-- Die Primäraktion dieses Dialogs. -->
-      <Button Content="_Speichern" Command="{Binding SaveCommand}" TabIndex="23" IsDefault="True"
+      <Button Content="_Speichern" Command="{Binding SaveCommand}" TabIndex="24" IsDefault="True"
               Style="{StaticResource BorstWerk.Button.Primary}" />
-      <Button Content="Schließen" Click="OnCloseClicked" TabIndex="24" IsCancel="True" />
+      <Button Content="Schließen" Click="OnCloseClicked" TabIndex="25" IsCancel="True" />
     </StackPanel>
   </Grid>
 </Window>

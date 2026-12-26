@@ -47,6 +47,16 @@ public partial class InvoiceDataView : UserControl
     private void OnReportProblemClicked(object sender, RoutedEventArgs e)
         => ProblemReportWindow.Open(Window.GetWindow(this));
 
+    /// <summary>
+    /// Eine offene Zellenbearbeitung wird vorher abgeschlossen. Sonst zählte
+    /// die Rückfrage im Fenster eine Position, die noch niemand bestätigt hat.
+    /// </summary>
+    private void OnAssignColumnsClicked(object sender, RoutedEventArgs e)
+    {
+        OnLineActionClicked(sender, e);
+        TableAssignmentWindow.Open(Window.GetWindow(this));
+    }
+
     private static FrameworkElement? FindInput(DependencyObject parent, string path)
     {
         foreach (DependencyObject child in LogicalTreeHelper.GetChildren(parent).OfType<DependencyObject>())

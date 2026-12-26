@@ -52,7 +52,19 @@ internal static partial class PositionRowReader
            && cells.Where(cell => cell.Value.Length > 0)
                .All(cell => cell.Value is "EUR" or "€"
                             && cell.Key is ColumnRole.UnitPrice or ColumnRole.LineTotal
-                                or ColumnRole.LineVatAmount or ColumnRole.LineGrossTotal);
+                                or ColumnRole.LineVatAmount or ColumnRole.LineGrossTotal
+                                or ColumnRole.Ignored);
+
+    /// <summary>
+    /// Die Nummern der Spalten „Nicht verwenden“, in denen diese Zeile einen
+    /// Betrag nennt.
+    /// </summary>
+    public static IEnumerable<int> IgnoredAmounts(PdfTextLine line, HeaderLayout header)
+        => Enumerable.Range(0, header.Columns.Count)
+            .Where(index => header.Columns[index] is { Role: ColumnRole.Ignored } column
+                            && AnyAmount().IsMatch(string.Join(' ', line.Tokens
+                                .Where(token => token.Right > column.Minimum && token.Left < column.Maximum)
+                                .Select(token => token.Text))));
 
     public static bool TryReadPrimaryLine(
         PdfTextLine line,
@@ -331,6 +343,12 @@ internal static partial class PositionRowReader
                 return false;
             }
 
+            // „Stunden“ über der Menge und eine andere Einheit daneben widersprechen sich.
+            if (header.QuantityUnitCode is { } counted && counted != mapped)
+            {
+                return false;
+            }
+
             unitCode = mapped;
 
             return TryParseQuantity(quantityText, out quantity) && quantity > 0m;
@@ -412,7 +430,9 @@ internal static partial class PositionRowReader
         HeaderLayout header,
         out IReadOnlyDictionary<ColumnRole, string> cells)
     {
-        var assigned = header.Columns.ToDictionary(column => column.Role, _ => new List<PdfTextToken>());
+        // „Nicht verwenden“ darf es mehrfach geben; der Inhalt zählt gemeinsam.
+        var assigned = header.Columns.Select(column => column.Role).Distinct()
+            .ToDictionary(role => role, _ => new List<PdfTextToken>());
 
         HeaderColumn description = header.Columns.Single(column => column.Role == ColumnRole.Description);
 
@@ -551,6 +571,9 @@ internal static partial class PositionRowReader
         @"^(?<satz>7|19)(?:,0+)?\s*%?$",
         RegexOptions.CultureInvariant)]
     private static partial Regex VatCell();
+
+    [GeneratedRegex(@"\d,\d{2}(?!\d)|\d\s*(?:€|EUR)|€\s*\d", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex AnyAmount();
 
     [GeneratedRegex(@"^(?:0(?:,0+)?\s*%?)?$", RegexOptions.CultureInvariant)]
     private static partial Regex EmptyOrZeroRate();

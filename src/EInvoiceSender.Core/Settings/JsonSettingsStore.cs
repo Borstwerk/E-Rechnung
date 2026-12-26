@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using EInvoiceSender.Core.Pdf.Detection;
 using EInvoiceSender.Core.Services;
 using Microsoft.Extensions.Logging;
 
@@ -56,6 +57,8 @@ public sealed partial class JsonSettingsStore : ISettingsStore
 
     private string SettingsPath => Path.Combine(_directory, "einstellungen.json");
 
+    private string TableLayoutsPath => Path.Combine(_directory, "tabellenaufbau.json");
+
     /// <inheritdoc />
     public async Task<CompanyTemplate> LoadTemplateAsync(CancellationToken cancellationToken = default)
     {
@@ -93,6 +96,21 @@ public sealed partial class JsonSettingsStore : ISettingsStore
         ArgumentNullException.ThrowIfNull(settings);
 
         return WriteAsync(SettingsPath, settings, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<TableLayout>> LoadTableLayoutsAsync(
+        CancellationToken cancellationToken = default)
+        => TableLayouts.Usable(
+            await ReadAsync<List<TableLayout?>>(TableLayoutsPath, cancellationToken).ConfigureAwait(false));
+
+    /// <inheritdoc />
+    public Task SaveTableLayoutsAsync(
+        IReadOnlyList<TableLayout> layouts, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(layouts);
+
+        return WriteAsync(TableLayoutsPath, layouts, cancellationToken);
     }
 
     private async Task<T?> ReadAsync<T>(string path, CancellationToken cancellationToken)
@@ -229,5 +247,7 @@ public sealed partial class JsonSettingsStore : ISettingsStore
     private string SettingsArea(string path)
         => string.Equals(path, TemplatePath, StringComparison.Ordinal)
             ? "Firmenvorlage"
-            : "Anwendungseinstellungen";
+            : string.Equals(path, TableLayoutsPath, StringComparison.Ordinal)
+                ? "Gemerkte Tabellenaufbauten"
+                : "Anwendungseinstellungen";
 }

@@ -121,6 +121,15 @@ aussieht.
   steht in der Liste, und die erzeugte E-Rechnung enthält die zuerst gewählte PDF.
 - [ ] „Neue Rechnung“ bei noch offenen PDFs: Die Rückfrage erscheint, „Nein“ ändert nichts.
 - [ ] Mehrere PDFs über den Dateidialog wählen; eine einzelne PDF zeigt keine Liste.
+- [ ] PDF mit unbekannter Überschrift, etwa „Kolli“ statt „Menge“ (ER-060-TAB-01): In Schritt 2
+  „Spalten zuordnen“ öffnen, zuordnen, prüfen, übernehmen und merken. Die nächste Rechnung mit
+  denselben Überschriften ist schon in Schritt 1 gelesen.
+- [ ] Dasselbe Fenster nur mit der Tastatur: Zeile wählen, zuordnen, trennen, verbinden, prüfen,
+  übernehmen. Nach „Trennen“ und „Verbinden“ steht der Fokus in derselben Zeile.
+- [ ] Dasselbe Fenster bei 150 % Skalierung und mit der Sprachausgabe (Windows+Strg+Eingabe):
+  Nichts ist abgeschnitten, jedes Auswahlfeld nennt seine Überschrift.
+- [ ] Den gemerkten Aufbau in den Einstellungen löschen: Er ist sofort weg, die Firmenangaben
+  bleiben.
 - [ ] Einstellungen ändern und schließen: neue Vorgaben gelten ohne Neustart für den nächsten Vorgang.
 - [ ] Ein bereits ausgefülltes Formular bleibt durch bloßes Speichern der Einstellungen unberührt.
 - [ ] Ist Schritt 2 bereits offen, erscheint die vorgesehene Rückfrage; „Für diese Rechnung übernehmen“ aktualisiert ausschließlich Verkäufer- und Bankangaben.

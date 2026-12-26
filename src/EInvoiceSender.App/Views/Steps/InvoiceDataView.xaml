@@ -707,6 +707,18 @@
 
       <!-- Positionen -->
       <TextBlock Style="{StaticResource Abschnitt}" Text="Positionen" />
+
+      <!-- Nur wenn die eingebaute Erkennung den Tabellenkopf nicht kennt (ER-060-TAB-01). -->
+      <Border Style="{StaticResource BorstWerk.Status.Info}" Margin="0,0,0,8"
+              Visibility="{Binding OffersTableAssignment, Converter={StaticResource BoolToVisibility}}">
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Content="Spalten _zuordnen" Click="OnAssignColumnsClicked" TabIndex="49"
+                  VerticalAlignment="Center" Margin="12,0,0,0"
+                  AutomationProperties.HelpText="Öffnet ein Fenster mit dem Text der PDF. Dort sagen Sie, was unter welcher Überschrift steht." />
+          <TextBlock Text="{Binding TableMessage}" TextWrapping="Wrap" VerticalAlignment="Center"
+                     AutomationProperties.LiveSetting="Polite" />
+        </DockPanel>
+      </Border>
       <DataGrid x:Name="Positionen"
                 ItemsSource="{Binding Draft.Lines}" SelectedItem="{Binding SelectedLine}"
                 AutoGenerateColumns="False" CanUserAddRows="False" HeadersVisibility="Column"

@@ -1,0 +1,172 @@
+<Window x:Class="EInvoiceSender.App.Views.Dialogs.TableAssignmentWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:EInvoiceSender.App.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=vm:TableAssignmentViewModel}"
+        Language="de-DE"
+        Title="Spalten zuordnen"
+        Icon="/Assets/BorstWerkEInvoice.ico"
+        Background="{StaticResource BorstWerk.Brush.Background}"
+        Height="760" Width="900" MinHeight="480" MinWidth="620"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner">
+
+  <!--
+    Kein TabIndex: Die Tastatur geht dann von oben nach unten durch das
+    Fenster, auch durch die Auswahlfelder in der Liste der Überschriften.
+  -->
+  <Grid Margin="20">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" Focusable="False">
+      <StackPanel Margin="0,0,12,0">
+
+        <TextBlock Style="{StaticResource Abschnitt}" Text="1. Zeile mit den Überschriften wählen" />
+        <TextBlock Style="{StaticResource BorstWerk.Text.Body}" Margin="0,0,0,8"
+                   Text="Das ist der Text Ihrer PDF. Wählen Sie die Zeile, in der die Überschriften der Tabelle stehen. Zeilen mit einem Betrag sind keine Überschriften und lassen sich nicht wählen." />
+        <ListBox x:Name="Textzeilen" Height="190"
+                 ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
+                 ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                 AutomationProperties.Name="Textzeilen der PDF">
+          <ListBox.ItemContainerStyle>
+            <Style TargetType="ListBoxItem">
+              <Setter Property="IsEnabled" Value="{Binding CanBeHeading}" />
+              <Setter Property="AutomationProperties.Name" Value="{Binding Text}" />
+            </Style>
+          </ListBox.ItemContainerStyle>
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="{Binding PageNumber, StringFormat=Seite {0}}" MinWidth="58" Margin="0,0,8,0"
+                           Style="{StaticResource BorstWerk.Text.Hint}" />
+                <TextBlock Text="{Binding Text}" />
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+
+        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+          <TextBlock Text="Die Überschriften gehen über" VerticalAlignment="Center" Margin="0,0,8,0" />
+          <ComboBox ItemsSource="{x:Static vm:TableAssignmentViewModel.RowCounts}" MinWidth="110"
+                    DisplayMemberPath="Text" SelectedValuePath="Count" SelectedValue="{Binding RowCount}"
+                    AutomationProperties.Name="Über wie viele Zeilen die Überschriften gehen" />
+        </StackPanel>
+
+        <Border Style="{StaticResource BorstWerk.Status.Warning}" Margin="0,8,0,0"
+                Visibility="{Binding HasSelectionProblem, Converter={StaticResource BoolToVisibility}}">
+          <TextBlock Text="{Binding SelectionProblem}" TextWrapping="Wrap"
+                     AutomationProperties.LiveSetting="Assertive" />
+        </Border>
+
+        <StackPanel Visibility="{Binding HasHeadings, Converter={StaticResource BoolToVisibility}}">
+          <TextBlock Style="{StaticResource Abschnitt}" Text="2. Sagen, was darunter steht" />
+          <TextBlock Style="{StaticResource BorstWerk.Text.Body}" Margin="0,0,0,8"
+                     Text="Nötig sind Bezeichnung, Menge und Einzelpreis. Stehen in einem Feld zwei Überschriften, trennen Sie sie. Gehört eine Überschrift zur nächsten, verbinden Sie beide." />
+          <ItemsControl x:Name="Überschriften" ItemsSource="{Binding Headings}" Focusable="False"
+                        AutomationProperties.Name="Überschriften der Tabelle">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Grid Margin="0,2">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="210" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Grid.Column="0" Text="{Binding Text}" FontWeight="SemiBold"
+                             TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0" />
+                  <ComboBox Grid.Column="1" ItemsSource="{x:Static vm:HeadingViewModel.Roles}"
+                            DisplayMemberPath="Text" SelectedValuePath="Role" SelectedValue="{Binding Role}"
+                            AutomationProperties.Name="{Binding RoleQuestion}" />
+                  <Button Grid.Column="2" Content="Trennen" MinWidth="0" Padding="10,2" Margin="8,0,0,0"
+                          Command="{Binding DataContext.SplitCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                          CommandParameter="{Binding}" IsEnabled="{Binding CanSplit}"
+                          AutomationProperties.Name="{Binding SplitText}" />
+                  <Button Grid.Column="3" Content="Mit nächster verbinden" MinWidth="0" Padding="10,2" Margin="8,0,0,0"
+                          Command="{Binding DataContext.JoinWithNextCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                          CommandParameter="{Binding}" IsEnabled="{Binding CanJoin}"
+                          AutomationProperties.Name="{Binding JoinText}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <TextBlock Style="{StaticResource Abschnitt}" Text="3. Prüfen und vergleichen" />
+          <Button Content="_Prüfen" Command="{Binding CheckCommand}" HorizontalAlignment="Left" Margin="0"
+                  AutomationProperties.HelpText="Liest die Tabelle mit dieser Zuordnung. Übernommen wird dabei noch nichts." />
+
+          <Border Style="{StaticResource BorstWerk.Status.Warning}" Margin="0,8,0,0"
+                  Visibility="{Binding IsRefused, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock Text="{Binding Reading.Message}" TextWrapping="Wrap"
+                       AutomationProperties.LiveSetting="Assertive" />
+          </Border>
+          <Border Style="{StaticResource BorstWerk.Status.Success}" Margin="0,8,0,0"
+                  Visibility="{Binding IsAccepted, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock Text="{Binding Reading.Message}" TextWrapping="Wrap"
+                       AutomationProperties.LiveSetting="Polite" />
+          </Border>
+
+          <ItemsControl ItemsSource="{Binding Reading.Hints}" Focusable="False" Margin="0,6,0,0"
+                        AutomationProperties.Name="Hinweise zur Zuordnung">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,2" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <DataGrid ItemsSource="{Binding Reading.Positions}" IsReadOnly="True" Margin="0,6,0,0"
+                    AutoGenerateColumns="False" CanUserAddRows="False" HeadersVisibility="Column" MaxHeight="240"
+                    Visibility="{Binding IsAccepted, Converter={StaticResource BoolToVisibility}}"
+                    AutomationProperties.Name="Gelesene Positionen">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Nr." Binding="{Binding Number}" Width="46" />
+              <DataGridTextColumn Header="Bezeichnung" Binding="{Binding Name}" Width="*" MinWidth="120" />
+              <DataGridTextColumn Header="Menge" Binding="{Binding Quantity}" Width="70" />
+              <DataGridTextColumn Header="Einheit" Binding="{Binding Unit}" Width="90" />
+              <DataGridTextColumn Header="Einzelpreis" Binding="{Binding UnitPrice}" Width="95" />
+              <DataGridTextColumn Header="Rabatt €" Binding="{Binding Allowance}" Width="80" />
+              <DataGridTextColumn Header="Steuersatz" Binding="{Binding VatRate}" Width="85" />
+              <DataGridTextColumn Header="Gesamt netto" Binding="{Binding Total}" Width="105" />
+            </DataGrid.Columns>
+          </DataGrid>
+
+          <CheckBox IsChecked="{Binding RemembersLayout}" Margin="0,12,0,0"
+                    Visibility="{Binding IsAccepted, Converter={StaticResource BoolToVisibility}}"
+                    AutomationProperties.Name="Diesen Aufbau merken"
+                    AutomationProperties.HelpText="Gespeichert werden nur die Überschriften, ihre Zuordnung und das heutige Datum, und zwar nur auf diesem Rechner.">
+            <TextBlock TextWrapping="Wrap"
+                       Text="Diesen Aufbau merken. Rechnungen mit genau diesen Überschriften werden dann gleich gelesen. Gespeichert werden nur die Überschriften, ihre Zuordnung und das heutige Datum, und zwar nur auf diesem Rechner." />
+          </CheckBox>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+
+    <StackPanel Grid.Row="1" Margin="0,12,0,0">
+      <TextBlock Text="{Binding Notice}" TextWrapping="Wrap" Margin="0,0,0,8"
+                 Visibility="{Binding HasNotice, Converter={StaticResource BoolToVisibility}}"
+                 AutomationProperties.LiveSetting="Assertive" />
+      <Border Style="{StaticResource BorstWerk.Status.Warning}" Margin="0,0,0,8"
+              Visibility="{Binding HasQuestion, Converter={StaticResource BoolToVisibility}}">
+        <StackPanel>
+          <TextBlock Text="{Binding Question}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
+          <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+            <Button Content="_Ja, ersetzen" Command="{Binding ConfirmCommand}" Margin="0,0,8,0" />
+            <Button Content="_Nein" Command="{Binding CancelCommand}" Margin="0" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+        <Button Content="Positionen _übernehmen" Command="{Binding TakeCommand}"
+                Style="{StaticResource BorstWerk.Button.Primary}" />
+        <Button Content="_Schließen" IsCancel="True" Style="{StaticResource BorstWerk.Button.Secondary}" />
+      </StackPanel>
+    </StackPanel>
+  </Grid>
+</Window>

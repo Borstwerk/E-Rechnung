@@ -1,6 +1,6 @@
 # BorstWerk E-Rechnung – Anforderungen Version 0.6.0
 
-**Entwurf vom 26.12.2026. Der Stand je Punkt steht in der Tabelle.**
+**Vom 26.12.2026, umgesetzt und noch nicht veröffentlicht. Der Stand je Punkt steht in der Tabelle.**
 
 **Ziel:** Wird eine Rechnung nicht erkannt, zeigt der Anwender der Anwendung einmal, welche
 Spalte was ist. Danach klappt es bei jeder weiteren Rechnung mit diesem Aufbau.
@@ -8,12 +8,13 @@ Spalte was ist. Danach klappt es bei jeder weiteren Rechnung mit diesem Aufbau.
 | Reihenfolge | Anforderung | Nutzen | Aufwand | Stand |
 |---|---|---|---|---|
 | 1 | ER-060-QUA-01 – Tabellenerkennung aufräumen | Grundlage für 2 | mittel | umgesetzt |
-| 2 | ER-060-TAB-01 – Tabellenaufbau zeigen und merken | hoch | groß | offen |
+| 2 | ER-060-TAB-01 – Tabellenaufbau zeigen und merken | hoch | groß | umgesetzt, Fenster ungeprüft |
 | 3 | ER-060-BAT-01 – Mehrere PDFs nacheinander | hoch | mittel | umgesetzt, Fenster ungeprüft |
 | 4 | ER-060-UPD-01 – An neue Versionen erinnern | mittel | klein | umgesetzt, Fenster ungeprüft |
 | 5 | ER-060-DEP-01 – Pakete und Prüfsummen pflegen | Wartung | klein | umgesetzt, PDFsharp bleibt |
 | 6 | ER-060-FIX-01 – Hereingezogene PDF ersetzt keine Rechnung in Arbeit | hoch | klein | umgesetzt, Fenster ungeprüft |
-| 7 | ER-060-REL-01 – Version 0.6.0 veröffentlichen | Abschluss | klein | offen |
+| 7 | ER-060-DET-01 – Tabellenkopf über drei Zeilen lesen | mittel | klein | umgesetzt |
+| 8 | ER-060-REL-01 – Version 0.6.0 veröffentlichen | Abschluss | klein | vorbereitet, Abnahme am PC offen |
 
 TAB-01 braucht QUA-01. TAB-01 und BAT-01 ändern beide `MainViewModel` und laufen deshalb
 nacheinander. UPD-01 und DEP-01 sind unabhängig und jederzeit möglich.
@@ -49,7 +50,8 @@ Lies AGENTS.md und docs/REQUIREMENTS-0.6.0.md. Setz ER-060-QUA-01 um und öffne 
 Lies AGENTS.md und docs/REQUIREMENTS-0.6.0.md. Setz ER-060-TAB-01 um und öffne einen Pull Request.
 ```
 
-Für die anderen Punkte nur die Kennung austauschen. ER-060-REL-01 braucht den Windows-Rechner.
+Für die anderen Punkte nur die Kennung austauschen. ER-060-REL-01 braucht den Windows-Rechner,
+der Auftrag dafür steht in [`ACCEPTANCE-0.6.0-WINDOWS.md`](ACCEPTANCE-0.6.0-WINDOWS.md).
 
 ## Warum gerade das
 
@@ -218,6 +220,27 @@ mit den Angaben der alten.
    Arbeit bleiben unverändert, und die Statuszeile sagt das.
 3. Dasselbe gilt in Schritt 1, solange die vorige PDF noch geprüft wird.
 
+## ER-060-DET-01 – Tabellenkopf über drei Zeilen lesen
+
+Nachgetragen am 26.12.2026, nachdem der Auftraggeber weitere Punkte für 0.6.0 freigegeben hat.
+Löst den Negativfall „Kopf über drei Zeilen“ aus ER-041-DET-02 ab.
+
+**Problem:** Steht „Einzel-“ über „preis“ und „Pos.“ senkrecht mittig daneben, sind das in der
+PDF drei Textzeilen. Die Anwendung setzt nur zwei zusammen und verwirft die Tabelle, obwohl sie
+jede Überschrift kennt.
+
+1. Bis zu drei untereinander stehende Zeilen werden zu einem Kopf zusammengesetzt. Das deckt
+   auch Überschriften ab, die mittig neben zweizeiligen stehen.
+2. Angenommen wird das Ergebnis nur, wenn jedes Wort zu einer bekannten Überschrift gehört und
+   die Zuordnung eindeutig ist, wie bei ein und zwei Zeilen.
+3. Köpfe mit einer oder zwei Zeilen werden unverändert gelesen. Auch die Zeile nur mit „EUR“
+   darf weiter folgen.
+4. Eine Position oder Gruppe wird nie Teil des Kopfes.
+5. Auf jeder Seite muss derselbe Kopf stehen.
+
+**Negativfälle:** unbekanntes Wort in der dritten Zeile, vier Zeilen, zu großer Abstand, Wort
+unter zwei Spalten, eigenständiger Kopf in den unteren beiden Zeilen.
+
 ## ER-060-UPD-01 – An neue Versionen erinnern
 
 **Empfehlung: ohne Internet.** Seit ER-035-UPD-01 baut die Anwendung selbst keine Verbindung
@@ -371,6 +394,28 @@ selbst 10.0.13; angreifbar sind Fassungen bis 10.0.12.
 **Nicht geprüft:** das Aussehen und die Bedienung im laufenden Fenster. Das geht nur unter
 Windows und steht in der [Release-Checkliste](RELEASE-CHECKLIST.md).
 
+### ER-060-DET-01
+
+| Kriterium | Beleg |
+|---|---|
+| 1 bis zu drei Zeilen, auch mittig | `TwoLineHeaderTests`: fünf Köpfe über drei Zeilen, dazu einer mit halber Zeile Versatz |
+| 2 nur mit bekannten Überschriften | `TwoLineHeaderTests`: sieben Gegenfälle |
+| 3 eine und zwei Zeilen wie bisher | 20.000 künstliche Tabellen alt und neu verglichen: kein Unterschied |
+| 4 keine Position oder Gruppe im Kopf | bisherige Tests unverändert grün |
+| 5 auf jeder Seite derselbe Kopf | `DreizeiligerKopfAufJederSeite` |
+
+- **Vergleich mit dreizeiligen Köpfen:** 20.000 Tabellen, 3.083 vorher gelesen, 3.692 danach. Bei
+  keiner vorher und nachher gelesenen ändert sich ein Wert. Fünf vorher gelesene werden jetzt
+  verworfen, weil weiter unten eine zweite Tabelle mit eigenem Kopf steht, die vorher unbemerkt
+  blieb.
+- **Ein Test geändert:** `DreizeiligerKopfVerwirftDieTabelle` hielt die bisherige Grenze fest. Sein
+  Kopf gehört jetzt zu den lesbaren.
+- **Brechproben:** sieben Regeln. Vier machten einen Test rot; die drei übrigen gab es schon
+  vorher, ohne dass ein Test sie prüfte. Jetzt sind alle sieben abgesichert.
+- **Tests:** 2.302 Kerntests und 157 Integrationstests grün, Formatprüfung sauber.
+
+**Nicht geprüft:** echte Rechnungen anderer Programme.
+
 ### ER-060-FIX-01
 
 | Kriterium | Beleg |
@@ -399,3 +444,44 @@ aber ohne Fenster: fünf PDFs, davon eine beschädigt, eine mit fehlenden Schrif
 
 **Nicht geprüft:** Aussehen, Maus, Tastatur und Hereinziehen im laufenden Fenster. Der Durchlauf
 mit fünf PDFs am Windows-Rechner steht in der [Release-Checkliste](RELEASE-CHECKLIST.md).
+
+### ER-060-TAB-01
+
+„Durchlauf“ meint wie bei BAT-01 einen Probelauf mit den echten ViewModels, aber ohne Fenster. Er
+liegt nicht im Repository.
+
+| Regel | Beleg |
+|---|---|
+| 1 Rechenprüfung gleich streng | `TableAssignmentTests` für falsche Summe, Netto und Brutto vertauscht, übergangenen Zuschlag. Fenster und gemerkter Aufbau rufen dieselbe Prüfung auf |
+| 2 eingebaute Erkennung hat Vorrang | `EingebauteErkennungHatVorrang`; alle 2.285 bisherigen Kerntests unverändert grün |
+| 3 Pflichtspalten, jede Rolle einmal | `TableAssignmentTests` |
+| 4 genau dieselben Überschriften | Gegenfälle mit anderer, fehlender und zusätzlicher Überschrift; verschobene Spalten stören nicht |
+| 5 zwei passende, Ersetzen nach Rückfrage | `ZweiPassendeAufbautenHebenSichAuf`, `TableLayoutStoreTests`; Rückfrage im Durchlauf |
+| 6 Hinweis auf übergangene Beträge | geprüft bei Erfolg und bei Ablehnung |
+| 7 Ersetzen nur nach Rückfrage, andere Felder bleiben | `ÜbernehmenErsetztNurDiePositionen`, `EigenerBefreiungsgrundBleibtBeimErsetzen`; „Ja“ und „Nein“ im Durchlauf |
+| 8 gespeichert nur Überschriften, Zuordnung, Datum | `TableLayoutStoreTests` vergleicht die ganze Datei; Obergrenze geprüft |
+| 9 fehlende oder beschädigte Datei | `TableLayoutStoreTests`; Durchlauf mit Schreibfehler: Positionen trotzdem übernommen |
+| 10 Fehlermeldung nennt nur, ob | `FehlermeldungNenntNurObEinAufbauBenutztWurde` |
+| 11 Tastatur und Vorleseprogramm | nur im Quelltext geprüft: `TableAssignmentWindowTests` |
+
+- **Vertauschte Menge und Einzelpreis** gehen rechnerisch auf. Das Fenster weist bei jeder
+  gelesenen Tabelle darauf hin.
+- **Kommt über die Regeln hinaus dazu:** Rabatt oder Zuschläge auf die ganze Rechnung, mit denen
+  die Tabelle nachgerechnet ist, kommen mit, solange im Formular noch keine stehen.
+- **Brechproben:** 19 Regeln einzeln falsch gemacht. 17 machten sofort einen Test rot. Für die
+  beiden übrigen, den vollständigen Vergleich und die Fehlermeldung, sind Tests geschärft.
+- **Tests:** 2.354 Kerntests und 157 Integrationstests grün, keiner übersprungen, Bau der
+  Anwendung ohne Warnung, Formatprüfung sauber.
+
+**Nicht geprüft:** das laufende Fenster mit Maus, Tastatur, Vorleseprogramm und bei 150 %
+Skalierung, siehe [Release-Checkliste](RELEASE-CHECKLIST.md). Ebenso echte Rechnungen anderer
+Programme; alle Tabellen in den Tests sind künstlich.
+
+### ER-060-REL-01
+
+Vorbereitet am 26.12.2026: Version, fester ProductCode, bekannte Grenzen, Release Notes und
+[Abnahmeprotokoll](ACCEPTANCE-0.6.0-WINDOWS.md) mit allen automatischen Vorprüfungen. Die
+README-Umstellung liegt auf `feature/er-060-readme` und kommt erst nach der Veröffentlichung
+dazu, vorher gibt es die Downloads nicht.
+
+**Offen:** alles aus Punkt 2 und 3. Das geht nur am Windows-Rechner.

@@ -500,6 +500,22 @@ Musterrechnungen liegen nicht im Repository.
   90 Tagen, „Später“, das Abschalten und falsch gestellte Uhren. Die Anbindung
   im Fenster wird im Quelltext geprüft.
 
+### Spalten zuordnen 0.6.0
+
+- `TableAssignmentTests` (ER-060-TAB-01) führt synthetische PDFs durch Erkennung, Zuordnung und
+  gemerkten Aufbau. Gegenfälle: vertauschte Spalten, übergangener Zuschlag, falsche Summe, eine
+  andere oder zusätzliche Überschrift, zwei passende Aufbauten.
+- `TableLayoutStoreTests` vergleicht die gespeicherte Datei vollständig. Kommt je ein Feld dazu,
+  schlägt er fehl. Dazu beschädigte Dateien, Obergrenze, Ersetzen und Löschen.
+- `TableAssignmentWindowTests` prüft Fenster und Einstellungen im Quelltext, vor allem Namen für
+  Vorleseprogramme.
+
+### Tabellenkopf über drei Zeilen 0.6.0
+
+- `TwoLineHeaderTests` (ER-060-DET-01) prüft Köpfe über drei Zeilen und mittig stehende
+  Überschriften. Gegenfälle: unbekanntes Wort, vier Zeilen, zu großer Abstand, Seitenwechsel
+  und eine Zeile über einem schon vollständigen Kopf.
+
 ### Mehrere PDFs nacheinander 0.6.0
 
 - `InvoiceBatchTests` und `PdfDropTests` (ER-060-BAT-01) prüfen die Liste im
@@ -576,6 +592,12 @@ stehen in [`ACCEPTANCE-0.4.0-WINDOWS.md`](ACCEPTANCE-0.4.0-WINDOWS.md).
 ER-041-REL-01 verwendet dieselben Prüfungen mit
 `DieFreigegebeneProduktversionIst041` und zehn festen Zuordnungen. Ergebnisse
 stehen in [`ACCEPTANCE-0.4.1-WINDOWS.md`](ACCEPTANCE-0.4.1-WINDOWS.md).
+
+### Versions- und Releasevorbereitung 0.6.0
+
+ER-060-REL-01 verwendet dieselben Prüfungen mit
+`DieFreigegebeneProduktversionIst060` und zwölf festen Zuordnungen. Ergebnisse
+stehen in [`ACCEPTANCE-0.6.0-WINDOWS.md`](ACCEPTANCE-0.6.0-WINDOWS.md).
 
 ### Versions- und Releasevorbereitung 0.5.0
 

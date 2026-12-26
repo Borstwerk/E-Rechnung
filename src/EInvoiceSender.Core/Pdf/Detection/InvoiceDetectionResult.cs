@@ -163,6 +163,18 @@ public sealed record InvoiceDetectionResult
     internal PositionRejection PositionRejection { get; init; }
 
     /// <summary>
+    /// Gefüllt, wenn die eingebaute Erkennung keinen Tabellenkopf gefunden
+    /// hat. Dann, und nur dann, kann der Anwender die Spalten zuordnen.
+    /// </summary>
+    internal PositionSource? AssignableTable { get; init; }
+
+    /// <summary>Lassen sich die Spalten der Tabelle von Hand zuordnen?</summary>
+    public bool CanAssignColumns => AssignableTable is not null;
+
+    /// <summary>Wurde die Tabelle mit einem gemerkten Aufbau gelesen?</summary>
+    public bool UsesRememberedLayout { get; init; }
+
+    /// <summary>
     /// Rabatt und Zuschläge auf die ganze Rechnung. Nur zusammen mit
     /// <see cref="Lines"/> gefüllt, denn erst die Positionen bestätigen sie.
     /// </summary>

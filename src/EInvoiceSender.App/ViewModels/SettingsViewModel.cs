@@ -1,6 +1,8 @@
+using System.Collections.ObjectModel;
 using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using EInvoiceSender.Core.Pdf.Detection;
 using EInvoiceSender.Core.Services;
 using EInvoiceSender.Core.Validation;
 
@@ -54,6 +56,13 @@ public sealed partial class SettingsViewModel(ISettingsStore store) : Observable
     /// <summary>Nach längerer Zeit an neue Versionen erinnern (ER-060-UPD-01)?</summary>
     [ObservableProperty] private bool _remindOfNewVersions = true;
 
+    /// <summary>Die gemerkten Tabellenaufbauten (ER-060-TAB-01).</summary>
+    public ObservableCollection<TableLayoutRow> TableLayoutRows { get; } = [];
+
+    public bool HasTableLayouts => TableLayoutRows.Count > 0;
+
+    public bool HasNoTableLayouts => !HasTableLayouts;
+
     [ObservableProperty]
     private string _statusMessage = string.Empty;
 
@@ -87,7 +96,11 @@ public sealed partial class SettingsViewModel(ISettingsStore store) : Observable
             ApplicationSettings settings = await _store.LoadSettingsAsync(cancellationToken)
                 .ConfigureAwait(true);
 
+            IReadOnlyList<TableLayout> layouts = await _store.LoadTableLayoutsAsync(cancellationToken)
+                .ConfigureAwait(true);
+
             Apply(template);
+            Show(layouts);
             RemindOfNewVersions = settings.RemindOfNewVersions;
             StatusMessage = string.Empty;
         }
@@ -124,6 +137,45 @@ public sealed partial class SettingsViewModel(ISettingsStore store) : Observable
             StatusMessage = "Die Vorgaben konnten nicht gespeichert werden. "
                             + $"Technische Angabe: {exception.Message}";
         }
+    }
+
+    /// <summary>
+    /// Löscht einen gemerkten Aufbau sofort. Er lässt sich beim nächsten
+    /// Zuordnen jederzeit neu merken.
+    /// </summary>
+    [RelayCommand]
+    public async Task DeleteTableLayoutAsync(TableLayoutRow row, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+
+        try
+        {
+            IReadOnlyList<TableLayout> layouts = await _store.LoadTableLayoutsAsync(cancellationToken)
+                .ConfigureAwait(true);
+            IReadOnlyList<TableLayout> remaining = TableLayouts.Remove(layouts, row.Layout);
+
+            await _store.SaveTableLayoutsAsync(remaining, cancellationToken).ConfigureAwait(true);
+            Show(remaining);
+            StatusMessage = "Der gemerkte Aufbau wurde gelöscht.";
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            StatusMessage = "Der gemerkte Aufbau konnte nicht gelöscht werden. "
+                            + $"Technische Angabe: {exception.Message}";
+        }
+    }
+
+    private void Show(IReadOnlyList<TableLayout> layouts)
+    {
+        TableLayoutRows.Clear();
+
+        foreach (TableLayout layout in layouts)
+        {
+            TableLayoutRows.Add(new TableLayoutRow(layout));
+        }
+
+        OnPropertyChanged(nameof(HasTableLayouts));
+        OnPropertyChanged(nameof(HasNoTableLayouts));
     }
 
     /// <summary>Setzt alle Felder auf den Auslieferungszustand zurück.</summary>
@@ -184,4 +236,14 @@ public sealed partial class SettingsViewModel(ISettingsStore store) : Observable
     };
 
     private static string? Blank(string value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+}
+
+/// <summary>Ein gemerkter Tabellenaufbau in den Einstellungen.</summary>
+public sealed record TableLayoutRow(TableLayout Layout)
+{
+    public string Headings => Layout.HeadingText;
+
+    public string SavedOnText => $"Gemerkt am {Layout.SavedOn:dd.MM.yyyy}";
+
+    public string DeleteText => $"Aufbau {Layout.HeadingText} löschen";
 }

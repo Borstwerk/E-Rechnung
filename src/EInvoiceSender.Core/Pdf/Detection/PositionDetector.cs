@@ -59,6 +59,12 @@ internal sealed record PositionDetectionResult
     /// Sie stammen allein aus der PDF; aus Positionen wird nichts korrigiert.
     /// </summary>
     public DetectedTotals? Totals { get; init; }
+
+    /// <summary>Die Zeile, an der das Lesen gescheitert ist, falls es an einer einzelnen lag.</summary>
+    public string? RejectedLine { get; init; }
+
+    /// <summary>Die Nummern der Spalten „Nicht verwenden“, unter denen ein Betrag steht.</summary>
+    public IReadOnlyList<int> IgnoredAmounts { get; init; } = [];
 }
 
 /// <summary>
@@ -96,15 +102,32 @@ internal static class PositionDetector
             return PositionDetectionResult.Empty;
         }
 
-        lines = PositionTableHeader.JoinTwoLineHeaders(lines);
+        lines = PositionTableHeader.JoinHeaderRows(lines);
 
         HeaderLayout[] headers =
         [
             .. lines.Select(PositionTableHeader.TryBuildHeader)
                 .Where(header => header is not null)
-                .Cast<HeaderLayout>()
-                .Select(header => header with { IsSigned = signed }),
+                .Cast<HeaderLayout>(),
         ];
+
+        return DetectBelow(lines, headers, totals, smallBusiness, signed);
+    }
+
+    /// <summary>
+    /// Liest die Tabelle unter vorgegebenen Köpfen. Woher ein Kopf stammt,
+    /// ändert an keiner Prüfung etwas.
+    /// </summary>
+    /// <param name="lines">Alle Textzeilen; mehrzeilige Köpfe sind schon zusammengesetzt.</param>
+    /// <param name="headers">Der Kopf und seine Wiederholungen.</param>
+    public static PositionDetectionResult DetectBelow(
+        IReadOnlyList<PdfTextLine> lines,
+        HeaderLayout[] headers,
+        DetectedTotals totals,
+        bool smallBusiness,
+        bool signed)
+    {
+        headers = [.. headers.Select(header => header with { IsSigned = signed })];
 
         PdfTextLine[] headerLines = [.. headers.Select(candidate => candidate.Line)];
 
@@ -127,7 +150,7 @@ internal static class PositionDetector
 
     /// <summary>Der erste Kopf einer Positionstabelle, falls es einen gibt.</summary>
     public static PdfTextLine? FindHeader(IReadOnlyList<PdfTextLine> lines)
-        => PositionTableHeader.JoinTwoLineHeaders(lines)
+        => PositionTableHeader.JoinHeaderRows(lines)
             .Find(line => PositionTableHeader.TryBuildHeader(line) is not null);
 
     /// <summary>
@@ -168,7 +191,11 @@ internal static class PositionDetector
 
         if (rejection != PositionRejection.None)
         {
-            return PositionDetectionResult.Rejected(rejection);
+            return PositionDetectionResult.Rejected(rejection) with
+            {
+                RejectedLine = body.RejectedLine?.Text,
+                IgnoredAmounts = body.IgnoredAmounts,
+            };
         }
 
         IReadOnlyList<DetectedAllowanceCharge>? allowancesAndCharges = section is null
@@ -177,14 +204,20 @@ internal static class PositionDetector
 
         if (allowancesAndCharges is null)
         {
-            return PositionDetectionResult.Rejected(PositionRejection.AllowanceMismatch);
+            return PositionDetectionResult.Rejected(PositionRejection.AllowanceMismatch) with
+            {
+                IgnoredAmounts = body.IgnoredAmounts,
+            };
         }
 
         if (!PassesDocumentTotalsGate(
                 body.Positions, allowancesAndCharges, totals, smallBusiness,
                 section is null ? DocumentTotalTolerance : 0m))
         {
-            return PositionDetectionResult.Rejected(PositionRejection.TotalsMismatch);
+            return PositionDetectionResult.Rejected(PositionRejection.TotalsMismatch) with
+            {
+                IgnoredAmounts = body.IgnoredAmounts,
+            };
         }
 
         return new PositionDetectionResult
@@ -194,6 +227,7 @@ internal static class PositionDetector
             HeaderText = header.Line.Text,
             AllowancesAndCharges = allowancesAndCharges,
             Totals = section?.Totals,
+            IgnoredAmounts = body.IgnoredAmounts,
         };
     }
 
