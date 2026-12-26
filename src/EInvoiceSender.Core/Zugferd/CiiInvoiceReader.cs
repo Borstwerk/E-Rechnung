@@ -30,6 +30,7 @@ public sealed class CiiInvoiceReader : IInvoiceXmlReader, ICiiInvoiceInspector
     private static readonly XNamespace Rsm = CiiConstants.NsRsm;
     private static readonly XNamespace Ram = CiiConstants.NsRam;
     private static readonly XNamespace Udt = CiiConstants.NsUdt;
+    private static readonly XNamespace Qdt = CiiConstants.NsQdt;
 
     /// <inheritdoc />
     public string? ReadProfileId(byte[] xml)
@@ -64,7 +65,10 @@ public sealed class CiiInvoiceReader : IInvoiceXmlReader, ICiiInvoiceInspector
             TaxTotal: core.TaxTotal,
             GrandTotal: core.GrandTotal,
             DuePayableAmount: core.DuePayableAmount,
-            LineCount: core.LineCount);
+            LineCount: core.LineCount,
+            PrecedingInvoiceNumbers: core.PrecedingInvoiceNumbers,
+            PrecedingInvoiceDate: core.PrecedingInvoiceDate,
+            PaidAmount: core.PaidAmount);
     }
 
     /// <inheritdoc />
@@ -132,6 +136,8 @@ public sealed class CiiInvoiceReader : IInvoiceXmlReader, ICiiInvoiceInspector
         XElement? settlement = transaction?.Element(Ram + "ApplicableHeaderTradeSettlement");
         XElement? summation = settlement?.Element(Ram + "SpecifiedTradeSettlementHeaderMonetarySummation");
 
+        XElement[] preceding = [.. settlement?.Elements(Ram + "InvoiceReferencedDocument") ?? []];
+
         if (profileId is null && exchangedDocument is null)
         {
             return null;
@@ -155,7 +161,13 @@ public sealed class CiiInvoiceReader : IInvoiceXmlReader, ICiiInvoiceInspector
             TaxTotal: ReadDecimal(summation?.Element(Ram + "TaxTotalAmount")),
             GrandTotal: ReadDecimal(summation?.Element(Ram + "GrandTotalAmount")),
             DuePayableAmount: ReadDecimal(summation?.Element(Ram + "DuePayableAmount")),
-            LineCount: transaction?.Elements(Ram + "IncludedSupplyChainTradeLineItem").Count() ?? 0);
+            LineCount: transaction?.Elements(Ram + "IncludedSupplyChainTradeLineItem").Count() ?? 0,
+            PrecedingInvoiceNumbers:
+            [
+                .. preceding.Select(e => e.Element(Ram + "IssuerAssignedID")?.Value).OfType<string>(),
+            ],
+            PrecedingInvoiceDate: ReadDate(preceding.FirstOrDefault()?.Element(Ram + "FormattedIssueDateTime"), Qdt),
+            PaidAmount: ReadDecimal(summation?.Element(Ram + "TotalPrepaidAmount")));
     }
 
     /// <summary>
@@ -212,9 +224,9 @@ public sealed class CiiInvoiceReader : IInvoiceXmlReader, ICiiInvoiceInspector
     /// (<c>JJJJMMTT</c>). Eine andere Formatangabe wird nicht geraten, sondern
     /// als "kein Datum" gemeldet.
     /// </summary>
-    private static DateOnly? ReadDate(XElement? container)
+    private static DateOnly? ReadDate(XElement? container, XNamespace? dateNamespace = null)
     {
-        XElement? dateElement = container?.Element(Udt + "DateTimeString");
+        XElement? dateElement = container?.Element((dateNamespace ?? Udt) + "DateTimeString");
 
         if (dateElement is null
             || (string?)dateElement.Attribute("format") != CiiConstants.DateFormatCode)

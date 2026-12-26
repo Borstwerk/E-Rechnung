@@ -181,6 +181,7 @@ public sealed partial class InvoiceDraft : ObservableObject
         int days = _invoicePaymentTermDays > 0 ? _invoicePaymentTermDays : _defaultPaymentTermDays;
 
         if (days <= 0
+            || Kind?.IsUsuallyRefund() == true
             || IssueDate is not { } issueDate
             || (_invoicePaymentTermDays > 0 && _issueDateIsPlaceholder))
         {
@@ -204,8 +205,27 @@ public sealed partial class InvoiceDraft : ObservableObject
     [ObservableProperty]
     private DateOnly? _billingPeriodEnd;
 
+    /// <summary>
+    /// Die Art der Rechnung. <c>null</c> heißt: Die PDF ist nicht eindeutig,
+    /// und der Anwender muss selbst wählen.
+    /// </summary>
     [ObservableProperty]
-    private InvoiceTypeCode _typeCode = InvoiceTypeCode.CommercialInvoice;
+    private InvoiceKind? _kind = InvoiceKind.Invoice;
+
+    /// <summary>Bei einer Erstattung gibt es kein Zahlungsziel des Kunden.</summary>
+    partial void OnKindChanged(InvoiceKind? value) => SynchronizeDueDate();
+
+    /// <summary>Nummer der ursprünglichen Rechnung (BT-25).</summary>
+    [ObservableProperty]
+    private string _precedingInvoiceNumber = string.Empty;
+
+    /// <summary>Datum der ursprünglichen Rechnung (BT-26).</summary>
+    [ObservableProperty]
+    private DateOnly? _precedingInvoiceDate;
+
+    /// <summary>Bestätigung: Diese Korrektur fordert vom Kunden etwas nach.</summary>
+    [ObservableProperty]
+    private bool _demandsAdditionalPayment;
 
     [ObservableProperty]
     private string _currency = "EUR";
@@ -218,9 +238,6 @@ public sealed partial class InvoiceDraft : ObservableObject
 
     [ObservableProperty]
     private string _note = string.Empty;
-
-    [ObservableProperty]
-    private string _paidAmount = "0,00";
 
     [ObservableProperty]
     private string _roundingAmount = "0,00";
@@ -344,6 +361,9 @@ public sealed partial class InvoiceDraft : ObservableObject
     /// <summary>Nachlässe und Zuschläge auf Dokumentebene.</summary>
     public ObservableCollection<AllowanceChargeDraft> AllowancesAndCharges { get; } = [];
 
+    /// <summary>Bereits erhaltene Anzahlungen, die diese Rechnung absetzt.</summary>
+    public ObservableCollection<PrepaymentDraft> Prepayments { get; } = [];
+
     /// <summary>
     /// Fügt eine neue Position mit fortlaufender Nummer hinzu und liefert sie.
     /// </summary>
@@ -373,6 +393,33 @@ public sealed partial class InvoiceDraft : ObservableObject
             Reason = isCharge ? string.Empty : InvoiceLineDraft.DefaultAllowanceReason,
         };
 
+        if (CommonTax() is { } tax)
+        {
+            item.VatCategory = tax.Category;
+            item.VatRate = tax.Rate;
+        }
+
+        AllowancesAndCharges.Add(item);
+
+        return item;
+    }
+
+    /// <summary>
+    /// Fügt eine erhaltene Anzahlung hinzu, mit demselben Vorschlag für den
+    /// Steuersatz wie bei Rabatt und Zuschlag.
+    /// </summary>
+    public PrepaymentDraft AddPrepayment()
+    {
+        var item = new PrepaymentDraft { VatRate = CommonTax()?.Rate ?? string.Empty };
+
+        Prepayments.Add(item);
+
+        return item;
+    }
+
+    /// <summary>Die Steuer aller Positionen, falls sie überall dieselbe ist.</summary>
+    private (VatCategory Category, string Rate)? CommonTax()
+    {
         (VatCategory Category, decimal? Rate)[] taxes =
         [
             .. Lines
@@ -380,15 +427,7 @@ public sealed partial class InvoiceDraft : ObservableObject
                 .Distinct(),
         ];
 
-        if (taxes is [(var category, not null)])
-        {
-            item.VatCategory = category;
-            item.VatRate = Lines[0].VatRate.Trim();
-        }
-
-        AllowancesAndCharges.Add(item);
-
-        return item;
+        return taxes is [(var category, not null)] ? (category, Lines[0].VatRate.Trim()) : null;
     }
 
     /// <summary>
@@ -467,12 +506,14 @@ public sealed partial class InvoiceDraft : ObservableObject
         DeliveryDate = null;
         BillingPeriodStart = null;
         BillingPeriodEnd = null;
-        TypeCode = InvoiceTypeCode.CommercialInvoice;
+        Kind = InvoiceKind.Invoice;
+        PrecedingInvoiceNumber = string.Empty;
+        PrecedingInvoiceDate = null;
+        DemandsAdditionalPayment = false;
         Currency = "EUR";
         OrderReference = string.Empty;
         BuyerReference = string.Empty;
         Note = string.Empty;
-        PaidAmount = "0,00";
         RoundingAmount = "0,00";
 
         SellerName = string.Empty;
@@ -505,6 +546,7 @@ public sealed partial class InvoiceDraft : ObservableObject
         Lines.Clear();
         ExemptionReasons.Clear();
         AllowancesAndCharges.Clear();
+        Prepayments.Clear();
     }
 
     /// <summary>
@@ -539,13 +581,14 @@ public sealed partial class InvoiceDraft : ObservableObject
 
         List<InvoiceLine> lines = BuildLines(report);
         List<DocumentAllowanceCharge> allowancesAndCharges = BuildAllowancesAndCharges(report);
-        decimal paid = ParseAmount(PaidAmount, "APP-EDT-010", "Bereits gezahlter Betrag", "PaidAmount", report);
+        List<Prepayment> prepayments = BuildPrepayments(report);
         decimal rounding = ParseAmount(
             RoundingAmount, "APP-EDT-011", "Rundungsbetrag", "RoundingAmount", report);
 
         return report.Build().HasErrors
             ? null
-            : InvoiceCalculator.Calculate(lines, allowancesAndCharges, paid, rounding);
+            : InvoiceCalculator.Calculate(
+                lines, allowancesAndCharges, prepayments.Sum(p => p.GrossAmount), rounding);
     }
 
     /// <summary>
@@ -571,6 +614,15 @@ public sealed partial class InvoiceDraft : ObservableObject
             issueDate = IssueDate.Value;
         }
 
+        if (Kind is null)
+        {
+            report.Error(
+                "APP-EDT-040",
+                "Bitte wählen Sie die Art der Rechnung. Aus der PDF geht nicht eindeutig hervor, "
+                + "ob der Kunde zahlt oder Geld zurückbekommt.",
+                "Kind");
+        }
+
         CurrencyCode currency = ParseCurrency(report);
         SellerParty? seller = BuildSeller(report);
         BuyerParty? buyer = BuildBuyer(report);
@@ -578,7 +630,7 @@ public sealed partial class InvoiceDraft : ObservableObject
         List<DocumentAllowanceCharge> allowancesAndCharges = BuildAllowancesAndCharges(report);
         PaymentDetails? payment = BuildPayment(report);
 
-        decimal paid = ParseAmount(PaidAmount, "APP-EDT-010", "Bereits gezahlter Betrag", "PaidAmount", report);
+        List<Prepayment> prepayments = BuildPrepayments(report);
         decimal rounding = ParseAmount(
             RoundingAmount, "APP-EDT-011", "Rundungsbetrag", "RoundingAmount", report);
 
@@ -589,6 +641,8 @@ public sealed partial class InvoiceDraft : ObservableObject
             return result;
         }
 
+        InvoiceKind kind = Kind ?? InvoiceKind.Invoice;
+
         invoice = new Invoice
         {
             InvoiceNumber = InvoiceNumber.Trim(),
@@ -597,7 +651,12 @@ public sealed partial class InvoiceDraft : ObservableObject
             DeliveryDate = DeliveryDate,
             BillingPeriodStart = BillingPeriodStart,
             BillingPeriodEnd = BillingPeriodEnd,
-            TypeCode = TypeCode,
+            TypeCode = kind.ToTypeCode(),
+            PrecedingInvoice = kind == InvoiceKind.Invoice || Blank(PrecedingInvoiceNumber) is not { } preceding
+                ? null
+                : new InvoiceReference(preceding, PrecedingInvoiceDate),
+            ReplacesPrecedingInvoice = kind == InvoiceKind.Replacement,
+            DemandsAdditionalPayment = kind == InvoiceKind.Cancellation && DemandsAdditionalPayment,
             Currency = currency,
             Seller = seller,
             Buyer = buyer,
@@ -609,7 +668,8 @@ public sealed partial class InvoiceDraft : ObservableObject
                     r.Category, r.Reason.Trim(),
                     string.IsNullOrWhiteSpace(r.ReasonCode) ? null : r.ReasonCode.Trim()))],
             Payment = payment,
-            PaidAmount = paid,
+            PaidAmount = prepayments.Sum(p => p.GrossAmount),
+            Prepayments = prepayments,
             RoundingAmount = rounding,
             OrderReference = Blank(OrderReference),
             BuyerReference = Blank(BuyerReference),
@@ -735,6 +795,14 @@ public sealed partial class InvoiceDraft : ObservableObject
                 draft.PriceBaseQuantity, "APP-EDT-025", $"Die Preisbasismenge in {label}",
                 $"{field}.PriceBaseQuantity", report, decimals: 4);
 
+            string? reason = allowance == 0m
+                ? null
+                : Blank(draft.AllowanceReason) ?? InvoiceLineDraft.DefaultAllowanceReason;
+
+            // Mit Minusmenge wird der Rabatt zurückgenommen: −100 € mit 10 €
+            // Rabatt sind −90 €. Die Norm kennt dafür nur den Zuschlag.
+            bool reversed = quantity < 0m && allowance != 0m;
+
             lines.Add(new InvoiceLine(
                 Number: draft.Number,
                 Name: draft.Name.Trim(),
@@ -745,10 +813,10 @@ public sealed partial class InvoiceDraft : ObservableObject
                 VatRate: vatRate,
                 Description: Blank(draft.Description),
                 PriceBaseQuantity: baseQuantity == 0m ? 1m : baseQuantity,
-                AllowanceAmount: allowance,
-                AllowanceReason: allowance == 0m
-                    ? null
-                    : Blank(draft.AllowanceReason) ?? InvoiceLineDraft.DefaultAllowanceReason));
+                AllowanceAmount: reversed ? 0m : allowance,
+                AllowanceReason: reversed ? null : reason,
+                ChargeAmount: reversed ? Math.Abs(allowance) : 0m,
+                ChargeReason: reversed ? reason : null));
         }
 
         return lines;
@@ -770,6 +838,41 @@ public sealed partial class InvoiceDraft : ObservableObject
                     draft.VatRate, "APP-EDT-027", $"Der Steuersatz in {label}", $"{field}.VatRate",
                     report, decimals: 4));
         })];
+
+    private List<Prepayment> BuildPrepayments(ValidationReportBuilder report)
+        => [.. Prepayments.Select((draft, index) =>
+        {
+            string field = $"Prepayments[{index}]";
+            string label = PrepaymentRules.Label(index);
+
+            return new Prepayment(
+                NetAmount: ParseRequiredAmount(
+                    draft.NetAmount, "APP-EDT-041", $"Der Nettobetrag in {label}", $"{field}.NetAmount", report),
+                VatRate: ParseRequiredAmount(
+                    draft.VatRate, "APP-EDT-042", $"Der Steuersatz in {label}", $"{field}.VatRate",
+                    report, decimals: 4),
+                TaxAmount: ParseAmount(
+                    draft.TaxAmount, "APP-EDT-043", $"Der Steuerbetrag in {label}", $"{field}.TaxAmount", report),
+                InvoiceNumber: Blank(draft.InvoiceNumber),
+                Date: draft.Date);
+        })];
+
+    /// <summary>
+    /// Der Text zu den Anzahlungen, wie er in der E-Rechnung stehen wird, oder
+    /// ein leerer Text, solange eine Angabe fehlt.
+    /// </summary>
+    public string PrepaymentText
+    {
+        get
+        {
+            var report = new ValidationReportBuilder();
+            List<Prepayment> prepayments = BuildPrepayments(report);
+
+            return report.Build().HasErrors
+                ? string.Empty
+                : InvoiceWording.PrepaymentText(prepayments, Currency) ?? string.Empty;
+        }
+    }
 
     private PaymentDetails? BuildPayment(ValidationReportBuilder report)
     {

@@ -93,7 +93,7 @@ public sealed class DocumentAllowanceFormTests
     {
         string[] keys = [.. AccessKeys("MainWindow.xaml"), .. AccessKeys("InvoiceDataView.xaml")];
 
-        Assert.All(["b", "v", "l"], key => Assert.Single(keys, k => k == key));
+        Assert.All(["b", "v", "l", "g", "f"], key => Assert.Single(keys, k => k == key));
     }
 
     private static IEnumerable<string> AccessKeys(string view)

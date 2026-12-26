@@ -1,3 +1,5 @@
+using EInvoiceSender.Core.Models;
+
 namespace EInvoiceSender.Core.Pdf.Detection;
 
 /// <summary>Erkannte Angaben zu einer Partei.</summary>
@@ -110,6 +112,21 @@ public sealed record InvoiceDetectionResult
     public DetectedValue<DetectedPaymentTerm>? PaymentTerm { get; init; }
     public DetectedValue<string>? Currency { get; init; }
 
+    /// <summary>
+    /// Die Art der Rechnung, wenn sie keine gewöhnliche ist. Immer nur ein
+    /// Vorschlag zur Prüfung.
+    /// </summary>
+    public DetectedValue<InvoiceKind>? Kind { get; init; }
+
+    /// <summary>
+    /// Nennt die Überschrift Storno, Korrektur oder Gutschrift, ohne dass die
+    /// Beträge dazu passen? Dann muss der Anwender die Art selbst wählen.
+    /// </summary>
+    public bool IsKindUnclear { get; init; }
+
+    public DetectedValue<string>? PrecedingInvoiceNumber { get; init; }
+    public DetectedValue<DateOnly>? PrecedingInvoiceDate { get; init; }
+
     // --- Parteien ----------------------------------------------------------
     public DetectedParty Seller { get; init; } = new();
     public DetectedParty Buyer { get; init; } = new();
@@ -150,6 +167,11 @@ public sealed record InvoiceDetectionResult
     /// <see cref="Lines"/> gefüllt, denn erst die Positionen bestätigen sie.
     /// </summary>
     internal IReadOnlyList<DetectedAllowanceCharge> AllowancesAndCharges { get; init; } = [];
+
+    /// <summary>
+    /// Anzahlungen, deren Summe genau vom Gesamtbetrag zum Zahlbetrag führt.
+    /// </summary>
+    internal IReadOnlyList<DetectedPrepayment> Prepayments { get; init; } = [];
 
     /// <summary>Ein Ergebnis für eine Datei ohne auswertbaren Text.</summary>
     public static InvoiceDetectionResult WithoutText { get; } = new() { HasUsableText = false };

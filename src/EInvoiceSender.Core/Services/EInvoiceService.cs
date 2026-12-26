@@ -368,13 +368,14 @@ public sealed partial class EInvoiceService : IEInvoiceService
         context.Begin(PipelineStep.ComposePdfA, 5, "E-Rechnung wird erzeugt");
 
         Invoice invoice = context.Request.Invoice;
+        string documentName = invoice.Kind.ToDocumentName();
 
         var compositionRequest = new PdfACompositionRequest(
             SourcePdfPath: context.Request.SourcePdfPath,
             InvoiceXml: context.Xml!,
-            Title: $"Rechnung {invoice.InvoiceNumber}",
+            Title: $"{documentName} {invoice.InvoiceNumber}",
             Author: invoice.Seller.Name,
-            Subject: $"Rechnung {invoice.InvoiceNumber} an {invoice.Buyer.Name}",
+            Subject: $"{documentName} {invoice.InvoiceNumber} an {invoice.Buyer.Name}",
             CreationDate: context.StartedAt,
             Attachment: context.Writer.Attachment);
 
@@ -674,12 +675,31 @@ public sealed partial class EInvoiceService : IEInvoiceService
             ok = false;
         }
 
+        // Art und Verweis entscheiden, ob der Empfänger zahlt oder Geld
+        // zurückbekommt und für welche Rechnung.
+        string expectedKind = $"{(int)request.Invoice.TypeCode} {request.Invoice.PrecedingInvoice?.Number} "
+                              + $"{request.Invoice.PrecedingInvoice?.IssueDate:yyyyMMdd}";
+        string actualKind = $"{echo.TypeCode} {echo.PrecedingInvoiceNumbers.SingleOrDefault()} "
+                            + $"{echo.PrecedingInvoiceDate:yyyyMMdd}";
+
+        if (actualKind != expectedKind)
+        {
+            report.Error(
+                "APP-USE-024",
+                "Die Art der Rechnung oder der Verweis auf die ursprüngliche Rechnung weicht "
+                + "in den erzeugten Daten von der Eingabe ab.",
+                "Xml",
+                $"Erwartet {expectedKind}, gelesen {actualKind}");
+            ok = false;
+        }
+
         foreach ((string label, decimal expected, decimal? actual) in new[]
                  {
                      ("Summe der Positionen", totals.LineTotal, echo.LineTotal),
                      ("Nettosumme", totals.TaxBasisTotal, echo.TaxBasisTotal),
                      ("Gesamtsteuer", totals.TaxTotal, echo.TaxTotal),
                      ("Bruttosumme", totals.GrandTotal, echo.GrandTotal),
+                     ("bereits gezahlter Betrag", totals.PaidAmount, echo.PaidAmount),
                      ("offener Zahlbetrag", totals.DuePayableAmount, echo.DuePayableAmount),
                  })
         {

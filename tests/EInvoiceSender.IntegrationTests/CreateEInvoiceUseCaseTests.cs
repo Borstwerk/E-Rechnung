@@ -104,6 +104,51 @@ public sealed class CreateEInvoiceUseCaseTests : IDisposable
         Assert.All(result.CompletedSteps, s => Assert.NotEqual(StepState.Failed, s.State));
     }
 
+    /// <summary>
+    /// Eine verlorene oder vertauschte Angabe machte aus der Erstattung eine
+    /// Forderung oder ordnete sie der falschen Rechnung zu.
+    /// </summary>
+    [Fact]
+    public async Task EineVerfälschteArtOderEinFalscherVerweisErzeugtKeineDatei()
+    {
+        string source = TempPdf(TestPdfFactory.CreateSimplePdf());
+        CreateEInvoiceRequest request = Request(source) with { Invoice = InvoiceScenarios.ByKey("11-storno").Invoice };
+
+        foreach (Func<Invoice, Invoice> change in new Func<Invoice, Invoice>[]
+                 {
+                     i => i with { TypeCode = InvoiceTypeCode.CommercialInvoice },
+                     i => i with { PrecedingInvoice = null },
+                     i => i with { PrecedingInvoice = i.PrecedingInvoice! with { Number = "RE-9" } },
+                     i => i with { PrecedingInvoice = i.PrecedingInvoice! with { IssueDate = null } },
+                 })
+        {
+            CreateEInvoiceResult result = await BuildUseCase(new TamperingWriter(_writer, change)).CreateAsync(
+                request, cancellationToken: TestContext.Current.CancellationToken);
+
+            Assert.False(result.Succeeded);
+            Assert.Contains(result.Report.Findings, f => f.RuleId == "APP-USE-024");
+            Assert.Null(result.OutputFile);
+        }
+    }
+
+    [Theory]
+    [InlineData("11-storno", "Rechnungskorrektur ST-2026-0011")]
+    [InlineData("12-korrigierte-rechnung", "Korrigierte Rechnung RE-2026-0012")]
+    [InlineData("13-gutschrift", "Gutschrift GS-2026-0013")]
+    [InlineData("01-dienstleistung-19", "Rechnung RE-2026-0001")]
+    public async Task DiePdfTrägtDenNamenDerBelegart(string key, string title)
+    {
+        CreateEInvoiceResult result = await BuildUseCase().CreateAsync(
+            Request(TempPdf(TestPdfFactory.CreateSimplePdf())) with { Invoice = InvoiceScenarios.ByKey(key).Invoice },
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        Assert.True(result.Succeeded, Describe(result));
+
+        using PdfSharp.Pdf.PdfDocument document = PdfSharp.Pdf.IO.PdfReader.Open(
+            result.OutputFile!.FullPath, PdfSharp.Pdf.IO.PdfDocumentOpenMode.Import);
+        Assert.Equal(title, document.Info.Title);
+    }
+
     [Fact]
     public async Task OhneBestätigungWirdNichtsErzeugt()
     {
@@ -405,7 +450,8 @@ public sealed class CreateEInvoiceUseCaseTests : IDisposable
             OutputDirectory: _outputDirectory);
 
         CreateEInvoiceResult result = await BuildUseCase(
-                new SellerIdentifierTamperingWriter(_writer, "LIEF-0000"))
+                new TamperingWriter(
+            _writer, i => i with { Seller = i.Seller with { SellerIdentifier = "LIEF-0000" } }))
             .CreateAsync(request, cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.False(result.Succeeded);
@@ -820,12 +866,12 @@ internal sealed class StubClock(DateTimeOffset now) : IClock
 }
 
 /// <summary>
-/// Schreibt mit dem echten Schreiber, tauscht aber vorher die Verkäuferkennung
-/// aus. Das bildet einen Schreibfehler bei BT-29 nach, ohne den Schreiber
-/// nachzubauen: Die erzeugte Datei ist in allem übrigen die richtige.
+/// Schreibt mit dem echten Schreiber, tauscht aber vorher eine Angabe aus. Das
+/// bildet einen Schreibfehler nach, ohne den Schreiber nachzubauen: Die
+/// erzeugte Datei ist in allem übrigen die richtige.
 /// </summary>
-internal sealed class SellerIdentifierTamperingWriter(
-    IInvoiceXmlWriter inner, string? identifier) : IInvoiceXmlWriter
+internal sealed class TamperingWriter(
+    IInvoiceXmlWriter inner, Func<Invoice, Invoice> change) : IInvoiceXmlWriter
 {
     public EInvoiceFormat Format => inner.Format;
 
@@ -836,9 +882,7 @@ internal sealed class SellerIdentifierTamperingWriter(
     public InvoiceAttachmentDescriptor Attachment => inner.Attachment;
 
     public byte[] Write(Invoice invoice, InvoiceTotals totals)
-        => inner.Write(
-            invoice with { Seller = invoice.Seller with { SellerIdentifier = identifier } },
-            totals);
+        => inner.Write(change(invoice), totals);
 }
 
 /// <summary>

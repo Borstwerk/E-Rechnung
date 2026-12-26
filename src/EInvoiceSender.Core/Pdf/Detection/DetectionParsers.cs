@@ -137,10 +137,13 @@ internal static partial class DetectionParsers
     /// In Summenzeilen steht der Wert rechts. Prozentangaben werden vorher
     /// entfernt, sonst gewänne in "Umsatzsteuer 19 % 190,00" die 19.
     /// </summary>
-    public static bool TryParseLastAmount(string text, out decimal value)
+    /// <param name="text">Die Summenzeile.</param>
+    /// <param name="signed">Zählt ein Minus? Nur bei Storno, Korrektur und Gutschrift.</param>
+    /// <param name="value">Der gelesene Betrag.</param>
+    public static bool TryParseLastAmount(string text, bool signed, out decimal value)
     {
         string withoutPercentages = Percentage().Replace(text, " ");
-        MatchCollection matches = Amount().Matches(withoutPercentages);
+        MatchCollection matches = (signed ? SignedAmount() : Amount()).Matches(withoutPercentages);
 
         if (matches.Count == 0)
         {
@@ -149,7 +152,26 @@ internal static partial class DetectionParsers
             return false;
         }
 
-        return TryParseGermanDecimal(matches[^1].Groups["betrag"].Value, out value);
+        bool success = TryParseGermanDecimal(matches[^1].Groups["betrag"].Value, out value);
+        value = matches[^1].Groups["minus"].Success ? -value : value;
+
+        return success;
+    }
+
+    /// <summary>Wie oben, ohne auf ein Vorzeichen zu achten.</summary>
+    public static bool TryParseLastAmount(string text, out decimal value)
+        => TryParseLastAmount(text, signed: false, out value);
+
+    /// <summary>
+    /// Trennt ein Minus vor oder hinter der Zahl ab. Programme setzen dafür
+    /// auch die Zeichen „−“ und „–“.
+    /// </summary>
+    public static string WithoutMinus(string text, out bool isNegative)
+    {
+        Match match = NegativeValue().Match(text.Trim());
+        isNegative = match.Success;
+
+        return isNegative ? match.Groups["wert"].Value : text;
     }
 
     /// <summary>Liest eine Zahl in deutscher Schreibweise (1.234,56).</summary>
@@ -220,6 +242,16 @@ internal static partial class DetectionParsers
 
     [GeneratedRegex(@"(?<betrag>\d{1,3}(?:\.\d{3})+,\d{2}|\d+,\d{2})", RegexOptions.CultureInvariant)]
     public static partial Regex Amount();
+
+    [GeneratedRegex(
+        @"(?<minus>[-−–]\s?)?(?:(?:€|EUR)\s*(?<minus>[-−–]\s?)?)?(?<betrag>\d{1,3}(?:\.\d{3})+,\d{2}|\d+,\d{2})(?:(?:\s*(?:€|EUR))?(?<minus>[-−–])(?!\s*\d))?",
+        RegexOptions.CultureInvariant)]
+    private static partial Regex SignedAmount();
+
+    [GeneratedRegex(
+        @"^(?:[-−–]\s?(?<wert>(?:(?:€|EUR)\s*)?\d.*)|(?<wert>\d[\d.,]*(?:\s*(?:€|EUR))?)[-−–])$",
+        RegexOptions.CultureInvariant)]
+    private static partial Regex NegativeValue();
 
     [GeneratedRegex(@"(?<satz>\d{1,2}(?:,\d{1,2})?)\s*%", RegexOptions.CultureInvariant)]
     public static partial Regex Percentage();

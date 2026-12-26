@@ -97,14 +97,14 @@ public sealed partial class ResultViewModel(
 
         if (string.IsNullOrWhiteSpace(EmailSubject))
         {
-            EmailSubject = $"Rechnung {invoice.InvoiceNumber}";
+            EmailSubject = InvoiceWording.MailSubject(invoice);
         }
 
         if (string.IsNullOrWhiteSpace(EmailBody))
         {
             EmailBody =
                 "Sehr geehrte Damen und Herren,\n\n"
-                + $"anbei erhalten Sie die Rechnung {invoice.InvoiceNumber} "
+                + $"anbei erhalten Sie {InvoiceWording.MailObject(invoice)} "
                 + (IsXRechnung ? "als XRechnung.\n\n" : "als elektronische Rechnung.\n\n")
                 + "Mit freundlichen Grüßen\n"
                 + invoice.Seller.Name;

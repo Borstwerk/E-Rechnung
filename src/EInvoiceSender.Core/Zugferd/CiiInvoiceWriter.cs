@@ -111,9 +111,9 @@ public sealed class CiiInvoiceWriter(EInvoiceFormat format = EInvoiceFormat.Zugf
         RamText(w, "TypeCode", ((int)invoice.TypeCode).ToString(CultureInfo.InvariantCulture));
         Ram(w, "IssueDateTime", () => WriteDateTimeString(w, invoice.IssueDate));
 
-        if (!string.IsNullOrWhiteSpace(invoice.Note))
+        foreach (string note in InvoiceWording.Notes(invoice))
         {
-            Ram(w, "IncludedNote", () => RamText(w, "Content", invoice.Note));
+            Ram(w, "IncludedNote", () => RamText(w, "Content", note));
         }
 
         w.WriteEndElement();
@@ -419,7 +419,8 @@ public sealed class CiiInvoiceWriter(EInvoiceFormat format = EInvoiceFormat.Zugf
         // SpecifiedTradeSettlementPaymentMeans, ApplicableTradeTax,
         // BillingSpecifiedPeriod, SpecifiedTradeAllowanceCharge,
         // SpecifiedTradePaymentTerms,
-        // SpecifiedTradeSettlementHeaderMonetarySummation
+        // SpecifiedTradeSettlementHeaderMonetarySummation,
+        // InvoiceReferencedDocument
         Ram(w, "ApplicableHeaderTradeSettlement", () =>
         {
             if (invoice.Payment?.Reference is { Length: > 0 } reference)
@@ -477,6 +478,7 @@ public sealed class CiiInvoiceWriter(EInvoiceFormat format = EInvoiceFormat.Zugf
             }
 
             WriteMonetarySummation(w, invoice, totals);
+            WritePrecedingInvoice(w, invoice.PrecedingInvoice);
         });
     }
 
@@ -564,6 +566,32 @@ public sealed class CiiInvoiceWriter(EInvoiceFormat format = EInvoiceFormat.Zugf
                 RamText(w, "CategoryCode", item.VatCategory.ToCode());
                 RamText(w, "RateApplicablePercent", Amounts.RateToXmlString(item.VatRate));
             });
+        });
+    }
+
+    /// <summary>Verweis auf die ursprüngliche Rechnung (BG-3).</summary>
+    private static void WritePrecedingInvoice(XmlWriter w, InvoiceReference? reference)
+    {
+        if (reference is null)
+        {
+            return;
+        }
+
+        Ram(w, "InvoiceReferencedDocument", () =>
+        {
+            RamText(w, "IssuerAssignedID", reference.Number);
+
+            if (reference.IssueDate is { } date)
+            {
+                Ram(w, "FormattedIssueDateTime", () =>
+                {
+                    // Nur hier verlangt das Schema den Namensraum qdt.
+                    w.WriteStartElement(CiiConstants.PrefixQdt, "DateTimeString", CiiConstants.NsQdt);
+                    w.WriteAttributeString("format", CiiConstants.DateFormatCode);
+                    w.WriteString(date.ToString("yyyyMMdd", CultureInfo.InvariantCulture));
+                    w.WriteEndElement();
+                });
+            }
         });
     }
 

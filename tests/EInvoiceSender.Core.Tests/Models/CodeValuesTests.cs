@@ -317,14 +317,4 @@ public sealed class CodeValuesTests
     {
         Assert.Equal(erwartet, kategorie.RequiresExemptionReason());
     }
-
-    [Theory]
-    [InlineData(InvoiceTypeCode.CreditNote, true)]
-    [InlineData(InvoiceTypeCode.CommercialInvoice, false)]
-    [InlineData(InvoiceTypeCode.CorrectedInvoice, false)]
-    [InlineData(InvoiceTypeCode.SelfBilledInvoice, false)]
-    public void IsCreditNote_NurCreditNoteIstWahr(InvoiceTypeCode typ, bool erwartet)
-    {
-        Assert.Equal(erwartet, typ.IsCreditNote());
-    }
 }

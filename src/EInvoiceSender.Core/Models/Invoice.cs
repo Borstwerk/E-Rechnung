@@ -10,7 +10,7 @@ namespace EInvoiceSender.Core.Models;
 /// <param name="Number">Positionsnummer (BT-126). Muss innerhalb der Rechnung eindeutig sein.</param>
 /// <param name="Name">Kurzbezeichnung der Leistung (BT-153).</param>
 /// <param name="Description">Ausführliche Beschreibung (BT-154), optional.</param>
-/// <param name="Quantity">Menge (BT-129). Bei Gutschriften ebenfalls positiv anzugeben.</param>
+/// <param name="Quantity">Menge (BT-129). Bei Gutschriften positiv, bei einem Storno negativ.</param>
 /// <param name="Unit">Mengeneinheit (BT-130).</param>
 /// <param name="NetUnitPrice">Netto-Einzelpreis (BT-146).</param>
 /// <param name="PriceBaseQuantity">
@@ -100,6 +100,30 @@ public sealed record Invoice
     /// <summary>Rechnungsart (BT-3).</summary>
     public InvoiceTypeCode TypeCode { get; init; } = InvoiceTypeCode.CommercialInvoice;
 
+    /// <summary>Verweis auf die ursprüngliche Rechnung (BG-3) bei Korrektur und Gutschrift.</summary>
+    public InvoiceReference? PrecedingInvoice { get; init; }
+
+    /// <summary>
+    /// Bei Code 384: Tritt dieser Beleg mit neuem vollem Betrag an die Stelle
+    /// der alten Rechnung? Sonst enthält er nur den Unterschied.
+    /// </summary>
+    public bool ReplacesPrecedingInvoice { get; init; }
+
+    /// <summary>
+    /// Der Anwender hat bestätigt, dass eine Korrektur mit positiven Beträgen
+    /// wirklich etwas nachfordert.
+    /// </summary>
+    public bool DemandsAdditionalPayment { get; init; }
+
+    /// <summary>Die Belegart, abgeleitet aus Code und Ersetzung.</summary>
+    public InvoiceKind Kind => TypeCode switch
+    {
+        InvoiceTypeCode.CreditNote => InvoiceKind.CreditNote,
+        InvoiceTypeCode.CorrectedInvoice when ReplacesPrecedingInvoice => InvoiceKind.Replacement,
+        InvoiceTypeCode.CorrectedInvoice => InvoiceKind.Cancellation,
+        _ => InvoiceKind.Invoice,
+    };
+
     /// <summary>Währung (BT-5).</summary>
     public CurrencyCode Currency { get; init; } = CurrencyCode.Euro;
 
@@ -149,8 +173,35 @@ public sealed record Invoice
     public decimal PaidAmount { get; init; }
 
     /// <summary>
+    /// Die Anzahlungen, aus denen sich <see cref="PaidAmount"/> zusammensetzt.
+    /// Die Norm hat dafür kein Feld; sie stehen als Text in BT-22.
+    /// </summary>
+    public IReadOnlyList<Prepayment> Prepayments { get; init; } = [];
+
+    /// <summary>
     /// Rundungsbetrag (BT-114). Bewusst manuell, weil er eine fachliche
     /// Entscheidung des Rechnungsstellers ist und nicht abgeleitet werden darf.
     /// </summary>
     public decimal RoundingAmount { get; init; }
+}
+
+/// <summary>
+/// Eine vor der Schlussrechnung erhaltene Zahlung, für die eine Rechnung mit
+/// Umsatzsteuer gestellt wurde. Mehrere Zahlungen mit demselben Satz dürfen
+/// zusammengefasst sein.
+/// </summary>
+/// <param name="NetAmount">Nettobetrag.</param>
+/// <param name="VatRate">Steuersatz in Prozent.</param>
+/// <param name="TaxAmount">Steuerbetrag, wie er in der Anzahlungsrechnung steht.</param>
+/// <param name="InvoiceNumber">Nummer der Anzahlungsrechnung.</param>
+/// <param name="Date">Datum der Anzahlungsrechnung.</param>
+public sealed record Prepayment(
+    decimal NetAmount,
+    decimal VatRate,
+    decimal TaxAmount,
+    string? InvoiceNumber = null,
+    DateOnly? Date = null)
+{
+    /// <summary>Bruttobetrag.</summary>
+    public decimal GrossAmount => NetAmount + TaxAmount;
 }

@@ -77,8 +77,8 @@ internal static class InvoiceLineRules
             {
                 report.Error(
                     "APP-LIN-006",
-                    $"Der Einzelpreis in {label} ist negativ. Verwenden Sie für "
-                    + "Gutschriften die Rechnungsart 381 statt negativer Preise.",
+                    $"Der Einzelpreis in {label} ist negativ. Das Minus gehört bei einer "
+                    + "Erstattung an die Menge, nicht an den Preis.",
                     $"{field}.NetUnitPrice", normRule: "BR-27");
             }
 
@@ -107,6 +107,15 @@ internal static class InvoiceLineRules
                 report.Error(
                     "APP-LIN-009",
                     $"Der Rabatt in {label} ist größer als der Positionsbetrag.",
+                    $"{field}.AllowanceAmount",
+                    $"Positionsbetrag {SharedRules.Format(lineNet)}");
+            }
+
+            if (lineNet > 0m && line.NetUnitPrice >= 0m && line.Quantity < 0m)
+            {
+                report.Error(
+                    "APP-LIN-011",
+                    $"Der zurückgenommene Rabatt in {label} ist größer als der Positionsbetrag.",
                     $"{field}.AllowanceAmount",
                     $"Positionsbetrag {SharedRules.Format(lineNet)}");
             }

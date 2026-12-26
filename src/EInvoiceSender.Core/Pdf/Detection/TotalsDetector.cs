@@ -57,18 +57,23 @@ internal static partial class TotalsDetector
 
     private enum LabelStrength { Weak, Normal, Explicit }
 
-    public static DetectedTotals Detect(IReadOnlyList<PdfTextLine> lines)
+    /// <param name="lines">Die Textzeilen.</param>
+    /// <param name="signed">
+    /// Behalten die Beträge ihr Minus? Nur bei Storno, Korrektur und
+    /// Gutschrift; sonst wäre ein Strich vor dem Betrag oft nur Gestaltung.
+    /// </param>
+    public static DetectedTotals Detect(IReadOnlyList<PdfTextLine> lines, bool signed = false)
     {
         var candidates = new List<TotalCandidate>();
         var rates = new List<DetectedValue<decimal>>();
 
         foreach (PdfTextLine line in lines)
         {
-            CollectAmount(line, candidates);
+            CollectAmount(line, candidates, signed);
             CollectVatRates(line, rates);
         }
 
-        AddFallbacks(lines, candidates);
+        AddFallbacks(lines, candidates, signed);
 
         return new DetectedTotals
         {
@@ -103,12 +108,12 @@ internal static partial class TotalsDetector
     }
 
     private static void CollectAmount(
-        PdfTextLine line, List<TotalCandidate> candidates)
+        PdfTextLine line, List<TotalCandidate> candidates, bool signed)
     {
         TotalLabel? label = FindLabel(line.Text);
 
         if (label is null
-            || !DetectionParsers.TryParseLastAmount(line.Text, out decimal amount)
+            || !DetectionParsers.TryParseLastAmount(line.Text, signed, out decimal amount)
             || HasPositionOrUnitPriceContext(line.Text)
             || IsCashDiscountLine(line.Text))
         {
@@ -128,7 +133,7 @@ internal static partial class TotalsDetector
     /// wenn Netto, Steuer und Gesamtbetrag desselben Summenblocks aufgehen.
     /// </summary>
     private static void AddFallbacks(
-        IReadOnlyList<PdfTextLine> lines, List<TotalCandidate> candidates)
+        IReadOnlyList<PdfTextLine> lines, List<TotalCandidate> candidates, bool signed)
     {
         var found = new List<TotalCandidate>();
 
@@ -138,10 +143,10 @@ internal static partial class TotalsDetector
         {
             foreach (PdfTextLine line in lines)
             {
-                if (MatchesFallback(label.Kind, line.Text)
+                if (MatchesFallback(label.Kind, line.Text, signed)
                     && !HasPositionOrUnitPriceContext(line.Text)
                     && !IsCashDiscountLine(line.Text)
-                    && DetectionParsers.TryParseLastAmount(line.Text, out decimal amount))
+                    && DetectionParsers.TryParseLastAmount(line.Text, signed, out decimal amount))
                 {
                     found.Add(new TotalCandidate(
                         label.Kind, amount, label.Text, label.Strength,
@@ -164,12 +169,12 @@ internal static partial class TotalsDetector
         => candidate is { Kind: TotalKind.Net, Strength: not LabelStrength.Explicit }
            && !IsPartOfCoherentNetTaxGross(candidate, all);
 
-    private static bool MatchesFallback(TotalKind kind, string text) => kind switch
+    private static bool MatchesFallback(TotalKind kind, string text, bool signed = false) => kind switch
     {
-        TotalKind.Net => PlainSumLine().Match(text) is { Success: true } match
+        TotalKind.Net => IsPlainSumLine(text, signed) && PlainSumLine().Match(text) is { Success: true } match
                          && match.Groups["art"].Value.Equals("summe", StringComparison.OrdinalIgnoreCase),
         TotalKind.Tax => TaxWord().IsMatch(text),
-        TotalKind.Gross => PlainSumLine().Match(text) is { Success: true } match
+        TotalKind.Gross => IsPlainSumLine(text, signed) && PlainSumLine().Match(text) is { Success: true } match
                            && match.Groups["art"].Value.Equals("endsumme", StringComparison.OrdinalIgnoreCase),
         _ => false,
     };
@@ -179,7 +184,9 @@ internal static partial class TotalsDetector
     /// Eine Position, deren Bezeichnung so beginnt, trägt weitere Zellen und
     /// fällt nicht darunter.
     /// </summary>
-    public static bool IsPlainSumLine(string text) => PlainSumLine().IsMatch(text);
+    public static bool IsPlainSumLine(string text, bool signed = false)
+        => PlainSumLine().Match(text) is { Success: true } match
+           && (signed || !match.Groups["minus"].Success);
 
     /// <summary>
     /// Ein Betrag neben „Skonto“ ist das, was bei schneller Zahlung zu zahlen
@@ -370,7 +377,7 @@ internal static partial class TotalsDetector
     private static partial Regex MultiplicationExpression();
 
     [GeneratedRegex(
-        @"^\s*(?<art>summe|endsumme)\s*:?\s*(?:€|EUR)?\s*\d[\d.]*,\d{2}\s*(?:€|EUR)?\s*$",
+        @"^\s*(?<art>summe|endsumme)\s*:?\s*(?<minus>[-−–]\s?)?(?:€|EUR)?\s*(?<minus>[-−–]\s?)?\d[\d.]*,\d{2}\s*(?:€|EUR)?(?<minus>[-−–])?\s*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex PlainSumLine();
 

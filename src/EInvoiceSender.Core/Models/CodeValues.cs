@@ -9,10 +9,10 @@ public enum InvoiceTypeCode
     /// <summary>380 – Handelsrechnung. Regelfall.</summary>
     CommercialInvoice = 380,
 
-    /// <summary>381 – Gutschrift (Storno beziehungsweise Korrektur zugunsten des Käufers).</summary>
+    /// <summary>381 – Gutschrift an den Käufer. Positive Beträge bedeuten eine Erstattung.</summary>
     CreditNote = 381,
 
-    /// <summary>384 – Rechnungskorrektur.</summary>
+    /// <summary>384 – Rechnungskorrektur, auch Storno und ersetzende Rechnung.</summary>
     CorrectedInvoice = 384,
 
     /// <summary>389 – Selbstfakturierte Rechnung (Gutschriftverfahren).</summary>
@@ -194,11 +194,4 @@ public static class CodeValues
         or VatCategory.IntraCommunitySupply
         or VatCategory.ExportOutsideEu
         or VatCategory.OutsideScope;
-
-    /// <summary>
-    /// Gibt an, ob es sich um eine Gutschrift handelt. Bei Gutschriften sind
-    /// negative Gesamtbeträge fachlich zulässig.
-    /// </summary>
-    public static bool IsCreditNote(this InvoiceTypeCode type)
-        => type == InvoiceTypeCode.CreditNote;
 }

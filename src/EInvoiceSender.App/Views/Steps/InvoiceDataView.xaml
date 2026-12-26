@@ -109,6 +109,61 @@
 
       <!-- Dokument: drei gleich breite Spalten, je Feld eine Einheit. -->
       <TextBlock Style="{StaticResource Abschnitt}" Text="Dokument" Margin="0,0,0,4" />
+
+      <!--
+        Die Art der Rechnung steht zuerst: Von ihr hängt ab, ob der Kunde zahlt
+        oder Geld zurückbekommt. Nummer und Datum der alten Rechnung erscheinen
+        nur, wenn sie gebraucht werden.
+      -->
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <StackPanel Grid.Column="0" Style="{StaticResource Rasterzelle}" Margin="0,0,16,2">
+          <TextBlock Style="{StaticResource Feldbeschriftung}" Text="Art der Rechnung" />
+          <ComboBox Style="{StaticResource Auswahl}" TabIndex="10"
+                    ItemsSource="{x:Static vm:InvoiceDataViewModel.InvoiceKinds}"
+                    DisplayMemberPath="Display" SelectedValuePath="Kind"
+                    SelectedValue="{Binding Draft.Kind}"
+                    AutomationProperties.Name="Art der Rechnung" />
+          <TextBlock Style="{StaticResource Herkunftshinweis}"
+                     Text="{Binding Draft.Origins, Converter={StaticResource FieldOrigin}, ConverterParameter=Kind}"
+                     Visibility="{Binding Draft.Origins, Converter={StaticResource FieldOriginVisible}, ConverterParameter=Kind}" />
+        </StackPanel>
+
+        <StackPanel Grid.Column="1" Style="{StaticResource Rasterzelle}" Margin="0,0,16,2"
+                    Visibility="{Binding ShowsPrecedingInvoice, Converter={StaticResource BoolToVisibility}}">
+          <TextBlock Style="{StaticResource Feldbeschriftung}" Text="{Binding PrecedingInvoiceNumberLabel}" />
+          <TextBox Style="{StaticResource Feld}" TabIndex="10"
+                   Text="{Binding Draft.PrecedingInvoiceNumber, UpdateSourceTrigger=PropertyChanged}"
+                   AutomationProperties.Name="{Binding PrecedingInvoiceNumberLabel}" />
+          <TextBlock Style="{StaticResource Herkunftshinweis}"
+                     Text="{Binding Draft.Origins, Converter={StaticResource FieldOrigin}, ConverterParameter=PrecedingInvoiceNumber}"
+                     Visibility="{Binding Draft.Origins, Converter={StaticResource FieldOriginVisible}, ConverterParameter=PrecedingInvoiceNumber}" />
+        </StackPanel>
+
+        <StackPanel Grid.Column="2" Style="{StaticResource RasterzelleRechts}" Margin="0,0,0,2"
+                    Visibility="{Binding ShowsPrecedingInvoice, Converter={StaticResource BoolToVisibility}}">
+          <TextBlock Style="{StaticResource Feldbeschriftung}" Text="Datum der alten Rechnung (freiwillig)" />
+          <DatePicker Style="{StaticResource Datumsfeld}" TabIndex="10"
+                      SelectedDate="{Binding Draft.PrecedingInvoiceDate, Converter={StaticResource DateOnly}}"
+                      AutomationProperties.Name="Datum der alten Rechnung" />
+          <TextBlock Style="{StaticResource Herkunftshinweis}"
+                     Text="{Binding Draft.Origins, Converter={StaticResource FieldOrigin}, ConverterParameter=PrecedingInvoiceDate}"
+                     Visibility="{Binding Draft.Origins, Converter={StaticResource FieldOriginVisible}, ConverterParameter=PrecedingInvoiceDate}" />
+        </StackPanel>
+      </Grid>
+      <TextBlock Style="{StaticResource BorstWerk.Text.Hint}" Margin="0,0,0,10" TextWrapping="Wrap"
+                 Text="{Binding KindHint}" AutomationProperties.LiveSetting="Polite" />
+      <CheckBox IsChecked="{Binding Draft.DemandsAdditionalPayment}" TabIndex="10" Margin="0,0,0,12"
+                Visibility="{Binding AsksForAdditionalPayment, Converter={StaticResource BoolToVisibility}}"
+                AutomationProperties.Name="Bestätigung der Nachforderung">
+        <TextBlock TextWrapping="Wrap"
+                   Text="Diese Korrektur fordert etwas nach: Der Kunde soll den Betrag zusätzlich zahlen." />
+      </CheckBox>
       <Grid>
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="*" />
@@ -510,12 +565,22 @@
 
               <TextBlock Grid.Row="6" Grid.Column="0" Style="{StaticResource Feldbeschriftung}"
                          Text="Land" Margin="0,6,8,0" />
-              <ComboBox Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="3"
-                        Style="{StaticResource Auswahl}" TabIndex="36" Margin="0,6,0,0"
-                        ItemsSource="{Binding Countries}"
-                        DisplayMemberPath="Display" SelectedValuePath="Code"
-                        SelectedValue="{Binding Draft.BuyerCountry}"
-                        AutomationProperties.Name="Land des Rechnungsempfängers" />
+              <Grid Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="3" Margin="0,6,0,0">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <ComboBox Grid.Column="0" x:Name="Käuferland"
+                          Style="{StaticResource Auswahl}" TabIndex="36"
+                          ItemsSource="{Binding Countries}"
+                          DisplayMemberPath="Display" SelectedValuePath="Code"
+                          SelectedValue="{Binding Draft.BuyerCountry}"
+                          AutomationProperties.Name="Land des Rechnungsempfängers" />
+                <Button Grid.Column="1" Content="Deu_tschland" TabIndex="36" Margin="8,0,0,0"
+                        Command="{Binding SetBuyerCountryToGermanyCommand}" Click="OnGermanyClicked"
+                        Visibility="{Binding IsBuyerCountryEmpty, Converter={StaticResource BoolToVisibility}}"
+                        AutomationProperties.Name="Deutschland als Land des Rechnungsempfängers eintragen" />
+              </Grid>
               <TextBlock Grid.Row="7" Grid.Column="1" Grid.ColumnSpan="3"
                          Style="{StaticResource Herkunftshinweis}"
                          Text="{Binding Draft.Origins, Converter={StaticResource FieldOrigin}, ConverterParameter=BuyerCountry}"
@@ -771,6 +836,7 @@
               <RowDefinition Height="Auto" />
               <RowDefinition Height="Auto" />
               <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
             <TextBlock Grid.Row="0" Grid.Column="0" Style="{StaticResource Betragsbeschriftung}" Text="Netto" />
@@ -790,13 +856,66 @@
                        Text="{Binding Totals.GrandTotal, StringFormat=N2}" FontWeight="SemiBold" />
 
             <TextBlock Grid.Row="4" Grid.Column="0" Style="{StaticResource Betragsbeschriftung}"
-                       Text="Zahlbetrag" FontWeight="Bold" FontSize="14" />
+                       Text="abzüglich Anzahlungen"
+                       Visibility="{Binding HasPrepayments, Converter={StaticResource BoolToVisibility}}" />
             <TextBlock Grid.Row="4" Grid.Column="1" Style="{StaticResource Betrag}"
+                       Text="{Binding Totals.PaidAmount, StringFormat=N2}"
+                       Visibility="{Binding HasPrepayments, Converter={StaticResource BoolToVisibility}}" />
+
+            <TextBlock Grid.Row="5" Grid.Column="0" Style="{StaticResource Betragsbeschriftung}"
+                       Text="Zahlbetrag" FontWeight="Bold" FontSize="14" />
+            <TextBlock Grid.Row="5" Grid.Column="1" Style="{StaticResource Betrag}"
                        Text="{Binding Totals.DuePayableAmount, StringFormat=N2}"
                        FontWeight="Bold" FontSize="14" />
           </Grid>
         </StackPanel>
       </Grid>
+
+      <!--
+        Anzahlungen einer Schlussrechnung. Die Norm kennt nur die Summe; die
+        Aufteilung nach Steuersätzen geht als Text in die E-Rechnung und steht
+        deshalb wörtlich darunter.
+      -->
+      <TextBlock Style="{StaticResource BorstWerk.Text.CardTitle}" Margin="0,14,0,4"
+                 Text="Bereits erhaltene Anzahlungen" />
+      <TextBlock Style="{StaticResource BorstWerk.Text.Hint}" Margin="0,0,0,6" TextWrapping="Wrap"
+                 Text="Für eine Schlussrechnung: Tragen Sie Zahlungen ein, die Sie schon erhalten und mit Umsatzsteuer abgerechnet haben. Mehrere Zahlungen mit demselben Steuersatz dürfen Sie zusammenfassen." />
+      <DataGrid x:Name="Anzahlungen" Margin="0,0,0,8"
+                ItemsSource="{Binding Draft.Prepayments}" SelectedItem="{Binding SelectedPrepayment}"
+                Visibility="{Binding HasPrepayments, Converter={StaticResource BoolToVisibility}}"
+                AutoGenerateColumns="False" CanUserAddRows="False" HeadersVisibility="Column"
+                MaxHeight="180" TabIndex="58"
+                AutomationProperties.Name="Bereits erhaltene Anzahlungen">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="Rechnungsnummer (freiwillig)" Binding="{Binding InvoiceNumber}"
+                              Width="*" MinWidth="120" />
+          <DataGridTemplateColumn Header="Datum (freiwillig)" Width="190">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate>
+                <DatePicker SelectedDate="{Binding Date, Converter={StaticResource DateOnly}, UpdateSourceTrigger=PropertyChanged}"
+                            AutomationProperties.Name="Datum der Anzahlungsrechnung" />
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTextColumn Header="Netto €" Binding="{Binding NetAmount}" Width="100" />
+          <DataGridTextColumn Header="Steuersatz %" Binding="{Binding VatRate}" Width="100" />
+          <DataGridTextColumn Header="Steuer €" Binding="{Binding TaxAmount}" Width="100" />
+          <DataGridTextColumn Header="Brutto €" Binding="{Binding GrossAmount, Mode=OneWay}"
+                              IsReadOnly="True" Width="100" />
+        </DataGrid.Columns>
+      </DataGrid>
+      <StackPanel Orientation="Horizontal">
+        <Button Content="Anzahlung hinzufü_gen" Command="{Binding AddPrepaymentCommand}" TabIndex="58"
+                Click="OnLineActionClicked" />
+        <Button Content="Anzahlung ent_fernen" Command="{Binding RemovePrepaymentCommand}" TabIndex="58"
+                Click="OnLineActionClicked" />
+      </StackPanel>
+      <StackPanel Margin="0,8,0,0"
+                  Visibility="{Binding HasPrepaymentText, Converter={StaticResource BoolToVisibility}}">
+        <TextBlock Style="{StaticResource BorstWerk.Text.Hint}" Text="Dieser Text steht in der E-Rechnung:" />
+        <TextBlock Text="{Binding PrepaymentText}" TextWrapping="Wrap"
+                   AutomationProperties.LiveSetting="Polite" />
+      </StackPanel>
 
       <!--
         Begründung der Steuerbefreiung (BT-120), je verwendeter Kategorie ein

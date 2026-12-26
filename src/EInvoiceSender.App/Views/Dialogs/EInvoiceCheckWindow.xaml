@@ -171,6 +171,7 @@
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
               </Grid.RowDefinitions>
 
               <TextBlock Grid.Row="0" Text="Rechnungsnummer" FontWeight="SemiBold" />
@@ -181,7 +182,7 @@
 
               <TextBlock Grid.Row="1" Text="Rechnungsart" FontWeight="SemiBold" />
               <TextBlock Grid.Row="1" Grid.Column="1"
-                         Text="{Binding Result.InvoiceSummary.TypeCode, TargetNullValue=–}" />
+                         Text="{Binding TypeCodeText}" TextWrapping="Wrap" />
               <TextBlock Grid.Row="1" Grid.Column="2" Text="Währung" FontWeight="SemiBold" />
               <TextBlock Grid.Row="1" Grid.Column="3"
                          Text="{Binding Result.InvoiceSummary.Currency, TargetNullValue=–}" />
@@ -204,6 +205,12 @@
 
               <TextBlock Grid.Row="5" Text="Offener Zahlbetrag" FontWeight="SemiBold" />
               <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding DuePayableAmountText}" />
+              <TextBlock Grid.Row="5" Grid.Column="2" Text="Bereits gezahlt" FontWeight="SemiBold" />
+              <TextBlock Grid.Row="5" Grid.Column="3" Text="{Binding PaidAmountText}" />
+
+              <TextBlock Grid.Row="6" Text="Ursprüngliche Rechnung" FontWeight="SemiBold" />
+              <TextBlock Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="3"
+                         Text="{Binding PrecedingInvoiceText}" TextWrapping="Wrap" />
             </Grid>
           </StackPanel>
         </Border>

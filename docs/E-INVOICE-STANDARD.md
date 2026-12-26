@@ -200,6 +200,10 @@ Anwendung erfasst das Feld, erzwingt es aber im Profil EN 16931 nicht.
 - Zulässig sind EN-16931-konforme Formate. ZUGFeRD ab 2.0.1 in den Profilen
   BASIC, EN 16931, EXTENDED und XRECHNUNG.
 - **Nicht** als Rechnung zulässig: Profile MINIMUM und BASIC WL.
+- Stand 2026-12-25: Für Korrekturen ist kein Rechnungstyp festgelegt. Anzahlungen
+  stehen bis 2030-06-30 als Summe in BT-113 und mit Einzelheiten in BT-22
+  (BMF-Schreiben vom 2026-10-15, Rn. 3, 4, 20 und 21). Einzelheiten:
+  [REQUIREMENTS-0.5.0.md](REQUIREMENTS-0.5.0.md).
 - Bei Hybridformaten ist der strukturierte XML-Teil führend (BMF-Schreiben
   vom 2025-10-15).
 
@@ -219,6 +223,16 @@ Richtigkeit der Rechnung verantwortet der Benutzer.
 | Einheit (BT-130) | UN/ECE Rec. 20 + 21 | kuratierte Auswahl, siehe `UnitCodeList.cs` |
 | Steuerkategorie (BT-118/BT-151) | UNTDID 5305 | S, Z, E, AE, K, G, O |
 | Zahlungsart (BT-81) | UNTDID 4461 | 30 (Überweisung), 58 (SEPA), 42, 48, 49, 57, 68, 97, 1 |
+
+Zur Auswahl stehen seit 0.5.0 nur 380, 381 und 384. Storno und ersetzende Rechnung
+teilen sich 384; den Unterschied macht das Vorzeichen, und er steht als Satz in BT-22:
+
+| Auswahl | BT-3 | Beträge | BT-25/BT-26 |
+|---|---|---|---|
+| Rechnung | 380 | Plus | entfällt |
+| Storno oder Teilkorrektur | 384 | Minus erstattet, Plus fordert nach | Nummer Pflicht |
+| Korrigierte Rechnung, ersetzt die alte | 384 | neuer voller Betrag | Nummer Pflicht |
+| Gutschrift an den Kunden | 381 | Plus erstattet | empfohlen |
 
 Die Listen sind als statische Daten hinterlegt. Sie werden **nicht** zur
 Laufzeit aus dem Netz geladen.

@@ -26,6 +26,10 @@ public static class Amounts
     public static decimal Round(decimal value, int decimals)
         => decimal.Round(value, decimals, MidpointRounding.AwayFromZero);
 
+    /// <summary>Der gerundete Nettobetrag, der in einem Bruttobetrag steckt.</summary>
+    public static decimal NetOfGross(decimal gross, decimal vatRate)
+        => Round(gross / (1m + (vatRate / 100m)));
+
     /// <summary>
     /// Prüft, ob ein Wert höchstens die erlaubte Zahl an Nachkommastellen hat.
     /// Nachgestellte Nullen zählen nicht (1,50 hat zwei, 1,5000 ebenfalls).

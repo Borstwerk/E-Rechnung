@@ -517,6 +517,15 @@ Musterrechnungen liegen nicht im Repository.
   Aufbau und anderem Inhalt. Beide Texte müssen gleich sein; so fällt auch ein Wert
   auf, an den niemand gedacht hat.
 
+### Rechnungsarten und Anzahlungen 0.5.0
+
+- `InvoiceKindDetectionTests` und `PrepaymentDetectionTests` prüfen Überschriften,
+  Vorzeichen, Verweise und Abzüge, vor allem die Fälle, die leer bleiben müssen.
+- `DetectedInvoiceConformanceTests` führt Storno, Gutschrift, Schlussrechnung und
+  stornierte Schlussrechnung in beiden Formaten von der PDF bis zur Datei, die Mustang
+  und KoSIT annehmen.
+- Die Golden Master 11 bis 15 halten die neuen Arten fest. 01 bis 10 sind unverändert.
+
 ### Versions- und Releasevorbereitung 0.3.2
 
 ER-032-REL-01 verwendet dieselben Prüfungen mit
@@ -552,6 +561,12 @@ stehen in [`ACCEPTANCE-0.4.0-WINDOWS.md`](ACCEPTANCE-0.4.0-WINDOWS.md).
 ER-041-REL-01 verwendet dieselben Prüfungen mit
 `DieFreigegebeneProduktversionIst041` und zehn festen Zuordnungen. Ergebnisse
 stehen in [`ACCEPTANCE-0.4.1-WINDOWS.md`](ACCEPTANCE-0.4.1-WINDOWS.md).
+
+### Versions- und Releasevorbereitung 0.5.0
+
+ER-050-REL-01 verwendet dieselben Prüfungen mit
+`DieFreigegebeneProduktversionIst050` und elf festen Zuordnungen. Ergebnisse
+stehen in [`ACCEPTANCE-0.5.0-WINDOWS.md`](ACCEPTANCE-0.5.0-WINDOWS.md).
 
 ## Drittanbieterhinweise
 

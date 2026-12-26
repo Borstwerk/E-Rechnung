@@ -1,4 +1,5 @@
 using System.Runtime.Versioning;
+using EInvoiceSender.Core.Calculation;
 using EInvoiceSender.Core.Models;
 using EInvoiceSender.Core.Pdf;
 using EInvoiceSender.Core.Pdf.Detection;
@@ -15,6 +16,7 @@ namespace EInvoiceSender.IntegrationTests;
 /// <summary>
 /// ER-041 – eine Rechnung mit zweizeiligem Kopf, genauen Einzelpreisen und
 /// Kurzform des Zahlungsziels läuft von der PDF bis zur fertigen Datei.
+/// ER-050 – ebenso Storno, Gutschrift und Schlussrechnung.
 /// </summary>
 [Collection(ExternalValidatorTestGroup.Name)]
 [SupportedOSPlatform("windows")]
@@ -30,7 +32,7 @@ public sealed class DetectedInvoiceConformanceTests(ExternalValidatorFixture fix
     [Fact]
     public async Task DieErkannteRechnungErgibtEineGültigeZugferdDatei()
     {
-        string file = await CreateAsync(EInvoiceFormat.Zugferd);
+        string file = await CreateAsync(EInvoiceFormat.Zugferd, Pdf(), AssertPricesAndDueDate);
 
         ValidationReport report = await fixture.RequireValidator()
             .ValidateAsync(file, TestContext.Current.CancellationToken);
@@ -43,7 +45,7 @@ public sealed class DetectedInvoiceConformanceTests(ExternalValidatorFixture fix
     public async Task DieErkannteRechnungErgibtEineGültigeXRechnung()
     {
         byte[] xml = await File.ReadAllBytesAsync(
-            await CreateAsync(EInvoiceFormat.XRechnung), TestContext.Current.CancellationToken);
+            await CreateAsync(EInvoiceFormat.XRechnung, Pdf(), AssertPricesAndDueDate), TestContext.Current.CancellationToken);
 
         KositVerdict verdict = Assert.Single(await KositValidator.CheckAsync(
             fixture.RepositoryRoot, new Dictionary<string, byte[]> { ["erkannt"] = xml },
@@ -58,9 +60,102 @@ public sealed class DetectedInvoiceConformanceTests(ExternalValidatorFixture fix
         Assert.Contains(">14Tg/3%/30<", text, StringComparison.Ordinal);
     }
 
-    private async Task<string> CreateAsync(EInvoiceFormat format)
+    /// <summary>
+    /// Ohne eine einzige Eingabe zu Art, Bezug oder Anzahlung entsteht aus der
+    /// PDF eine Datei, die beide Prüfprogramme annehmen. Nur den Satz zur
+    /// Erstattung trägt der Anwender bei einer Gutschrift selbst ein.
+    /// </summary>
+    [Theory]
+    [InlineData("Stornorechnung", InvoiceKind.Cancellation, -1190.00, -1190.00)]
+    [InlineData("Gutschrift", InvoiceKind.CreditNote, 1190.00, 1190.00)]
+    [InlineData("Schlussrechnung", InvoiceKind.Invoice, 1190.00, 714.00)]
+    [InlineData("Stornierte Schlussrechnung", InvoiceKind.Cancellation, -1190.00, -714.00)]
+    public async Task ErkannteArtErgibtInBeidenFormatenEineGültigeDatei(
+        string document, InvoiceKind kind, double gross, double payable)
     {
-        await File.WriteAllBytesAsync(Source, Pdf(), TestContext.Current.CancellationToken);
+        byte[] pdf = KindPdf(document);
+        string? refund = kind == InvoiceKind.CreditNote ? "Der Betrag wird auf Ihr Konto überwiesen." : null;
+
+        string zugferd = await CreateAsync(EInvoiceFormat.Zugferd, pdf, AssertInvoice, refund);
+        string xrechnung = await CreateAsync(EInvoiceFormat.XRechnung, pdf, AssertInvoice, refund);
+
+        ValidationReport report = await fixture.RequireValidator()
+            .ValidateAsync(zugferd, TestContext.Current.CancellationToken);
+        Assert.False(report.HasErrors, Describe(report));
+        Assert.Contains(report.Findings, finding => finding.RuleId == "APP-EXT-000");
+
+        KositVerdict verdict = Assert.Single(await KositValidator.CheckAsync(
+            fixture.RepositoryRoot,
+            new Dictionary<string, byte[]>
+            {
+                ["erkannt"] = await File.ReadAllBytesAsync(xrechnung, TestContext.Current.CancellationToken),
+            },
+            TestContext.Current.CancellationToken)).Value;
+        Assert.True(verdict.WasCheckedAsXRechnung);
+        Assert.True(verdict.Accepted, string.Join(", ", verdict.Errors));
+
+        void AssertInvoice(Invoice invoice)
+        {
+            Assert.Equal(kind, invoice.Kind);
+            Assert.Equal("XX-2026-0007", invoice.InvoiceNumber);
+
+            if (kind != InvoiceKind.Invoice)
+            {
+                Assert.Equal(new InvoiceReference("RE-2026-0301", new DateOnly(2026, 12, 1)), invoice.PrecedingInvoice);
+            }
+
+            InvoiceTotals totals = InvoiceCalculator.Calculate(invoice);
+            Assert.Equal(((decimal)gross, (decimal)payable), (totals.GrandTotal, totals.DuePayableAmount));
+        }
+    }
+
+    private static byte[] KindPdf(string document)
+    {
+        bool isNegative = document.StartsWith("Storn", StringComparison.Ordinal);
+        bool hasPrepayment = document.EndsWith("chlussrechnung", StringComparison.Ordinal);
+        string minus = isNegative ? "-" : string.Empty;
+        string[] heading = document switch
+        {
+            "Schlussrechnung" => [document],
+            "Gutschrift" => [document, "zur Rechnung RE-2026-0301 vom 01.12.2026"],
+            _ => ["Stornorechnung", "zur Rechnung RE-2026-0301 vom 01.12.2026"],
+        };
+
+        return LayoutTablePdf.CreateInvoice(
+            [
+                "Musterbau Beispiel GmbH", .. heading, "Rechnungsnummer: XX-2026-0007",
+                "Rechnungsdatum: 15.12.2026", "Leistungsdatum: 14.12.2026",
+            ],
+            [
+                TableColumn.Text("Pos.", 30), TableColumn.Text("Bezeichnung", 75), TableColumn.Text("Menge", 230),
+                TableColumn.Text("Einheit", 290), TableColumn.Money("Einzelpreis", 370, 420),
+                TableColumn.Money("Gesamtpreis", 480, 535),
+            ],
+            [["1", "Montage", minus + "10", "Std.", "100,00", minus + "1.000,00"]],
+            [
+                ("Gesamt Netto", minus + "1.000,00 EUR"), ("Umsatzsteuer 19 %", minus + "190,00 EUR"),
+                ("Gesamtbetrag", minus + "1.190,00 EUR"),
+                .. hasPrepayment
+                    ? new[]
+                    {
+                        ("abzgl. Anzahlung RE-2026-0250 vom 01.11.2026", "476,00 EUR"),
+                        ("Zahlbetrag", minus + "714,00 EUR"),
+                    }
+                    : [],
+            ],
+            document == "Schlussrechnung" ? ["Zahlbar innerhalb von 14 Tagen."] : []);
+    }
+
+    private static void AssertPricesAndDueDate(Invoice invoice)
+    {
+        Assert.Equal([0.1234m, 45.678m], invoice.Lines.Select(line => line.NetUnitPrice));
+        Assert.Equal(new DateOnly(2027, 1, 14), invoice.DueDate);
+    }
+
+    private async Task<string> CreateAsync(
+        EInvoiceFormat format, byte[] pdf, Action<Invoice> assert, string? paymentTerms = null)
+    {
+        await File.WriteAllBytesAsync(Source, pdf, TestContext.Current.CancellationToken);
 
         InvoiceDetectionResult detection = await new InvoiceDataDetector(
                 new PdfTextExtractor(NullLogger<PdfTextExtractor>.Instance),
@@ -89,12 +184,17 @@ public sealed class DetectedInvoiceConformanceTests(ExternalValidatorFixture fix
             BankIban = "DE89370400440532013000",
             DeliveryDate = new DateOnly(2026, 12, 14),
         };
+
+        if (paymentTerms is not null)
+        {
+            draft.PaymentTerms = paymentTerms;
+        }
+
         DraftPrefiller.Apply(draft, detection);
 
         ValidationReport built = draft.TryBuildInvoice(out Invoice? invoice);
         Assert.False(built.HasErrors, Describe(built));
-        Assert.Equal([0.1234m, 45.678m], invoice!.Lines.Select(line => line.NetUnitPrice));
-        Assert.Equal(new DateOnly(2027, 1, 14), invoice.DueDate);
+        assert(invoice!);
 
         var service = new EInvoiceService(
             PipelineParts.Preflight(_analyzer),
@@ -112,7 +212,7 @@ public sealed class DetectedInvoiceConformanceTests(ExternalValidatorFixture fix
 
         CreateEInvoiceResult result = await service.CreateAsync(
             new CreateEInvoiceRequest(
-                Source, invoice, ContentMatchConfirmed: true, Path.Combine(_directory, "ausgabe"),
+                Source, invoice!, ContentMatchConfirmed: true, Path.Combine(_directory, "ausgabe"),
                 RasterFallbackConfirmed: true, Format: format),
             cancellationToken: TestContext.Current.CancellationToken);
 

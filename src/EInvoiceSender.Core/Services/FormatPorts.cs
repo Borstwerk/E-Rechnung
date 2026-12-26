@@ -69,6 +69,9 @@ public interface IInvoiceXmlReader
 /// <param name="GrandTotal">Bruttosumme (BT-112).</param>
 /// <param name="DuePayableAmount">Offener Zahlbetrag (BT-115).</param>
 /// <param name="LineCount">Anzahl der Positionen.</param>
+/// <param name="PrecedingInvoiceNumbers">Nummern der ursprünglichen Rechnungen (BT-25).</param>
+/// <param name="PrecedingInvoiceDate">Datum der ersten davon (BT-26).</param>
+/// <param name="PaidAmount">Bereits gezahlter Betrag (BT-113).</param>
 public sealed record InvoiceEcho(
     string? ProfileId,
     string? InvoiceNumber,
@@ -81,7 +84,10 @@ public sealed record InvoiceEcho(
     decimal? TaxTotal,
     decimal? GrandTotal,
     decimal? DuePayableAmount,
-    int LineCount);
+    int LineCount,
+    IReadOnlyList<string> PrecedingInvoiceNumbers,
+    DateOnly? PrecedingInvoiceDate,
+    decimal? PaidAmount);
 
 /// <summary>
 /// Prüft die fachlichen Regeln nach EN 16931 auf dem Domänenmodell.

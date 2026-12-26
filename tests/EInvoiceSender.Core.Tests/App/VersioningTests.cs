@@ -21,12 +21,12 @@ public sealed class VersioningTests
     ];
 
     [Fact]
-    public void DieFreigegebeneProduktversionIst041()
+    public void DieFreigegebeneProduktversionIst050()
     {
         XDocument buildProps = XDocument.Load(
             Path.Combine(TestPaths.RepositoryRoot, "Directory.Build.props"));
 
-        Assert.Equal("0.4.1", Assert.Single(buildProps.Descendants("VersionPrefix")).Value);
+        Assert.Equal("0.5.0", Assert.Single(buildProps.Descendants("VersionPrefix")).Value);
     }
 
     [Fact]

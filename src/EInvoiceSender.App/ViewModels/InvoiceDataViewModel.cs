@@ -39,6 +39,7 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
         // Mehr Ereignisse braucht es dafür nicht.
         Draft.Lines.CollectionChanged += OnLinesChanged;
         Draft.AllowancesAndCharges.CollectionChanged += OnAllowancesAndChargesChanged;
+        Draft.Prepayments.CollectionChanged += OnPrepaymentsChanged;
         Draft.PropertyChanged += OnDraftPropertyChanged;
     }
 
@@ -127,6 +128,46 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
         RecalculateTotals();
     }
 
+    /// <summary>Dasselbe für die Anzahlungen.</summary>
+    private void OnPrepaymentsChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        foreach (PrepaymentDraft item in e.OldItems?.OfType<PrepaymentDraft>() ?? [])
+        {
+            item.PropertyChanged -= OnPrepaymentChanged;
+        }
+
+        foreach (PrepaymentDraft item in Draft.Prepayments)
+        {
+            item.PropertyChanged -= OnPrepaymentChanged;
+            item.PropertyChanged += OnPrepaymentChanged;
+        }
+
+        OnPropertyChanged(nameof(HasPrepayments));
+        UpdatePrepaymentText();
+        RecalculateTotals();
+    }
+
+    private void OnPrepaymentChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        UpdatePrepaymentText();
+        RecalculateTotals();
+    }
+
+    private void UpdatePrepaymentText()
+    {
+        OnPropertyChanged(nameof(PrepaymentText));
+        OnPropertyChanged(nameof(HasPrepaymentText));
+    }
+
+    /// <summary>Setzt diese Rechnung Anzahlungen ab?</summary>
+    public bool HasPrepayments => Draft.Prepayments.Count > 0;
+
+    /// <summary>Der Text zu den Anzahlungen, wie er in der E-Rechnung stehen wird.</summary>
+    public string PrepaymentText => Draft.PrepaymentText;
+
+    /// <summary>Sind die Angaben vollständig genug für den Text?</summary>
+    public bool HasPrepaymentText => PrepaymentText.Length > 0;
+
     /// <summary>Gibt es Rabatt oder Zuschläge auf die ganze Rechnung?</summary>
     public bool HasAllowancesAndCharges => Draft.AllowancesAndCharges.Count > 0;
 
@@ -156,6 +197,26 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
             OnPropertyChanged(nameof(SuggestsXRechnung));
         }
 
+        if (e.PropertyName == nameof(InvoiceDraft.Kind))
+        {
+            // Die Befunde gehören zur Prüfung der vorigen Art.
+            ClearFindings();
+            OnPropertyChanged(nameof(ShowsPrecedingInvoice));
+            OnPropertyChanged(nameof(PrecedingInvoiceNumberLabel));
+            OnPropertyChanged(nameof(KindHint));
+            OnPropertyChanged(nameof(AsksForAdditionalPayment));
+        }
+
+        if (e.PropertyName == nameof(InvoiceDraft.BuyerCountry))
+        {
+            OnPropertyChanged(nameof(IsBuyerCountryEmpty));
+        }
+
+        if (e.PropertyName == nameof(InvoiceDraft.Currency))
+        {
+            UpdatePrepaymentText();
+        }
+
         if (e.PropertyName == nameof(InvoiceDraft.BuyerReference))
         {
             OnPropertyChanged(nameof(SuggestsXRechnung));
@@ -169,6 +230,44 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
         OnPropertyChanged(nameof(ShowsCompanyTemplateSaveOffer));
         SaveOwnCompanyDataCommand.NotifyCanExecuteChanged();
     }
+
+    /// <summary>Fehlt das Land des Käufers noch? Dann gibt es den Knopf „Deutschland“.</summary>
+    public bool IsBuyerCountryEmpty => string.IsNullOrWhiteSpace(Draft.BuyerCountry);
+
+    /// <summary>
+    /// Trägt Deutschland als Land des Käufers ein. Nur auf Knopfdruck: Von
+    /// selbst wird das Land nie ergänzt (DEC-008).
+    /// </summary>
+    [RelayCommand]
+    public void SetBuyerCountryToGermany() => Draft.BuyerCountry = "DE";
+
+    /// <summary>Gehört zu dieser Art eine ursprüngliche Rechnung?</summary>
+    public bool ShowsPrecedingInvoice => Draft.Kind != InvoiceKind.Invoice;
+
+    /// <summary>Bei der Gutschrift ist die Nummer freiwillig.</summary>
+    public string PrecedingInvoiceNumberLabel => Draft.Kind == InvoiceKind.CreditNote
+        ? "Nummer der alten Rechnung (wenn vorhanden)"
+        : "Nummer der alten Rechnung";
+
+    /// <summary>Was die gewählte Art für die Beträge bedeutet.</summary>
+    public string KindHint => Draft.Kind switch
+    {
+        null => "Bitte wählen Sie die Art. Aus der PDF geht nicht eindeutig hervor, "
+                + "ob der Kunde zahlt oder Geld zurückbekommt.",
+        InvoiceKind.Cancellation => "Nimmt eine Rechnung ganz oder teilweise zurück. Mengen mit Minus "
+                                    + "bedeuten: Der Kunde bekommt Geld zurück. Der Preis bleibt ohne Minus.",
+        InvoiceKind.Replacement => "Tritt an die Stelle der alten Rechnung und nennt den neuen vollen Betrag.",
+        InvoiceKind.CreditNote => "Der Kunde bekommt Geld zurück. Tragen Sie die Beträge ohne Minus ein. "
+                                  + "Nicht gemeint ist eine Abrechnung, die Ihr Kunde für Sie ausstellt.",
+        _ => "Auch für Abschlags- und Schlussrechnungen.",
+    };
+
+    /// <summary>
+    /// Eine Korrektur mit positiven Beträgen fordert Geld nach. Das ist
+    /// selten gemeint und wird deshalb bestätigt.
+    /// </summary>
+    public bool AsksForAdditionalPayment
+        => Draft.Kind == InvoiceKind.Cancellation && Totals?.GrandTotal > 0m;
 
     /// <summary>Soll eine ZUGFeRD-PDF entstehen?</summary>
     public bool IsZugferd
@@ -237,6 +336,7 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
         : "Kundenreferenz (freiwillig)";
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AsksForAdditionalPayment))]
     private InvoiceTotals? _totals;
 
     /// <summary>
@@ -318,6 +418,10 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
     [NotifyCanExecuteChangedFor(nameof(RemoveAllowanceChargeCommand))]
     private AllowanceChargeDraft? _selectedAllowanceCharge;
 
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(RemovePrepaymentCommand))]
+    private PrepaymentDraft? _selectedPrepayment;
+
     /// <summary>Auswahlliste der Währungen.</summary>
     public static IReadOnlyList<CodeChoice> Currencies { get; } =
         [.. CurrencyCodeList.All.Select(e => new CodeChoice(e.Code, e.Name))];
@@ -335,6 +439,10 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
     /// </summary>
     public static IReadOnlyList<VatCategoryChoice> VatCategories { get; } =
         [.. CodeValues.SelectableVatCategories.Select(c => new VatCategoryChoice(c, c.ToDisplayText()))];
+
+    /// <summary>Auswahlliste: Art der Rechnung.</summary>
+    public static IReadOnlyList<InvoiceKindChoice> InvoiceKinds { get; } =
+        [.. Enum.GetValues<InvoiceKind>().Select(k => new InvoiceKindChoice(k, k.ToDisplayText()))];
 
     /// <summary>Auswahlliste: Rabatt oder Zuschlag.</summary>
     public static IReadOnlyList<AllowanceChargeKind> AllowanceChargeKinds { get; } =
@@ -387,6 +495,25 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
     }
 
     private bool CanRemoveAllowanceCharge() => SelectedAllowanceCharge is not null;
+
+    /// <summary>Fügt eine erhaltene Anzahlung hinzu.</summary>
+    [RelayCommand]
+    public void AddPrepayment() => SelectedPrepayment = Draft.AddPrepayment();
+
+    /// <summary>Entfernt die gewählte Anzahlung.</summary>
+    [RelayCommand(CanExecute = nameof(CanRemovePrepayment))]
+    public void RemovePrepayment()
+    {
+        if (SelectedPrepayment is null)
+        {
+            return;
+        }
+
+        Draft.Prepayments.Remove(SelectedPrepayment);
+        SelectedPrepayment = Draft.Prepayments.LastOrDefault();
+    }
+
+    private bool CanRemovePrepayment() => SelectedPrepayment is not null;
 
     /// <summary>
     /// Berechnet die Summen aus dem aktuellen Formularstand neu.
@@ -447,6 +574,7 @@ public sealed partial class InvoiceDataViewModel : StepViewModel
         Prefill = null;
         SelectedLine = null;
         SelectedAllowanceCharge = null;
+        SelectedPrepayment = null;
         Totals = null;
         ChangedTemplate = null;
         _pendingCompanyTemplateSave = null;
@@ -671,10 +799,28 @@ public sealed record CodeChoice(string Code, string Name)
 {
     /// <summary>Anzeigetext: Code und Klartext, damit beides erkennbar bleibt.</summary>
     public string Display => $"{Code} – {Name}";
+
+    /// <inheritdoc cref="VatCategoryChoice.ToString" />
+    public override string ToString() => Display;
 }
 
 /// <summary>Eine Steuerkategorie, wie sie ein Auswahlfeld anzeigt.</summary>
-public sealed record VatCategoryChoice(VatCategory Category, string Display);
+public sealed record VatCategoryChoice(VatCategory Category, string Display)
+{
+    /// <summary>Vorleseprogramme nennen einen Eintrag so, wie er sich als Text ausgibt.</summary>
+    public override string ToString() => Display;
+}
+
+/// <summary>Eine Art der Rechnung, wie sie ein Auswahlfeld anzeigt.</summary>
+public sealed record InvoiceKindChoice(InvoiceKind Kind, string Display)
+{
+    /// <inheritdoc cref="VatCategoryChoice.ToString" />
+    public override string ToString() => Display;
+}
 
 /// <summary>Rabatt oder Zuschlag, wie ihn ein Auswahlfeld anzeigt.</summary>
-public sealed record AllowanceChargeKind(bool IsCharge, string Display);
+public sealed record AllowanceChargeKind(bool IsCharge, string Display)
+{
+    /// <inheritdoc cref="VatCategoryChoice.ToString" />
+    public override string ToString() => Display;
+}

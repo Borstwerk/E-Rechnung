@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using EInvoiceSender.Core.Calculation;
 using EInvoiceSender.Core.Models;
 using EInvoiceSender.Core.Services;
 using EInvoiceSender.Core.Validation;
@@ -54,6 +55,12 @@ public static class ValidationReportWriter
             profil = profileId,
             rechnung = new
             {
+                art = request.Invoice.Kind.ToDisplayText(),
+                bezug = InvoiceWording.ReferenceText(request.Invoice),
+                zahlung = InvoiceWording.PaymentDirection(
+                    request.Invoice, InvoiceCalculator.Calculate(request.Invoice)),
+                anzahlungen = InvoiceWording.PrepaymentText(
+                    request.Invoice.Prepayments, request.Invoice.Currency.Value)?.Split('\n'),
                 nummer = request.Invoice.InvoiceNumber,
                 datum = request.Invoice.IssueDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
                 währung = request.Invoice.Currency.Value,
@@ -130,10 +137,25 @@ public static class ValidationReportWriter
 
         text.AppendLine("Rechnung");
         text.AppendLine("--------");
+        text.Append("Art:               ").AppendLine(request.Invoice.Kind.ToDisplayText());
         text.Append("Nummer:            ").AppendLine(request.Invoice.InvoiceNumber);
         text.Append("Datum:             ").AppendLine(request.Invoice.IssueDate.ToString("dd.MM.yyyy", german));
         text.Append("Verkäufer:        ").AppendLine(request.Invoice.Seller.Name);
         text.Append("Käufer:           ").AppendLine(request.Invoice.Buyer.Name);
+
+        if (InvoiceWording.ReferenceText(request.Invoice) is { } reference)
+        {
+            text.Append("Bezug:             ").AppendLine(reference);
+        }
+
+        if (InvoiceWording.PrepaymentText(
+                request.Invoice.Prepayments, request.Invoice.Currency.Value) is { } prepayments)
+        {
+            text.AppendLine(prepayments.ReplaceLineEndings());
+        }
+
+        text.Append("Zahlung:           ").AppendLine(
+            InvoiceWording.PaymentDirection(request.Invoice, InvoiceCalculator.Calculate(request.Invoice)));
         text.AppendLine();
 
         text.AppendLine("Dateien");

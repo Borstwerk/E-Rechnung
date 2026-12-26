@@ -16,7 +16,7 @@ internal static class PaymentRules
 
         if (payment is null)
         {
-            if (totals.DuePayableAmount > 0m)
+            if (totals.DuePayableAmount > 0m && invoice.Kind != InvoiceKind.CreditNote)
             {
                 report.Warning(
                     "APP-PAY-001",
