@@ -601,4 +601,44 @@ denselben Überschriften ohne Rückfrage.
   das neben der Vorschau.
 - Für Tabellen ohne Überschriften oder ohne sicher erkannte Rechnungssumme ändert sich nichts.
 
+## DEC-011 – Angaben zum Käufer dürfen gemerkt werden
+
+**Status:** gültig, noch nicht umgesetzt
+
+**Bezug:** ER-070-KAE-01
+
+### Kontext
+
+Bisher galt ohne Ausnahme: Die Anwendung verwaltet keine Kunden. Land, Lieferantennummer oder
+Leitweg-ID stehen aber oft nicht in der PDF, und der Anwender trägt sie bei jeder Rechnung an
+denselben Käufer neu ein. Der Auftraggeber hat am 26.12.2026 entschieden, die Regel dafür zu
+lockern. Ein Rechnungsprogramm soll die Anwendung weiterhin nicht ersetzen.
+
+### Entscheidung
+
+Auf Wunsch des Anwenders merkt sich die Anwendung wenige Zusatzangaben je Käufer und füllt damit
+beim nächsten Mal leere Felder.
+
+- **Merken ist eine Schreibhilfe, keine Verwaltung.** Einträge entstehen nur aus einer erzeugten
+  E-Rechnung. In den Einstellungen lassen sie sich löschen, nicht anlegen oder ändern.
+- **Die PDF hat Vorrang.** Gemerktes ersetzt nie eine gelesene oder eingetippte Angabe.
+- **Wiedererkannt wird genau**, über Name und Postleitzahl. Ändert sich einer davon, verschwinden
+  die gemerkten Angaben wieder aus dem Formular.
+- **Alles bleibt auf dem Rechner** und ist mit dem Windows-Konto geschützt.
+
+### Verworfen
+
+- **Kundenliste zum Pflegen:** Das wäre der Anfang eines Rechnungsprogramms.
+- **Ähnliche Namen zuordnen:** Eine Lieferantennummer beim falschen Käufer sähe richtig aus und
+  wäre falsch.
+- **Käuferreferenz immer merken:** Sie gehört oft zu einer einzelnen Bestellung. Nur eine gültige
+  Leitweg-ID bezeichnet den Käufer selbst.
+- **Ungefragt merken:** Dann entstünde eine Kundenliste, von der niemand weiß.
+
+### Konsequenzen
+
+- Lieferantennummern werden damit erstmals gespeichert, aber nur zusammen mit ihrem Käufer. In der
+  Firmenvorlage stehen sie weiterhin nicht.
+- Kundennummern, Umsätze, Suche und Rechnungsverlauf bleiben ausgeschlossen.
+
 Entscheidungen werden erst ergänzt, wenn sie im Rahmen der Planung oder Umsetzung tatsächlich getroffen und freigegeben wurden.

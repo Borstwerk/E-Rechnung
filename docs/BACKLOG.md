@@ -4,7 +4,7 @@ Nur echte, noch nicht erledigte Aufgaben. Abgeschlossenes gehört nicht
 hierher, sondern in die Commit-Historie.
 
 Verbindliche Arbeit für eine konkrete Version steht in der jeweiligen
-Requirements-Datei, zuletzt in [`REQUIREMENTS-0.6.0.md`](REQUIREMENTS-0.6.0.md).
+Requirements-Datei, zuletzt in [`REQUIREMENTS-0.7.0.md`](REQUIREMENTS-0.7.0.md).
 Wiederkehrende manuelle Release- und Windows-Prüfungen stehen getrennt in
 [`RELEASE-CHECKLIST.md`](RELEASE-CHECKLIST.md).
 
@@ -13,18 +13,10 @@ Wiederkehrende manuelle Release- und Windows-Prüfungen stehen getrennt in
 - **XRechnung 4.0.** Die endgültige Fassung wird im Frühjahr 2027 erwartet. Sie
   muss ergänzt sein, bevor Version 3.0 ausläuft.
 
-## Erkennung
-
-- **Waagerechte Spalte mit Kontaktdaten neben der Tabelle.** Manches Briefpapier hat sie am Rand.
-  Weglassen darf man sie nur, wenn sie sicher keine Tabellenspalte ist: Sie reicht über die
-  Tabelle hinaus, nennt keinen Betrag und begleitet nicht jede Position. Am besten zuerst an
-  einer echten Rechnung prüfen.
-
 ## Bedienung
 
-- **K (innergemeinschaftliche Lieferung) und O (nicht steuerbar) anbieten.** K
-  braucht ein Feld für das Lieferland, O eine XML ohne Steuersatz und
-  USt-IdNr. des Verkäufers. Beide sind seit ER-032-TAX-01 nicht mehr wählbar.
+- **O (nicht steuerbar) anbieten.** Dafür müssten Steuersatz und USt-IdNr. des Verkäufers aus der
+  XML entfallen. Nicht wählbar seit ER-032-TAX-01.
 
 ## Pakete
 
