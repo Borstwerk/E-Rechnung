@@ -18,7 +18,7 @@ Branchnamen.
 
 ## ER-072-MAIL-01 – Empfängeradresse prüfen statt abbrechen
 
-**Stand:** freigegeben
+**Stand:** umgesetzt und getestet, noch nicht veröffentlicht
 
 **Problem:** Bei manchen Eingaben im Feld „Empfänger“ bricht der E-Mail-Entwurf mit „Es ist eine
 unerwartete Störung aufgetreten“ ab, zum Beispiel bei `kunde@köln.example`,
@@ -43,6 +43,17 @@ der Fehlerbehandlung. Lehnt `Uri` den Rechnernamen ab, fängt niemand die Ausnah
 
 **Nicht Bestandteil:** mehrere Empfänger, eine Prüfung, ob es die Adresse gibt, und die E-Mail-Adresse
 des Käufers in der Rechnung selbst.
+
+### Nachweis
+
+| Regel | Beleg |
+|---|---|
+| 1 und 2 gültige Adressen | `EmlDraftServiceTests.GültigeAdressenErgebenEinenEntwurf`, acht Schreibweisen |
+| 3 ungültige Adressen | `UngültigeAdressenWerdenBenanntStattAbzubrechen`, neun Eingaben. Im Fenster am 27.12.2026 mit `kunde@` und `kunde@beispiel .example`: 0.7.1 bricht laut Protokoll mit `UriFormatException` ab, die neue Fassung zeigt die Meldung und öffnet nichts |
+| 3 Meldung ist zu sehen | sie steht jetzt über den Knöpfen. Vorher lag sie darunter und bei der Startgröße des Fensters außer Sicht |
+| 4 und 5 | die bisherigen Tests der Klasse sind unverändert grün |
+
+Nicht geprüft: das Öffnen eines Entwurfs mit Umlaut im Rechnernamen in einem echten Mailprogramm.
 
 ## ER-072-DEP-01 – Neue Hauptversionen von PDFtoImage, MimeKit und xunit
 
