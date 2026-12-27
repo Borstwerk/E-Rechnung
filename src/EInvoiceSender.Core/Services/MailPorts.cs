@@ -35,9 +35,9 @@ public sealed record EmailDraft(
 /// <param name="Succeeded">Konnte der Entwurf erzeugt werden?</param>
 /// <param name="DraftFilePath">Pfad der erzeugten Entwurfsdatei, falls vorhanden.</param>
 /// <param name="FallbackUri">
-/// Ersatzweise verwendbarer <c>mailto:</c>-Verweis ohne Anhang. Wird immer
-/// mitgeliefert, damit der Benutzer auch bei einem störrischen Mailprogramm
-/// weiterkommt.
+/// Ersatzweise verwendbarer <c>mailto:</c>-Verweis ohne Anhang, damit der
+/// Benutzer auch bei einem störrischen Mailprogramm weiterkommt. Fehlt nur,
+/// wenn zuerst die Empfängeradresse zu berichtigen ist.
 /// </param>
 /// <param name="Message">Erläuterung für den Anwender.</param>
 public sealed record EmailDraftResult(
