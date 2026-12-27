@@ -22,29 +22,28 @@ Gedacht ist sie für den Fall, dass die Rechnung schon fertig ist – geschriebe
 LibreOffice, einer Branchenlösung oder sonst einem Programm – und daraus jetzt eine E-Rechnung
 werden soll.
 
-> **Status:** Version 0.7.0 ist veröffentlicht.
+> **Status:** Version 0.7.1 ist veröffentlicht.
 
 ## Download
 
-**Aktuelle Version: 0.7.0**
+**Aktuelle Version: 0.7.1**
 
 Für Windows 10 und Windows 11 (64 Bit):
 
-- **[MSI-Installer herunterladen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.7.0/BorstWerk-E-Rechnung-Setup.msi)** – empfohlen für die normale Installation und Updates
-- **[Portable ZIP herunterladen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.7.0/BorstWerk-E-Rechnung-portable-win-x64.zip)** – ohne Installation verwendbar
-- **[SHA-256-Prüfsummen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.7.0/SHA256SUMS.txt)**
+- **[MSI-Installer herunterladen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.7.1/BorstWerk-E-Rechnung-Setup.msi)** – empfohlen für die normale Installation und Updates
+- **[Portable ZIP herunterladen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.7.1/BorstWerk-E-Rechnung-portable-win-x64.zip)** – ohne Installation verwendbar
+- **[SHA-256-Prüfsummen](https://github.com/Borstwerk/E-Rechnung/releases/download/v0.7.1/SHA256SUMS.txt)**
 
-[**Release Notes zu Version 0.7.0**](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.7.0)
+[**Release Notes zu Version 0.7.1**](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.7.1)
 
-## Neu in 0.7.0
+## Neu in 0.7.1
 
-- „E-Rechnung ansehen“: erhaltene E-Rechnungen auf einer lesbaren Seite, auch in der XML-Sprache UBL
-- auf Wunsch Land, USt-IdNr., E-Mail-Adresse, Lieferantennummer und Leitweg-ID eines Käufers merken
-- steuerfreie Lieferungen in andere EU-Staaten ausgeben
-- Kontaktdaten neben der Tabelle stören beim Lesen der PDF meist nicht mehr
-- alle Warnungen stehen vor dem Erzeugen in Schritt 3
+- Positionen mit 0 % Steuer werden jetzt auch gelesen, etwa bei Reverse Charge, Ausfuhren und Lieferungen in andere EU-Staaten
+- nennt die Rechnung den Grund, wird die passende Steuerkategorie übernommen; sonst wählen Sie sie einmal für alle offenen Positionen
+- in Schritt 2 geht die Tab-Taste jetzt durch die Tabellen
 
-Alle Einzelheiten stehen in den [Release Notes zu Version 0.7.0](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.7.0).
+Alle Einzelheiten stehen in den [Release Notes zu Version 0.7.1](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.7.1).
+„E-Rechnung ansehen“, gemerkte Käufer und steuerfreie Lieferungen in andere EU-Staaten gibt es seit [Version 0.7.0](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.7.0).
 Das Zuordnen unbekannter Spalten und mehrere PDFs nacheinander gibt es seit [Version 0.6.0](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.6.0).
 Stornos, Gutschriften und Anzahlungen gibt es seit [Version 0.5.0](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.5.0).
 XRechnungen für Behörden gibt es seit [Version 0.4.0](https://github.com/Borstwerk/E-Rechnung/releases/tag/v0.4.0).
@@ -193,9 +192,12 @@ Wunsch merkt sich die Anwendung den Aufbau; gespeichert werden nur Überschrifte
 Ihrem Rechner. Vergleichen Sie Menge und Einzelpreis mit Ihrer PDF: Sind beide vertauscht, fällt das beim
 Rechnen nicht auf.
 
-Ab Version 0.7.0 stört eine Spalte mit Kontaktdaten am Rand des Briefpapiers meist nicht mehr. Weist
-die Rechnung ausdrücklich 0 % Steuer aus, etwa bei Lieferungen in andere EU-Staaten, tragen Sie die
-Positionen von Hand ein.
+Ab Version 0.7.0 stört eine Spalte mit Kontaktdaten am Rand des Briefpapiers meist nicht mehr.
+
+Ab Version 0.7.1 werden auch Positionen mit ausdrücklich 0 % Steuer gelesen. Nennt die Rechnung genau
+einen Grund, zum Beispiel „Steuerschuldnerschaft des Leistungsempfängers“, wird die passende
+Steuerkategorie übernommen. Bitte prüfen Sie, ob sie zutrifft. Sonst wählen Sie die Steuerkategorie
+selbst. Einmal wählen genügt für alle erkannten Positionen mit 0 %, die noch offen sind.
 
 Bei der **Mengeneinheit** kommt es darauf an, was in der Rechnung steht:
 
