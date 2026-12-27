@@ -8,8 +8,8 @@ in 0.6.0.
 
 | Reihenfolge | Anforderung | Nutzen | Aufwand | Stand |
 |---|---|---|---|---|
-| 1 | ER-071-DET-01 – Positionen mit 0 % Steuer lesen | hoch | mittel | umgesetzt, Fenstertest offen |
-| 2 | ER-071-UI-01 – Mit Tab durch die Tabellen in Schritt 2 | mittel | klein | umgesetzt, Fenstertest offen |
+| 1 | ER-071-DET-01 – Positionen mit 0 % Steuer lesen | hoch | mittel | umgesetzt und getestet |
+| 2 | ER-071-UI-01 – Mit Tab durch die Tabellen in Schritt 2 | mittel | klein | umgesetzt und getestet |
 | 3 | ER-071-REL-01 – Version 0.7.1 veröffentlichen | Abschluss | klein | offen |
 
 DET-01 und UI-01 sind unabhängig voneinander. Für Freigabe, Branches und Nachweise gelten die Regeln
@@ -84,7 +84,7 @@ nachgebaute PDF bis zur fertigen Datei, geprüft mit Mustang und als XRechnung m
 und neu mit den vorhandenen Testseiten. Brechproben: Grund raten, leere Zelle zulassen, Summenprüfung
 weglassen. Am Windows-Rechner: die Probe-Rechnung nach Österreich und eine ohne genannten Grund.
 
-**Stand 26.12.2026:**
+**Stand 27.12.2026:**
 
 - 63 neue Testfälle, 43 davon vor der Umsetzung rot. Die übrigen sind Gegenfälle und spätere
   Ergänzungen. Vier ältere Erwartungen sind bewusst geändert: 0 % ohne Grund und
@@ -93,7 +93,11 @@ weglassen. Am Windows-Rechner: die Probe-Rechnung nach Österreich und eine ohne
 - Vergleich mit 0.7.0 über 1.192 PDFs, die meisten aus unseren Tests: 1.129 Ergebnisse sind gleich,
   63 Rechnungen mit 0 % werden neu gelesen. Keine bisher gelesene Rechnung ändert sich.
 - Neun Brechproben, darunter die drei geplanten, lassen je mindestens einen Test scheitern.
-- Offen: der Durchlauf im Fenster.
+- Im Fenster am 27.12.2026 mit einem Testbau dieses Branches: K, AE und G mit genanntem Grund, dazu
+  Rechnungen ohne Grund mit einer und mehreren Positionen und mit Rabatt. Eine Auswahl gilt für alle
+  offenen Zeilen, eine selbst angelegte bleibt unverändert. Ohne Auswahl ist Schritt 3 gesperrt.
+  Mustang nimmt alle sechs erzeugten ZUGFeRD-Dateien an, die Originale sind unverändert.
+- Eine Auswahl wirkt wie bisher erst, wenn man die Zeile verlässt.
 - Ergänzt gegenüber dem Plan: Ein erkannter Rabatt oder Zuschlag auf die ganze Rechnung folgt der
   Auswahl aus Regel 5 ebenfalls. Sonst bliebe er als einzige Zeile offen und sperrte die Ausgabe.
   § 19 UStG geht einem zweiten Grund vor, damit bisher gelesene Rechnungen gleich bleiben.
@@ -121,14 +125,16 @@ Reihenfolge über Strg+Tab und bei leerer Tabelle geprüft.
 **Nachweis:** Test, der die Einstellung an allen drei Tabellen verlangt. Dazu ein Durchlauf mit echten
 Tasten im Fenster: der Test allein genügt nicht, siehe ER-070-FIX-03.
 
-**Stand 26.12.2026:** Einstellung an allen drei Tabellen gesetzt, Test zuerst rot. Offen ist der
-Durchlauf mit echten Tasten.
+**Stand 27.12.2026:** Einstellung an allen drei Tabellen gesetzt, Test zuerst rot. Durchlauf mit echten
+Tasten bestanden: hinein, hindurch, weiter zum nächsten Knopf und zurück, auch aus einer Zelle in
+Bearbeitung, dazu Strg+Tab und die leere Tabelle.
 
 ## ER-071-REL-01 – Version 0.7.1 veröffentlichen
 
 Wie ER-070-REL-01, nur mit ausdrücklicher Freigabe. Update von 0.7.0; alle Dateien des Anwenders
 bleiben erhalten. Dabei auch Tastatur und Mausrad im Fenster „E-Rechnung ansehen“ prüfen: Am
-endgültigen Paket von 0.7.0 lief dieser Test nicht.
+endgültigen Paket von 0.7.0 lief dieser Test nicht. Mit dem Testbau vom 27.12.2026 ist er bestanden, am Paket
+von 0.7.1 wird er wiederholt.
 
 ## Entscheidungen
 
