@@ -16,8 +16,8 @@ Auslieferungsbestand geprüft.
 | PDFtoImage | MIT | Vorschau und Rasterweg |
 | bblanchon.PDFium.Win32 und PDFium | Paket- und Drittkomponentenlizenzen siehe `Lizenzen` | native PDF-Darstellung |
 | SkiaSharp und SkiaSharp.NativeAssets.Win32 | MIT und eigene Third-Party-Notices | Bildverarbeitung für PDFtoImage |
-| MimeKit | MIT | Erzeugung von E-Mail-Entwürfen |
-| BouncyCastle.Cryptography | MIT | transitiver Kryptografiebestandteil von MimeKit |
+| MimeKit.Core | MIT | Erzeugung von E-Mail-Entwürfen |
+| Microsoft.Bcl.Memory | MIT und eigene Third-Party-Notices | transitiver Bestandteil von PDFtoImage |
 | System.Security.Cryptography.ProtectedData | MIT | Windows-Datenschutz für die gespeicherte IBAN |
 | Microsoft.NETCore.App und Microsoft.WindowsDesktop.App | Paketlizenzen, .NET Library License und Third-Party-Notices | self-contained .NET-Laufzeit |
 

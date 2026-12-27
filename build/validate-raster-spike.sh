@@ -37,7 +37,7 @@ fi
 if [[ ! -d "${SPIKE_DIR}" ]]; then
     echo "FEHLER: ${SPIKE_DIR} fehlt." >&2
     echo "Die Dateien entstehen beim Testlauf. Zuerst ausführen:" >&2
-    echo "  dotnet test tests/EInvoiceSender.IntegrationTests -c Release" >&2
+    echo "  dotnet test --project tests/EInvoiceSender.IntegrationTests -c Release" >&2
     exit 1
 fi
 

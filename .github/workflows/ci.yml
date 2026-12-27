@@ -71,7 +71,7 @@ jobs:
       - name: Tests
         env:
           REQUIRE_EXTERNAL_VALIDATORS: "1"
-        run: dotnet test EInvoiceSender.sln -c Release --no-build --logger "trx;LogFileName=test-results.trx"
+        run: dotnet test --solution EInvoiceSender.sln -c Release --no-build --report-xunit-trx
 
       - name: Gegenprüfung der Golden Master mit CEN-Schematron und veraPDF
         run: ./build/validate-golden-masters.sh
@@ -119,7 +119,7 @@ jobs:
       - name: Tests unter Windows
         env:
           REQUIRE_EXTERNAL_VALIDATORS: "1"
-        run: dotnet test EInvoiceSender.sln -c Release
+        run: dotnet test --solution EInvoiceSender.sln -c Release
 
       - name: Release-Paketierungslogik prüfen
         shell: pwsh

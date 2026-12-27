@@ -37,7 +37,7 @@ Jedes Skript endet bei einem Fehler mit einem Exitcode ungleich null.
 
 ```powershell
 dotnet build EInvoiceSender.sln -c Release
-dotnet test  EInvoiceSender.sln -c Release
+dotnet test --solution EInvoiceSender.sln -c Release
 dotnet format EInvoiceSender.sln --verify-no-changes
 ```
 

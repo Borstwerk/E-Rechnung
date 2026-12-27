@@ -390,8 +390,8 @@ ist, was in Abschnitt 4 steht.
 ## Nachvollziehen
 
 ```bash
-dotnet test tests/EInvoiceSender.IntegrationTests -c Release \
-    --filter "FullyQualifiedName~RasterFallbackSpikeTests"
+dotnet test --project tests/EInvoiceSender.IntegrationTests -c Release \
+    --filter-class "*RasterFallbackSpikeTests"
 ./build/validate-raster-spike.sh
 ```
 

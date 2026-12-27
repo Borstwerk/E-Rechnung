@@ -57,7 +57,7 @@ Nicht geprüft: das Öffnen eines Entwurfs mit Umlaut im Rechnernamen in einem e
 
 ## ER-072-DEP-01 – Neue Hauptversionen von PDFtoImage, MimeKit und xunit
 
-**Stand:** freigegeben
+**Stand:** umgesetzt und getestet, noch nicht veröffentlicht
 
 | Paket | jetzt | neu |
 |---|---|---|
@@ -84,3 +84,17 @@ die Nummern an. Lizenztexte und Testaufbau fehlen, deshalb ist er rot. Dieser Pu
 
 **Nachweis:** alle Tests, Golden Master ohne Änderung, externe Prüfwerkzeuge, Bildvergleich,
 Paketierungs- und Metadatentests am gebauten Paket.
+
+### Ergebnis
+
+| Regel | Beleg |
+|---|---|
+| 1 Bilder | 200 PDFs mit PDFtoImage 5.4.0 und 6.1.0 gerendert: 220 Seiten bei 110 dpi und 27 bei 300 dpi sind Punkt für Punkt gleich. Geladen war dabei nachweislich PDFium 160.0.8193, und eine Gegenprobe mit einem geänderten Punkt fiel auf |
+| 2 E-Mail-Entwürfe | vier Entwürfe mit alter und neuer Fassung verglichen: gleich bis auf einen Betreff, der selbst wie eine Kodierung aussieht (`=?x?=`) und jetzt eindeutig geschrieben wird. BouncyCastle fehlt im Paket |
+| 3 Sicherheitslücken | der Bau bricht bei bekannten Lücken ab und ist grün |
+| 4 Lizenzen | 18 Texte zu PDFium aus Release `chromium/8193`, dessen `pdfium.dll` bytegleich mit der aus NuGet ist; neu sind Dragonbox, HarfBuzz und Highway, libtiff entfällt. `ThirdPartyNoticeTests` und `Test-InstallerMetadata.ps1` grün, sie lehnen BouncyCastle in den Hinweisen jetzt ab |
+| 5 Tests | 2.655 Kern- und 167 Integrationstests mit verpflichtenden Prüfwerkzeugen grün, Golden Master unverändert. Filter und TRX-Bericht der Anleitungen einzeln ausprobiert |
+| Paket | gebaut am 27.12.2026, 14 Paketierungstests grün. Die ZIP ist gut 2 MB kleiner. Drei Rechnungen mit der portablen Fassung im Fenster erzeugt, laut Mustang gültig |
+
+Nicht geprüft: Installation dieses Pakets und das Öffnen eines Entwurfs in Outlook. Beides gehört zur
+Abnahme von 0.7.2.

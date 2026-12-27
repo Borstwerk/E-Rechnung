@@ -29,7 +29,7 @@ Voraussetzung für nachvollziehbare Prüfsummen.
 Sollfassungen werden **nur nach bewusster Änderung** neu erzeugt:
 
 ```bash
-UPDATE_GOLDEN_MASTERS=1 dotnet test tests/EInvoiceSender.Core.Tests
+UPDATE_GOLDEN_MASTERS=1 dotnet test --project tests/EInvoiceSender.Core.Tests
 ```
 
 Danach ist die Gegenprüfung mit dem Schematron zwingend erneut auszuführen.
@@ -253,7 +253,7 @@ Fehlt die Mustang-JAR unter `tools/mustang/` oder der KoSIT-Validator unter
 
 ```bash
 ./build/fetch-validators.sh
-REQUIRE_EXTERNAL_VALIDATORS=1 dotnet test EInvoiceSender.sln -c Release
+REQUIRE_EXTERNAL_VALIDATORS=1 dotnet test --solution EInvoiceSender.sln -c Release
 ```
 
 Unter Windows:

@@ -37,12 +37,12 @@ werden.
 | `Microsoft.Extensions.Primitives` | transitiv | 10.0.16 | MIT | ja |
 | `PdfSharp` | direkt | 6.2.4 | MIT | ja |
 | `PdfPig` | direkt | 0.1.16 | Apache-2.0 | ja |
-| `PDFtoImage` | direkt | 5.4.0 | MIT | ja |
-| `MimeKit` | direkt | 4.18.2 | MIT | ja |
-| `BouncyCastle.Cryptography` | transitiv über MimeKit | 2.7.0 | MIT | ja |
-| `bblanchon.PDFium.Win32` | transitiv über PDFtoImage | 152.0.7961 | NuGet-Metadaten: Apache-2.0; Release-LICENSE: MIT | ja |
-| `SkiaSharp` | transitiv über PDFtoImage | 4.150.1 | MIT | ja |
-| `SkiaSharp.NativeAssets.Win32` | transitiv über PDFtoImage | 4.150.1 | MIT und eigene Third-Party-Notices | ja |
+| `PDFtoImage` | direkt | 6.1.0 | MIT | ja |
+| `MimeKit.Core` | direkt | 5.2.0 | MIT | ja |
+| `Microsoft.Bcl.Memory` | transitiv über PDFtoImage | 11.0.1 | MIT und eigene Third-Party-Notices | ja |
+| `bblanchon.PDFium.Win32` | transitiv über PDFtoImage | 160.0.8193 | NuGet-Metadaten: Apache-2.0; Release-LICENSE: MIT | ja |
+| `SkiaSharp` | transitiv über PDFtoImage | 4.159.0 | MIT | ja |
+| `SkiaSharp.NativeAssets.Win32` | transitiv über PDFtoImage | 4.159.0 | MIT und eigene Third-Party-Notices | ja |
 | `System.Security.Cryptography.ProtectedData` | direkt; im Publish vom Runtimepack bereitgestellt | 10.0.16 | MIT | nein |
 <!-- runtime-packages:end -->
 
@@ -56,14 +56,14 @@ Runtimepack zu und führt deshalb keine eigene Paketzeile dafür in
 PDFtoImage bringt `pdfium.dll` aus `bblanchon.PDFium.Win32` sowie
 `libSkiaSharp.dll` aus `SkiaSharp.NativeAssets.Win32` in den Publish.
 
-Das für Version 152.0.7961 verwendete unveränderliche PDFium-Release
-`152.0.7961.0` enthält neben seinem eigenen `LICENSE` einen Ordner mit
-15 Lizenztexten für die tatsächlich einkompilierten Bestandteile, darunter
-Abseil, FreeType, ICU, Little CMS, libjpeg-turbo, OpenJPEG, libpng, libtiff,
-LLVM libc, simdutf und zlib. Diese Dateien werden unverändert mit ausgeliefert.
+Das für Version 160.0.8193 verwendete unveränderliche PDFium-Release
+`160.0.8193.0` enthält neben seinem eigenen `LICENSE` einen Ordner mit
+18 Lizenztexten für die tatsächlich einkompilierten Bestandteile, darunter
+Abseil, Dragonbox, FreeType, HarfBuzz, Highway, ICU, Little CMS,
+libjpeg-turbo, OpenJPEG, libpng, LLVM libc, simdutf und zlib. Diese Dateien werden unverändert mit ausgeliefert.
 Die `pdfium.dll` aus diesem Release, dem NuGet-Paket und dem geprüften Publish
 hat denselben SHA-256-Wert
-`d3d9f4b7c9dabe3363f30779c5c3c715c47332749fa590e4b4a2b8b6780cb1c4`.
+`c77f05e64e9f096bf2f1259cb0223510463c895232e4aa4eca210a4f5c972341`.
 
 Die widersprüchlichen Bezeichnungen beim Distributionspaket werden nicht
 glattgezogen: Das NuGet-Manifest bezeichnet `bblanchon.PDFium.Win32` als
@@ -120,13 +120,13 @@ ausführlichen ICU-Hinweise auf und nennt bei AMD die Jahre 2008-2022 statt
 | .NETCore Runtime win-x64 10.0.16 | `LICENSE.TXT` und `THIRD-PARTY-NOTICES.TXT` aus dem Runtimepack 10.0.16 (Repository-Commit `70751fcf866e05a69b085a8d9e233b5da81aef80`) | `Microsoft.NETCore.App.Runtime.win-x64-10.0.16-*` |
 | WindowsDesktop Runtime win-x64 10.0.16 | `LICENSE` aus dem Runtimepack 10.0.16 (Repository-Commit `70751fcf866e05a69b085a8d9e233b5da81aef80`) | `Microsoft.WindowsDesktop.App.Runtime.win-x64-10.0.16-LICENSE.txt` |
 | Windows-.NET-Distribution | Microsoft .NET Library License aus der installierten .NET-Distribution und der offiziellen Lizenzseite | `Microsoft-.NET-Library-License.txt` |
-| BouncyCastle.Cryptography 2.7.0 | `LICENSE.md` aus dem NuGet-Paket | `BouncyCastle.Cryptography-2.7.0-LICENSE.md` |
-| MimeKit 4.18.2 | MIT-Angabe im NuGet-Paket; Text aus `LICENSE` am Tag `4.18.1`, weil es für 4.18.2 keinen Tag gibt (Stand 26.12.2026) | `MimeKit-4.18.2-LICENSE.txt` |
+| Microsoft.Bcl.Memory 11.0.1 | NuGet-Lizenzmetadaten (MIT) und paketbeiliegende `THIRD-PARTY-NOTICES.TXT`; sie enthält drei Abschnitte mehr als die Runtime-Notice 10.0.16 | `Microsoft.Bcl.Memory-11.0.1-THIRD-PARTY-NOTICES.txt`, MIT-Text in der .NET-Runtime-Lizenz |
+| MimeKit.Core 5.2.0 | MIT-Angabe im NuGet-Paket; Text aus `LICENSE` am Tag `5.2.0` | `MimeKit.Core-5.2.0-LICENSE.txt` |
 | PDFsharp 6.2.4 | `LICENSE` am Tag `v6.2.4` | `PDFsharp-6.2.4-LICENSE.txt` |
 | PdfPig 0.1.16 | SPDX-Angabe Apache-2.0 im NuGet-Paket; kein separates NOTICE im Paket | `Apache-2.0.txt` |
-| PDFtoImage 5.4.0 | `LICENSE` am Tag `v5.4.0` | `PDFtoImage-5.4.0-LICENSE.txt` |
-| bblanchon/PDFium 152.0.7961 | NuGet-Manifest sowie `LICENSE` und kompletter `licenses/`-Ordner des unveränderlichen Releases 152.0.7961.0 | `PDFium-152.0.7961/**` und `Apache-2.0.txt` |
-| SkiaSharp 4.150.1 | `LICENSE.txt` und `THIRD-PARTY-NOTICES.txt` aus `SkiaSharp.NativeAssets.Win32` | `SkiaSharp-4.150.1-*` |
+| PDFtoImage 6.1.0 | `LICENSE` am Tag `v6.1.0` | `PDFtoImage-6.1.0-LICENSE.txt` |
+| bblanchon/PDFium 160.0.8193 | NuGet-Manifest sowie `LICENSE` und kompletter `licenses/`-Ordner des unveränderlichen Releases 160.0.8193.0 | `PDFium-160.0.8193/**` und `Apache-2.0.txt` |
+| SkiaSharp 4.159.0 | `LICENSE.txt` und `THIRD-PARTY-NOTICES.txt` aus `SkiaSharp.NativeAssets.Win32` | `SkiaSharp-4.159.0-*` |
 
 ## Nur beim Entwickeln und Testen
 
@@ -135,8 +135,8 @@ Diese Pakete werden nicht mit BorstWerk E-Rechnung ausgeliefert.
 | Paket | Fassung | Lizenz |
 |---|---:|---|
 | Microsoft.NET.Test.Sdk | 18.13.0 | MIT |
-| xunit.v3 | 3.2.2 | Apache-2.0 |
-| xunit.runner.visualstudio | 3.1.5 | Apache-2.0 |
+| xunit.v3 | 4.0.4 | Apache-2.0 |
+| xunit.runner.visualstudio | 4.0.2 | Apache-2.0 |
 
 Das manuell ausgeführte Icon-Werkzeug unter `build/icon` verwendet SkiaSharp
 und SkiaSharp.NativeAssets.Linux.NoDependencies 3.119.0. Es gehört nicht zum

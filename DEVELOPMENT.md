@@ -98,7 +98,7 @@ Oder unmittelbar mit dem SDK:
 
 ```powershell
 dotnet build EInvoiceSender.sln -c Release
-dotnet test EInvoiceSender.sln -c Release
+dotnet test --solution EInvoiceSender.sln -c Release
 dotnet format EInvoiceSender.sln --verify-no-changes
 ```
 
