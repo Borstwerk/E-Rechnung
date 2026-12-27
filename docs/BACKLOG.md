@@ -27,6 +27,9 @@ Wiederkehrende manuelle Release- und Windows-Prüfungen stehen getrennt in
   Lizenz. 6.2.4 bekommt voraussichtlich keine Korrekturen mehr. Zu entscheiden ist, ob es dabei
   bleibt, eine Lizenz gekauft oder PDFsharp ersetzt wird. Es schreibt die fertige PDF/A-3, ein
   Ersatz wäre also ein großer Umbau.
+- **Fehlersuchdatei nicht mehr ausliefern.** `libSkiaSharp.pdb` aus dem SkiaSharp-Paket liegt im
+  Programmordner, rund 100 MB groß und gut 20 MB im Download. Die Anwendung braucht sie nicht.
+  Gefunden bei ER-072-DEP-01, vorhanden mindestens seit 0.7.1.
 
 ## Code
 
