@@ -167,8 +167,11 @@ ihn; abschicken bleibt eine bewusste Handlung.
 Für das **"neue Outlook"** ist ein Verlust von Anhängen bei HTML-Nachrichten
 berichtet. Deshalb wird bewusst reiner Text verwendet. Ob `X-Unsent: 1` im
 jeweils aktuellen Build als Entwurf öffnet, ist von außen nicht zuverlässig
-vorhersagbar. Es gibt darum immer einen Rückfallweg: `mailto:` ohne Anhang
+vorhersagbar. Es gibt darum einen Rückfallweg: `mailto:` ohne Anhang
 plus Hinweis auf den Ausgabeordner.
+
+Der Entwurf geht an **genau eine Adresse**. Weitere Empfänger ergänzen Sie im
+Mailprogramm. Geprüft wird nur die Schreibweise, nicht, ob es die Adresse gibt.
 
 ## DPAPI und die IBAN
 

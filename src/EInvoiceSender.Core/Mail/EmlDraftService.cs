@@ -76,6 +76,19 @@ public sealed partial class EmlDraftService : IEmailDraftService
                          + "direkt aus dem Ausgabeordner.");
         }
 
+        if (draft.To.FirstOrDefault(to => !RecipientAddress.TryParse(to, out _)) is { } invalid)
+        {
+            // Kein Rückfallweg: Ein Mailprogramm ohne Empfänger und ohne Anhang
+            // hilft bei einem Tippfehler nicht weiter.
+            return new EmailDraftResult(
+                Succeeded: false,
+                DraftFilePath: null,
+                FallbackUri: null,
+                Message: $"Die Empfängeradresse „{invalid}“ ist so nicht verwendbar. "
+                         + "Tragen Sie genau eine vollständige Adresse ein, zum Beispiel "
+                         + "rechnung@beispiel.de. Weitere Empfänger ergänzen Sie im Mailprogramm.");
+        }
+
         try
         {
             MimeMessage message = BuildMessage(draft);
@@ -131,14 +144,15 @@ public sealed partial class EmlDraftService : IEmailDraftService
 
         // Nach RFC 6068 kennt mailto keinen Anhangsparameter. Der Verweis
         // enthält deshalb nur Empfänger, Betreff und Text; der Anhang muss
-        // vom Benutzer hinzugefügt werden.
+        // vom Benutzer hinzugefügt werden. Eine ungültige Adresse entfällt,
+        // weil Uri sie mit einer Ausnahme ablehnen würde.
         var builder = new StringBuilder("mailto:");
 
         // Das At-Zeichen darf NICHT maskiert werden: Es trennt in einer
         // mailto-Adresse den lokalen Teil vom Rechnernamen. Maskiert man es,
         // lässt sich die URI nicht mehr auswerten – genau daran ist eine
         // frühere Fassung gescheitert.
-        builder.AppendJoin(',', draft.To.Select(EscapeAddress));
+        builder.AppendJoin(',', Recipients(draft).Select(mailbox => EscapeAddress(RecipientAddress.Encode(mailbox))));
 
         var parameters = new List<string>(2);
 
@@ -160,6 +174,17 @@ public sealed partial class EmlDraftService : IEmailDraftService
         return new Uri(builder.ToString());
     }
 
+    private static IEnumerable<MailboxAddress> Recipients(EmailDraft draft)
+    {
+        foreach (string recipient in draft.To)
+        {
+            if (RecipientAddress.TryParse(recipient, out MailboxAddress? mailbox))
+            {
+                yield return mailbox;
+            }
+        }
+    }
+
     /// <summary>
     /// Maskiert eine E-Mail-Adresse für die Verwendung in einem
     /// <c>mailto:</c>-Verweis. Lokaler Teil und Rechnername werden getrennt
@@ -167,15 +192,9 @@ public sealed partial class EmlDraftService : IEmailDraftService
     /// </summary>
     private static string EscapeAddress(string address)
     {
-        string trimmed = address.Trim();
-        int at = trimmed.LastIndexOf('@');
+        int at = address.LastIndexOf('@');
 
-        if (at <= 0 || at == trimmed.Length - 1)
-        {
-            return Uri.EscapeDataString(trimmed);
-        }
-
-        return Uri.EscapeDataString(trimmed[..at]) + "@" + Uri.EscapeDataString(trimmed[(at + 1)..]);
+        return Uri.EscapeDataString(address[..at]) + "@" + Uri.EscapeDataString(address[(at + 1)..]);
     }
 
     private static MimeMessage BuildMessage(EmailDraft draft)
@@ -187,10 +206,7 @@ public sealed partial class EmlDraftService : IEmailDraftService
             message.From.Add(new MailboxAddress(draft.FromDisplayName ?? string.Empty, draft.From));
         }
 
-        foreach (string recipient in draft.To)
-        {
-            message.To.Add(MailboxAddress.Parse(recipient));
-        }
+        message.To.AddRange(Recipients(draft));
 
         message.Subject = draft.Subject;
         message.Date = DateTimeOffset.Now;

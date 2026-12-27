@@ -164,6 +164,65 @@ public sealed class EmlDraftServiceTests : IDisposable
         Assert.Contains("Ausgabeordner", result.Message, StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// ER-072-MAIL-01: Mit Umlaut im Rechnernamen oder einem Namen vor der
+    /// Adresse brach der Entwurf mit einer unbehandelten Ausnahme ab.
+    /// </summary>
+    [Theory]
+    [InlineData("kunde@köln.example", "kunde@xn--kln-sna.example", "")]
+    [InlineData("kunde@xn--kln-sna.example", "kunde@xn--kln-sna.example", "")]
+    [InlineData("kunde@localhost", "kunde@localhost", "")]
+    [InlineData("Kunde <kunde@beispiel.example>", "kunde@beispiel.example", "Kunde")]
+    [InlineData("Kunde <kunde@beispiel.example", "kunde@beispiel.example", "Kunde")]
+    [InlineData("\"Müller, Söhne\" <kunde@beispiel.example>", "kunde@beispiel.example", "Müller, Söhne")]
+    [InlineData("  kunde@beispiel.example ", "kunde@beispiel.example", "")]
+    [InlineData("vor.nach+re@post.beispiel.example", "vor.nach+re@post.beispiel.example", "")]
+    public async Task GültigeAdressenErgebenEinenEntwurf(string input, string address, string name)
+    {
+        EmailDraftResult result = await _service.CreateDraftAsync(
+            BuildDraft() with { To = [input] }, TestContext.Current.CancellationToken);
+
+        Assert.True(result.Succeeded, result.Message);
+
+        string raw = await File.ReadAllTextAsync(
+            result.DraftFilePath!, TestContext.Current.CancellationToken);
+        Assert.Contains(address, raw, StringComparison.Ordinal);
+
+        MimeMessage message = await MimeMessage.LoadAsync(
+            result.DraftFilePath!, TestContext.Current.CancellationToken);
+        Assert.Equal(name, Assert.Single(message.To.Mailboxes).Name ?? string.Empty);
+
+        Assert.StartsWith("mailto:" + address.Replace("+", "%2B", StringComparison.Ordinal) + "?",
+            result.FallbackUri!.OriginalString, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Kein Entwurf und kein Rückfallweg: Der Anwender soll die Adresse
+    /// berichtigen, statt eine Nachricht ohne Anhang vor sich zu haben.
+    /// </summary>
+    [Theory]
+    [InlineData("kunde")]
+    [InlineData("kunde@")]
+    [InlineData("@beispiel.example")]
+    [InlineData("kunde@beispiel .example")]
+    [InlineData("kunde@beispiel..example")]
+    [InlineData("kunde@-.example")]
+    [InlineData("a@beispiel.example, b@beispiel.example")]
+    [InlineData("a@beispiel.example; b@beispiel.example")]
+    [InlineData("a@beispiel.example b@beispiel.example")]
+    public async Task UngültigeAdressenWerdenBenanntStattAbzubrechen(string input)
+    {
+        EmailDraftResult result = await _service.CreateDraftAsync(
+            BuildDraft() with { To = [input] }, TestContext.Current.CancellationToken);
+
+        Assert.False(result.Succeeded);
+        Assert.Null(result.DraftFilePath);
+        Assert.Null(result.FallbackUri);
+        Assert.Contains($"„{input}“", result.Message, StringComparison.Ordinal);
+        Assert.Contains("genau eine", result.Message, StringComparison.Ordinal);
+        Assert.False(Directory.Exists(_directory));
+    }
+
     [Fact]
     public void MailtoVerweisEnthältBetreffUndTextAberKeinenAnhang()
     {

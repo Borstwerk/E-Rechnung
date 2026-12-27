@@ -145,12 +145,11 @@ public sealed partial class ResultViewModel(
         {
             await _shell.OpenFileAsync(EmailDraftPath, cancellationToken).ConfigureAwait(true);
         }
-        else
+        else if (draftResult.FallbackUri is { } fallback)
         {
-            // Immer ein Rückfallweg: mailto öffnet den Mailclient ohne Anhang,
-            // die Datei liegt im Ausgabeordner bereit.
-            await _shell.OpenUriAsync(_emailDraftService.BuildMailtoUri(draft), cancellationToken)
-                .ConfigureAwait(true);
+            // Rückfallweg: mailto öffnet den Mailclient ohne Anhang, die Datei
+            // liegt im Ausgabeordner bereit.
+            await _shell.OpenUriAsync(fallback, cancellationToken).ConfigureAwait(true);
         }
     }
 
