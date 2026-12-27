@@ -637,6 +637,12 @@ ER-041-REL-01 verwendet dieselben Prüfungen mit
 `DieFreigegebeneProduktversionIst041` und zehn festen Zuordnungen. Ergebnisse
 stehen in [`ACCEPTANCE-0.4.1-WINDOWS.md`](ACCEPTANCE-0.4.1-WINDOWS.md).
 
+### Versions- und Releasevorbereitung 0.7.1
+
+ER-071-REL-01 verwendet dieselben Prüfungen mit
+`DieFreigegebeneProduktversionIst071` und vierzehn festen Zuordnungen. Ergebnisse
+stehen in [`ACCEPTANCE-0.7.1-WINDOWS.md`](ACCEPTANCE-0.7.1-WINDOWS.md).
+
 ### Versions- und Releasevorbereitung 0.7.0
 
 ER-070-REL-01 verwendet dieselben Prüfungen mit

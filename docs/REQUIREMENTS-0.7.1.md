@@ -1,7 +1,7 @@
 # BorstWerk E-Rechnung – Anforderungen Version 0.7.1
 
-**Freigegeben am 26.12.2026: DET-01 und UI-01 nach Empfehlung. Die Veröffentlichung braucht eine eigene
-Freigabe.**
+**Freigegeben am 26.12.2026: DET-01 und UI-01 nach Empfehlung. Veröffentlichung am 27.12.2026
+beauftragt.**
 
 **Ziel:** Zwei kleine Mängel beheben, die beim Test von 0.7.0 aufgefallen sind. Beide gab es schon
 in 0.6.0.
@@ -10,7 +10,7 @@ in 0.6.0.
 |---|---|---|---|---|
 | 1 | ER-071-DET-01 – Positionen mit 0 % Steuer lesen | hoch | mittel | umgesetzt und getestet |
 | 2 | ER-071-UI-01 – Mit Tab durch die Tabellen in Schritt 2 | mittel | klein | umgesetzt und getestet |
-| 3 | ER-071-REL-01 – Version 0.7.1 veröffentlichen | Abschluss | klein | offen |
+| 3 | ER-071-REL-01 – Version 0.7.1 veröffentlichen | Abschluss | klein | vorbereitet, Abnahme des Pakets offen |
 
 DET-01 und UI-01 sind unabhängig voneinander. Für Freigabe, Branches und Nachweise gelten die Regeln
 aus [`REQUIREMENTS-0.6.0.md`](REQUIREMENTS-0.6.0.md#so-wird-damit-gearbeitet), mit `er-071` im

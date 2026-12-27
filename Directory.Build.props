@@ -41,14 +41,14 @@
     <Company>BorstWerk</Company>
     <Authors>BorstWerk</Authors>
     <Copyright>Copyright (c) 2026 Rainer Rohde (BorstWerk)</Copyright>
-    <VersionPrefix>0.7.0</VersionPrefix>
+    <VersionPrefix>0.7.1</VersionPrefix>
 
     <!--
       Tag der Veröffentlichung dieser Version. Danach richtet sich der Hinweis,
       dass es inzwischen eine neuere geben könnte. Wird bei jeder
       Veröffentlichung zusammen mit VersionPrefix angepasst.
     -->
-    <ReleaseDate>2026-12-26</ReleaseDate>
+    <ReleaseDate>2026-12-27</ReleaseDate>
     <NeutralLanguage>de-DE</NeutralLanguage>
 
     <IsPackable>false</IsPackable>
