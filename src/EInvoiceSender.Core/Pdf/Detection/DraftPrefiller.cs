@@ -28,9 +28,8 @@ namespace EInvoiceSender.Core.Pdf.Detection;
 /// Einheit. Diese Zahl schickt den Anwender an eine Stelle im Formular –
 /// sie muss dorthin zeigen, wo tatsächlich etwas leer ist.
 /// </param>
-/// <param name="SmallBusinessExemption">
-/// Wurden die Positionen wegen des Hinweises auf § 19 UStG steuerbefreit
-/// übernommen?
+/// <param name="Exemption">
+/// Die Steuerkategorie, die aus einem Hinweis in der Rechnung stammt.
 /// </param>
 /// <param name="FilledAllowancesAndCharges">
 /// Anzahl übernommener Rabatte und Zuschläge auf die ganze Rechnung.
@@ -53,6 +52,9 @@ namespace EInvoiceSender.Core.Pdf.Detection;
 /// Anzahl der Anzahlungen, deren Netto und Steuer aus dem Bruttobetrag berechnet sind.
 /// </param>
 /// <param name="IncompletePrepayments">Anzahl der Anzahlungen ohne Steuersatz.</param>
+/// <param name="OpenVatCategories">
+/// Anzahl der Positionen mit 0 %, deren Steuerkategorie der Anwender noch wählen muss.
+/// </param>
 public sealed record PrefillSummary(
     int FilledFields,
     IReadOnlyList<string> UncertainFields,
@@ -61,7 +63,7 @@ public sealed record PrefillSummary(
     int FilledLines = 0,
     int SkippedExistingLines = 0,
     int LinesMissingUnit = 0,
-    bool SmallBusinessExemption = false,
+    VatCategory? Exemption = null,
     int FilledAllowancesAndCharges = 0,
     int SkippedAllowancesAndCharges = 0,
     string? DueDateSource = null,
@@ -70,7 +72,8 @@ public sealed record PrefillSummary(
     int FilledPrepayments = 0,
     int SkippedPrepayments = 0,
     int CalculatedPrepayments = 0,
-    int IncompletePrepayments = 0);
+    int IncompletePrepayments = 0,
+    int OpenVatCategories = 0);
 
 /// <summary>
 /// Trägt ein Erkennungsergebnis in das Eingabeformular ein.
@@ -209,21 +212,21 @@ public static class DraftPrefiller
             draft.Lines.Add(item);
         }
 
-        // Steuerbefreite Positionen liefert die Erkennung nur bei einem
-        // ausdrücklichen Hinweis auf § 19 UStG. Der Grund steht damit fest.
-        if (converted.Any(item => item.VatCategory == VatCategory.Exempt))
+        // Eine Kategorie ohne Umsatzsteuer liefert die Erkennung nur, wenn die
+        // Rechnung den Grund ausdrücklich nennt, und dann für alle dieselbe.
+        if (converted.Find(item => item.VatCategory.RequiresExemptionReason()) is { VatCategory: var category })
         {
             draft.UpdateExemptionReasons();
-            ExemptionReasonDraft reason = draft.ExemptionReasons
-                .Single(item => item.Category == VatCategory.Exempt);
+            ExemptionReasonDraft reason = draft.ExemptionReasons.Single(item => item.Category == category);
 
-            // Beim Ersetzen kann hier schon ein eigener Text stehen.
-            if (string.IsNullOrWhiteSpace(reason.Reason))
+            // Beim Ersetzen kann hier schon ein eigener Text stehen. Kategorie E
+            // liefert die Erkennung nur bei § 19 UStG.
+            if (string.IsNullOrWhiteSpace(reason.Reason) && category == VatCategory.Exempt)
             {
                 reason.Reason = ExemptionReasonDraft.SmallBusinessReason;
             }
 
-            log.SmallBusinessExemption();
+            log.Exemption(category);
         }
 
         log.FilledLines(
@@ -231,7 +234,40 @@ public static class DraftPrefiller
             converted.Count(item => item.Unit.Length == 0));
 
         ApplyAllowancesAndCharges(draft, detection, log);
+        log.OpenVatCategories(OpenVatCategoriesOf(draft, converted));
     }
+
+    /// <summary>
+    /// Verbindet die übernommenen Zeilen mit 0 % und ungenanntem Grund, damit
+    /// der Anwender die Steuerkategorie nur einmal wählt. Liefert, bei wie
+    /// vielen Positionen sie offen ist.
+    /// </summary>
+    private static int OpenVatCategoriesOf(InvoiceDraft draft, List<InvoiceLineDraft> converted)
+    {
+        var open = new OpenVatCategories();
+
+        foreach (InvoiceLineDraft line in converted.Where(line => IsOpen(line.VatCategory, line.VatRate)))
+        {
+            line.OpenCategories = open;
+            open.Add(line);
+        }
+
+        int positions = open.Count;
+
+        // Rabatt und Zuschläge stammen aus derselben Erkennung oder sind
+        // Benutzerarbeit; dann waren sie schon vorher da und bleiben außen vor.
+        foreach (AllowanceChargeDraft item in draft.AllowancesAndCharges
+                     .Where(item => positions > 0 && item.IsDetected && IsOpen(item.VatCategory, item.VatRate)))
+        {
+            item.OpenCategories = open;
+            open.Add(item);
+        }
+
+        return positions;
+    }
+
+    private static bool IsOpen(VatCategory category, string rate)
+        => category == VatCategory.StandardRate && rate == Number(0m, RateFormat);
 
     /// <summary>
     /// Übernimmt Rabatt und Zuschläge auf die ganze Rechnung, aber nur
@@ -257,6 +293,7 @@ public static class DraftPrefiller
                 Reason = item.Reason,
                 VatCategory = item.VatCategory,
                 VatRate = Number(item.VatRate, RateFormat),
+                IsDetected = true,
             });
         }
 
@@ -599,7 +636,8 @@ public static class DraftPrefiller
         private int _filledLines;
         private int _skippedExistingLines;
         private int _linesMissingUnit;
-        private bool _smallBusinessExemption;
+        private VatCategory? _exemption;
+        private int _openVatCategories;
         private int _filledAllowancesAndCharges;
         private int _skippedAllowancesAndCharges;
         private string? _dueDateSource;
@@ -630,7 +668,9 @@ public static class DraftPrefiller
 
         public void SkippedExistingLines(int count) => _skippedExistingLines = count;
 
-        public void SmallBusinessExemption() => _smallBusinessExemption = true;
+        public void Exemption(VatCategory category) => _exemption = category;
+
+        public void OpenVatCategories(int count) => _openVatCategories = count;
 
         public void FilledAllowancesAndCharges(int count) => _filledAllowancesAndCharges = count;
 
@@ -649,12 +689,13 @@ public static class DraftPrefiller
         public PrefillSummary ToSummary() => new(
             _filled, _uncertain, _skipped, _protectedFields,
             _filledLines, _skippedExistingLines, _linesMissingUnit,
-            _smallBusinessExemption,
+            _exemption,
             _filledAllowancesAndCharges, _skippedAllowancesAndCharges,
             _dueDateSource, _dueDateConflict,
             _kindUnclear,
             _prepayments.Count, _skippedPrepayments,
             _prepayments.Count(item => item.IsCalculated),
-            _prepayments.Count(item => item.NetAmount is null));
+            _prepayments.Count(item => item.NetAmount is null),
+            _openVatCategories);
     }
 }

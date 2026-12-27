@@ -59,14 +59,24 @@ public sealed class SmallBusinessPositionTests : IDisposable
     [Theory]
     [InlineData("")]
     [InlineData("Kleinunternehmer")]
-    [InlineData("Alle Beträge umsatzsteuerfrei, 0 %")]
-    [InlineData("Umsatzsteuer 0 %")]
     [InlineData("Es gilt § 19 unserer Geschäftsbedingungen.")]
     [InlineData("Umsatzsteuerfrei nach § 4 Nr. 21 UStG")]
     [InlineData("Besteuerung nach § 19a UStG")]
-    [InlineData("§ 13b UStG und § 19 BGB")]
     public async Task OhneNennungDerVorschriftBleibenDiePositionenLeer(string note)
         => Assert.Empty((await Detect(OnlyGross, note)).Lines);
+
+    /// <summary>Seit ER-071-DET-01 werden diese Positionen gelesen, aber nie nach § 19 UStG.</summary>
+    [Theory]
+    [InlineData("Alle Beträge umsatzsteuerfrei, 0 %")]
+    [InlineData("Umsatzsteuer 0 %")]
+    [InlineData("§ 13b UStG und § 19 BGB")]
+    public async Task AndereAngabenErgebenKeineKleinunternehmerrechnung(string note)
+    {
+        InvoiceDetectionResult result = await Detect(OnlyGross, note);
+
+        Assert.Equal(2, result.Lines.Count);
+        Assert.All(result.Lines, line => Assert.NotEqual(VatCategory.Exempt, line.VatCategory));
+    }
 
     [Theory]
     [InlineData("§ 19 UStG findet keine Anwendung.")]

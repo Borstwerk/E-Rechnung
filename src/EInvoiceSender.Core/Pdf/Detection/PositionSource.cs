@@ -10,13 +10,13 @@ namespace EInvoiceSender.Core.Pdf.Detection;
 /// </summary>
 /// <param name="Lines">Alle Textzeilen ohne die Zeilen zu Anzahlungen.</param>
 /// <param name="Totals">Die unabhängig von den Positionen gelesenen Summen.</param>
-/// <param name="SmallBusiness">Beruft sich das Dokument auf § 19 UStG?</param>
+/// <param name="Exemption">Die Steuerkategorie, deren Grund das Dokument ausdrücklich nennt.</param>
 /// <param name="Kind">Was die Überschrift über die Art der Rechnung sagt.</param>
 /// <param name="Prepayments">Die abgesetzten Anzahlungen, falls es welche gibt.</param>
 internal sealed record PositionSource(
     IReadOnlyList<PdfTextLine> Lines,
     DetectedTotals Totals,
-    bool SmallBusiness,
+    VatCategory? Exemption,
     DetectedKindFacts Kind,
     DetectedPrepayments? Prepayments)
 {

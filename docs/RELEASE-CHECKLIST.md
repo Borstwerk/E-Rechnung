@@ -206,6 +206,13 @@ aussieht.
 - [ ] In Word erstellte Rechnung mit Hinweis auf § 19 UStG einlesen: Positionen
   stehen mit E und 0 % da, die Begründung ist vorbelegt, und der Hinweis in
   Schritt 2 bittet um Prüfung (ER-033-DET-01).
+- [ ] Rechnung mit 0 % und „Steuerschuldnerschaft des Leistungsempfängers“ einlesen: Positionen
+  stehen mit AE da, die Begründung ist vorbelegt, Schritt 2 bittet um Prüfung (ER-071-DET-01).
+- [ ] Dieselbe Rechnung ohne diesen Satz: Die Positionen stehen mit S und 0 % da, die Ausgabe ist
+  gesperrt. Eine Auswahl gilt für alle offenen Positionen, nicht für eine selbst angelegte.
+- [ ] In Schritt 2 mit Tab vom Feld über den Positionen durch die Tabelle bis zum nächsten Knopf und
+  mit Umschalt+Tab zurück, auch aus einer Zelle in Bearbeitung. Strg+Tab verlässt die Tabelle
+  sofort. Ebenso bei „Rabatt und Versand“ und „Anzahlungen“ (ER-071-UI-01).
 
 ## Typische Kleinunternehmer-Rechnung
 
@@ -253,7 +260,8 @@ genügen hier nicht: Zu prüfen ist, was der Anwender im Fenster sieht.
 - [ ] Eine Rechnung mit einer nicht unterstützten Einheit (etwa „Fass“) ergibt
   null Positionen – keine Teilmenge.
 - [ ] Eine Rechnung **ohne eigene Steuerspalte** wird nur dann erkannt, wenn
-  im Dokument **genau ein** Steuersatz von 7 % oder 19 % steht und dieser die
+  im Dokument **genau ein** Steuersatz von 7 % oder 19 % steht (für 0 % gilt
+  ER-071-DET-01) und dieser die
   bestehenden Sicherheitsbedingungen erfüllt: Netto, Steuer und Brutto müssen
   alle drei zweifelsfrei gelesen sein, die Steuer muss sich aus Netto und Satz
   ergeben, und Brutto muss Netto plus Steuer sein. Fehlt eine dieser

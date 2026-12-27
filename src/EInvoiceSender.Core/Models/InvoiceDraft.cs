@@ -1058,7 +1058,7 @@ public sealed partial class InvoiceDraft : ObservableObject
 }
 
 /// <summary>Eine bearbeitbare Rechnungsposition.</summary>
-public sealed partial class InvoiceLineDraft : ObservableObject
+public sealed partial class InvoiceLineDraft : ObservableObject, IVatCategorized
 {
     /// <summary>
     /// Der Grund eines Rabatts. BR-42 verlangt einen; das Formular fragt nur
@@ -1129,7 +1129,21 @@ public sealed partial class InvoiceLineDraft : ObservableObject
         {
             VatRate = "0";
         }
+
+        OpenCategories?.Choose(this, value);
     }
+
+    /// <summary>Ein eigener Satz über null regelt die Steuer dieser Zeile schon.</summary>
+    partial void OnVatRateChanged(string value)
+    {
+        if (value.Trim() != "0")
+        {
+            OpenCategories?.Leave(this);
+        }
+    }
+
+    /// <summary>Gesetzt, solange die Steuerkategorie nach der Erkennung offen ist.</summary>
+    internal OpenVatCategories? OpenCategories { get; set; }
 }
 
 /// <summary>Eine bearbeitbare Begründung der Steuerbefreiung.</summary>
@@ -1187,8 +1201,11 @@ public sealed partial class ExemptionReasonDraft : ObservableObject
 /// Ein bearbeitbarer Nachlass oder Zuschlag auf Dokumentebene. Betrag und Satz
 /// beginnen leer, aus demselben Grund wie bei <see cref="InvoiceLineDraft"/>.
 /// </summary>
-public sealed partial class AllowanceChargeDraft : ObservableObject
+public sealed partial class AllowanceChargeDraft : ObservableObject, IVatCategorized
 {
+    /// <summary>Aus der PDF gelesen und nicht vom Anwender angelegt?</summary>
+    internal bool IsDetected { get; init; }
+
     [ObservableProperty]
     private bool _isCharge;
 
@@ -1211,5 +1228,19 @@ public sealed partial class AllowanceChargeDraft : ObservableObject
         {
             VatRate = "0";
         }
+
+        OpenCategories?.Choose(this, value);
     }
+
+    /// <summary>Ein eigener Satz über null regelt die Steuer dieser Zeile schon.</summary>
+    partial void OnVatRateChanged(string value)
+    {
+        if (value.Trim() != "0")
+        {
+            OpenCategories?.Leave(this);
+        }
+    }
+
+    /// <summary>Gesetzt, solange die Steuerkategorie nach der Erkennung offen ist.</summary>
+    internal OpenVatCategories? OpenCategories { get; set; }
 }

@@ -1,3 +1,4 @@
+using EInvoiceSender.Core.Models;
 using EInvoiceSender.Core.Text;
 
 namespace EInvoiceSender.Core.Pdf.Detection;
@@ -62,7 +63,7 @@ public static class PrefillNotice
         }
 
         return string.Join(
-            " ", [.. parts, .. DueDate(summary), .. SmallBusiness(summary), .. MissingUnits(summary), .. Uncertain(summary), Closing]);
+            " ", [.. parts, .. DueDate(summary), .. Exemption(summary), .. MissingUnits(summary), .. Uncertain(summary), Closing]);
     }
 
     private static IEnumerable<string> Fields(PrefillSummary summary)
@@ -198,12 +199,29 @@ public static class PrefillNotice
     /// Die Befreiung ändert die ganze Rechnung. Woher sie kommt, gehört
     /// deshalb in den Satz; ob sie zutrifft, weiß nur der Anwender.
     /// </summary>
-    private static IEnumerable<string> SmallBusiness(PrefillSummary summary)
+    private static IEnumerable<string> Exemption(PrefillSummary summary)
     {
-        if (summary.SmallBusinessExemption)
+        if (summary.Exemption == VatCategory.Exempt)
         {
             yield return "Die Steuerbefreiung stammt aus dem Hinweis auf § 19 UStG. "
                 + "Bitte prüfen Sie, ob sie zutrifft.";
+        }
+        else if (summary.Exemption is { } category)
+        {
+            yield return $"Die Steuerkategorie „{category.ToDisplayText()}“ stammt aus einem Hinweis in der Rechnung. "
+                + "Bitte prüfen Sie, ob sie zutrifft.";
+        }
+
+        if (summary.OpenVatCategories == 1)
+        {
+            yield return "Bei 1 Position mit 0 % Steuer nennt die Rechnung keinen eindeutigen Grund. "
+                + "Bitte wählen Sie die Steuerkategorie.";
+        }
+        else if (summary.OpenVatCategories > 1)
+        {
+            yield return $"Bei {summary.OpenVatCategories} Positionen mit 0 % Steuer nennt die Rechnung keinen "
+                + "eindeutigen Grund. Bitte wählen Sie die Steuerkategorie; die erste Auswahl gilt für alle "
+                + "noch offenen Positionen.";
         }
     }
 

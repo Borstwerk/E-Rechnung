@@ -17,6 +17,7 @@ namespace EInvoiceSender.IntegrationTests;
 /// ER-041 – eine Rechnung mit zweizeiligem Kopf, genauen Einzelpreisen und
 /// Kurzform des Zahlungsziels läuft von der PDF bis zur fertigen Datei.
 /// ER-050 – ebenso Storno, Gutschrift und Schlussrechnung.
+/// ER-071 – ebenso Rechnungen mit 0 % Steuer.
 /// </summary>
 [Collection(ExternalValidatorTestGroup.Name)]
 [SupportedOSPlatform("windows")]
@@ -146,6 +147,78 @@ public sealed class DetectedInvoiceConformanceTests(ExternalValidatorFixture fix
             document == "Schlussrechnung" ? ["Zahlbar innerhalb von 14 Tagen."] : []);
     }
 
+    /// <summary>
+    /// Der genannte Grund bestimmt die Kategorie. Ohne Grund ist die Ausgabe
+    /// gesperrt, bis der Anwender bei einer einzigen Position gewählt hat.
+    /// </summary>
+    [Theory]
+    [InlineData("Steuerfreie innergemeinschaftliche Lieferung nach § 4 Nr. 1b, § 6a UStG", VatCategory.IntraCommunitySupply)]
+    [InlineData("Steuerschuldnerschaft des Leistungsempfängers", VatCategory.ReverseCharge)]
+    [InlineData("Steuerfreie Ausfuhrlieferung nach § 4 Nr. 1a, § 6 UStG", VatCategory.ExportOutsideEu)]
+    [InlineData("Umsatzsteuer 0 %", VatCategory.ReverseCharge)]
+    public async Task PositionenMitNullProzentErgebenInBeidenFormatenEineGültigeDatei(string note, VatCategory category)
+    {
+        byte[] pdf = LayoutTablePdf.CreateInvoice(
+            ["Rechnung Nr. 2026-10001", "Datum: 15.12.2026"],
+            [
+                TableColumn.Text("Pos.", 30), TableColumn.Text("Bezeichnung", 80),
+                TableColumn.Text("Menge", 250), TableColumn.Money("Einzelpreis", 320, 375),
+                TableColumn.Text("USt.", 415), TableColumn.Money("Gesamt", 480, 520),
+            ],
+            [
+                ["1", "Beratung", "4,5 Std.", "20,00", "0 %", "90,00"],
+                ["2", "Reinigungsmittel", "1 Stk.", "17,00", "0 %", "17,00"],
+            ],
+            [("Gesamt Netto", "107,00"), ("Rechnungsbetrag", "107,00")],
+            [note]);
+
+        string zugferd = await CreateAsync(EInvoiceFormat.Zugferd, pdf, AssertInvoice, "Zahlbar innerhalb von 14 Tagen.", Complete);
+        string xrechnung = await CreateAsync(EInvoiceFormat.XRechnung, pdf, AssertInvoice, "Zahlbar innerhalb von 14 Tagen.", Complete);
+
+        ValidationReport report = await fixture.RequireValidator()
+            .ValidateAsync(zugferd, TestContext.Current.CancellationToken);
+        Assert.False(report.HasErrors, Describe(report));
+        Assert.Contains(report.Findings, finding => finding.RuleId == "APP-EXT-000");
+
+        KositVerdict verdict = Assert.Single(await KositValidator.CheckAsync(
+            fixture.RepositoryRoot,
+            new Dictionary<string, byte[]>
+            {
+                ["erkannt"] = await File.ReadAllBytesAsync(xrechnung, TestContext.Current.CancellationToken),
+            },
+            TestContext.Current.CancellationToken)).Value;
+        Assert.True(verdict.WasCheckedAsXRechnung);
+        Assert.True(verdict.Accepted, string.Join(", ", verdict.Errors));
+
+        void Complete(InvoiceDraft draft)
+        {
+            (draft.BuyerCountry, draft.BuyerVatId) = category switch
+            {
+                VatCategory.IntraCommunitySupply => ("AT", "ATU13585627"),
+                VatCategory.ExportOutsideEu => ("CH", string.Empty),
+                _ => ("DE", "DE123456789"),
+            };
+            (draft.DeliveryCountry, draft.DeliveryPostalCode, draft.DeliveryCity) =
+                category == VatCategory.IntraCommunitySupply ? ("AT", "1010", "Wien") : ("", "", "");
+
+            if (draft.Lines[0].VatCategory == VatCategory.StandardRate)
+            {
+                Assert.True(draft.TryBuildInvoice(out Invoice? open).HasErrors
+                    || new En16931RuleValidator().Validate(open!, InvoiceCalculator.Calculate(open!)).HasErrors);
+                draft.Lines[0].VatCategory = category;
+
+                // Das macht im Fenster das Formular nach jeder Änderung.
+                draft.UpdateExemptionReasons();
+            }
+        }
+
+        void AssertInvoice(Invoice invoice)
+        {
+            Assert.Equal(2, invoice.Lines.Count);
+            Assert.All(invoice.Lines, line => Assert.Equal((category, 0m), (line.VatCategory, line.VatRate)));
+        }
+    }
+
     private static void AssertPricesAndDueDate(Invoice invoice)
     {
         Assert.Equal([0.1234m, 45.678m], invoice.Lines.Select(line => line.NetUnitPrice));
@@ -153,7 +226,8 @@ public sealed class DetectedInvoiceConformanceTests(ExternalValidatorFixture fix
     }
 
     private async Task<string> CreateAsync(
-        EInvoiceFormat format, byte[] pdf, Action<Invoice> assert, string? paymentTerms = null)
+        EInvoiceFormat format, byte[] pdf, Action<Invoice> assert, string? paymentTerms = null,
+        Action<InvoiceDraft>? complete = null)
     {
         await File.WriteAllBytesAsync(Source, pdf, TestContext.Current.CancellationToken);
 
@@ -191,6 +265,7 @@ public sealed class DetectedInvoiceConformanceTests(ExternalValidatorFixture fix
         }
 
         DraftPrefiller.Apply(draft, detection);
+        complete?.Invoke(draft);
 
         ValidationReport built = draft.TryBuildInvoice(out Invoice? invoice);
         Assert.False(built.HasErrors, Describe(built));

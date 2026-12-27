@@ -69,7 +69,7 @@ internal static partial class PositionRowReader
     public static bool TryReadPrimaryLine(
         PdfTextLine line,
         HeaderLayout header,
-        decimal? documentVatRate,
+        PositionVatBasis vat,
         int fallbackNumber,
         out DetectedInvoiceLine detected)
     {
@@ -118,7 +118,7 @@ internal static partial class PositionRowReader
 
         decimal vatRate;
 
-        if (documentVatRate == 0m)
+        if (vat.IsSmallBusiness)
         {
             // Nur bei § 19 UStG: Eine Steuerspalte darf leer sein oder null
             // nennen. Alles andere widerspricht dem Hinweis.
@@ -136,7 +136,7 @@ internal static partial class PositionRowReader
                 return false;
             }
         }
-        else if (documentVatRate is { } rate)
+        else if (vat.DocumentRate is { } rate)
         {
             vatRate = rate;
         }
@@ -185,7 +185,7 @@ internal static partial class PositionRowReader
             unitCode,
             unitPrice,
             explicitTotal,
-            documentVatRate == 0m ? VatCategory.Exempt : VatCategory.StandardRate,
+            vat.CategoryFor(vatRate),
             vatRate,
             [header.Line.Text, line.Text],
             allowance);
@@ -512,7 +512,7 @@ internal static partial class PositionRowReader
             return false;
         }
 
-        return value is 7m or 19m;
+        return value is 0m or 7m or 19m;
     }
 
     private static string Cell(IReadOnlyDictionary<ColumnRole, string> cells, ColumnRole role)
@@ -568,7 +568,7 @@ internal static partial class PositionRowReader
     private static partial Regex AllowanceCell();
 
     [GeneratedRegex(
-        @"^(?<satz>7|19)(?:,0+)?\s*%?$",
+        @"^(?<satz>0|7|19)(?:,0+)?\s*%?$",
         RegexOptions.CultureInvariant)]
     private static partial Regex VatCell();
 

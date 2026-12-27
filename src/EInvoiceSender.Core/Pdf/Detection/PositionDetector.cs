@@ -85,10 +85,9 @@ internal static class PositionDetector
 
     /// <param name="lines">Alle Textzeilen des Dokuments.</param>
     /// <param name="totals">Die unabhängig erkannten Dokumentsummen.</param>
-    /// <param name="smallBusiness">
-    /// Beruft sich das Dokument auf § 19 UStG
-    /// (<see cref="SmallBusinessNoteDetector"/>)? Dann sind alle Positionen
-    /// steuerbefreit und tragen den Satz null.
+    /// <param name="exemption">
+    /// Der genannte Grund, aus dem keine Steuer anfällt
+    /// (<see cref="ExemptionNoteDetector"/>). Er gilt für Positionen mit 0 %.
     /// </param>
     /// <param name="signed">
     /// Dürfen Mengen und Beträge ein Minus tragen? Nur bei Storno, Korrektur
@@ -97,7 +96,7 @@ internal static class PositionDetector
     public static PositionDetectionResult Detect(
         IReadOnlyList<PdfTextLine> lines,
         DetectedTotals totals,
-        bool smallBusiness = false,
+        VatCategory? exemption = null,
         bool signed = false)
     {
         ArgumentNullException.ThrowIfNull(lines);
@@ -108,16 +107,16 @@ internal static class PositionDetector
             return PositionDetectionResult.Empty;
         }
 
-        PositionDetectionResult result = DetectBelowKnownHeaders(lines, totals, smallBusiness, signed);
+        PositionDetectionResult result = DetectBelowKnownHeaders(lines, totals, exemption, signed);
 
         return result.HasPositions
             ? result
             : MarginColumn.ReadWithout(
-                lines, rest => DetectBelowKnownHeaders(rest, totals, smallBusiness, signed)) ?? result;
+                lines, rest => DetectBelowKnownHeaders(rest, totals, exemption, signed)) ?? result;
     }
 
     private static PositionDetectionResult DetectBelowKnownHeaders(
-        IReadOnlyList<PdfTextLine> lines, DetectedTotals totals, bool smallBusiness, bool signed)
+        IReadOnlyList<PdfTextLine> lines, DetectedTotals totals, VatCategory? exemption, bool signed)
     {
         lines = PositionTableHeader.JoinHeaderRows(lines);
 
@@ -128,7 +127,7 @@ internal static class PositionDetector
                 .Cast<HeaderLayout>(),
         ];
 
-        return DetectBelow(lines, headers, totals, smallBusiness, signed);
+        return DetectBelow(lines, headers, totals, exemption, signed);
     }
 
     /// <summary>
@@ -141,7 +140,7 @@ internal static class PositionDetector
         IReadOnlyList<PdfTextLine> lines,
         HeaderLayout[] headers,
         DetectedTotals totals,
-        bool smallBusiness,
+        VatCategory? exemption,
         bool signed)
     {
         headers = [.. headers.Select(header => header with { IsSigned = signed })];
@@ -157,12 +156,12 @@ internal static class PositionDetector
         // Zuerst ohne Rabatt und Zuschläge. Geht die Rechnung so auf, sind
         // solche Zeilen nur ein Hinweis – es sei denn, unter ihnen steht keine
         // sichere Summe mehr, die das bestätigt.
-        PositionDetectionResult plain = DetectTable(lines, headers, totals, null, smallBusiness);
+        PositionDetectionResult plain = DetectTable(lines, headers, totals, null, exemption);
         DocumentAllowanceSection? section = DocumentAllowanceSection.Find(lines, headerLines[0], totals);
 
         return section is null || (plain.HasPositions && HasHighTotal(section.Totals))
             ? plain
-            : DetectTable(lines, headers, WithDerivedNet(section.Totals), section, smallBusiness);
+            : DetectTable(lines, headers, WithDerivedNet(section.Totals), section, exemption);
     }
 
     /// <summary>Der erste Kopf einer Positionstabelle, falls es einen gibt.</summary>
@@ -193,17 +192,17 @@ internal static class PositionDetector
         HeaderLayout[] headers,
         DetectedTotals totals,
         DocumentAllowanceSection? section,
-        bool smallBusiness)
+        VatCategory? exemption)
     {
         HeaderLayout header = headers[0];
-        decimal? documentVatRate = smallBusiness ? 0m : ResolveDocumentVatRate(header, totals);
+        var vat = new PositionVatBasis(ResolveDocumentVatRate(header, totals, exemption), exemption);
 
-        if (!header.Has(ColumnRole.Vat) && documentVatRate is null)
+        if (!header.Has(ColumnRole.Vat) && vat.DocumentRate is null)
         {
             return PositionDetectionResult.Rejected(PositionRejection.VatRateUnclear);
         }
 
-        var body = new PositionTableBody(lines, headers, documentVatRate, section, smallBusiness);
+        var body = new PositionTableBody(lines, headers, vat, section);
         PositionRejection rejection = body.Read();
 
         if (rejection != PositionRejection.None)
@@ -228,7 +227,7 @@ internal static class PositionDetector
         }
 
         if (!PassesDocumentTotalsGate(
-                body.Positions, allowancesAndCharges, totals, smallBusiness,
+                body.Positions, allowancesAndCharges, totals,
                 section is null ? DocumentTotalTolerance : 0m))
         {
             return PositionDetectionResult.Rejected(PositionRejection.TotalsMismatch) with
@@ -253,7 +252,11 @@ internal static class PositionDetector
     /// <summary>
     /// Der Steuersatz für Tabellen ohne eigene Steuerspalte.
     ///
-    /// Es gibt genau zwei Wege, und beide verlangen **einen einzigen**
+    /// Null gilt, wenn das Dokument keine Umsatzsteuer ausweist und entweder
+    /// 0 % als einzigen Satz oder gar keinen Satz, aber einen Grund dafür
+    /// nennt (ER-071-DET-01). Den Kleinunternehmer erkennt schon der Hinweis.
+    ///
+    /// Sonst gibt es genau zwei Wege, und beide verlangen **einen einzigen**
     /// Dokumentsteuersatz von 7 oder 19 Prozent:
     ///
     /// * ein zweifelsfrei gelesener Satz, oder
@@ -274,9 +277,26 @@ internal static class PositionDetector
     /// </summary>
     private static decimal? ResolveDocumentVatRate(
         HeaderLayout header,
-        DetectedTotals totals)
+        DetectedTotals totals,
+        VatCategory? exemption)
     {
-        if (header.Has(ColumnRole.Vat) || totals.VatRates.Count != 1)
+        if (exemption == VatCategory.Exempt)
+        {
+            return 0m;
+        }
+
+        if (header.Has(ColumnRole.Vat))
+        {
+            return null;
+        }
+
+        if (totals.Tax is null or { Value: 0m }
+            && (totals.VatRates is [{ Value: 0m }] || (totals.VatRates.Count == 0 && exemption is not null)))
+        {
+            return 0m;
+        }
+
+        if (totals.VatRates.Count != 1)
         {
             return null;
         }
@@ -331,9 +351,17 @@ internal static class PositionDetector
         IReadOnlyList<DetectedInvoiceLine> detected,
         IReadOnlyList<DetectedAllowanceCharge> allowancesAndCharges,
         DetectedTotals document,
-        bool smallBusiness,
         decimal tolerance)
     {
+        bool isTaxFree = detected.All(item => item.VatRate == 0m);
+
+        // Ausgewiesene Steuer widerspricht einer Tabelle, in der nur 0 % steht –
+        // auch dann, wenn der Betrag nicht sicher gelesen ist.
+        if (isTaxFree && document.Tax is { Value: not 0m })
+        {
+            return false;
+        }
+
         var lines = new List<InvoiceLine>(detected.Count);
 
         foreach (DetectedInvoiceLine item in detected)
@@ -367,7 +395,7 @@ internal static class PositionDetector
 
         bool hasAnyHighTotal = hasHighNet || IsHigh(document.Gross) || IsHigh(document.Payable);
 
-        if (!hasHighNet && !hasHighTaxAndGross && !(smallBusiness && hasAnyHighTotal))
+        if (!hasHighNet && !hasHighTaxAndGross && !(isTaxFree && hasAnyHighTotal))
         {
             return false;
         }
