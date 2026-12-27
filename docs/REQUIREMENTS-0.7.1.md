@@ -10,7 +10,7 @@ in 0.6.0.
 |---|---|---|---|---|
 | 1 | ER-071-DET-01 – Positionen mit 0 % Steuer lesen | hoch | mittel | umgesetzt und getestet |
 | 2 | ER-071-UI-01 – Mit Tab durch die Tabellen in Schritt 2 | mittel | klein | umgesetzt und getestet |
-| 3 | ER-071-REL-01 – Version 0.7.1 veröffentlichen | Abschluss | klein | vorbereitet, Abnahme des Pakets offen |
+| 3 | ER-071-REL-01 – Version 0.7.1 veröffentlichen | Abschluss | klein | veröffentlicht am 27.12.2026 |
 
 DET-01 und UI-01 sind unabhängig voneinander. Für Freigabe, Branches und Nachweise gelten die Regeln
 aus [`REQUIREMENTS-0.6.0.md`](REQUIREMENTS-0.6.0.md#so-wird-damit-gearbeitet), mit `er-071` im
@@ -101,7 +101,6 @@ weglassen. Am Windows-Rechner: die Probe-Rechnung nach Österreich und eine ohne
 - Ergänzt gegenüber dem Plan: Ein erkannter Rabatt oder Zuschlag auf die ganze Rechnung folgt der
   Auswahl aus Regel 5 ebenfalls. Sonst bliebe er als einzige Zeile offen und sperrte die Ausgabe.
   § 19 UStG geht einem zweiten Grund vor, damit bisher gelesene Rechnungen gleich bleiben.
-- Die README nennt die Neuerung erst mit der Veröffentlichung.
 
 ## ER-071-UI-01 – Mit Tab durch die Tabellen in Schritt 2
 
@@ -133,8 +132,9 @@ Bearbeitung, dazu Strg+Tab und die leere Tabelle.
 
 Wie ER-070-REL-01, nur mit ausdrücklicher Freigabe. Update von 0.7.0; alle Dateien des Anwenders
 bleiben erhalten. Dabei auch Tastatur und Mausrad im Fenster „E-Rechnung ansehen“ prüfen: Am
-endgültigen Paket von 0.7.0 lief dieser Test nicht. Mit dem Testbau vom 27.12.2026 ist er bestanden, am Paket
-von 0.7.1 wird er wiederholt.
+endgültigen Paket von 0.7.0 lief dieser Test nicht. Mit 0.7.1 ist er bestanden.
+
+Veröffentlicht am 27.12.2026, siehe [Abnahmeprotokoll](ACCEPTANCE-0.7.1-WINDOWS.md).
 
 ## Entscheidungen
 
