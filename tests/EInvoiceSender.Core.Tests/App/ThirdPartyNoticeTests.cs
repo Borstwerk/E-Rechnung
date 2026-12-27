@@ -16,6 +16,7 @@ public sealed class ThirdPartyNoticeTests
     [
         "Serilog",
         "Microsoft.Extensions.Hosting",
+        "BouncyCastle",
     ];
 
     [Fact]
@@ -50,7 +51,7 @@ public sealed class ThirdPartyNoticeTests
         Dictionary<string, RuntimePackage> documented = ReadRuntimePackages();
         string[] required =
         [
-            "BouncyCastle.Cryptography",
+            "Microsoft.Bcl.Memory",
             "Microsoft.Extensions.DependencyInjection.Abstractions",
             "Microsoft.Extensions.Options",
             "Microsoft.Extensions.Primitives",
@@ -83,8 +84,8 @@ public sealed class ThirdPartyNoticeTests
             "PDFtoImage",
             "PDFium",
             "SkiaSharp",
-            "MimeKit",
-            "BouncyCastle.Cryptography",
+            "MimeKit.Core",
+            "Microsoft.Bcl.Memory",
             "System.Security.Cryptography.ProtectedData",
             "Microsoft.NETCore.App",
             "Microsoft.WindowsDesktop.App");
@@ -100,8 +101,8 @@ public sealed class ThirdPartyNoticeTests
             "PDFtoImage",
             "PDFium",
             "SkiaSharp",
-            "MimeKit",
-            "BouncyCastle.Cryptography",
+            "MimeKit.Core",
+            "Microsoft.Bcl.Memory",
             "System.Security.Cryptography.ProtectedData",
             "Microsoft.NETCore.App",
             "Microsoft.WindowsDesktop.App");
@@ -168,17 +169,17 @@ public sealed class ThirdPartyNoticeTests
         [
             "README.md",
             "Apache-2.0.txt",
-            "BouncyCastle.Cryptography-2.7.0-LICENSE.md",
+            "Microsoft.Bcl.Memory-11.0.1-THIRD-PARTY-NOTICES.txt",
             "CommunityToolkit.Mvvm-8.4.2-LICENSE.md",
             "CommunityToolkit.Mvvm-8.4.2-THIRD-PARTY-NOTICES.txt",
             "Microsoft-.NET-Library-License.txt",
             .. runtimeLicenseNames,
-            "MimeKit-4.18.2-LICENSE.txt",
+            "MimeKit.Core-5.2.0-LICENSE.txt",
             "PDFsharp-6.2.4-LICENSE.txt",
-            "PDFtoImage-5.4.0-LICENSE.txt",
-            "SkiaSharp-4.150.1-LICENSE.txt",
-            "SkiaSharp-4.150.1-THIRD-PARTY-NOTICES.txt",
-            Path.Combine("PDFium-152.0.7961", "LICENSE"),
+            "PDFtoImage-6.1.0-LICENSE.txt",
+            "SkiaSharp-4.159.0-LICENSE.txt",
+            "SkiaSharp-4.159.0-THIRD-PARTY-NOTICES.txt",
+            Path.Combine("PDFium-160.0.8193", "LICENSE"),
         ];
 
         foreach (string relative in required)
@@ -188,8 +189,8 @@ public sealed class ThirdPartyNoticeTests
             Assert.True(new FileInfo(path).Length > 500, $"Der Primärtext ist unerwartet leer: {relative}");
         }
 
-        string pdfiumLicenses = Path.Combine(root, "PDFium-152.0.7961", "licenses");
-        Assert.Equal(15, Directory.EnumerateFiles(pdfiumLicenses).Count());
+        string pdfiumLicenses = Path.Combine(root, "PDFium-160.0.8193", "licenses");
+        Assert.Equal(18, Directory.EnumerateFiles(pdfiumLicenses).Count());
 
         string[] actualRuntimeLicenseNames = Directory
             .EnumerateFiles(root, "Microsoft.*.Runtime.win-x64-*", SearchOption.TopDirectoryOnly)

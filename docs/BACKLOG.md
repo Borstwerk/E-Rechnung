@@ -27,13 +27,6 @@ Wiederkehrende manuelle Release- und Windows-Prüfungen stehen getrennt in
   Lizenz. 6.2.4 bekommt voraussichtlich keine Korrekturen mehr. Zu entscheiden ist, ob es dabei
   bleibt, eine Lizenz gekauft oder PDFsharp ersetzt wird. Es schreibt die fertige PDF/A-3, ein
   Ersatz wäre also ein großer Umbau.
-- **MimeKit 5** ist aufgeteilt. `MimeKit.Core` käme ohne BouncyCastle aus und würde die
-  Auslieferung verkleinern. Dagegen stehen viele geänderte Einzelheiten beim Schreiben von
-  E-Mails; der `.eml`-Entwurf müsste neu geprüft werden.
-- **PDFtoImage 6** bringt neue Fassungen von PDFium und SkiaSharp mit, samt 15 neu zu prüfenden
-  Lizenztexten, und verändert womöglich die sichtbare Kopie.
-- **xunit 4** verlangt für `dotnet test` unter .NET 10 eine andere Testplattform. Betroffen sind
-  `global.json`, die CI und die Anleitungen.
 
 ## Code
 

@@ -16,7 +16,7 @@
 
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" />
-    <PackageReference Include="MimeKit" />
+    <PackageReference Include="MimeKit.Core" />
     <PackageReference Include="PdfSharp" />
     <PackageReference Include="PdfPig" />
     <!--

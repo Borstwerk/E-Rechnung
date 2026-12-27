@@ -326,7 +326,7 @@ Assert-SetEqual -Name 'NuGet-Laufzeitpakete im deps.json' `
 Assert-SetEqual -Name 'Self-contained Runtimepacks im deps.json' `
     -Actual $actualRuntimePacks -Expected $expectedRuntimePacks
 
-foreach ($obsolete in @('Serilog', 'Microsoft.Extensions.Hosting')) {
+foreach ($obsolete in @('Serilog', 'Microsoft.Extensions.Hosting', 'BouncyCastle')) {
     if ($actualDepsPackages | Where-Object { $_.StartsWith($obsolete, [StringComparison]::OrdinalIgnoreCase) }) {
         throw "Der nicht vorgesehene Runtimebestandteil $obsolete ist im gebauten deps.json enthalten."
     }
@@ -619,12 +619,12 @@ try {
     $expectedLicenseRtf = (Get-Content -LiteralPath $licenseRtfPath -Raw).Trim()
     $actualLicenseRtf = $licenseRows[0][0].Trim()
     Assert-Equal -Name 'RTF im MSI-Lizenzdialog' -Actual $actualLicenseRtf -Expected $expectedLicenseRtf
-    foreach ($requiredText in @('BorstWerk E-Rechnung', 'PdfPig', 'BouncyCastle.Cryptography', 'Microsoft.NETCore.App')) {
+    foreach ($requiredText in @('BorstWerk E-Rechnung', 'PdfPig', 'MimeKit.Core', 'Microsoft.NETCore.App')) {
         if (-not $actualLicenseRtf.Contains($requiredText, [StringComparison]::Ordinal)) {
             throw "Der RTF-Text im MSI enthält die Pflichtangabe '$requiredText' nicht."
         }
     }
-    foreach ($obsolete in @('Serilog', 'Microsoft.Extensions.Hosting')) {
+    foreach ($obsolete in @('Serilog', 'Microsoft.Extensions.Hosting', 'BouncyCastle')) {
         if ($actualLicenseRtf.Contains($obsolete, [StringComparison]::OrdinalIgnoreCase)) {
             throw "Der RTF-Text im MSI behauptet den veralteten Runtimebestandteil '$obsolete'."
         }

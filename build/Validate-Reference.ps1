@@ -38,8 +38,8 @@ New-Item -ItemType Directory -Force -Path $ReportDirectory | Out-Null
 Write-Host "Referenzprüfung mit $($jar.Name) ..." -ForegroundColor Cyan
 
 $env:REQUIRE_EXTERNAL_VALIDATORS = '1'
-dotnet test (Join-Path $root 'tests' 'EInvoiceSender.IntegrationTests') -c Release `
-    --logger "trx;LogFileName=referenzprüfung.trx" `
+dotnet test --project (Join-Path $root 'tests' 'EInvoiceSender.IntegrationTests') -c Release `
+    --report-xunit-trx --report-xunit-trx-filename 'referenzprüfung.trx' `
     --results-directory $ReportDirectory
 if ($LASTEXITCODE -ne 0) { throw "Die Referenzprüfung ist fehlgeschlagen. Bericht: $ReportDirectory" }
 

@@ -31,7 +31,7 @@ else {
     Write-Host "Fehlende externe Werkzeuge führen zum Überspringen, nicht zum Fehler." -ForegroundColor Yellow
 }
 
-dotnet test $solution -c $Configuration
+dotnet test --solution $solution -c $Configuration
 if ($LASTEXITCODE -ne 0) { throw "Mindestens ein Test ist fehlgeschlagen." }
 
 Write-Host "Alle Tests erfolgreich." -ForegroundColor Green
