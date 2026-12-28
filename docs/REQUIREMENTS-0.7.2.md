@@ -1,17 +1,21 @@
 # BorstWerk E-Rechnung – Anforderungen Version 0.7.2
 
-**Freigegeben am 27.12.2026: MAIL-01 und DEP-01, je ein eigener Pull Request. Zusammenführen und
-Veröffentlichen sind noch nicht beauftragt.**
+**Freigegeben am 27.12.2026: MAIL-01 und DEP-01, beide sind auf `main`. Freigegeben am 28.12.2026:
+PKG-01, SR-01 und CI-01, je ein eigener Pull Request. Zusammenführen dieser drei und Veröffentlichen
+sind noch nicht beauftragt.**
 
-**Ziel:** Einen Fehler beim E-Mail-Entwurf beheben und die verwendeten Pakete auf den neuesten Stand
-bringen.
+**Ziel:** Einen Fehler beim E-Mail-Entwurf beheben, die verwendeten Pakete auf den neuesten Stand
+bringen, den Download verkleinern und ältere Listen für Vorleseprogramme lesbar machen.
 
 | Anforderung | Nutzen | Aufwand |
 |---|---|---|
 | ER-072-MAIL-01 – Empfängeradresse prüfen statt abbrechen | mittel | klein |
 | ER-072-DEP-01 – Neue Hauptversionen von PDFtoImage, MimeKit und xunit | Wartung | mittel |
+| ER-072-PKG-01 – Fremde Fehlersuchdatei nicht ausliefern | mittel | klein |
+| ER-072-SR-01 – Ältere Listen für Vorleseprogramme | mittel | klein |
+| ER-072-CI-01 – Prüfprogramme in der CI zwischenspeichern | Wartung | klein |
 
-Beide Punkte sind unabhängig voneinander. Ihr Stand steht jeweils im eigenen Abschnitt. Für Branches
+Alle Punkte sind unabhängig voneinander. Ihr Stand steht jeweils im eigenen Abschnitt. Für Branches
 und Nachweise gelten die Regeln aus
 [`REQUIREMENTS-0.6.0.md`](REQUIREMENTS-0.6.0.md#so-wird-damit-gearbeitet), mit `er-072` im
 Branchnamen.
@@ -98,3 +102,47 @@ Paketierungs- und Metadatentests am gebauten Paket.
 
 Nicht geprüft: Installation dieses Pakets und das Öffnen eines Entwurfs in Outlook. Beides gehört zur
 Abnahme von 0.7.2.
+
+## ER-072-PKG-01 – Fremde Fehlersuchdatei nicht ausliefern
+
+**Stand:** freigegeben
+
+**Problem:** `libSkiaSharp.pdb` aus dem Paket SkiaSharp liegt im Programmordner. Sie ist rund 100 MB
+groß und macht gut 20 MB des Downloads aus. Sie hilft nur beim Suchen von Fehlern in SkiaSharp selbst;
+die Anwendung braucht sie nicht.
+
+1. Im Paket liegen keine Fehlersuchdateien fremder Pakete, weder im MSI noch in der ZIP.
+2. Auch `EInvoiceSender.deps.json` nennt sie nicht. Dort aufgeführte Dateien erwartet .NET beim Start.
+3. Die eigenen Dateien `EInvoiceSender.pdb` und `EInvoiceSender.Core.pdb` bleiben.
+4. Kommt mit einem Paket wieder eine solche Datei herein, bricht das Veröffentlichen mit einer Meldung
+   ab.
+5. Sonst ändert sich am Paketinhalt nichts. Vorschau und Erzeugung laufen mit dem gebauten Paket.
+
+## ER-072-SR-01 – Ältere Listen für Vorleseprogramme
+
+**Stand:** freigegeben
+
+**Problem:** Mehrere Listen nennen Vorleseprogrammen technische Namen statt des sichtbaren Textes, zum
+Beispiel `DetectionNote { … }` in Schritt 1 oder den Klassennamen bei den Positionen in Schritt 2.
+Ursache und Lösung wie bei ER-060-FIX-02 und ER-070-FIX-02.
+
+1. Lesbar heißen die Zeilen der Erkennungsübersicht, der Positionen, der Rabatte und Zuschläge, der
+   Anzahlungen, der Begründungen und des Fortschritts bei der Erzeugung.
+2. Eine Position heißt wie in „Spalten zuordnen“, etwa „1. Papier“. Ändert der Anwender die
+   Bezeichnung, ändert sich der Name mit.
+3. Für alle anderen sieht das Fenster aus wie bisher.
+
+**Nicht Bestandteil:** ein Test mit laufender Sprachausgabe.
+
+## ER-072-CI-01 – Prüfprogramme in der CI zwischenspeichern
+
+**Stand:** freigegeben
+
+**Problem:** Jeder CI-Lauf lädt Mustang und den KoSIT-Validator neu. Am 27.12.2026 lehnte der Server
+den Download mit „429 – zu viele Anfragen“ ab. Die CI auf `main` war rot, ohne dass ein Test lief.
+
+1. Die CI behält die geladenen Dateien, bis sich `build/fetch-validators.sh` ändert, dort stehen
+   Fassungen und Prüfsummen. Windows und Linux teilen sich den Speicher.
+2. Die Prüfsummen werden bei jedem Lauf geprüft, auch bei Dateien aus dem Zwischenspeicher.
+3. Lehnt ein Server vorübergehend ab, versucht es das Skript mehrmals mit wachsender Pause.
+4. Fehlt ein Prüfprogramm am Ende trotzdem, bleibt die CI rot.
