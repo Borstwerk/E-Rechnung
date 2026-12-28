@@ -61,7 +61,10 @@ fetch() {
         log "${name} liegt bereits vor."
     else
         log "Lade ${name} ..."
+        # Absagen wie 429 und abgerissene Verbindungen wiederholt curl mit
+        # wachsender Pause, zusammen gut zwei Minuten lang.
         curl --fail --silent --show-error --location --max-time 600 \
+            --retry 7 --retry-all-errors \
             --output "${target}.part" "${url}"
         mv "${target}.part" "${target}"
     fi
