@@ -63,6 +63,19 @@ jobs:
       - name: Installer-Buildwächter prüfen
         run: ./build/test-installer-build-guard.sh
 
+      # Mustang und der KoSIT-Validator ändern sich nur mit dem Skript, das ihre
+      # Fassungen und Prüfsummen festlegt (ER-072-CI-01). Das Skript prüft die
+      # Summen auch bei Dateien aus dem Zwischenspeicher.
+      - name: Externe Validatoren zwischenspeichern
+        uses: actions/cache@v6
+        with:
+          path: |
+            tools/mustang/*.jar
+            tools/kosit/*.jar
+            tools/kosit/*.zip
+          key: validatoren-${{ hashFiles('build/fetch-validators.sh') }}
+          enableCrossOsArchive: true
+
       # Zuerst beschaffen: die Ende-zu-Ende-Tests bestehen darauf, dass die
       # externen Validatoren tatsächlich laufen (REQUIRE_EXTERNAL_VALIDATORS).
       - name: Externe Validatoren beschaffen
@@ -109,6 +122,16 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+
+      - name: Externe Validatoren zwischenspeichern
+        uses: actions/cache@v6
+        with:
+          path: |
+            tools/mustang/*.jar
+            tools/kosit/*.jar
+            tools/kosit/*.zip
+          key: validatoren-${{ hashFiles('build/fetch-validators.sh') }}
+          enableCrossOsArchive: true
 
       - name: Externe Validatoren beschaffen
         shell: bash
