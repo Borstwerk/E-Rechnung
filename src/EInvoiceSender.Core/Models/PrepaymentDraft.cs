@@ -119,4 +119,7 @@ public sealed partial class PrepaymentDraft : ObservableObject
             : string.Empty;
         _calculating = false;
     }
+
+    /// <summary>So nennen Vorleseprogramme die Zeile.</summary>
+    public override string ToString() => $"Anzahlung {InvoiceNumber}".TrimEnd();
 }

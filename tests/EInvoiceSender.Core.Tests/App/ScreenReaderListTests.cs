@@ -1,3 +1,4 @@
+using EInvoiceSender.Core.Models;
 using EInvoiceSender.Core.Pdf.Detection;
 using EInvoiceSender.Core.Services;
 using EInvoiceSender.Core.Tests.Support;
@@ -25,6 +26,8 @@ public sealed class ScreenReaderListTests
     [InlineData("TableLayoutRow", "Headings;")]
     [InlineData("RememberedBuyerRow", "$\"{Buyer.Name}, {Place}\";")]
     [InlineData("FindingViewModel", "$\"{SeverityLabel}: {Message}\";")]
+    [InlineData("DetectionNote", "$\"{KindLabel}: {Text}\";")]
+    [InlineData("StepProgressViewModel", "$\"{StateLabel}: {Description}\";")]
     public void EinträgeGebenSichMitIhremSichtbarenTextAus(string type, string text)
         => Assert.Contains(
             "public override string ToString() => " + text, Declaration(type), StringComparison.Ordinal);
@@ -38,6 +41,7 @@ public sealed class ScreenReaderListTests
     [InlineData("BatchRow")]
     [InlineData("TableLayoutRow")]
     [InlineData("RememberedBuyerRow")]
+    [InlineData("DetectionNote")]
     public void ZeilenNeuGefüllterListenGleichenNurSichSelbst(string type)
         => Assert.StartsWith("sealed class " + type + "(", Declaration(type), StringComparison.Ordinal);
 
@@ -69,6 +73,42 @@ public sealed class ScreenReaderListTests
         Assert.NotEqual(new PageLine("1", "", "", "", "", ""), new PageLine("1", "", "", "", "", ""));
     }
 
+    /// <summary>ER-072-SR-01: Der Name folgt dem, was der Anwender gerade eingetragen hat.</summary>
+    [Fact]
+    public void PositionGibtSichMitNummerUndBezeichnungAus()
+    {
+        var line = new InvoiceLineDraft { Number = 2, Name = "Papier" };
+        Assert.Equal("2. Papier", line.ToString());
+
+        line.Name = "Pappe";
+        Assert.Equal("2. Pappe", line.ToString());
+
+        line.Name = string.Empty;
+        Assert.Equal("2.", line.ToString());
+    }
+
+    [Theory]
+    [InlineData(false, "", "Rabatt")]
+    [InlineData(false, "Rabatt", "Rabatt")]
+    [InlineData(false, "Treue", "Rabatt: Treue")]
+    [InlineData(true, "Versand", "Zuschlag: Versand")]
+    public void RabattUndZuschlagGebenSichMitArtUndGrundAus(bool isCharge, string reason, string expected)
+        => Assert.Equal(expected, new AllowanceChargeDraft { IsCharge = isCharge, Reason = reason }.ToString());
+
+    [Theory]
+    [InlineData("", "Anzahlung")]
+    [InlineData("AR-7", "Anzahlung AR-7")]
+    public void AnzahlungGibtSichMitIhrerNummerAus(string number, string expected)
+        => Assert.Equal(expected, new PrepaymentDraft { InvoiceNumber = number }.ToString());
+
+    [Fact]
+    public void BegründungGibtSichMitIhrerBeschriftungAus()
+    {
+        var reason = new ExemptionReasonDraft { Category = VatCategory.ReverseCharge };
+
+        Assert.Equal(reason.Label, reason.ToString());
+    }
+
     /// <summary>Die Deklaration ab „sealed“ bis zum Ende des Typs.</summary>
     private static string Declaration(string type)
     {
@@ -86,6 +126,8 @@ public sealed class ScreenReaderListTests
     {
         string[] kinds = ["sealed record ", "sealed class ", "sealed partial class "];
 
-        return kinds.Select(kind => source.IndexOf(kind + type + "(", StringComparison.Ordinal)).Max();
+        return kinds
+            .SelectMany(kind => new[] { kind + type + "(", kind + type + " :" })
+            .Max(start => source.IndexOf(start, StringComparison.Ordinal));
     }
 }
