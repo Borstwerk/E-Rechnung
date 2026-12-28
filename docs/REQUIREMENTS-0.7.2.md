@@ -1,8 +1,7 @@
 # BorstWerk E-Rechnung – Anforderungen Version 0.7.2
 
-**Freigegeben am 27.12.2026: MAIL-01 und DEP-01, beide sind auf `main`. Freigegeben am 28.12.2026:
-PKG-01, SR-01 und CI-01, je ein eigener Pull Request. Zusammenführen dieser drei und Veröffentlichen
-sind noch nicht beauftragt.**
+**Freigegeben am 27.12.2026: MAIL-01 und DEP-01. Freigegeben am 28.12.2026: PKG-01, SR-01, CI-01 und die
+Veröffentlichung. Alle Punkte sind auf `main`.**
 
 **Ziel:** Einen Fehler beim E-Mail-Entwurf beheben, die verwendeten Pakete auf den neuesten Stand
 bringen, den Download verkleinern und ältere Listen für Vorleseprogramme lesbar machen.
@@ -14,6 +13,7 @@ bringen, den Download verkleinern und ältere Listen für Vorleseprogramme lesba
 | ER-072-PKG-01 – Fremde Fehlersuchdatei nicht ausliefern | mittel | klein |
 | ER-072-SR-01 – Ältere Listen für Vorleseprogramme | mittel | klein |
 | ER-072-CI-01 – Prüfprogramme in der CI zwischenspeichern | Wartung | klein |
+| ER-072-REL-01 – Version 0.7.2 veröffentlichen | Abschluss | klein |
 
 Alle Punkte sind unabhängig voneinander. Ihr Stand steht jeweils im eigenen Abschnitt. Für Branches
 und Nachweise gelten die Regeln aus
@@ -160,7 +160,7 @@ den Test belegt. Eine laufende Sprachausgabe wurde nicht benutzt.
 
 ## ER-072-CI-01 – Prüfprogramme in der CI zwischenspeichern
 
-**Stand:** umgesetzt und getestet, auf `main` noch nicht zusammengeführt
+**Stand:** umgesetzt und getestet, auf `main`
 
 **Problem:** Jeder CI-Lauf lädt Mustang und den KoSIT-Validator neu. Am 27.12.2026 lehnte der Server
 den Download mit „429 – zu viele Anfragen“ ab. Die CI auf `main` war rot, ohne dass ein Test lief.
@@ -179,3 +179,11 @@ den Download mit „429 – zu viele Anfragen“ ab. Die CI auf `main` war rot, 
 | 2 Prüfsummen | im selben Lauf auch für die gespeicherten Dateien bestätigt. Örtlich ein Zeichen an Mustang angehängt: Das Skript lehnt die Datei ab |
 | 3 Wiederholung | örtlich gegen einen nachgestellten Server: erst 429, dann gekappte Verbindung, der dritte Versuch klappt |
 | 4 CI bleibt rot | unverändert: Das Skript endet dann mit einem Fehler, und `REQUIRE_EXTERNAL_VALIDATORS` ist weiter gesetzt |
+
+## ER-072-REL-01 – Version 0.7.2 veröffentlichen
+
+**Stand:** vorbereitet, Abnahme des Pakets offen
+
+Ablauf wie bei 0.7.1: Paket einmal aus dem gemergten Stand von `main` bauen, am Windows-Rechner
+abnehmen, veröffentlichen, dann die README umstellen. Zur Abnahme gehören auch die Installation, die
+bei PKG-01 und DEP-01 offen blieb, und die Vorschau mit den neuen Paketen.
