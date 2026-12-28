@@ -63,4 +63,16 @@
     <PackageReference Include="PDFtoImage" />
   </ItemGroup>
 
+  <!--
+    SkiaSharp liefert seine Fehlersuchdatei mit, rund 100 MB. Sie wird hier aus
+    den Paketdateien genommen und nicht erst nach dem Veröffentlichen gelöscht:
+    So steht sie auch nicht in EInvoiceSender.deps.json, deren Einträge .NET
+    beim Start erwartet (ER-072-PKG-01).
+  -->
+  <Target Name="FremdeFehlersuchdateienWeglassen" AfterTargets="ResolvePackageAssets">
+    <ItemGroup>
+      <NativeCopyLocalItems Remove="@(NativeCopyLocalItems)" Condition="'%(Extension)' == '.pdb'" />
+    </ItemGroup>
+  </Target>
+
 </Project>
