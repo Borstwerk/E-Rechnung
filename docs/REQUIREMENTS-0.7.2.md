@@ -136,7 +136,7 @@ Ursache und Lösung wie bei ER-060-FIX-02 und ER-070-FIX-02.
 
 ## ER-072-CI-01 – Prüfprogramme in der CI zwischenspeichern
 
-**Stand:** freigegeben
+**Stand:** umgesetzt und getestet, auf `main` noch nicht zusammengeführt
 
 **Problem:** Jeder CI-Lauf lädt Mustang und den KoSIT-Validator neu. Am 27.12.2026 lehnte der Server
 den Download mit „429 – zu viele Anfragen“ ab. Die CI auf `main` war rot, ohne dass ein Test lief.
@@ -146,3 +146,12 @@ den Download mit „429 – zu viele Anfragen“ ab. Die CI auf `main` war rot, 
 2. Die Prüfsummen werden bei jedem Lauf geprüft, auch bei Dateien aus dem Zwischenspeicher.
 3. Lehnt ein Server vorübergehend ab, versucht es das Skript mehrmals mit wachsender Pause.
 4. Fehlt ein Prüfprogramm am Ende trotzdem, bleibt die CI rot.
+
+### Nachweis
+
+| Regel | Beleg |
+|---|---|
+| 1 Zwischenspeicher | CI vom 28.12.2026: Linux lädt und speichert 60 MB, der Windows-Job desselben Laufs nimmt die Dateien von dort und lädt nichts |
+| 2 Prüfsummen | im selben Lauf auch für die gespeicherten Dateien bestätigt. Örtlich ein Zeichen an Mustang angehängt: Das Skript lehnt die Datei ab |
+| 3 Wiederholung | örtlich gegen einen nachgestellten Server: erst 429, dann gekappte Verbindung, der dritte Versuch klappt |
+| 4 CI bleibt rot | unverändert: Das Skript endet dann mit einem Fehler, und `REQUIRE_EXTERNAL_VALIDATORS` ist weiter gesetzt |
