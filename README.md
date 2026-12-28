@@ -354,7 +354,6 @@ Derzeit gehören unter anderem dazu:
 
 - **BorstWerk E-Rechnung** – dieses Werkzeug
 - **BorstWerk GoBD-Doku** – in Entwicklung
-- **KI-Regeln** – Werkzeugkasten für kontrollierte KI-Arbeit; öffentliche Veröffentlichung in Vorbereitung
 
 Übersicht: [github.com/Borstwerk](https://github.com/Borstwerk)
 
