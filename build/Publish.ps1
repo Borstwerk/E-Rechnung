@@ -31,4 +31,13 @@ if ($LASTEXITCODE -ne 0) { throw "Das Veröffentlichen ist fehlgeschlagen." }
 $exe = Join-Path $OutputDirectory 'EInvoiceSender.exe'
 if (-not (Test-Path $exe)) { throw "EInvoiceSender.exe fehlt im Veröffentlichungsordner." }
 
+# Pakete bringen mitunter eigene Fehlersuchdateien mit; die von SkiaSharp ist
+# rund 100 MB groß. Das Projekt der Anwendung nimmt sie heraus
+# (ER-072-PKG-01). Hier fällt auf, wenn doch wieder eine durchkommt.
+$foreignSymbols = @(Get-ChildItem -LiteralPath $OutputDirectory -Recurse -File -Filter '*.pdb' |
+    Where-Object Name -NotIn 'EInvoiceSender.pdb', 'EInvoiceSender.Core.pdb')
+if ($foreignSymbols.Count -ne 0) {
+    throw "Fehlersuchdateien fremder Pakete im Veröffentlichungsordner: $($foreignSymbols.Name -join ', ')"
+}
+
 Write-Host "Veröffentlichung erfolgreich: $exe" -ForegroundColor Green
