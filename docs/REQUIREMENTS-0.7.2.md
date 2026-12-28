@@ -22,7 +22,7 @@ Branchnamen.
 
 ## ER-072-MAIL-01 – Empfängeradresse prüfen statt abbrechen
 
-**Stand:** umgesetzt und getestet, noch nicht veröffentlicht
+**Stand:** veröffentlicht am 28.12.2026
 
 **Problem:** Bei manchen Eingaben im Feld „Empfänger“ bricht der E-Mail-Entwurf mit „Es ist eine
 unerwartete Störung aufgetreten“ ab, zum Beispiel bei `kunde@köln.example`,
@@ -61,7 +61,7 @@ Nicht geprüft: das Öffnen eines Entwurfs mit Umlaut im Rechnernamen in einem e
 
 ## ER-072-DEP-01 – Neue Hauptversionen von PDFtoImage, MimeKit und xunit
 
-**Stand:** umgesetzt und getestet, noch nicht veröffentlicht
+**Stand:** veröffentlicht am 28.12.2026
 
 | Paket | jetzt | neu |
 |---|---|---|
@@ -105,7 +105,7 @@ Abnahme von 0.7.2.
 
 ## ER-072-PKG-01 – Fremde Fehlersuchdatei nicht ausliefern
 
-**Stand:** umgesetzt und getestet, noch nicht veröffentlicht
+**Stand:** veröffentlicht am 28.12.2026
 
 **Problem:** `libSkiaSharp.pdb` aus dem Paket SkiaSharp liegt im Programmordner. Sie ist rund 100 MB
 groß und macht gut 20 MB des Downloads aus. Sie hilft nur beim Suchen von Fehlern in SkiaSharp selbst;
@@ -132,7 +132,7 @@ Nicht geprüft: Installation dieses MSI. Sie gehört zur Abnahme von 0.7.2.
 
 ## ER-072-SR-01 – Ältere Listen für Vorleseprogramme
 
-**Stand:** umgesetzt und getestet, noch nicht veröffentlicht
+**Stand:** veröffentlicht am 28.12.2026
 
 **Problem:** Mehrere Listen nennen Vorleseprogrammen technische Namen statt des sichtbaren Textes, zum
 Beispiel `DetectionNote { … }` in Schritt 1 oder den Klassennamen bei den Positionen in Schritt 2.
@@ -160,7 +160,7 @@ den Test belegt. Eine laufende Sprachausgabe wurde nicht benutzt.
 
 ## ER-072-CI-01 – Prüfprogramme in der CI zwischenspeichern
 
-**Stand:** umgesetzt und getestet, auf `main`
+**Stand:** umgesetzt, auf `main`
 
 **Problem:** Jeder CI-Lauf lädt Mustang und den KoSIT-Validator neu. Am 27.12.2026 lehnte der Server
 den Download mit „429 – zu viele Anfragen“ ab. Die CI auf `main` war rot, ohne dass ein Test lief.
@@ -182,7 +182,7 @@ den Download mit „429 – zu viele Anfragen“ ab. Die CI auf `main` war rot, 
 
 ## ER-072-REL-01 – Version 0.7.2 veröffentlichen
 
-**Stand:** vorbereitet, Abnahme des Pakets offen
+**Stand:** veröffentlicht am 28.12.2026, siehe [Abnahmeprotokoll](ACCEPTANCE-0.7.2-WINDOWS.md)
 
 Ablauf wie bei 0.7.1: Paket einmal aus dem gemergten Stand von `main` bauen, am Windows-Rechner
 abnehmen, veröffentlichen, dann die README umstellen. Zur Abnahme gehören auch die Installation, die
