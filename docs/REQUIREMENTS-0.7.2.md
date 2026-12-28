@@ -105,7 +105,7 @@ Abnahme von 0.7.2.
 
 ## ER-072-PKG-01 – Fremde Fehlersuchdatei nicht ausliefern
 
-**Stand:** freigegeben
+**Stand:** umgesetzt und getestet, noch nicht veröffentlicht
 
 **Problem:** `libSkiaSharp.pdb` aus dem Paket SkiaSharp liegt im Programmordner. Sie ist rund 100 MB
 groß und macht gut 20 MB des Downloads aus. Sie hilft nur beim Suchen von Fehlern in SkiaSharp selbst;
@@ -117,6 +117,18 @@ die Anwendung braucht sie nicht.
 4. Kommt mit einem Paket wieder eine solche Datei herein, bricht das Veröffentlichen mit einer Meldung
    ab.
 5. Sonst ändert sich am Paketinhalt nichts. Vorschau und Erzeugung laufen mit dem gebauten Paket.
+
+### Nachweis
+
+| Regel | Beleg |
+|---|---|
+| 1 und 5 Paketinhalt | Paket am 28.12.2026 gebaut und mit dem vorigen verglichen: Es fehlt nur `libSkiaSharp.pdb`. MSI 67,8 statt 86,9 MB, ZIP 81,5 statt 106,7 MB |
+| 2 Startliste | die gebaute `EInvoiceSender.deps.json` nennt keine `.pdb` mehr |
+| 3 eigene Dateien | beide liegen im Paket |
+| 4 Abbruch | `Publish.ps1` brach vor der Änderung am Projekt mit dem Namen der Datei ab |
+| 5 Programm läuft | im Fenster eine Rechnung mit visueller Kopie erzeugt, laut Mustang gültig |
+
+Nicht geprüft: Installation dieses MSI. Sie gehört zur Abnahme von 0.7.2.
 
 ## ER-072-SR-01 – Ältere Listen für Vorleseprogramme
 
