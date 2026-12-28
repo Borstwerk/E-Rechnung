@@ -132,7 +132,7 @@ Nicht geprüft: Installation dieses MSI. Sie gehört zur Abnahme von 0.7.2.
 
 ## ER-072-SR-01 – Ältere Listen für Vorleseprogramme
 
-**Stand:** freigegeben
+**Stand:** umgesetzt und getestet, noch nicht veröffentlicht
 
 **Problem:** Mehrere Listen nennen Vorleseprogrammen technische Namen statt des sichtbaren Textes, zum
 Beispiel `DetectionNote { … }` in Schritt 1 oder den Klassennamen bei den Positionen in Schritt 2.
@@ -145,6 +145,18 @@ Ursache und Lösung wie bei ER-060-FIX-02 und ER-070-FIX-02.
 3. Für alle anderen sieht das Fenster aus wie bisher.
 
 **Nicht Bestandteil:** ein Test mit laufender Sprachausgabe.
+
+### Nachweis
+
+| Regel | Beleg |
+|---|---|
+| 1 lesbare Namen | `ScreenReaderListTests`, vorher rot. Im Fenster am 28.12.2026 über die Schnittstelle gelesen, die auch Vorleseprogramme nutzen: In Schritt 1 und 2 nannte 0.7.1 in jeder dieser Listen technische Namen, auch in den Zellen; danach keine mehr |
+| 1 dieselbe PDF noch einmal | die Erkennungsübersicht bleibt vollständig lesbar |
+| 2 Name folgt der Eingabe | `PositionGibtSichMitNummerUndBezeichnungAus` |
+| 3 Aussehen | es ändern sich nur Namen, keine Ansicht |
+
+Nicht geprüft: der Fortschritt bei der Erzeugung im Fenster. Er war zu schnell vorbei und ist nur durch
+den Test belegt. Eine laufende Sprachausgabe wurde nicht benutzt.
 
 ## ER-072-CI-01 – Prüfprogramme in der CI zwischenspeichern
 

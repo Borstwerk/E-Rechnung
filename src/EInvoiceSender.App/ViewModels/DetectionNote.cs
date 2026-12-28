@@ -21,9 +21,18 @@ public enum DetectionNoteKind
 /// Der Text kommt aus <see cref="DetectionOverview"/>; hier kommt nur die
 /// Darstellung dazu. Das Zeichen steht neben dem Text, nicht statt seiner: Die
 /// Übersicht muss auch ohne Farbwahrnehmung vollständig lesbar sein.
+///
+/// Bewusst kein Record: Dieselbe Angabe in der nächsten PDF ist eine neue Zeile,
+/// sonst hinge sie für Vorleseprogramme an der alten.
 /// </summary>
-public sealed record DetectionNote(DetectionNoteKind Kind, string Text)
+public sealed class DetectionNote(DetectionNoteKind kind, string text)
 {
+    /// <summary>Wie sicher die Angabe ist.</summary>
+    public DetectionNoteKind Kind => kind;
+
+    /// <summary>Was gelesen wurde, mit dem Wert.</summary>
+    public string Text => text;
+
     /// <summary>Übernimmt eine Zeile aus der Zusammenfassung des Kerns.</summary>
     public static DetectionNote From(DetectionEntry entry)
     {
@@ -54,4 +63,7 @@ public sealed record DetectionNote(DetectionNoteKind Kind, string Text)
         DetectionNoteKind.Uncertain => "Bitte prüfen",
         _ => "Nicht gefunden",
     };
+
+    /// <summary>So nennen Vorleseprogramme die Zeile.</summary>
+    public override string ToString() => $"{KindLabel}: {Text}";
 }

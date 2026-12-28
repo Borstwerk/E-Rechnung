@@ -92,4 +92,7 @@ public sealed partial class StepProgressViewModel : ObservableObject
         State = progress.State;
         Description = progress.Description;
     }
+
+    /// <summary>So nennen Vorleseprogramme den Schritt.</summary>
+    public override string ToString() => $"{StateLabel}: {Description}";
 }

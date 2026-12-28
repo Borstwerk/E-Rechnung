@@ -1144,6 +1144,9 @@ public sealed partial class InvoiceLineDraft : ObservableObject, IVatCategorized
 
     /// <summary>Gesetzt, solange die Steuerkategorie nach der Erkennung offen ist.</summary>
     internal OpenVatCategories? OpenCategories { get; set; }
+
+    /// <summary>So nennen Vorleseprogramme die Zeile.</summary>
+    public override string ToString() => $"{Number}. {Name}".TrimEnd();
 }
 
 /// <summary>Eine bearbeitbare Begründung der Steuerbefreiung.</summary>
@@ -1195,6 +1198,9 @@ public sealed partial class ExemptionReasonDraft : ObservableObject
 
     [ObservableProperty]
     private string _reasonCode = string.Empty;
+
+    /// <summary>So nennen Vorleseprogramme den Eintrag.</summary>
+    public override string ToString() => Label;
 }
 
 /// <summary>
@@ -1243,4 +1249,12 @@ public sealed partial class AllowanceChargeDraft : ObservableObject, IVatCategor
 
     /// <summary>Gesetzt, solange die Steuerkategorie nach der Erkennung offen ist.</summary>
     internal OpenVatCategories? OpenCategories { get; set; }
+
+    /// <summary>So nennen Vorleseprogramme die Zeile. Ein Grund, der nur die Art wiederholt, fällt weg.</summary>
+    public override string ToString()
+    {
+        string kind = IsCharge ? "Zuschlag" : "Rabatt";
+
+        return string.IsNullOrWhiteSpace(Reason) || Reason == kind ? kind : $"{kind}: {Reason}";
+    }
 }
