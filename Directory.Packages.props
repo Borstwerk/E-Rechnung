@@ -34,7 +34,7 @@
 
   <ItemGroup Label="E-Mail">
     <!-- Nur der Kern: Für Entwürfe braucht es weder Signatur noch Verschlüsselung. -->
-    <PackageVersion Include="MimeKit.Core" Version="5.2.0" />
+    <PackageVersion Include="MimeKit.Core" Version="5.2.1" />
   </ItemGroup>
 
   <ItemGroup Label="Plattform">
